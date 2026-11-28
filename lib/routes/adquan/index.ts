@@ -71,6 +71,12 @@ const handler = async (ctx: Context): Promise<Data> => {
                     const $$: CheerioAPI = load(detailResponse);
 
                     const title: string = $$('p.infoTitle_left').text();
+
+                    // detail pages may serve an Aliyun WAF captcha, keep the list item then
+                    if (!title) {
+                        return item;
+                    }
+
                     const description: string | undefined = renderDescription({
                         description: $$('div.articleContent').html() ?? undefined,
                     });
