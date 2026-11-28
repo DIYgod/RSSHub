@@ -76,7 +76,7 @@ export const route: Route = {
     features: {
         requireConfig: false,
         requirePuppeteer: false,
-        antiCrawler: false,
+        antiCrawler: true,
         supportRadar: true,
         supportBT: false,
         supportPodcast: false,
@@ -88,7 +88,7 @@ export const route: Route = {
             target: '/tw/:category/:subcategory?',
         },
     ],
-    name: 'GQ台灣',
+    name: '台灣',
     maintainers: ['johan456789'],
     handler,
     description: 'GQ 台灣 最新內容，可選擇類別與子類別',
@@ -118,6 +118,7 @@ async function handler(ctx: Context): Promise<Data> {
     return {
         title,
         link: listUrl,
+        language: 'zh-TW',
         item: items,
     };
 }
