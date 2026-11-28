@@ -5,7 +5,7 @@ import type { Context } from 'hono';
 import type { Data, DataItem, Route } from '@/types';
 import { ViewType } from '@/types';
 import logger from '@/utils/logger';
-import ofetch from '@/utils/ofetch';
+import playwright from '@/utils/playwright';
 import { parseDate } from '@/utils/time';
 
 import { renderDescription } from './templates/description';
@@ -75,7 +75,7 @@ export const route: Route = {
     },
     features: {
         requireConfig: false,
-        requirePuppeteer: false,
+        requirePuppeteer: true,
         antiCrawler: true,
         supportRadar: true,
         supportBT: false,
@@ -155,15 +155,35 @@ type PreloadedState = {
     };
 };
 
+/**
+ * Fetch the page HTML with a real browser.
+ * gq.com.tw sits behind a Cloudflare managed challenge that rejects plain HTTP clients with 403,
+ * so the page has to be loaded in Chromium and the challenge allowed to clear first.
+ */
+async function fetchPageHtml(url: string): Promise<string> {
+    const context = await playwright();
+    const page = await context.newPage();
+    try {
+        // only allow the document request, abort everything else to avoid wasting resources
+        await page.route('**/*', (route) => {
+            if (route.request().resourceType() === 'document') {
+                void route.continue();
+            } else {
+                void route.abort();
+            }
+        });
+        await page.goto(url, { waitUntil: 'domcontentloaded' });
+        // the Cloudflare challenge page does not contain the preloaded state; wait until the real page is served
+        await page.waitForFunction(() => document.documentElement.outerHTML.includes('__PRELOADED_STATE__'), null, { timeout: 30000 });
+        return await page.content();
+    } finally {
+        await page.close();
+        await context.close();
+    }
+}
+
 async function parseWebpage(url: string): Promise<PageParseResult> {
-    // www.gq.com.tw sits behind Cloudflare bot management, which rejects the default undici
-    // handshake with a 403 managed challenge. Offering a TLSv1.3-only handshake passes most
-    // requests, but the challenge is still served probabilistically, so include 403 in the
-    // retried status codes.
-    const html = await ofetch(url, {
-        minVersion: 'TLSv1.3',
-        retryStatusCodes: [400, 403, 408, 409, 425, 429, 500, 502, 503, 504],
-    });
+    const html = await fetchPageHtml(url);
     const $ = load(html);
 
     const stateObj = extractPreloadedStateObject($);
