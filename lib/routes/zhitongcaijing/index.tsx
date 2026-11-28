@@ -3,6 +3,7 @@ import { raw } from 'hono/html';
 import { renderToString } from 'hono/jsx/dom/server';
 import pMap from 'p-map';
 
+import { config } from '@/config';
 import CaptchaError from '@/errors/types/captcha';
 import type { DataItem, Route } from '@/types';
 import { ViewType } from '@/types';
@@ -70,6 +71,19 @@ const ids = {
     },
 };
 
+interface ListEntry {
+    title: string;
+    url: string;
+    digest?: string;
+    author_info?: { author_name?: string };
+    create_time?: number;
+    original_time: string;
+    keywords?: string;
+    category_name?: string;
+    type_tag: string;
+    vip?: number | string;
+}
+
 function isVerificationPage(data?: string) {
     if (typeof data !== 'string') {
         return false;
@@ -124,56 +138,69 @@ async function handler(ctx) {
     const currentUrl = `${rootUrl}/${ids[id].url}.html${category === '' ? '' : `?category_key=${category}`}`;
     const apiUrl = `${rootUrl}/${ids[id].url}.html?data_type=1&page=1${category === '' ? '' : `&category_key=${category}`}`;
 
-    const response = await got({
-        method: 'get',
-        url: apiUrl,
-    });
+    const useFeedReader = id === 'meigu' || id === 'focus';
+    const readerHeaders = { 'User-Agent': config.trueUA };
+    const reader = useFeedReader ? got.extend({ headers: readerHeaders, retry: 0, redirect: 'error' }) : got;
+    const response = await reader(apiUrl, useFeedReader ? { headers: { ...readerHeaders, Accept: 'application/json' } } : undefined);
 
     if (isVerificationPage(response.data)) {
         throw new CaptchaError('Zhitong Caijing returned a browser verification page; article data is unavailable.');
     }
     const data = response.data;
-    if (data.status !== 'success') {
+    if (data?.status !== 'success' || !Array.isArray(data.data)) {
         throw new TypeError('Zhitong Caijing did not return a successful article list.');
     }
 
-    const list: Array<DataItem & { link: string }> = data.data.slice(0, limit).map((item) => ({
-        title: item.title,
-        link: new URL(item.url, rootUrl).href,
-        description: item.digest,
-        author: item.author_info.author_name,
-        pubDate: parseDate((item.create_time ?? Number.parseInt(item.original_time)) * 1000),
-        category: [...(item.keywords?.split(',') ?? []), item.category_name ?? item.type_tag],
-    }));
-
+    // Keep optional full-text requests within one budget for both public-list feeds.
+    const detailDeadline = useFeedReader ? AbortSignal.timeout(4000) : undefined;
+    const articleCache = useFeedReader ? 'zhitongcaijing:public-article' : 'zhitongcaijing:article:v1';
     const items = await pMap(
-        list,
-        async (item) => {
-            // only follow links on the site itself
-            if (!isOnSite(item.link, 'zhitongcaijing.com')) {
+        data.data.slice(0, limit),
+        async (entry: ListEntry) => {
+            const item: DataItem & { link: string } = {
+                title: entry.title,
+                link: new URL(entry.url, rootUrl).href,
+                description: entry.digest,
+                author: entry.author_info?.author_name,
+                pubDate: parseDate((entry.create_time ?? Number.parseInt(entry.original_time)) * 1000),
+                category: [...(entry.keywords?.split(',') ?? []), entry.category_name ?? entry.type_tag],
+            };
+            if (!isOnSite(item.link, 'zhitongcaijing.com') || (useFeedReader && (Number(entry.vip) || detailDeadline?.aborted))) {
                 return item;
             }
-            const detail = await cache.tryGet(`zhitongcaijing:article:v1:${item.link}`, async () => {
-                const detailResponse = await got(item.link);
-                const content = load(detailResponse.data);
+            try {
+                const detail = await cache.tryGet(`${articleCache}:${item.link}`, async () => {
+                    const detailResponse = await reader(item.link, { signal: detailDeadline });
+                    const content = load(detailResponse.data);
 
-                content('#subscribe-vip-box').remove();
-                content('#news-content').remove();
+                    if (useFeedReader && content('#subscribe-vip-box').length) {
+                        return { description: undefined };
+                    }
+                    content('#subscribe-vip-box').remove();
+                    content('#news-content').remove();
 
-                const main = content('.news-body-content');
-                const article = main.length ? main : content('.telegram-origin-contentn').first();
-                const digest = content('.digetst-box').html();
-                const description = article.html();
-                const body = renderToString(
-                    <>
-                        {digest ? raw(digest) : null}
-                        {description ? raw(description) : null}
-                    </>
-                );
+                    const main = content('.news-body-content');
+                    const article = main.length ? main : content('.telegram-origin-contentn').first();
+                    const digest = content('.digetst-box').html();
+                    const description = article.html();
+                    const body = renderToString(
+                        <>
+                            {digest ? raw(digest) : null}
+                            {description ? raw(description) : null}
+                        </>
+                    );
 
-                return { description: body };
-            });
-            return { ...item, ...detail };
+                    return { description: body };
+                });
+                if (detail.description || !useFeedReader) {
+                    return { ...item, ...detail };
+                }
+            } catch (error) {
+                if (!useFeedReader) {
+                    throw error;
+                }
+            }
+            return item;
         },
         { concurrency: 3 }
     );
