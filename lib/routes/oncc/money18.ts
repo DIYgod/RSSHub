@@ -114,10 +114,19 @@ async function handler(ctx) {
             items,
             (item) =>
                 cache.tryGet(item.link!, async () => {
-                    const detailResponse = await got({
-                        method: 'get',
-                        url: item.link,
-                    });
+                    let detailResponse;
+                    try {
+                        detailResponse = await got({
+                            method: 'get',
+                            url: item.link,
+                        });
+                    } catch (error) {
+                        // the CDN can serve a stale 404 for a listed article, keep the list item then
+                        if (error instanceof FetchError && error.response?.status === 404) {
+                            return item;
+                        }
+                        throw error;
+                    }
 
                     const content = load(detailResponse.data);
 
