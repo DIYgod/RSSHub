@@ -48769,6 +48769,20 @@
       }
     ]
   },
+  "thelastboringslide.com": {
+    "_name": "The Last Boring Slide",
+    ".": [
+      {
+        "title": "Challenge Showcase",
+        "docs": "https://docs.rsshub.app/routes/thelastboringslide",
+        "source": [
+          "/challenge",
+          "/showcase/:slug"
+        ],
+        "target": "/thelastboringslide/challenge"
+      }
+    ]
+  },
   "theverge.com": {
     "_name": "The Verge",
     ".": [

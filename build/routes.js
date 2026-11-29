@@ -121780,6 +121780,48 @@ export default {
     "url": "thehindu.com",
     "lang": "en"
   },
+  "thelastboringslide": {
+    "routes": {
+      "/challenge": {
+        "path": "/challenge",
+        "name": "Challenge Showcase",
+        "url": "thelastboringslide.com/challenge",
+        "example": "/thelastboringslide/challenge",
+        "description": "Entries from The Last Boring Slide Challenge leaderboard, in curated rank order. Each item includes the cover image, the full showcase write-up (highlights, technical breakdown and prompt) and links to the playable demo, the original site, the source code and the X thread.",
+        "categories": [
+          "design"
+        ],
+        "maintainers": [
+          "Rjnishant530"
+        ],
+        "features": {
+          "requireConfig": false,
+          "requirePuppeteer": false,
+          "antiCrawler": false,
+          "supportBT": false,
+          "supportPodcast": false,
+          "supportScihub": false
+        },
+        "radar": [
+          {
+            "source": [
+              "thelastboringslide.com/challenge",
+              "thelastboringslide.com/showcase/:slug"
+            ],
+            "target": "/challenge"
+          }
+        ],
+        "view": 0,
+        "location": "challenge.ts",
+        "module": () => import('@/routes/thelastboringslide/challenge.ts')
+      }
+    },
+    "apiRoutes": {},
+    "name": "The Last Boring Slide",
+    "url": "thelastboringslide.com",
+    "description": "A curated showcase of interactive presentations, plot-twist UIs and pure-code films made for The Last Boring Slide Challenge.",
+    "lang": "en"
+  },
   "theverge": {
     "routes": {
       "/:hub?": {

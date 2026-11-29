@@ -3427,6 +3427,7 @@ export type RoutePath =
   | `/theinitium/author/:type/:language?`
   | `/theinitium/channel/:type?/:language?`
   | `/theinitium/tags/:type/:language?`
+  | `/thelastboringslide/challenge`
   | `/themoviedb/:mediaType/:sheet/:lang?`
   | `/themoviedb/collection/:id/:lang?`
   | `/themoviedb/trending/:mediaType/:timeWindow/:lang?`
