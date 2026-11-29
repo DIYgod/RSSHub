@@ -1,4 +1,5 @@
 import { load } from 'cheerio';
+import { FetchError } from 'ofetch';
 
 import type { ListingExtra } from '@/routes/temposmart/utils';
 import { clean, normalizeFloor, parseArea, parseCondition, parseJpy, parseMonths, parseMonthsSum, parseWalkMin, parseWard, parseYmd, summarize, tsuboUnit } from '@/routes/temposmart/utils';
@@ -205,8 +206,16 @@ const mergeDetail = (base: ListingExtra, d: DetailFields): ListingExtra => ({
 });
 
 const enrich = async (card: ListCard): Promise<ListingExtra> => {
-    const html = await ofetch(card.link);
-    return mergeDetail(card.extra, parseDetail(html));
+    try {
+        const html = await ofetch(card.link);
+        return mergeDetail(card.extra, parseDetail(html));
+    } catch (error) {
+        // the site can list a property whose detail page is gone, keep the list fields then
+        if (error instanceof FetchError && error.response?.status === 404) {
+            return card.extra;
+        }
+        throw error;
+    }
 };
 
 const handler = async (ctx): Promise<Data> => {
