@@ -1504,6 +1504,9 @@
   "/openalex/:journals/:type?/:ids?": [
     "emdoe"
   ],
+  "/opensourceforu/:category?": [
+    "Rjnishant530"
+  ],
   "/openwrt/releases/:brand/:model": [
     "DIYgod"
   ],

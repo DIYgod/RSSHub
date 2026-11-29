@@ -18023,6 +18023,62 @@ export default {
     "url": "openalex.org",
     "lang": "en"
   },
+  "opensourceforu": {
+    "routes": {
+      "/:category?": {
+        "path": "/:category?",
+        "name": "Articles",
+        "url": "www.opensourceforu.com",
+        "example": "/opensourceforu/news",
+        "parameters": {
+          "category": "Category slug, the last part of a category page URL, e.g. `news` for `/category/types-of-content/news/`. All articles by default."
+        },
+        "description": "Full-text articles from the site's WordPress API, 20 items by default.\n\nCommon category slugs:\n\n| News | Developers | For U & Me | Admin | How-Tos | Basics | Expert Users | Interviews | Reviews | Headlines |\n| ---- | ---------- | ---------- | ----- | ------- | ------ | ------------ | ---------- | ------- | --------- |\n| news | developers | everyone   | admin | how-tos | basics | power-users  | interviews | reviews | headlines |",
+        "categories": [
+          "programming"
+        ],
+        "view": 0,
+        "features": {
+          "requireConfig": false,
+          "requirePuppeteer": false,
+          "antiCrawler": false,
+          "supportBT": false,
+          "supportPodcast": false,
+          "supportScihub": false
+        },
+        "radar": [
+          {
+            "source": [
+              "www.opensourceforu.com/"
+            ],
+            "target": ""
+          },
+          {
+            "source": [
+              "www.opensourceforu.com/category/:category"
+            ],
+            "target": "/:category"
+          },
+          {
+            "source": [
+              "www.opensourceforu.com/category/:parent/:category"
+            ],
+            "target": "/:category"
+          }
+        ],
+        "maintainers": [
+          "Rjnishant530"
+        ],
+        "location": "index.tsx",
+        "module": () => import('@/routes/opensourceforu/index.tsx')
+      }
+    },
+    "apiRoutes": {},
+    "name": "Open Source For You",
+    "url": "www.opensourceforu.com",
+    "lang": "en",
+    "description": "Open Source For You (OSFY) is an Indian magazine and website covering open source news, tutorials and insights for developers, admins and IT leaders."
+  },
   "openwrt": {
     "routes": {
       "/releases/:brand/:model": {

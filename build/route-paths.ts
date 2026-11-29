@@ -2674,6 +2674,7 @@ export type RoutePath =
   | `/openrice/:lang/hongkong/offers`
   | `/openrice/:lang/hongkong/promos`
   | `/openrice/:lang/hongkong/voting/top/:categoryKey`
+  | `/opensourceforu/:category?`
   | `/openwrt/releases/:brand/:model`
   | `/orcid/:id`
   | `/oreno3d/authors/:authorid/:sort/:pagelimit?`
