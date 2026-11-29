@@ -123,7 +123,11 @@ const resolveCategory = (page: Page, slug: string) =>
             .split('/')
             .map((part) => encodeURIComponent(part))
             .join('/');
-        await page.goto(`${rootUrl}/discover/categories/${path}`, { waitUntil: 'domcontentloaded' });
+        const response = await page.goto(`${rootUrl}/discover/categories/${path}`, { waitUntil: 'domcontentloaded' });
+        const status = response?.status();
+        if (status !== 200 && status !== 404) {
+            throw new Error(`Kickstarter category request failed with status ${status ?? 'unknown'}.`);
+        }
         const [categoryData, parentData] = await Promise.all([readAttribute(page, 'data-category'), readAttribute(page, 'data-parent-category')]);
         if (!categoryData) {
             throw new Error(`Unknown Kickstarter category "${slug}". Use a slug from www.kickstarter.com/discover/categories, such as "technology" or "technology/software".`);
