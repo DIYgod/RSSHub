@@ -32223,6 +32223,21 @@
       }
     ]
   },
+  "liquid.ai": {
+    "_name": "Liquid AI",
+    "www": [
+      {
+        "title": "Blog",
+        "docs": "https://docs.rsshub.app/routes/liquidai",
+        "source": [
+          "/blog",
+          "/news",
+          "/engineering"
+        ],
+        "target": "/liquidai/blog"
+      }
+    ]
+  },
   "liquipedia.net": {
     "_name": "Liquipedia",
     ".": [

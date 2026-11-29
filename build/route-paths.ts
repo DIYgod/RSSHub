@@ -2153,6 +2153,7 @@ export type RoutePath =
   | `/linkresearcher/:params`
   | `/linovelib/novel/:id`
   | `/linovelib/volume/:id`
+  | `/liquidai/blog`
   | `/liquipedia/counterstrike/matches/:team`
   | `/liquipedia/dota2/matches/:id`
   | `/lit/jwc`

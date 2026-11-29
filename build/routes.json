@@ -83920,6 +83920,43 @@
     "url": "linovelib.com",
     "lang": "zh-CN"
   },
+  "liquidai": {
+    "routes": {
+      "/blog": {
+        "path": "/blog",
+        "categories": [
+          "programming"
+        ],
+        "example": "/liquidai/blog",
+        "radar": [
+          {
+            "source": [
+              "www.liquid.ai/blog",
+              "www.liquid.ai/news",
+              "www.liquid.ai/engineering"
+            ],
+            "target": "/blog"
+          }
+        ],
+        "name": "Blog",
+        "description": "Full articles on model launches, engineering, and research.",
+        "zh": {
+          "name": "博客",
+          "description": "模型发布、工程实践与研究博客全文。"
+        },
+        "maintainers": [
+          "ljh12138164"
+        ],
+        "url": "www.liquid.ai/news",
+        "location": "blog.ts",
+        "module": "() => import('@/routes/liquidai/blog.ts')"
+      }
+    },
+    "apiRoutes": {},
+    "name": "Liquid AI",
+    "url": "liquid.ai",
+    "lang": "en"
+  },
   "liquipedia": {
     "routes": {
       "/counterstrike/matches/:team": {
