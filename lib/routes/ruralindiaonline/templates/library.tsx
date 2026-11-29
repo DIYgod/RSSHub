@@ -13,10 +13,25 @@ interface LibraryProps {
     title: string;
     blocks: LibraryBlock[];
     document?: string;
+    // Already in the item's author field, so it is left out of the credits list
+    author?: string;
 }
 
-export const renderLibrary = ({ image, title, blocks, document }: LibraryProps): string => {
-    const attributes = blocks.filter((block) => block.__component === 'library.attributes' && block.AttributeTitle && block.AttributeText) as Array<Extract<LibraryBlock, { __component: 'library.attributes' }>>;
+const splitLines = (text: string) =>
+    text
+        .split(/\n+/)
+        .map((line) => line.trim())
+        .filter(Boolean);
+
+export const renderLibrary = ({ image, title, blocks, document, author }: LibraryProps): string => {
+    const attributes = blocks
+        .filter((block) => block.__component === 'library.attributes' && block.AttributeTitle && block.AttributeText)
+        .map((block) => {
+            const attribute = block as Extract<LibraryBlock, { __component: 'library.attributes' }>;
+            const lines = splitLines(attribute.AttributeText!);
+            return { title: attribute.AttributeTitle, lines: author && lines[0] === author ? lines.slice(1) : lines };
+        })
+        .filter((attribute) => attribute.lines.length > 0);
     const focus = blocks.filter((block) => block.__component === 'library.focus' && block.Focus) as Array<Extract<LibraryBlock, { __component: 'library.focus' }>>;
     const highlights = blocks.filter((block) => block.__component === 'library.highlights' && block.highlights) as Array<Extract<LibraryBlock, { __component: 'library.highlights' }>>;
     const footnotes = blocks.filter((block) => block.__component === 'library.footnote' && block.Footnote) as Array<Extract<LibraryBlock, { __component: 'library.footnote' }>>;
@@ -31,19 +46,15 @@ export const renderLibrary = ({ image, title, blocks, document }: LibraryProps):
             )}
             {attributes.length > 0 && (
                 <ul>
-                    {attributes.map((block) => (
+                    {attributes.map((attribute) => (
                         <li>
-                            <strong>{block.AttributeTitle}:</strong>{' '}
-                            {block
-                                .AttributeText!.split(/\n+/)
-                                .map((line) => line.trim())
-                                .filter(Boolean)
-                                .map((line, index) => (
-                                    <>
-                                        {index > 0 && <br />}
-                                        {line}
-                                    </>
-                                ))}
+                            <strong>{attribute.title}:</strong>{' '}
+                            {attribute.lines.map((line, index) => (
+                                <>
+                                    {index > 0 && <br />}
+                                    {line}
+                                </>
+                            ))}
                         </li>
                     ))}
                 </ul>

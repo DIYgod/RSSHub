@@ -77,7 +77,7 @@ const toItem = (report: Report): DataItem => {
     return {
         title: report.Title,
         link: `${rootUrl}/library/resource/${report.slug}`,
-        description: renderLibrary({ image, title: report.Title, blocks, document: documentUrl }),
+        description: renderLibrary({ image, title: report.Title, blocks, document: documentUrl, author }),
         pubDate: report.publishedAt ? parseDate(report.publishedAt) : undefined,
         author,
         category: category.length ? category : undefined,

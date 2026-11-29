@@ -30,9 +30,12 @@ export const getYouTubeId = (url?: string | null) => {
     return match?.[1];
 };
 
+// A Strapi query tree such as `populate` or `filters`
+export type StrapiQuery = string | number | boolean | StrapiQuery[] | { [key: string]: StrapiQuery };
+
 // Flatten a nested object into Strapi's bracket notation, e.g. populate[Cover_image][fields][0]=url
-export const flatten = (value: unknown, prefix: string, query: Record<string, string>) => {
-    if (value !== null && typeof value === 'object') {
+export const flatten = (value: StrapiQuery, prefix: string, query: Record<string, string>) => {
+    if (typeof value === 'object') {
         for (const [key, child] of Object.entries(value)) {
             flatten(child, `${prefix}[${key}]`, query);
         }
