@@ -4341,6 +4341,9 @@
   "/elecfans/soft/:atype": [
     "tian051011"
   ],
+  "/electronicsforu/:category?": [
+    "Rjnishant530"
+  ],
   "/elevenlabs/blog": [
     "ljh12138164"
   ],

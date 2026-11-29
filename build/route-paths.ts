@@ -1114,6 +1114,7 @@ export type RoutePath =
   | `/ele.me/open/announce`
   | `/elecfans/article/:atype`
   | `/elecfans/soft/:atype`
+  | `/electronicsforu/:category?`
   | `/eleduck/jobs`
   | `/eleduck/posts/:id?`
   | `/elevenlabs/blog`

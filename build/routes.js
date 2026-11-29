@@ -59856,6 +59856,62 @@ export default {
     "url": "www.elecfans.com",
     "lang": "zh-CN"
   },
+  "electronicsforu": {
+    "routes": {
+      "/:category?": {
+        "path": "/:category?",
+        "name": "Articles",
+        "url": "www.electronicsforu.com",
+        "example": "/electronicsforu/news",
+        "parameters": {
+          "category": "Category slug, the last part of a category URL such as `news`, `new-products` or `electronics-projects`. Leave empty for the latest articles from all categories."
+        },
+        "description": "Full-text articles from Electronics For You, via the site's WordPress API.\n\nSome common categories:\n\n| Electronics News | New Products | Tech Zone | Engineering Projects | Technology        | Market Verticals | Jobs & Careers | Press Releases |\n| ---------------- | ------------ | --------- | -------------------- | ----------------- | ---------------- | -------------- | -------------- |\n| news             | new-products | tech-zone | electronics-projects | technology-trends | market-verticals | career         | press-releases |\n\nVideo posts include the embedded YouTube or Vimeo player. EFY++ premium articles only include the part shown to visitors who are not logged in, followed by a note linking to the full article.",
+        "categories": [
+          "new-media"
+        ],
+        "maintainers": [
+          "Rjnishant530"
+        ],
+        "features": {
+          "requireConfig": false,
+          "requirePuppeteer": false,
+          "antiCrawler": false,
+          "supportBT": false,
+          "supportPodcast": false,
+          "supportScihub": false
+        },
+        "radar": [
+          {
+            "source": [
+              "www.electronicsforu.com/"
+            ],
+            "target": "/"
+          },
+          {
+            "source": [
+              "www.electronicsforu.com/category/:category"
+            ],
+            "target": "/:category"
+          },
+          {
+            "source": [
+              "www.electronicsforu.com/category/:parent/:category"
+            ],
+            "target": "/:category"
+          }
+        ],
+        "view": 0,
+        "location": "index.ts",
+        "module": () => import('@/routes/electronicsforu/index.ts')
+      }
+    },
+    "apiRoutes": {},
+    "name": "Electronics For You",
+    "url": "www.electronicsforu.com",
+    "lang": "en",
+    "description": "Electronics For You (EFY) is an Indian electronics magazine covering industry news, new products, technology explainers and DIY engineering projects."
+  },
   "elevenlabs": {
     "routes": {
       "/blog": {

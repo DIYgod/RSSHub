@@ -21679,6 +21679,35 @@
       }
     ]
   },
+  "electronicsforu.com": {
+    "_name": "Electronics For You",
+    "www": [
+      {
+        "title": "Articles",
+        "docs": "https://docs.rsshub.app/routes/electronicsforu",
+        "source": [
+          "/"
+        ],
+        "target": "/electronicsforu/"
+      },
+      {
+        "title": "Articles",
+        "docs": "https://docs.rsshub.app/routes/electronicsforu",
+        "source": [
+          "/category/:category"
+        ],
+        "target": "/electronicsforu/:category"
+      },
+      {
+        "title": "Articles",
+        "docs": "https://docs.rsshub.app/routes/electronicsforu",
+        "source": [
+          "/category/:parent/:category"
+        ],
+        "target": "/electronicsforu/:category"
+      }
+    ]
+  },
   "elevenlabs.io": {
     "_name": "ElevenLabs",
     ".": [
