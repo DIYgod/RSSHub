@@ -11,7 +11,7 @@ import { parseDate } from '@/utils/time';
 
 const rootUrl = 'https://www.kickstarter.com';
 
-const sorts: Record<string, { label: string; query: Record<string, string> }> = {
+const sorts = {
     magic: { label: 'Magic', query: { sort: 'magic' } },
     pwl: { label: 'Projects We Love', query: { sort: 'magic', staff_picks: '1' } },
     popularity: { label: 'Trending', query: { sort: 'popularity' } },
@@ -19,9 +19,11 @@ const sorts: Record<string, { label: string; query: Record<string, string> }> = 
     end_date: { label: 'Ending Soon', query: { sort: 'end_date' } },
     most_funded: { label: 'Most Funded', query: { sort: 'most_funded' } },
     most_backed: { label: 'Most Backed', query: { sort: 'most_backed' } },
-};
+} satisfies Record<string, { label: string; query: Record<string, string> }>;
 
-const states: Record<string, string> = {
+const isSort = (value: string): value is keyof typeof sorts => Object.hasOwn(sorts, value);
+
+const states = {
     live: 'Live',
     successful: 'Successful',
     failed: 'Unsuccessful',
@@ -29,7 +31,9 @@ const states: Record<string, string> = {
     suspended: 'Suspended',
     submitted: 'Upcoming',
     started: 'Upcoming',
-};
+} satisfies Record<string, string>;
+
+const isState = (value: string): value is keyof typeof states => Object.hasOwn(states, value);
 
 interface KickstarterCategory {
     id: number;
@@ -139,7 +143,7 @@ const renderProject = (project: Project): DataItem => {
     if (project.backers_count !== undefined) {
         facts.push({ label: 'Backers', value: project.backers_count.toLocaleString('en-US') });
     }
-    facts.push({ label: 'Status', value: states[project.state] ?? project.state });
+    facts.push({ label: 'Status', value: isState(project.state) ? states[project.state] : project.state });
     if (project.deadline) {
         facts.push({ label: project.state === 'live' ? 'Ends' : 'Ended', value: formatDay(project.deadline) });
     }
@@ -165,10 +169,10 @@ const renderProject = (project: Project): DataItem => {
 
 async function handler(ctx: Context): Promise<Data> {
     const { sort = 'magic', category } = ctx.req.param();
-    const sortConfig = sorts[sort];
-    if (!sortConfig) {
+    if (!isSort(sort)) {
         throw new Error(`Unknown sort "${sort}". Use one of: ${Object.keys(sorts).join(', ')}.`);
     }
+    const sortConfig = sorts[sort];
     const limit = getRouteLimit(ctx, 20);
 
     const { page, destroy } = await getPlaywrightPage(rootUrl, {
