@@ -162,7 +162,7 @@ export const parseList = ($: CheerioAPI): DataItem[] => {
     return winPageData.data.article.map((item) => ({
         title: item.title,
         description: item.desc,
-        link: 'https:' + item.url,
+        link: new URL(item.url, baseUrl).href,
         author: item.author_name,
         pubDate: parseRelativeDate(item.date, 'MM月DD日'),
         category: item.tag.map((t) => t.tag),
