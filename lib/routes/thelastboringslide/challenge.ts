@@ -79,66 +79,65 @@ const parseList = ($: CheerioAPI): ListItem[] => {
         });
 };
 
-const fetchItem = (item: ListItem) =>
-    cache.tryGet(item.link, async () => {
-        let html: string;
-        try {
-            html = await ofetch(item.link);
-        } catch (error) {
-            // Keep the entry with its leaderboard summary when the showcase page is unavailable
-            logger.warn(`thelastboringslide: failed to fetch ${item.link}: ${error}`);
+const fetchItem = async (item: ListItem): Promise<DataItem> => {
+    try {
+        return await cache.tryGet(item.link, async () => {
+            const html = await ofetch(item.link);
+            const $ = load(html);
+            absolutize($, item.link);
+            const app = getJsonLdApp($);
+
+            const body = $('.detail-grid > div').first();
+            body.find('button, script, style').remove();
+            body.find('.prompt-head').each((_, element) => {
+                const head = $(element);
+                const label = $('<strong>').text(head.text().trim());
+                head.replaceWith($('<p>').append(label));
+            });
+
+            const links = $('.stage-bar a.stage-btn')
+                .toArray()
+                .map((element) => {
+                    const anchor = $(element);
+                    return { text: anchor.text().replace('↗', '').trim(), href: anchor.attr('href') ?? '' };
+                })
+                .filter((link) => link.href);
+
+            const cover = $('.stage-cover img');
+            const image = cover.attr('src') ?? item.image;
+            const badges = $('.detail-meta .badge-cat, .detail-meta .badge-model')
+                .toArray()
+                .map((element) => $(element).text().trim());
+
             return {
-                title: item.title,
+                title: $('.detail-head h1').text().trim() || item.title,
                 link: item.link,
-                description: renderDescription({ image: item.image, imageAlt: item.imageAlt, tagline: item.tagline, links: [] }),
-                category: item.category,
-                image: item.image,
-            };
-        }
-
-        const $ = load(html);
-        absolutize($, item.link);
-        const app = getJsonLdApp($);
-
-        const body = $('.detail-grid > div').first();
-        body.find('button, script, style').remove();
-        body.find('.prompt-head').each((_, element) => {
-            const head = $(element);
-            const label = $('<strong>').text(head.text().trim());
-            head.replaceWith($('<p>').append(label));
-        });
-
-        const links = $('.stage-bar a.stage-btn')
-            .toArray()
-            .map((element) => {
-                const anchor = $(element);
-                return { text: anchor.text().replace('↗', '').trim(), href: anchor.attr('href') ?? '' };
-            })
-            .filter((link) => link.href);
-
-        const cover = $('.stage-cover img');
-        const image = cover.attr('src') ?? item.image;
-        const badges = $('.detail-meta .badge-cat, .detail-meta .badge-model')
-            .toArray()
-            .map((element) => $(element).text().trim());
-
-        return {
-            title: $('.detail-head h1').text().trim() || item.title,
-            link: item.link,
-            description: renderDescription({
+                description: renderDescription({
+                    image,
+                    imageAlt: cover.attr('alt') ?? item.imageAlt,
+                    tagline: $('.detail-head .tagline').text().trim() || item.tagline,
+                    body: body.html() ?? undefined,
+                    links,
+                }),
+                pubDate: app?.datePublished ? parseDate(app.datePublished) : undefined,
+                updated: app?.dateModified ? parseDate(app.dateModified) : undefined,
+                author: app?.author?.name ?? app?.author?.alternateName,
+                category: badges.length ? badges : item.category,
                 image,
-                imageAlt: cover.attr('alt') ?? item.imageAlt,
-                tagline: $('.detail-head .tagline').text().trim() || item.tagline,
-                body: body.html() ?? undefined,
-                links,
-            }),
-            pubDate: app?.datePublished ? parseDate(app.datePublished) : undefined,
-            updated: app?.dateModified ? parseDate(app.dateModified) : undefined,
-            author: app?.author?.name ?? app?.author?.alternateName,
-            category: badges.length ? badges : item.category,
-            image,
+            };
+        });
+    } catch (error) {
+        // Keep the entry with its leaderboard summary when the showcase page is unavailable, without caching the fallback
+        logger.warn(`thelastboringslide: failed to fetch ${item.link}: ${error}`);
+        return {
+            title: item.title,
+            link: item.link,
+            description: renderDescription({ image: item.image, imageAlt: item.imageAlt, tagline: item.tagline, links: [] }),
+            category: item.category,
+            image: item.image,
         };
-    }) as Promise<DataItem>;
+    }
+};
 
 export const route: Route = {
     path: '/challenge',
