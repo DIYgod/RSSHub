@@ -170,7 +170,7 @@
         "@types/node": "26.6.11",
         "@types/sanitize-html": "2.16.2",
         "@vercel/nft": "1.11.15",
-        "@vitest/coverage-v8": "5.1.1",
+        "@vitest/coverage-v8": "5.1.2",
         "cf": "1.0.0-rc.4",
         "discord-api-types": "0.38.60",
         "domhandler": "6.0.1",
@@ -201,7 +201,7 @@
         "unified": "11.0.5",
         "unrun": "0.3.1",
         "vite-tsconfig-paths": "7.0.0-alpha.3",
-        "vitest": "5.1.1",
+        "vitest": "5.1.2",
         "wrangler": "4.167.0"
     },
     "engines": {
