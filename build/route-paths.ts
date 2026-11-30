@@ -3378,6 +3378,7 @@ export type RoutePath =
   | `/tctmd/conference-news`
   | `/teamblind/posts/:channel?`
   | `/techcrunch/category/:categoryId`
+  | `/techcrunch/home/:section?`
   | `/techcrunch/news`
   | `/techflowpost/`
   | `/techflowpost/express`

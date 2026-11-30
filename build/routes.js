@@ -119117,6 +119117,61 @@ export default {
         "location": "category.ts",
         "module": () => import('@/routes/techcrunch/category.ts')
       },
+      "/home/:section?": {
+        "path": "/home/:section?",
+        "name": "Homepage Sections",
+        "url": "techcrunch.com/",
+        "example": "/techcrunch/home/most-popular",
+        "parameters": {
+          "section": {
+            "description": "Homepage section",
+            "default": "top-headlines",
+            "options": [
+              {
+                "value": "top-headlines",
+                "label": "Top Headlines"
+              },
+              {
+                "value": "most-popular",
+                "label": "Most Popular"
+              },
+              {
+                "value": "in-brief",
+                "label": "In Brief"
+              },
+              {
+                "value": "video",
+                "label": "Video"
+              }
+            ]
+          }
+        },
+        "categories": [
+          "new-media"
+        ],
+        "maintainers": [
+          "Rjnishant530"
+        ],
+        "features": {
+          "requireConfig": false,
+          "requirePuppeteer": false,
+          "antiCrawler": false,
+          "supportBT": false,
+          "supportPodcast": false,
+          "supportScihub": false
+        },
+        "radar": [
+          {
+            "source": [
+              "techcrunch.com/"
+            ],
+            "target": "/home/top-headlines"
+          }
+        ],
+        "description": "Full-text feeds for the curated sections of the TechCrunch homepage. `top-headlines` is the lead story package at the top of the page, including the Top Headlines list. For the latest posts use `/techcrunch/news`, and for topic sections such as AI or Startups use `/techcrunch/category/:categoryId`.",
+        "location": "home.ts",
+        "module": () => import('@/routes/techcrunch/home.ts')
+      },
       "/news": {
         "path": "/news",
         "categories": [

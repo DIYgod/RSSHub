@@ -46886,6 +46886,14 @@
     "_name": "TechCrunch",
     ".": [
       {
+        "title": "Homepage Sections",
+        "docs": "https://docs.rsshub.app/routes/techcrunch",
+        "source": [
+          "/"
+        ],
+        "target": "/techcrunch/home/top-headlines"
+      },
+      {
         "title": "News",
         "docs": "https://docs.rsshub.app/routes/techcrunch",
         "source": [

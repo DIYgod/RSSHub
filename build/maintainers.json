@@ -8360,6 +8360,9 @@
   "/techcrunch/category/:categoryId": [
     "MilliumOrion"
   ],
+  "/techcrunch/home/:section?": [
+    "Rjnishant530"
+  ],
   "/techcrunch/news": [
     "IvanWng97"
   ],
