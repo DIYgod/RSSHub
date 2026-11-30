@@ -11674,6 +11674,21 @@
       }
     ]
   },
+  "allenai.org": {
+    "_name": "Ai2",
+    ".": [
+      {
+        "title": "Blog",
+        "docs": "https://docs.rsshub.app/routes/allenai",
+        "source": [
+          "/research",
+          "/blog",
+          "/rss.xml"
+        ],
+        "target": "/allenai/blog"
+      }
+    ]
+  },
   "ally.net.cn": {
     "_name": "艾莱资讯",
     "rail": [
