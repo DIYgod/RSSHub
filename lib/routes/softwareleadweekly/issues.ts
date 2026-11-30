@@ -16,17 +16,19 @@ import { renderDescription } from './templates/description';
 const rootUrl = 'https://softwareleadweekly.com';
 const listUrl = `${rootUrl}/issues/`;
 
-const sectionTitles: Record<string, string> = {
-    favorite: "This Week's Favorite",
-    culture: 'Culture',
-    peopleware: 'Peopleware',
-    inspirational: 'Inspiring Tweets',
-};
+const sectionTitles = new Map([
+    ['favorite', "This Week's Favorite"],
+    ['culture', 'Culture'],
+    ['peopleware', 'Peopleware'],
+    ['inspirational', 'Inspiring Tweets'],
+]);
 
 const reactiveWrappers = new Set(['Reactive', 'ShallowReactive', 'Ref', 'ShallowRef']);
 
+type PayloadValue = string | number | boolean | null | undefined | PayloadValue[] | { [key: string]: PayloadValue };
+
 // Nuxt payloads are serialized with devalue: every value is an index into the flat payload array
-const hydrate = (payload: unknown[], index: number): unknown => {
+const hydrate = (payload: unknown[], index: number): PayloadValue => {
     if (index < 0) {
         return undefined;
     }
@@ -40,7 +42,7 @@ const hydrate = (payload: unknown[], index: number): unknown => {
     if (value && typeof value === 'object') {
         return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, hydrate(payload, child as number)]));
     }
-    return value;
+    return value as PayloadValue;
 };
 
 const fetchSections = async (link: string): Promise<Section[]> => {
@@ -50,7 +52,7 @@ const fetchSections = async (link: string): Promise<Section[]> => {
 
     return Object.entries(issue)
         .map(([key, posts]) => ({
-            title: sectionTitles[key] ?? key.charAt(0).toUpperCase() + key.slice(1),
+            title: sectionTitles.get(key) ?? key.charAt(0).toUpperCase() + key.slice(1),
             posts: posts.map((post) => ({
                 title: post.title,
                 // Some older entries keep Markdown-escaped underscores in their URLs
