@@ -40,7 +40,7 @@ async function handler(ctx: Context) {
     const limit = getRouteLimit(ctx, 9);
     const pageId = /^\d+$/.test(id)
         ? id
-        : ((await cache.tryGet(`facebook:page:${id}`, async () => {
+        : ((await cache.tryGet(`facebook:page-id:${id}`, async () => {
               const html = await ofetch(`${baseUrl}/plugins/page.php`, { query: { href: `${baseUrl}/${id}/` } });
               const pageId = html.match(/initializeClickLoggers",\[[^\]]*\],\[false,"(\d+)"/)?.[1] ?? html.match(/"pageID":"(\d+)"/)?.[1];
               if (!pageId) {
