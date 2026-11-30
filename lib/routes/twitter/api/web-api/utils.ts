@@ -428,6 +428,11 @@ export function gatherLegacyFromData(entries: any[], filterNested?: string[], us
         if (retweet) {
             legacy.retweeted_status = retweet.legacy;
         }
+        // Article tweets: legacy.full_text is just the t.co link; the real title lives in the article entity
+        const articleTitle = tweet.article?.article_results?.result?.title;
+        if (typeof articleTitle === 'string' && articleTitle) {
+            legacy.full_text = articleTitle;
+        }
         if (userId === undefined || legacy.user_id_str === userId + '') {
             tweets.push(legacy);
         }
