@@ -86,6 +86,14 @@ describe('worker cache with KV binding', () => {
         expect(await cache.globalCache.get('worker:global-short-ttl')).toBe('v');
     });
 
+    it('stores keys longer than the KV limit of 512 bytes', async () => {
+        const key = `worker:${'%E5%B0%8F'.repeat(60)}`;
+        await kv.set(key, 'v', 120);
+        expect(await kv.get(key)).toBe('v');
+        expect(await kv.has(key)).toBe(true);
+        expect(await cache.tryGet(key, () => Promise.resolve('other'))).toBe('v');
+    });
+
     it('rejects keys using the reserved ttl prefix', async () => {
         await expect(kv.get('rsshub:cacheTtl:foo')).rejects.toThrow('reserved');
     });
