@@ -1644,6 +1644,7 @@ export type RoutePath =
   | `/hbsea/:id`
   | `/hbut/news/:type`
   | `/hbut/scs/:type`
+  | `/hckrnews/:filter?`
   | `/hdu/auto/:type?`
   | `/hdu/cs`
   | `/hdu/cs/pg`

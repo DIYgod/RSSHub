@@ -25254,6 +25254,19 @@
       }
     ]
   },
+  "hckrnews.com": {
+    "_name": "hckr news",
+    ".": [
+      {
+        "title": "Top Stories",
+        "docs": "https://docs.rsshub.app/routes/hckrnews",
+        "source": [
+          "/"
+        ],
+        "target": "/hckrnews/"
+      }
+    ]
+  },
   "hebeimuseum.org.cn": {
     "_name": "Hebei Museum",
     "www": [

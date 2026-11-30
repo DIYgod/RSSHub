@@ -4965,6 +4965,9 @@
   "/hbut/scs/:type": [
     "LandonLi"
   ],
+  "/hckrnews/:filter?": [
+    "Rjnishant530"
+  ],
   "/hebeimuseum/list/:type?": [
     "magazian"
   ],

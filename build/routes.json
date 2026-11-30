@@ -68941,6 +68941,75 @@
     ],
     "lang": "zh-CN"
   },
+  "hckrnews": {
+    "routes": {
+      "/:filter?": {
+        "path": "/:filter?",
+        "categories": [
+          "programming"
+        ],
+        "view": 0,
+        "example": "/hckrnews/20",
+        "parameters": {
+          "filter": {
+            "description": "One of the site’s own views, default to `20`",
+            "default": "20",
+            "options": [
+              {
+                "value": "10",
+                "label": "top 10"
+              },
+              {
+                "value": "20",
+                "label": "top 20"
+              },
+              {
+                "value": "half",
+                "label": "top 50%"
+              },
+              {
+                "value": "homepage",
+                "label": "homepage"
+              },
+              {
+                "value": "all",
+                "label": "all"
+              }
+            ]
+          }
+        },
+        "features": {
+          "requireConfig": false,
+          "requirePuppeteer": false,
+          "antiCrawler": false,
+          "supportBT": false,
+          "supportPodcast": false,
+          "supportScihub": false
+        },
+        "radar": [
+          {
+            "source": [
+              "hckrnews.com/"
+            ],
+            "target": "/"
+          }
+        ],
+        "name": "Top Stories",
+        "maintainers": [
+          "Rjnishant530"
+        ],
+        "url": "hckrnews.com/",
+        "description": "Hacker News stories from today and the latest complete day (UTC), as shown on hckrnews.com with the selected view applied.\n\n- `10` / `20`: the day's 10 or 20 highest-scoring stories. The site scales this down for a partial day, so today's list grows through the day\n- `half`: the top 50% of the day's stories by points\n- `homepage`: stories that reached the Hacker News front page\n- `all`: every story of the day\n\nEach item links to the story and carries its points, comment count and Hacker News discussion link. Ask HN and other text posts include the post body.",
+        "location": "index.ts",
+        "module": "() => import('@/routes/hckrnews/index.ts')"
+      }
+    },
+    "apiRoutes": {},
+    "name": "hckr news",
+    "url": "hckrnews.com",
+    "description": "An unofficial, alternative Hacker News interface that lists stories by the day they appeared, with top 10, top 20 and top 50% views.",
+    "lang": "en"
+  },
   "hebeimuseum": {
     "routes": {
       "/list/:type?": {
