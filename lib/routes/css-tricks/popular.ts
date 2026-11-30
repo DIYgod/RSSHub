@@ -28,7 +28,7 @@ export const route: Route = {
 };
 
 async function handler(): Promise<Data> {
-    const { cards: popularCards } = await extractMiniCards('div.popular-articles > div.mini-card-grid article.mini-card.module.module-article');
+    const { cards: popularCards } = await extractMiniCards('div.post-slider:has(h2:contains(Popular)) div.mini-card-grid article.mini-card');
     const items = await processWithWp(popularCards, true);
     return {
         title: 'Popular this month',
