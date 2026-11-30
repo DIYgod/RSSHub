@@ -51,7 +51,9 @@ export interface Block extends ImageField {
     paragraph?: Block[];
 }
 
-export const querySanity = async <T,>(query: string, params: Record<string, unknown> = {}) => {
+type QueryParam = string | number | boolean;
+
+export const querySanity = async <T,>(query: string, params: Record<string, QueryParam> = {}) => {
     const response = await ofetch<{ result: T }>(queryUrl, {
         query: {
             query,
@@ -126,7 +128,7 @@ const youtubeId = (url: URL) => {
     if (url.hostname === 'youtu.be') {
         return url.pathname.slice(1);
     }
-    if (url.hostname.endsWith('youtube.com')) {
+    if (url.hostname === 'youtube.com' || url.hostname.endsWith('.youtube.com')) {
         return url.searchParams.get('v') ?? url.pathname.match(/\/(?:embed|shorts|live)\/([\w-]+)/)?.[1];
     }
 };
