@@ -4844,6 +4844,27 @@
       }
     ]
   },
+  "ruralindiaonline.org": {
+    "_name": "People's Archive of Rural India",
+    ".": [
+      {
+        "title": "Articles",
+        "docs": "https://docs.rsshub.app/routes/ruralindiaonline",
+        "source": [
+          "/articles"
+        ],
+        "target": "/ruralindiaonline/articles"
+      },
+      {
+        "title": "Library",
+        "docs": "https://docs.rsshub.app/routes/ruralindiaonline",
+        "source": [
+          "/library"
+        ],
+        "target": "/ruralindiaonline/library/latest"
+      }
+    ]
+  },
   "seekingalpha.com": {
     "_name": "Seeking Alpha",
     ".": [

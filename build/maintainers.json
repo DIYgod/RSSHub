@@ -1559,6 +1559,12 @@
   "/romielf/news/:tagId?": [
     "TonyRL"
   ],
+  "/ruralindiaonline/articles": [
+    "Rjnishant530"
+  ],
+  "/ruralindiaonline/library/:section?": [
+    "Rjnishant530"
+  ],
   "/sctv/programme/:id?/:limit?/:isFull?": [
     "nczitzk"
   ],
