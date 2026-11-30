@@ -60,7 +60,13 @@ async function handler(ctx) {
                 const $ = load(response.data);
                 const metadata = $('[type="application/ld+json"]')
                     .toArray()
-                    .flatMap((item) => JSON.parse($(item).text()))
+                    .flatMap((item) =>
+                        JSON.parse(
+                            $(item)
+                                .text()
+                                .replaceAll(/[\r\n\t]/g, ' ')
+                        )
+                    )
                     .find((item) => item['@type'] === 'NewsArticle');
                 // handle image box
                 $('.img_box').each((_, elem) => {
