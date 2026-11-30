@@ -12022,6 +12022,81 @@ export default {
     "url": "snowpeak.com",
     "lang": "en"
   },
+  "stackoverflow": {
+    "routes": {
+      "/": {
+        "path": "/",
+        "name": "Blog",
+        "url": "stackoverflow.blog",
+        "example": "/stackoverflow",
+        "categories": [
+          "programming"
+        ],
+        "view": 0,
+        "maintainers": [
+          "Rjnishant530"
+        ],
+        "description": "Full-text version of the official blog feed (<https://stackoverflow.blog/feed>), which only carries summaries. Includes the same posts, with podcast and video embeds. Fetches 20 posts by default; use the `limit` parameter for more.",
+        "features": {
+          "requireConfig": false,
+          "requirePuppeteer": false,
+          "antiCrawler": false,
+          "supportBT": false,
+          "supportPodcast": false,
+          "supportScihub": false
+        },
+        "radar": [
+          {
+            "source": [
+              "stackoverflow.blog/",
+              "stackoverflow.blog/feed"
+            ],
+            "target": "/"
+          }
+        ],
+        "location": "index.tsx",
+        "module": () => import('@/routes/stackoverflow/index.tsx')
+      },
+      "/newsletter": {
+        "path": "/newsletter",
+        "name": "The Overflow Newsletter",
+        "url": "stackoverflow.blog/newsletter/",
+        "example": "/stackoverflow/newsletter",
+        "categories": [
+          "programming"
+        ],
+        "view": 0,
+        "maintainers": [
+          "Rjnishant530"
+        ],
+        "description": "Full issues of The Overflow, the weekly Stack Overflow newsletter: the editorial intro, stories from the blog, interesting questions and links from around the web.",
+        "features": {
+          "requireConfig": false,
+          "requirePuppeteer": false,
+          "antiCrawler": false,
+          "supportBT": false,
+          "supportPodcast": false,
+          "supportScihub": false
+        },
+        "radar": [
+          {
+            "source": [
+              "stackoverflow.blog/newsletter/",
+              "stackoverflow.blog/newsletter/:slug"
+            ],
+            "target": "/newsletter"
+          }
+        ],
+        "location": "newsletter.tsx",
+        "module": () => import('@/routes/stackoverflow/newsletter.tsx')
+      }
+    },
+    "apiRoutes": {},
+    "name": "Stack Overflow Blog",
+    "url": "stackoverflow.blog",
+    "lang": "en",
+    "description": "Essays, opinions, podcasts and the weekly newsletter from Stack Overflow."
+  },
   "tqyb": {
     "routes": {
       "/sncsyjxh": {

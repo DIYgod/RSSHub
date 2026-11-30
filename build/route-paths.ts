@@ -3279,6 +3279,8 @@ export type RoutePath =
   | `/sspu/jwc/:listId`
   | `/sspu/pe/:id?`
   | `/ssydt/article/:id?`
+  | `/stackoverflow/`
+  | `/stackoverflow/newsletter`
   | `/stanford/hazyresearch/blog`
   | `/startuplatte/:category?`
   | `/stbu/jsjxy`

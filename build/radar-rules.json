@@ -3242,6 +3242,29 @@
       }
     ]
   },
+  "stackoverflow.blog": {
+    "_name": "Stack Overflow Blog",
+    ".": [
+      {
+        "title": "Blog",
+        "docs": "https://docs.rsshub.app/routes/stackoverflow",
+        "source": [
+          "/",
+          "/feed"
+        ],
+        "target": "/stackoverflow/"
+      },
+      {
+        "title": "The Overflow Newsletter",
+        "docs": "https://docs.rsshub.app/routes/stackoverflow",
+        "source": [
+          "/newsletter/",
+          "/newsletter/:slug"
+        ],
+        "target": "/stackoverflow/newsletter"
+      }
+    ]
+  },
   "tqyb.com.cn": {
     "_name": "广东天气",
     "www": [
