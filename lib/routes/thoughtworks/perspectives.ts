@@ -9,37 +9,11 @@ import ofetch from '@/utils/ofetch';
 import { getRouteLimit } from '@/utils/route-limit';
 import { parseDate } from '@/utils/time';
 
-import { baseUrl, cleanContent } from './utils';
+import { baseUrl, cleanBody } from './utils';
 
 const landingUrl = `${baseUrl}/perspectives`;
 
 const months = 'January|February|March|April|May|June|July|August|September|October|November|December';
-
-// Page chrome around the article body: banners, navigation, tags, AI summary, subscribe forms, sharing and promo blocks.
-const chromeSelectors = [
-    '.herobanner',
-    '.subnavigation',
-    '.subheader',
-    '.backNavigation',
-    '.tags',
-    '.aiSummarization',
-    '.authorAndDate',
-    '.marketoform',
-    '.sharing',
-    '.collectionOfMedia',
-    '.contentCards',
-    '.ctabanner',
-    '.imageandtext5050',
-    '.separator',
-    '.cta-container',
-    '.play-pause-container',
-    'canvas',
-    'button',
-    'script',
-    'style',
-    'noscript',
-    'source',
-];
 
 type Edition = {
     edition: number;
@@ -116,16 +90,6 @@ const fetchEdition = (edition: Edition) =>
             .filter((name) => name && name !== 'Contributors');
         contributors.remove();
 
-        // Lazy-loaded images keep the real URL in data-src.
-        main.find('img[data-src]').each((_, element) => {
-            $(element).attr('src', $(element).attr('data-src'));
-        });
-        main.find('img[src]').each((_, element) => {
-            $(element).attr('src', new URL($(element).attr('src')!, baseUrl).href);
-        });
-
-        main.find(chromeSelectors.join(', ')).remove();
-        main.find('img[src^="data:"]').remove();
         // The title, edition date and read time are in the intro block; the standfirst after them stays.
         main.find('h1').remove();
         main.find('p')
@@ -135,7 +99,7 @@ const fetchEdition = (edition: Edition) =>
         return {
             title,
             link: edition.link,
-            description: cleanContent($, main),
+            description: cleanBody($, main),
             pubDate,
             author: author.length > 0 ? author.map((name) => ({ name })) : undefined,
             category: category.length > 0 ? category : undefined,
