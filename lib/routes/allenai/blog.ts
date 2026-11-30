@@ -40,7 +40,7 @@ function getPlaybackIds($: CheerioAPI) {
 
 function fetchPost(link: string, title: string) {
     return cache.tryGet(`allenai:blog:${link}`, async () => {
-        const html = await ofetch(link, { responseType: 'text', publicOnly: true, redirect: 'error' });
+        const html = await ofetch(link, { responseType: 'text', publicOnly: true });
         const $ = load(html, { scriptingEnabled: false });
         const sections = $('main#main-content > section');
         const body = sections.slice(1).filter((_, element) => !$(element).find('form').length && $(element).find('h2, h3').first().text() !== 'Join us');
