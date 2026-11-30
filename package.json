@@ -175,7 +175,7 @@
         "discord-api-types": "0.38.60",
         "domhandler": "6.0.1",
         "eslint": "10.15.0",
-        "eslint-plugin-n": "18.5.0",
+        "eslint-plugin-n": "18.6.0",
         "eslint-plugin-regexp": "3.3.3",
         "eslint-plugin-simple-import-sort": "14.0.0",
         "eslint-plugin-unicorn": "80.0.0",
