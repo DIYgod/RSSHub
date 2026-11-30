@@ -241,6 +241,47 @@ const List = ({ list }: { list: ListNode }) => {
     return list.tag === 'ol' ? <ol>{items}</ol> : <ul>{items}</ul>;
 };
 
+// Adds a list item block to the open lists, opening or closing lists for its level, and returns the new stack
+const appendListItem = (stack: ListNode[], out: Child[], block: Block): ListNode[] => {
+    const tag = block.listItem === 'number' ? 'ol' : 'ul';
+    const level = Math.max(block.level ?? 1, 1);
+    let open = stack.slice(0, level);
+    if (open.length === level && open[level - 1].tag !== tag) {
+        open = open.slice(0, level - 1);
+    }
+    while (open.length < level) {
+        const list: ListNode = { tag, items: [] };
+        const parent = open.at(-1);
+        if (parent) {
+            if (!parent.items.length) {
+                parent.items.push({ content: [], sublists: [] });
+            }
+            parent.items.at(-1)!.sublists.push(list);
+        } else {
+            out.push(<List list={list} />);
+        }
+        open.push(list);
+    }
+    open.at(-1)!.items.push({ content: renderSpans(block), sublists: [] });
+    return open;
+};
+
+const renderTextBlock = (block: Block): Child => {
+    if (isEmptyBlock(block)) {
+        return null;
+    }
+    const style = block.style ?? 'normal';
+    if (style === 'blockquote') {
+        return (
+            <blockquote>
+                <p>{renderSpans(block)}</p>
+            </blockquote>
+        );
+    }
+    const Tag = isHeading(style) ? headingTags[style] : 'p';
+    return <Tag>{renderSpans(block)}</Tag>;
+};
+
 export function renderBlocks(blocks: Block[] = []): Child[] {
     const out: Child[] = [];
     // Open lists by nesting depth: stack[0] is level 1
@@ -248,49 +289,12 @@ export function renderBlocks(blocks: Block[] = []): Child[] {
 
     for (const block of blocks) {
         if (block._type === 'block' && block.listItem) {
-            const tag = block.listItem === 'number' ? 'ol' : 'ul';
-            const level = Math.max(block.level ?? 1, 1);
-            stack = stack.slice(0, level);
-            if (stack.length === level && stack[level - 1].tag !== tag) {
-                stack = stack.slice(0, level - 1);
-            }
-            while (stack.length < level) {
-                const list: ListNode = { tag, items: [] };
-                const parent = stack.at(-1);
-                if (parent) {
-                    if (!parent.items.length) {
-                        parent.items.push({ content: [], sublists: [] });
-                    }
-                    parent.items.at(-1)!.sublists.push(list);
-                } else {
-                    out.push(<List list={list} />);
-                }
-                stack.push(list);
-            }
-            stack.at(-1)!.items.push({ content: renderSpans(block), sublists: [] });
+            stack = appendListItem(stack, out, block);
             continue;
         }
         stack = [];
 
-        if (block._type === 'block') {
-            if (isEmptyBlock(block)) {
-                continue;
-            }
-            const style = block.style ?? 'normal';
-            if (style === 'blockquote') {
-                out.push(
-                    <blockquote>
-                        <p>{renderSpans(block)}</p>
-                    </blockquote>
-                );
-            } else {
-                const Tag = isHeading(style) ? headingTags[style] : 'p';
-                out.push(<Tag>{renderSpans(block)}</Tag>);
-            }
-            continue;
-        }
-
-        const rendered = renderCustomBlock(block);
+        const rendered = block._type === 'block' ? renderTextBlock(block) : renderCustomBlock(block);
         if (rendered) {
             out.push(rendered);
         }

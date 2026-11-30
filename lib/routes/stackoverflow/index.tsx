@@ -22,7 +22,7 @@ export const route: Route = {
     path: '/',
     name: 'Blog',
     url: 'stackoverflow.blog',
-    example: '/stackoverflow-blog',
+    example: '/stackoverflow',
     categories: ['programming'],
     view: ViewType.Articles,
     maintainers: ['Rjnishant530'],

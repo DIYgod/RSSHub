@@ -33,7 +33,7 @@ export const route: Route = {
     path: '/newsletter',
     name: 'The Overflow Newsletter',
     url: 'stackoverflow.blog/newsletter/',
-    example: '/stackoverflow-blog/newsletter',
+    example: '/stackoverflow/newsletter',
     categories: ['programming'],
     view: ViewType.Articles,
     maintainers: ['Rjnishant530'],
