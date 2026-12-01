@@ -1,49 +1,52 @@
-import type { CheerioAPI } from 'cheerio';
+import type { Cheerio, CheerioAPI } from 'cheerio';
 import { load } from 'cheerio';
+import type { Element } from 'domhandler';
+import type { Context } from 'hono';
+import { renderToString } from 'hono/jsx/dom/server';
 
-import type { DataItem, Route } from '@/types';
+import type { Data, DataItem, Route } from '@/types';
 import ofetch from '@/utils/ofetch';
 
 /**
- * 链接协议与展示类型解析结果实体
+ * Resource type resolved from a download link
  */
 interface ResolvedLinkType {
-    /** 展示用的资源类型名称（磁力、ed2k、具体网盘名或兜底名称“网盘”） */
+    /** Display name of the resource type (magnet, ed2k, a specific cloud drive, or the generic cloud drive fallback) */
     label: string;
-    /** 链接协议分类 */
+    /** Link protocol category */
     type: 'magnet' | 'ed2k' | 'pan';
 }
 
 /**
- * 解析后的单条下载资源实体
+ * A parsed download link
  */
 interface DownloadLinkEntity {
-    /** 展示用的资源类型名称 */
+    /** Display name of the resource type */
     label: string;
-    /** 真实下载链接地址 */
+    /** Download URL */
     href: string;
-    /** 提取密码（无密码时为空字符串） */
+    /** Extraction password (empty string when there is none) */
     password: string;
-    /** 链接协议分类 */
+    /** Link protocol category */
     type: 'magnet' | 'ed2k' | 'pan';
 }
 
 /**
- * 剧集公共元数据实体
+ * Metadata shared by the whole drama
  */
 interface DramaMetadataEntity {
-    /** 剧集主标题 */
+    /** Drama title */
     title: string;
-    /** 剧集封面图地址 */
+    /** Cover image URL */
     image?: string;
-    /** 汇总后的频道级纯文本描述信息 */
+    /** Plain-text channel description */
     description: string;
 }
 
 /**
- * 根据真实链接协议与域名识别资源类型及网盘名称
- * @param href 原始下载链接地址
- * @returns 解析后的类型名称与协议分类
+ * Identify the resource type and cloud drive name from the link protocol and hostname
+ * @param href Download URL
+ * @returns Display name and protocol category
  */
 function resolveDownloadLink(href: string): ResolvedLinkType {
     if (/^magnet:\?/i.test(href)) {
@@ -67,28 +70,43 @@ function resolveDownloadLink(href: string): ResolvedLinkType {
             return { label: '腾讯微云', type: 'pan' };
         }
     } catch {
-        // 非标准 HTTP(S) 链接回退至兜底网盘类型
+        // Links that are not valid URLs fall back to the generic cloud drive type
     }
 
     return { label: '网盘', type: 'pan' };
 }
 
 /**
- * 将 HTML 片段中的 <br> 标签还原为换行、移除指定子节点并清洗为规范纯文本
- * @param html 原始 HTML 片段
- * @param removeSelector 需要剔除的子节点选择器（可选）
- * @returns 清洗后的纯文本内容
+ * Render the download links as "label: link" list items, adding the password when there is one
+ * @param entities Parsed download links
+ * @returns Item description HTML
  */
-function extractCleanText(html: string | null, removeSelector?: string): string {
-    if (!html) {
-        return '';
-    }
-    const $fragment = load(html);
-    if (removeSelector) {
-        $fragment(removeSelector).remove();
-    }
-    $fragment('br').replaceWith('\n');
-    return $fragment
+function renderDownloadList(entities: DownloadLinkEntity[]): string {
+    return renderToString(
+        <ul>
+            {entities.map((entity) => (
+                <li>
+                    {entity.label}：<a href={entity.href}>{entity.href}</a>
+                    {entity.password ? (
+                        <>
+                            {' '}
+                            密码：<code>{entity.password}</code>
+                        </>
+                    ) : null}
+                </li>
+            ))}
+        </ul>
+    );
+}
+
+/**
+ * Turn <br> tags into line breaks and return normalized plain text. Changes the element in place.
+ * @param $element Element to read
+ * @returns Cleaned plain text
+ */
+function extractCleanText($element: Cheerio<Element>): string {
+    $element.find('br').replaceWith('\n');
+    return $element
         .text()
         .split('\n')
         .map((line) => line.trim())
@@ -97,13 +115,13 @@ function extractCleanText(html: string | null, removeSelector?: string): string 
 }
 
 /**
- * 解析剧集主标题、封面图及带多级兜底的公共简介信息
- * @param $ Cheerio 页面实例
- * @param id 剧集 ID
- * @returns 剧集公共元数据实体
+ * Parse the drama title, cover image and channel description, with fallbacks
+ * @param $ Cheerio instance of the page
+ * @param id Drama ID
+ * @returns Metadata shared by the whole drama
  */
 function extractDramaMetadata($: CheerioAPI, id: string): DramaMetadataEntity {
-    // 1. 解析剧集主标题
+    // 1. Title
     const title =
         $('.resource_title h2').first().text().trim() ||
         $('title')
@@ -112,31 +130,33 @@ function extractDramaMetadata($: CheerioAPI, id: string): DramaMetadataEntity {
             .trim() ||
         `追新番 ${id}`;
 
-    // 2. 解析剧集封面图
+    // 2. Cover image
     const image = $('.resource_content .image img').first().attr('src')?.trim();
 
-    // 3. 提取更新状态备注
+    // 3. Update status remark
     const remark = $('.resource_title .remark').first().text().trim();
 
-    // 4. 提取剧集基础信息（优先 li 列表，缺失时回退至 p 段落）
+    // 4. Basic info (li items first, falling back to p paragraphs)
     const $infoNodes = $('.resource_content .info li').length ? $('.resource_content .info li') : $('.resource_content .info p');
     const infoLines = $infoNodes
         .toArray()
         .map((node) => $(node).text().replaceAll(/\s+/g, ' ').trim())
         .filter(Boolean);
 
-    // 5. 提取剧情简介（三级兜底：.intro_text -> .resource_intro -> meta description）
-    let intro = extractCleanText($('.resource_intro .intro_text').first().html());
+    // 5. Synopsis (fallbacks: .intro_text -> .resource_intro -> meta description)
+    let intro = extractCleanText($('.resource_intro .intro_text').first());
 
     if (!intro && $('.resource_intro').length) {
-        intro = extractCleanText($('.resource_intro').first().html(), '.intro_title');
+        const $resourceIntro = $('.resource_intro').first();
+        $resourceIntro.find('.intro_title').remove();
+        intro = extractCleanText($resourceIntro);
     }
 
     if (!intro) {
         intro = $('meta[name="description"]').attr('content')?.trim() || $('meta[property="og:description"]').attr('content')?.trim() || '';
     }
 
-    // 6. 汇总频道级纯文本描述，全部缺失时启用最终兜底文案
+    // 6. Join into a plain-text channel description, with a final fallback when everything is missing
     const sections: string[] = [];
     if (remark) {
         sections.push(`状态：${remark}`);
@@ -158,17 +178,12 @@ function extractDramaMetadata($: CheerioAPI, id: string): DramaMetadataEntity {
 }
 
 export const route: Route = {
-    // 路由路径，最终访问地址为 /fanxinzhui/episodelist/:id
     path: '/episodelist/:id',
-    // 所属分类，与追新番命名空间保持一致
     categories: ['multimedia'],
-    // 文档与测试用的有效示例路径
     example: '/fanxinzhui/episodelist/2698',
-    // 路由参数说明
     parameters: {
         id: '剧集 ID，可在剧集详情页 URL 中获取（例如 https://www.fanxinzhui.com/rr/2698 中的 2698）',
     },
-    // 功能特性声明（存在真实磁力链接时输出 BT 附件）
     features: {
         requireConfig: false,
         requirePuppeteer: false,
@@ -177,7 +192,6 @@ export const route: Route = {
         supportPodcast: false,
         supportScihub: false,
     },
-    // RSSHub Radar 自动识别规则（保留原站 /rr/:id 匹配规则）
     radar: [
         {
             source: ['www.fanxinzhui.com/rr/:id'],
@@ -190,27 +204,27 @@ export const route: Route = {
 };
 
 /**
- * 路由主处理函数：抓取指定追新番剧集详情页，按真实链接协议与域名解析各单集资源列表
+ * Fetch the drama detail page and parse each episode's download links by link protocol and hostname
  */
-async function handler(ctx) {
-    const id = ctx.req.param('id');
+async function handler(ctx: Context): Promise<Data> {
+    const { id } = ctx.req.param();
     const baseUrl = 'https://www.fanxinzhui.com';
     const currentUrl = `${baseUrl}/rr/${id}`;
 
-    // 发起 HTTP 请求获取剧集详情页 HTML 文本
+    // Fetch the drama detail page
     const response = await ofetch(currentUrl);
     const $ = load(response);
 
-    // 解析剧集标题、封面图及带多级兜底的公共简介信息
+    // Parse the title, cover image and channel description
     const metadata = extractDramaMetadata($, id);
 
-    // 遍历资源列表中的每个单集条目
+    // Each episode in the resource list
     const items: DataItem[] = $('ul.item_list > li')
         .toArray()
         .map((elem) => {
             const $item = $(elem);
 
-            // 提取季集编号（如 S25E06）与完整单集文件名
+            // Season and episode number (e.g. S25E06) and the full episode file name
             const season = $item.find('span.season').first().text().trim();
             const episodeName = $item.find('span.item').first().text().trim();
             const episodeTitle = episodeName || season;
@@ -219,7 +233,7 @@ async function handler(ctx) {
                 return null;
             }
 
-            // 按真实链接协议与域名分类解析当前单集的全部下载方式
+            // Parse every download link of this episode by link protocol and hostname
             const downloadEntities: DownloadLinkEntity[] = [];
             let realMagnetLink = '';
 
@@ -247,26 +261,20 @@ async function handler(ctx) {
                 });
             });
 
-            // 按“类型：地址”格式拼装单集正文 HTML，密码非空时追加“密码：xxx”
-            const downloadLines = downloadEntities.map((entity) => {
-                const linkPart = `${entity.label}：<a href="${entity.href}">${entity.href}</a>`;
-                const pwdPart = entity.password ? ` 密码：<code>${entity.password}</code>` : '';
-                return `<li>${linkPart}${pwdPart}</li>`;
-            });
-
-            const descriptionHtml = downloadLines.length > 0 ? `<p><strong>${episodeTitle}</strong></p><ul>${downloadLines.join('')}</ul>` : `<p>${episodeTitle}</p>`;
-
-            // 使用「页面地址 + 季集编号 + 文件名」生成稳定且唯一的 GUID，兼容同集多清晰度场景
+            // Build the GUID from page URL + episode number + file name so it stays stable and unique when one episode has several qualities
             const guidSuffix = season ? `${season}-${episodeTitle}` : episodeTitle;
 
             const itemData: DataItem = {
                 title: episodeTitle,
                 link: currentUrl,
                 guid: `${currentUrl}#${guidSuffix}`,
-                description: descriptionHtml,
             };
 
-            // 仅当存在真实 magnet:? 协议链接时才写入标准 BT enclosure 字段
+            if (downloadEntities.length > 0) {
+                itemData.description = renderDownloadList(downloadEntities);
+            }
+
+            // Add a BT enclosure only when there is a real magnet:? link
             if (realMagnetLink) {
                 itemData.enclosure_url = realMagnetLink;
                 itemData.enclosure_type = 'application/x-bittorrent';
