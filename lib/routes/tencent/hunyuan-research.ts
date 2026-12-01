@@ -1,0 +1,95 @@
+import type { Context } from 'hono';
+import pMap from 'p-map';
+
+import type { Data, Route } from '@/types';
+import cache from '@/utils/cache';
+import ofetch from '@/utils/ofetch';
+import { getRouteLimit } from '@/utils/route-limit';
+import { parseDate } from '@/utils/time';
+
+import { renderDescription } from './templates/hunyuan-research';
+
+interface Post {
+    id: number;
+    lang: string;
+    title: string;
+    desc?: string;
+    descVisible: number;
+    author: string;
+    content: string;
+    customUrl: string;
+    displayPublishTime: number;
+    publishedAt: number;
+    coverImage?: string;
+}
+
+interface ListResponse {
+    code: number;
+    data: { totalNum: number; list: Post[] };
+}
+
+interface DetailResponse {
+    code: number;
+    data: { detail: Post };
+}
+
+const site = 'https://hunyuan.tencent.com';
+const api = 'https://api.hunyuan.tencent.com/api/blog';
+
+function fetchPost(id: number, language: string) {
+    return cache.tryGet(`tencent:hunyuan:research:v1:${language}:${id}`, async () => {
+        const response = await ofetch<DetailResponse>(`${api}/publicDetail`, {
+            method: 'POST',
+            responseType: 'json',
+            headers: { 'accept-language': language },
+            body: { id },
+        });
+        const post = response.data.detail;
+        if (response.code !== 0 || !post.content || !post.title) {
+            throw new Error(`Hunyuan research article is missing its title or content: ${id}`);
+        }
+        const link = `${site}/research/${encodeURIComponent(post.customUrl || String(post.id))}?langVersion=${language}`;
+        return {
+            title: post.title,
+            link,
+            author: post.author.replaceAll(';', ', '),
+            pubDate: parseDate((post.displayPublishTime || post.publishedAt) * 1000),
+            image: post.coverImage,
+            description: await renderDescription(post.content, post.descVisible === 1 ? post.desc : undefined),
+        };
+    });
+}
+
+async function handler(ctx: Context) {
+    const language = ctx.req.param('lang')?.startsWith('en') ? 'en' : 'zh';
+    const response = await ofetch<ListResponse>(`${api}/publicList`, {
+        method: 'POST',
+        responseType: 'json',
+        headers: { 'accept-language': language },
+        body: { pageNum: 1, pageSize: 100, needFilter: false },
+    });
+    if (response.code !== 0) {
+        throw new Error('Hunyuan research public list request failed');
+    }
+    const posts = new Map(response.data.list.map((post) => [post.id, post])).values().toArray();
+    return {
+        title: language === 'en' ? 'Tencent Hunyuan Research' : '腾讯混元研究',
+        link: `${site}/research`,
+        language: language === 'en' ? 'en' : 'zh-CN',
+        item: await pMap(posts.slice(0, getRouteLimit(ctx, 20)), (post) => fetchPost(post.id, language), { concurrency: 4 }),
+    } satisfies Data;
+}
+
+export const route: Route = {
+    path: '/hunyuan/research/:lang?',
+    name: 'Hunyuan Research',
+    zh: { name: '混元研究', description: '腾讯混元模型发布与研究文章全文。' },
+    description: 'Full articles on model releases and research. Defaults to Chinese; use `en` for English.',
+    url: 'hunyuan.tencent.com/research',
+    example: '/tencent/hunyuan/research',
+    parameters: { lang: 'Language: `zh` (default) or `en`.' },
+    categories: ['programming'],
+    maintainers: ['ljh12138164'],
+    radar: [{ source: ['hunyuan.tencent.com/research', 'hunyuan.tencent.com/blog'], target: '/hunyuan/research' }],
+    handler,
+};
