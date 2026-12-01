@@ -55,7 +55,7 @@ function fetchPost(id: number, language: string) {
             author: post.author.replaceAll(';', ', '),
             pubDate: parseDate((post.displayPublishTime || post.publishedAt) * 1000),
             image: post.coverImage,
-            description: await renderDescription(post.content, post.descVisible === 1 ? post.desc : undefined),
+            description: renderDescription(post.content, post.descVisible === 1 ? post.desc : undefined),
         };
     });
 }

@@ -1,13 +1,13 @@
 import { raw } from 'hono/html';
 import type { Child } from 'hono/jsx';
 import { renderToString } from 'hono/jsx/dom/server';
+import JSON5 from 'json5';
 import type { StateBlock, StateInline, Token } from 'markdown-it';
 import footnote from 'markdown-it-footnote';
 import sanitize from 'sanitize-html';
 import { parse } from 'smol-toml';
 import temml from 'temml';
 
-import { evaluateScriptData } from '@/utils/evaluate-script';
 import MarkdownIt from '@/utils/markdown-it';
 
 interface Card {
@@ -57,35 +57,33 @@ interface Chart {
     };
 }
 
-async function restoreCharts(content: string) {
+function restoreCharts(content: string) {
     const pattern = /^```echarts[ \t]*\n([\s\S]*?)^```[ \t]*$/gm;
-    const charts = await Promise.all(
-        Array.from(content.matchAll(pattern), async ([block, source]) => {
-            const { baseOption } = await evaluateScriptData<Chart>(`const chart = (${source});`, 'chart');
-            const rows = baseOption.series.flatMap((series) => series.data);
-            const html = renderToString(
-                <table>
-                    <thead>
+    const charts = Array.from(content.matchAll(pattern), ([block, source]) => {
+        const { baseOption } = JSON5.parse<Chart>(source);
+        const rows = baseOption.series.flatMap((series) => series.data);
+        const html = renderToString(
+            <table>
+                <thead>
+                    <tr>
+                        <th>Model</th>
+                        <th>{baseOption.xAxis.name}</th>
+                        <th>{baseOption.yAxis.name}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {rows.map((row) => (
                         <tr>
-                            <th>Model</th>
-                            <th>{baseOption.xAxis.name}</th>
-                            <th>{baseOption.yAxis.name}</th>
+                            <td>{row.name}</td>
+                            <td>{row.value[0]}</td>
+                            <td>{row.value[1]}</td>
                         </tr>
-                    </thead>
-                    <tbody>
-                        {rows.map((row) => (
-                            <tr>
-                                <td>{row.name}</td>
-                                <td>{row.value[0]}</td>
-                                <td>{row.value[1]}</td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            );
-            return [block, html] as const;
-        })
-    );
+                    ))}
+                </tbody>
+            </table>
+        );
+        return [block, html] as const;
+    });
     const replacements = new Map(charts);
     return content.replaceAll(pattern, (block) => replacements.get(block)!);
 }
@@ -359,9 +357,9 @@ const mathTags = [
     'none',
 ];
 
-export async function renderDescription(content: string, summary?: string) {
+export function renderDescription(content: string, summary?: string) {
     const normalized = content.replaceAll(/^@@@\nspace[ \t]+height[ \t]*=[ \t]*\d+[ \t]*\n@@@/gm, '').replaceAll(/\[\^([^\]\n]+)\]/g, (_, label: string) => `[^${label.replaceAll(/\s+/g, '-')}]`);
-    const body = await restoreCharts(normalized);
+    const body = restoreCharts(normalized);
     const html = renderToString(
         <>
             <Text text={summary} />
