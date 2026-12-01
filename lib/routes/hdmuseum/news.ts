@@ -30,8 +30,6 @@ interface NewsListResponse {
     };
 }
 
-// const resolveItemLink = (item: NewsRecord, type: NewsType): string => new URL(item.link || `/about/news/${type}/content/${item.id}`, baseUrl).href;
-
 export const route: Route = {
     path: '/news/:type',
     categories: ['travel'],
