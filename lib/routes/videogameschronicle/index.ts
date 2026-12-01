@@ -18,7 +18,7 @@ const site = 'https://www.videogameschronicle.com';
 export const route: Route = {
     path: '/',
     name: 'Latest articles',
-    example: '/vgc',
+    example: '/videogameschronicle',
     url: 'www.videogameschronicle.com',
     categories: ['game'],
     description: 'Full articles from the official feed, including news, guides, reviews, and features.',
