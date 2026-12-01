@@ -57,13 +57,13 @@ function resolveDownloadLink(href: string): ResolvedLinkType {
     try {
         const hostname = new URL(href).hostname.toLowerCase();
 
-        if (hostname.endsWith('baidu.com')) {
+        if (hostname === 'baidu.com' || hostname.endsWith('.baidu.com')) {
             return { label: '百度网盘', type: 'pan' };
         }
-        if (hostname.endsWith('xunlei.com')) {
+        if (hostname === 'xunlei.com' || hostname.endsWith('.xunlei.com')) {
             return { label: '迅雷云盘', type: 'pan' };
         }
-        if (hostname.endsWith('weiyun.com')) {
+        if (hostname === 'weiyun.com' || hostname.endsWith('.weiyun.com')) {
             return { label: '腾讯微云', type: 'pan' };
         }
     } catch {
