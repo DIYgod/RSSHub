@@ -22377,6 +22377,16 @@
   },
   "fanxinzhui.com": {
     "_name": "追新番",
+    "www": [
+      {
+        "title": "剧集更新列表",
+        "docs": "https://docs.rsshub.app/routes/fanxinzhui",
+        "source": [
+          "/rr/:id"
+        ],
+        "target": "/fanxinzhui/episodelist/:id"
+      }
+    ],
     ".": [
       {
         "title": "最近更新",
