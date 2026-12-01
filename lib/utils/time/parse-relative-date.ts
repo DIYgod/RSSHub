@@ -47,7 +47,7 @@ const UNIT_PATTERNS: UnitPattern[] = [
     { unit: 'months', regExp: /(?<!\d)(\d+)\s*(?:[个個]?月|mo(?:n(?:th)?s?)?)/i },
     { unit: 'weeks', regExp: /(?<!\d)(\d+)\s*(?:周|[个個]?星期|w(?:(?:ee)?ks?)?)/i },
     { unit: 'days', regExp: /(?<!\d)(\d+)\s*(?:天|日|d(?:ay)?s?)/i },
-    { unit: 'hours', regExp: /(?<!\d)(\d+)\s*(?:[个個]?(?:小?时|[時点點])|h(?:(?:ou)?r)?s?)/i },
+    { unit: 'hours', regExp: /(?<!\d)(\d+)\s*(?:[个個]?(?:小?[时時]|[点點])|h(?:(?:ou)?r)?s?)/i },
     // The lookahead keeps the bare `m` from also matching the `mo` of a month
     { unit: 'minutes', regExp: /(?<!\d)(\d+)\s*(?:分[鐘钟]?|m(?:in(?:ute)?)?s?(?![a-z]))/i },
     { unit: 'seconds', regExp: /(?<!\d)(\d+)\s*(?:秒[鐘钟]?|s(?:ec(?:ond)?)?s?)/i },
