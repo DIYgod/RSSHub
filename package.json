@@ -157,7 +157,7 @@
         "@cloudflare/vitest-plugin": "1.9.2",
         "@cloudflare/workers-types": "5.20261127.1",
         "@j178/prek": "0.5.12",
-        "@mswjs/interceptors": "0.45.13",
+        "@mswjs/interceptors": "0.45.14",
         "@oxlint/plugins": "1.95.0",
         "@stylistic/eslint-plugin": "6.0.1",
         "@types/crypto-js": "4.2.2",
