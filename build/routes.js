@@ -170401,36 +170401,6 @@ export default {
   },
   "zhihu": {
     "routes": {
-      "/hot/:category?": {
-        "path": "/hot/:category?",
-        "categories": [
-          "social-media"
-        ],
-        "example": "/zhihu/hot",
-        "view": 0,
-        "features": {
-          "requireConfig": [
-            {
-              "name": "ZHIHU_COOKIES",
-              "description": "",
-              "optional": true
-            }
-          ],
-          "requirePuppeteer": false,
-          "antiCrawler": true,
-          "supportBT": false,
-          "supportPodcast": false,
-          "supportScihub": false
-        },
-        "name": "热榜",
-        "maintainers": [
-          "nczitzk",
-          "pseudoyu",
-          "DIYgod"
-        ],
-        "location": "hot.ts",
-        "module": () => import('@/routes/zhihu/hot.ts')
-      },
       "/bookstore/newest": {
         "path": "/bookstore/newest",
         "categories": [
@@ -170878,6 +170848,37 @@ export default {
         "url": "daily.zhihu.com/*",
         "location": "daily-section.ts",
         "module": () => import('@/routes/zhihu/daily-section.ts')
+      },
+      "/hot/:category?": {
+        "path": "/hot/:category?",
+        "categories": [
+          "social-media"
+        ],
+        "example": "/zhihu/hot",
+        "view": 0,
+        "features": {
+          "requireConfig": [
+            {
+              "name": "ZHIHU_COOKIES",
+              "description": "A complete `d_c0` and `__zse_ck` cookie pair enables signed requests for the top 3 answers. Otherwise only question excerpts are returned.",
+              "optional": true
+            }
+          ],
+          "requirePuppeteer": false,
+          "antiCrawler": true,
+          "supportBT": false,
+          "supportPodcast": false,
+          "supportScihub": false
+        },
+        "name": "热榜",
+        "maintainers": [
+          "nczitzk",
+          "pseudoyu",
+          "DIYgod"
+        ],
+        "description": "`ZHIHU_COOKIES` 同时包含 `d_c0` 和 `__zse_ck` 时，通过签名请求获取每题前 3 条默认排序的回答，不要求 `z_c0`，无需浏览器。未配置完整 Cookie 或回答请求失败时保留问题摘要。",
+        "location": "hot.ts",
+        "module": () => import('@/routes/zhihu/hot.ts')
       },
       "/posts/:usertype/:id": {
         "path": "/posts/:usertype/:id",

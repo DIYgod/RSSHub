@@ -12676,11 +12676,6 @@
   "/zaobao/znews/:section?": [
     "shunf4"
   ],
-  "/zhihu/hot/:category?": [
-    "nczitzk",
-    "pseudoyu",
-    "DIYgod"
-  ],
   "/zhihu/bookstore/newest": [
     "xyqfer"
   ],
@@ -12729,6 +12724,11 @@
   ],
   "/zhihu/daily/section/:sectionId": [
     "ccbikai"
+  ],
+  "/zhihu/hot/:category?": [
+    "nczitzk",
+    "pseudoyu",
+    "DIYgod"
   ],
   "/zhihu/posts/:usertype/:id": [
     "whtsky",
