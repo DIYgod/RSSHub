@@ -144,10 +144,13 @@ const normalize = (date: string): string => {
     // 3. Vague Chinese '几/数' (No boundary needed)
     str = str.replaceAll(/[几幾数]/g, '3');
 
-    // 4. Chinese numerals
+    // 4. Half an hour '半小时' (Start only, '1个半小时' is longer)
+    str = str.replace(/^半[个個]?小[时時]/, '30分钟');
+
+    // 5. Chinese numerals
     str = str.replaceAll(/[一二两三四五六七八九十]/g, (match) => CN_NUM_MAP.get(match) ?? match);
 
-    // 5. Remove commas
+    // 6. Remove commas
     str = str.replaceAll(',', '');
 
     return str;

@@ -60,6 +60,14 @@ describe('parseRelativeDate', () => {
             // "a/an" maps to 1
             expect(p('a minute ago')).toBe(NOW_TIMESTAMP - 1 * minute);
         });
+
+        it('handles half an hour (半小时)', () => {
+            expect(p('半小时前')).toBe(NOW_TIMESTAMP - 30 * minute);
+            expect(p('半個小時前')).toBe(NOW_TIMESTAMP - 30 * minute);
+            expect(p('半小时后')).toBe(NOW_TIMESTAMP + 30 * minute);
+            // An hour and a half is not half an hour
+            expect(p('1个半小时前')).toBeUndefined();
+        });
     });
 
     /**
