@@ -83,8 +83,13 @@ async function handler(ctx: Context) {
 export const route: Route = {
     path: '/hunyuan/research/:lang?',
     name: 'Hunyuan Research',
-    zh: { name: '混元研究', description: '腾讯混元模型发布与研究文章全文。' },
-    description: 'Full articles on model releases and research. Defaults to Chinese; use `en` for English.',
+    zh: {
+        name: '混元研究',
+        description: '获取模型发布与研究文章全文，保留正文中的公式、表格、图片和音视频。默认中文，传入 `en` 切换英文。默认最多返回 20 篇，可通过通用参数 `limit` 请求最多 100 篇。',
+        parameters: { lang: '语言：`zh`（默认）或 `en`。' },
+    },
+    description:
+        'Full articles on model releases and research, including formulas, tables, images, audio, and videos. Defaults to Chinese; use `en` for English. Returns up to 20 articles by default; use the common `limit` parameter for up to 100 articles.',
     url: 'hunyuan.tencent.com/research',
     example: '/tencent/hunyuan/research',
     parameters: { lang: 'Language: `zh` (default) or `en`.' },
