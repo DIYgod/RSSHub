@@ -16,9 +16,9 @@ import { renderReviewScore } from './templates/description';
 const site = 'https://www.videogameschronicle.com';
 
 export const route: Route = {
-    path: '/',
+    path: '/latest',
     name: 'Latest articles',
-    example: '/videogameschronicle',
+    example: '/videogameschronicle/latest',
     url: 'www.videogameschronicle.com',
     categories: ['game'],
     description: 'Full articles from the official feed, including news, guides, reviews, and features.',
@@ -27,7 +27,7 @@ export const route: Route = {
         description: '补全官方订阅中的游戏新闻、攻略、评测和专题正文。',
     },
     maintainers: ['ljh12138164'],
-    radar: [{ source: ['www.videogameschronicle.com/', 'www.videogameschronicle.com/feed/'], target: '/' }],
+    radar: [{ source: ['www.videogameschronicle.com/', 'www.videogameschronicle.com/feed/'], target: '/latest' }],
     handler,
 };
 
