@@ -4,13 +4,14 @@ import { config } from '@/config';
 import type { Data, DataItem, Route } from '@/types';
 import { ViewType } from '@/types';
 import cache from '@/utils/cache';
+import { sha256 } from '@/utils/hash';
 import ofetch from '@/utils/ofetch';
 import { getRouteLimit } from '@/utils/route-limit';
 import { parseDate } from '@/utils/time';
 
 import type { HotAnswerEntry } from './templates/hot';
 import { renderHotDescription } from './templates/hot';
-import { header, processImage } from './utils';
+import { processImage, withZhihuClient } from './utils';
 
 const HOT_LIST_URL = 'https://api.zhihu.com/topstory/hot-lists/total?limit=10&reverse_order=0';
 const DEFAULT_LIMIT = 30;
@@ -18,6 +19,7 @@ const MAX_LIMIT = 50;
 const TOP_ANSWERS_LIMIT = 3;
 const ANSWER_CONCURRENCY = 5;
 const ANSWER_INCLUDE = 'data[*].is_normal,content,excerpt,voteup_count,author.name';
+const ANSWER_FAILURE_TTL = 5 * 60;
 
 interface ZhihuHotTarget {
     id?: number | string;
@@ -60,11 +62,11 @@ interface ZhihuAnswerResponse {
     data?: ZhihuAnswerRaw[];
 }
 
-const hasAuthCookie = (cookie: string | undefined): boolean =>
-    Boolean(
+const hasAnswerCookies = (cookie: string | undefined): boolean =>
+    ['d_c0', '__zse_ck'].every((key) =>
         cookie?.split(';').some((part) => {
             const trimmed = part.trim();
-            return trimmed.startsWith('z_c0=') && trimmed.length > 5;
+            return trimmed.startsWith(`${key}=`) && trimmed.length > key.length + 1;
         })
     );
 
@@ -131,35 +133,27 @@ const normalizeAnswer = (answer: ZhihuAnswerRaw, questionId: string): HotAnswerE
     };
 };
 
-const requestTopAnswers = async (questionId: string, cookie: string): Promise<ZhihuAnswerResponse> => {
-    const url = `https://www.zhihu.com/api/v4/questions/${questionId}/answers`;
-    const options = {
-        query: {
-            include: ANSWER_INCLUDE,
-            limit: String(TOP_ANSWERS_LIMIT),
-            offset: '0',
-            sort_by: 'default',
-            platform: 'desktop',
-        },
-        headers: {
-            ...header,
-            Cookie: cookie,
-            Referer: `https://www.zhihu.com/question/${questionId}`,
-        },
-    };
-    try {
-        return await ofetch<ZhihuAnswerResponse>(url, options);
-    } catch {
-        return await ofetch<ZhihuAnswerResponse>(url, options);
-    }
+const requestTopAnswers = (questionId: string): Promise<ZhihuAnswerResponse> => {
+    const apiPath = `/api/v4/questions/${questionId}/answers?${new URLSearchParams({
+        include: ANSWER_INCLUDE,
+        limit: String(TOP_ANSWERS_LIMIT),
+        offset: '0',
+        sort_by: 'default',
+        platform: 'desktop',
+    })}`;
+    return withZhihuClient(`https://www.zhihu.com/question/${questionId}`, (client) => client.get<ZhihuAnswerResponse>(apiPath));
 };
 
 const fetchTopAnswers = async (questionId: string, cookie: string): Promise<HotAnswerEntry[]> => {
+    const failureKey = `zhihu:hot:answers:${questionId}:failed:${sha256(cookie)}`;
+    if (await cache.get(failureKey, false)) {
+        return [];
+    }
     try {
         const cached = await cache.tryGet<HotAnswerEntry[]>(
             `zhihu:hot:answers:${questionId}`,
             async () => {
-                const response = await requestTopAnswers(questionId, cookie);
+                const response = await requestTopAnswers(questionId);
                 const answers = (response.data ?? []).map((answer) => normalizeAnswer(answer, questionId)).filter((answer): answer is HotAnswerEntry => Boolean(answer));
                 if (answers.length === 0) {
                     throw new Error('No readable answers returned');
@@ -171,6 +165,7 @@ const fetchTopAnswers = async (questionId: string, cookie: string): Promise<HotA
         );
         return cached ?? [];
     } catch {
+        await cache.set(failureKey, '1', ANSWER_FAILURE_TTL);
         return [];
     }
 };
@@ -220,7 +215,7 @@ export const route: Route = {
         requireConfig: [
             {
                 name: 'ZHIHU_COOKIES',
-                description: 'Optional Zhihu cookie containing `z_c0` to include top answers for each hot question.',
+                description: 'A complete `d_c0` and `__zse_ck` cookie pair enables signed requests for the top 3 answers. Otherwise only question excerpts are returned.',
                 optional: true,
             },
         ],
@@ -232,6 +227,7 @@ export const route: Route = {
     },
     name: '热榜',
     maintainers: ['nczitzk', 'pseudoyu', 'DIYgod'],
+    description: '`ZHIHU_COOKIES` 同时包含 `d_c0` 和 `__zse_ck` 时，通过签名请求获取每题前 3 条默认排序的回答，不要求 `z_c0`，无需浏览器。未配置完整 Cookie 或回答请求失败时保留问题摘要。',
     handler,
 };
 
@@ -243,7 +239,7 @@ async function handler(ctx): Promise<Data | null> {
     }
 
     const cookie = config.zhihu.cookies;
-    const canFetchAnswers = hasAuthCookie(cookie);
+    const canFetchAnswers = hasAnswerCookies(cookie);
     const limit = Math.min(getRouteLimit(ctx, DEFAULT_LIMIT), MAX_LIMIT);
 
     const response = await ofetch<ZhihuHotResponse>(HOT_LIST_URL, {
