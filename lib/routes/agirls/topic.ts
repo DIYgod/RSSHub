@@ -36,7 +36,7 @@ async function handler(ctx) {
 
     const $ = load(response);
     const ldJson = JSON.parse($('script[type="application/ld+json"]').text());
-    const list = $('.ag-post-item__link')
+    const list = $('.ag-card__title a')
         .toArray()
         .map((item) => {
             const $item = $(item);

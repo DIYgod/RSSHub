@@ -40,7 +40,7 @@ async function handler(ctx) {
 
     const $ = load(response);
 
-    const list = $('.ag-post-list .ag-post-item__link')
+    const list = $('.ag-card__title a')
         .toArray()
         .map((item) => {
             const $item = $(item);
