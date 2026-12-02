@@ -154,8 +154,8 @@
         "@cloudflare/containers": "0.3.7",
         "@cloudflare/oxlint-config": "0.2.0",
         "@cloudflare/playwright": "1.4.0",
-        "@cloudflare/vitest-plugin": "1.10.0",
-        "@cloudflare/workers-types": "5.20261129.1",
+        "@cloudflare/vitest-plugin": "1.10.2",
+        "@cloudflare/workers-types": "5.20261201.1",
         "@j178/prek": "0.5.12",
         "@mswjs/interceptors": "0.45.14",
         "@oxlint/plugins": "1.95.0",
@@ -171,7 +171,7 @@
         "@types/sanitize-html": "2.16.2",
         "@vercel/nft": "1.11.16",
         "@vitest/coverage-v8": "5.1.2",
-        "cf": "1.0.0-rc.6",
+        "cf": "1.0.0-rc.7",
         "discord-api-types": "0.38.60",
         "domhandler": "6.0.1",
         "eslint": "10.16.0",
@@ -202,7 +202,7 @@
         "unrun": "0.3.1",
         "vite-tsconfig-paths": "7.0.0-alpha.3",
         "vitest": "5.1.2",
-        "wrangler": "4.169.0"
+        "wrangler": "4.170.0"
     },
     "engines": {
         "node": "^26.13.0"
