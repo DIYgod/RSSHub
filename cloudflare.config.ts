@@ -15,7 +15,7 @@ export default defineConfig(({ mode }) => {
         worker: {
             name,
             compatibilityDate: '2026-12-01',
-            // No nodejs_compat needed, read https://developers.cloudflare.com/workers/runtime-apis/nodejs/#get-started
+            // No nodejs_compat, new_module_registry, temporal needed, read https://developers.cloudflare.com/workers/runtime-apis/nodejs/#get-started
             compatibilityFlags: ['global_fetch_strictly_public'],
             entrypoint: 'dist-worker/worker.mjs',
             observability: {
