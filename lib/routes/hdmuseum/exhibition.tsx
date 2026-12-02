@@ -1,7 +1,10 @@
+import { load } from 'cheerio';
 import { renderToString } from 'hono/jsx/dom/server';
+import pMap from 'p-map';
 
 import InvalidParameterError from '@/errors/types/invalid-parameter';
 import type { Route } from '@/types';
+import cache from '@/utils/cache';
 import ofetch from '@/utils/ofetch';
 import { parseDate } from '@/utils/time';
 
@@ -29,6 +32,7 @@ interface NewsRecord {
     f1Position?: string | null;
     f2StartTime?: string | null;
     f2EndTime?: string | null;
+    content: string;
 }
 
 interface NewsListResponse {
@@ -40,12 +44,21 @@ interface NewsListResponse {
 
 const formatDateString = (value?: string | null): string | undefined => /^(\d{4}-\d{2}-\d{2})/.exec(value ?? '')?.[1];
 
+const extractLocationFromHtml = (html: string, selector?: string): string => {
+    const $ = load(html);
+    const root = selector ? $(selector) : $.root();
+    root.find('br').replaceWith('\n');
+    root.find('p, div, section, li, tr, h1, h2, h3, h4').after('\n');
+
+    return /^[^\S\n]*地[^\S\n]*址[\s:：]*([^\s:：][^\n]*)/m.exec(root.text())?.[1] ?? '';
+};
+
 export const route: Route = {
     path: '/exhibition/:type',
     categories: ['travel'],
     example: '/hdmuseum/exhibition/temporary',
     parameters: {
-        type: 'Exhibition type: `permanent` (常设展览), `temporary` (临时展览), `review` (特色展览), `online` (网上展厅).',
+        type: 'Exhibition type, supported values: `permanent` (常设展览), `temporary` (临时展览), `review` (特色展览), `online` (网上展厅).',
     },
     name: 'Exhibition',
     maintainers: ['magazian'],
@@ -56,12 +69,11 @@ export const route: Route = {
         },
     ],
     handler: async (ctx) => {
-        const typeParam = ctx.req.param('type');
-        if (!typeParam || !Object.hasOwn(typeMap, typeParam)) {
-            throw new InvalidParameterError(`Invalid exhibition type: ${typeParam}. Supported types: ${Object.keys(typeMap).join(', ')}`);
+        const type = ctx.req.param('type') as ExhibitionType;
+        if (!Object.hasOwn(typeMap, type)) {
+            throw new InvalidParameterError(`Invalid exhibition type: ${type}. Supported types: ${Object.keys(typeMap).join(', ')}`);
         }
 
-        const type = typeParam as ExhibitionType;
         const typeInfo = typeMap[type];
         const museumName = namespace.zh?.name || namespace.name;
 
@@ -73,46 +85,62 @@ export const route: Route = {
             },
         });
 
-        const items = (response.data?.records ?? []).map((item) => {
-            const startDate = formatDateString(item.f2StartTime);
-            const endDate = formatDateString(item.f2EndTime);
-            const imgUrl = `${apiBaseUrl}/api/v1/common/file/preview?id=${encodeURIComponent(item.cover)}`;
-            const location = item.f1Position || undefined;
-            const link = new URL(item.link || `/exhibition/${type}/content/${item.id}`, baseUrl).href;
+        const items = await pMap(
+            response.data?.records ?? [],
+            async (item) => {
+                const itemLink = new URL(item.link || `/exhibition/${type}/content/${item.id}`, baseUrl).href;
+                const startDate = formatDateString(item.f2StartTime);
+                const endDate = formatDateString(item.f2EndTime);
+                const imgUrl = `${apiBaseUrl}/api/v1/common/file/preview?id=${encodeURIComponent(item.cover)}`;
 
-            const description = renderToString(
-                <div>
-                    <img src={imgUrl} />
-                    <br />
-                    <p>
-                        <b>地点：</b>
-                        {location || '参考详情'}
-                    </p>
-                    <p>
-                        <b>开展：</b>
-                        {startDate || '未定/常设'}
-                    </p>
-                    <p>
-                        <b>闭展：</b>
-                        {endDate || '未定/常设'}
-                    </p>
-                    {item.descript && <p>{item.descript}</p>}
-                </div>
-            );
+                let location = item.f1Position;
+                if (type === 'temporary' && !location) {
+                    location = await cache.tryGet<string>(itemLink, async () => {
+                        if (itemLink.startsWith('https://mp.weixin.qq.com/')) {
+                            return extractLocationFromHtml(await ofetch<string>(itemLink), '#js_content');
+                        }
+                        const detail = await ofetch<{ data: NewsRecord }>(`${apiBaseUrl}/api/v1/website/news/detail`, {
+                            query: { id: item.id },
+                        });
+                        return extractLocationFromHtml(detail.data.content);
+                    });
+                }
 
-            return {
-                title: item.title,
-                link,
-                pubDate: parseDate(item.createdAt, 8),
-                description,
-                _extra: {
-                    museumName,
-                    location,
-                    startDate,
-                    endDate,
-                },
-            };
-        });
+                const description = renderToString(
+                    <div>
+                        <img src={imgUrl} />
+                        <br />
+                        <p>
+                            <b>地点：</b>
+                            {location || '参考详情'}
+                        </p>
+                        <p>
+                            <b>开展：</b>
+                            {startDate || '未定/常设'}
+                        </p>
+                        <p>
+                            <b>闭展：</b>
+                            {endDate || '未定/常设'}
+                        </p>
+                        {item.descript && <p>{item.descript}</p>}
+                    </div>
+                );
+
+                return {
+                    title: item.title,
+                    link: itemLink,
+                    pubDate: parseDate(item.createdAt, 8),
+                    description,
+                    _extra: {
+                        museumName,
+                        location,
+                        startDate,
+                        endDate,
+                    },
+                };
+            },
+            { concurrency: 5 }
+        );
 
         return {
             title: `${museumName} - ${typeInfo.name}`,

@@ -46,12 +46,11 @@ export const route: Route = {
         },
     ],
     handler: async (ctx) => {
-        const typeParam = ctx.req.param('type');
-        if (!typeParam || !Object.hasOwn(typeMap, typeParam)) {
-            throw new InvalidParameterError(`Invalid news type: ${typeParam}. Supported types: ${Object.keys(typeMap).join(', ')}`);
+        const type = ctx.req.param('type') as NewsType;
+        if (!Object.hasOwn(typeMap, type)) {
+            throw new InvalidParameterError(`Invalid news type: ${type}. Supported types: ${Object.keys(typeMap).join(', ')}`);
         }
 
-        const type = typeParam as NewsType;
         const typeInfo = typeMap[type];
         const museumName = namespace.zh?.name || namespace.name;
 
