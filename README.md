@@ -63,7 +63,7 @@ Refer to [Quick Start](https://docs.rsshub.app/joinus/)
 
 Deploy RSSHub with a single click on Hostinger – pre-configured and ready to run
 
-[![Deploy on Hostinger](https://assets.hostinger.com/vps/deploy.svg)](https://www.hostg.xyz/aff_c?offer_id=48&aff_id=244128&url_id=6824)
+[![Deploy on Hostinger](https://assets.hostinger.com/vps/deploy.svg)](https://www.hostg.xyz/aff_c?offer_id=48&aff_id=244128&url_id=6824) [![Deploy on NodeRings](https://noderings.com/badges/deploy-on-noderings.svg)](https://noderings.com/deploy/rsshub)
 
 Refer to [Deployment](https://docs.rsshub.app/deploy/)
 
