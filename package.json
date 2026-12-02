@@ -155,7 +155,7 @@
         "@cloudflare/oxlint-config": "0.2.0",
         "@cloudflare/playwright": "1.4.0",
         "@cloudflare/vitest-plugin": "1.10.0",
-        "@cloudflare/workers-types": "5.20261128.1",
+        "@cloudflare/workers-types": "5.20261129.1",
         "@j178/prek": "0.5.12",
         "@mswjs/interceptors": "0.45.14",
         "@oxlint/plugins": "1.95.0",
