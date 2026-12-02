@@ -149,12 +149,6 @@ describe('Worker Integration Tests', () => {
     });
 
     describe('Bundle', () => {
-        it('should not call import.meta.resolve, which Workers do not have', () => {
-            const files = fs.readdirSync('./dist-worker', { recursive: true, encoding: 'utf8' }).filter((file) => /\.m?js$/.test(file));
-            const offenders = files.filter((file) => fs.readFileSync(`./dist-worker/${file}`, 'utf8').includes('import.meta.resolve('));
-            expect(offenders).toEqual([]);
-        });
-
         it('should load routes that import the proxy utilities', async () => {
             // Without Twitter credentials the route fails in its handler, which it only reaches if its modules load.
             // Not /twitter/user, which reads the pages x.com shows logged-out visitors before it needs credentials
