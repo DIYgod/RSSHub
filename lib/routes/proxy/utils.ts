@@ -79,6 +79,29 @@ export function resolveTargetUrl(rawUrl: string, search = ''): URL {
 
 type UnknownRecord = Record<string, unknown>;
 
+interface ContentCandidate {
+    content?: string | null;
+    summary?: string | null;
+    contentSnippet?: string | null;
+    'content:encoded'?: string | null;
+}
+
+/**
+ * Many feeds (WordPress in particular) put only an excerpt in <description>,
+ * which rss-parser exposes as `content`, and the full text in
+ * <content:encoded>, which requires a custom field declaration. Prefer the
+ * longer of the two so full-text feeds survive the round trip.
+ */
+export function extractFullContent(item: ContentCandidate): string | undefined {
+    const candidates = [item['content:encoded'], item.content, item.summary, item.contentSnippet].filter(
+        (value): value is string => typeof value === 'string' && value.length > 0
+    );
+    if (candidates.length === 0) {
+        return undefined;
+    }
+    return candidates.reduce((longest, current) => (current.length > longest.length ? current : longest));
+}
+
 /** rss-parser returns custom fields in several shapes depending on the feed. */
 export function extractImageUrl(value: unknown): string | undefined {
     if (typeof value === 'string') {

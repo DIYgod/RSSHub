@@ -5,7 +5,7 @@ import { config } from '@/config';
 import type { Data, DataItem, Route } from '@/types';
 import ofetch from '@/utils/ofetch';
 
-import { extractImageUrl, resolveTargetUrl } from './utils';
+import { extractFullContent, extractImageUrl, resolveTargetUrl } from './utils';
 
 const maxFeedBytes = 8 * 1024 * 1024;
 
@@ -20,6 +20,7 @@ interface ProxyFeedMeta {
 
 interface ProxyFeedItem {
     id?: string;
+    'content:encoded'?: string;
     'dc:creator'?: string;
     'itunes:duration'?: string;
     'itunes:image'?: unknown;
@@ -35,6 +36,7 @@ const parser = new Parser<ProxyFeedMeta, ProxyFeedItem>({
         feed: ['itunes:author', 'itunes:summary', 'itunes:explicit', 'itunes:image', 'itunes:category', 'language'],
         item: [
             'id',
+            'content:encoded',
             'dc:creator',
             'itunes:duration',
             'itunes:image',
@@ -106,7 +108,7 @@ async function handler(ctx: Context): Promise<Data> {
         return {
             title: item.title ?? item.link ?? 'Untitled',
             link: item.link,
-            description: item.content ?? item.summary ?? item.contentSnippet,
+            description: extractFullContent(item),
             pubDate: item.isoDate ?? item.pubDate,
             author: item.creator ?? item['dc:creator'] ?? item.itunes?.author ?? item['itunes:author'],
             category: item.categories,
