@@ -275,11 +275,17 @@ jobs:
               env:
                   IMAGE_REPOSITORY: ${{ needs.release.outputs.repo-name }}
                   DOCKER_USERNAME: ${{ vars.DOCKER_USERNAME }}
+                  GH_TOKEN: ${{ github.token }}
               run: |
                   echo "tag=v$(date -u +%Y.%-m.%-d)-${GITHUB_RUN_NUMBER}.g${GITHUB_SHA:0:7}" >> "$GITHUB_OUTPUT"
+                  previous_tag=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+                  changes=$(gh api "repos/$GITHUB_REPOSITORY/compare/$previous_tag...$GITHUB_SHA" --jq '.commits | reverse[] | "- \(.sha[:7]) \(.commit.message | split("\n")[0] | gsub("@"; "@\u200b"))"')
                   image_repository="${GITHUB_REPOSITORY,,}"
                   cat > "$RUNNER_TEMP/release-notes.md" <<EOF
                   Source commit: $GITHUB_SHA
+
+                  Changes since $previous_tag:
+                  $changes
 
                   Published multi-platform images:
                   - ghcr.io/$image_repository:$GITHUB_SHA
