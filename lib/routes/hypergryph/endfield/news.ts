@@ -1,10 +1,10 @@
 import { load } from 'cheerio';
 
 import { config } from '@/config';
-import type { Route } from '@/types';
+import type { Language, Route } from '@/types';
 import cache from '@/utils/cache';
 import ofetch from '@/utils/ofetch';
-import { parseDate } from '@/utils/parse-date';
+import { parseDate } from '@/utils/time';
 
 type NewsItem = {
     cid: string;
@@ -60,8 +60,8 @@ async function handler(ctx) {
     const bulletinList: NewsItem[] = await cache.tryGet(
         `hypergryph:endfield:news:${normalizedGroup}`,
         async () => {
-            const response = await ofetch(apiUrl);
-            return response.data.list as NewsItem[];
+            const response = await ofetch<{ data: { list: NewsItem[] } }>(apiUrl);
+            return response.data.list;
         },
         config.cache.routeExpire,
         false
@@ -98,7 +98,7 @@ async function handler(ctx) {
                     } catch {
                         continue;
                     }
-                    if (!Array.isArray(parsed) || parsed[0] !== 1 || typeof parsed[1] !== 'string') {
+                    if (!Array.isArray(parsed) || parsed[0] !== 1) {
                         continue;
                     }
                     const chunk: string = parsed[1];
@@ -121,8 +121,8 @@ async function handler(ctx) {
                         const colonIdx = line.indexOf(':');
                         if (colonIdx !== -1) {
                             try {
-                                const data = JSON.parse(line.slice(colonIdx + 1))?.[3]?.value?.bulletin?.data;
-                                if (typeof data === 'string') {
+                                const data: string | undefined = JSON.parse(line.slice(colonIdx + 1))?.[3]?.value?.bulletin?.data;
+                                if (data !== undefined) {
                                     item.description = data;
                                 }
                             } catch {
@@ -141,6 +141,6 @@ async function handler(ctx) {
         title: '《明日方舟：终末地》游戏公告与新闻',
         link: 'https://endfield.hypergryph.com/news',
         item: items,
-        language: 'zh-cn',
+        language: 'zh-CN' as const satisfies Language,
     };
 }

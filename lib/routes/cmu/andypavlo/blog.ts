@@ -2,7 +2,7 @@ import { load } from 'cheerio';
 
 import type { Route } from '@/types';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/parse-date';
+import { parseDate } from '@/utils/time';
 
 async function getArticles() {
     const url = 'https://www.cs.cmu.edu/~pavlo/blog/index.html';
@@ -21,7 +21,7 @@ async function getArticles() {
                 title: $title.text(),
                 link: $title.attr('href'),
                 description: $description.text(),
-                pubDate: parseDate($date.attr('title')),
+                pubDate: parseDate($date.attr('title')!),
                 guid: $title.attr('href'),
             };
         });

@@ -1,19 +1,22 @@
 import { load } from 'cheerio';
+import pMap from 'p-map';
 
-import type { Route } from '@/types';
+import type { DataItem, Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/parse-date';
+import { parseDate } from '@/utils/time';
 
 export const route: Route = {
     path: '/',
+    categories: ['programming'],
+    example: '/distill',
     radar: [
         {
             source: ['distill.pub/'],
             target: '',
         },
     ],
-    name: 'Unknown',
+    name: 'Latest',
     maintainers: ['nczitzk'],
     handler,
     url: 'distill.pub/',
@@ -31,18 +34,23 @@ async function handler() {
 
     let items = $('.post-preview')
         .toArray()
-        .map((item) => {
-            item = $(item);
+        .map((item): DataItem => {
+            const $item = $(item);
 
             return {
-                title: item.find('.title').text(),
-                link: `${rootUrl}/${item.children('a').attr('href')}`,
+                title: $item.find('.title').text(),
+                link: `${rootUrl}/${$item.children('a').attr('href')}`,
+                category: $item
+                    .find('.tags .tag')
+                    .toArray()
+                    .map((tag) => $(tag).text()),
             };
         });
 
-    items = await Promise.all(
-        items.map((item) =>
-            cache.tryGet(item.link, async () => {
+    items = await pMap(
+        items,
+        (item) =>
+            cache.tryGet(item.link!, async () => {
                 const detailResponse = await got({
                     method: 'get',
                     url: item.link,
@@ -53,24 +61,24 @@ async function handler() {
                 content('d-contents').remove();
 
                 content('img').each((_, el) => {
-                    content(el).attr('src', `${item.link}/${content(el).attr('src')}`);
+                    const image = content(el);
+                    const src = image.attr('src');
+                    if (src) {
+                        image.attr('src', new URL(src, `${item.link}/`).href);
+                    }
                 });
 
                 item.doi = content('meta[name="citation_doi"]').attr('content');
-                item.pubDate = parseDate(content('meta[property="article:published"]').attr('content'));
-                item.description = content('d-article')
-                    .children()
-                    .toArray()
-                    .map((c) => content(c).html())
-                    .join('');
+                item.pubDate = parseDate(`${content('meta[property="article:published"]').attr('content')}T00:00:00Z`);
+                item.description = content('d-article').html();
                 item.author = content('meta[property="article:author"]')
                     .toArray()
                     .map((author) => content(author).attr('content'))
                     .join(', ');
 
                 return item;
-            })
-        )
+            }),
+        { concurrency: 3 }
     );
 
     return {

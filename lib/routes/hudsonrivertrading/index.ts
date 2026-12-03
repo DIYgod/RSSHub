@@ -1,7 +1,7 @@
 import InvalidParameterError from '@/errors/types/invalid-parameter';
 import type { Data, Route } from '@/types';
 import ofetch from '@/utils/ofetch';
-import { parseDate } from '@/utils/parse-date';
+import { parseDate } from '@/utils/time';
 
 type WordpressPost = {
     id: number;
@@ -19,7 +19,7 @@ type WordpressPost = {
 
 const ROOT_URL = 'https://www.hudsonrivertrading.com';
 
-const SECTION_LABELS: Record<string, string> = {
+const SECTION_LABELS = {
     algo: 'Algorithm',
     engineers: 'Engineering',
     interns: 'Intern Spotlight',
@@ -27,7 +27,7 @@ const SECTION_LABELS: Record<string, string> = {
 };
 
 // Find the category IDs at https://www.hudsonrivertrading.com/wp-json/wp/v2/categories
-const SECTION_CATEGORY_IDS: Record<string, number> = {
+const SECTION_CATEGORY_IDS = {
     algo: 7,
     engineers: 11,
     interns: 16,
@@ -101,7 +101,7 @@ async function handler(ctx): Promise<Data> {
         title: post.title?.rendered,
         description: post.content?.rendered ?? post.excerpt?.rendered ?? '',
         link: post.link,
-        pubDate: parseDate(post.date_gmt ?? post.date),
+        pubDate: post.date_gmt ? parseDate(post.date_gmt, 0) : parseDate(post.date),
         author: post._embedded?.author?.[0]?.name,
         category: Array.isArray(post._embedded?.['wp:term'])
             ? post._embedded['wp:term']

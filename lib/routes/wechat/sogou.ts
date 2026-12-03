@@ -1,10 +1,12 @@
 import { load } from 'cheerio';
+import { FetchError } from 'ofetch';
 
 import type { DataItem, Route } from '@/types';
+import { md5 } from '@/utils/hash';
 import logger from '@/utils/logger';
 import ofetch from '@/utils/ofetch';
-import { parseDate } from '@/utils/parse-date';
-import { finishArticleItem } from '@/utils/wechat-mp';
+import { parseDate } from '@/utils/time';
+import { finishArticleItem, normalizeUrl } from '@/utils/wechat-mp';
 
 const host = 'https://weixin.sogou.com';
 const hardcodedCookie = 'SNUID=78725B470A0EF2C3F97AA5EB0BBF95C1; ABTEST=0|1680917938|v1; SUID=8F7B1C682B83A20A000000006430C5B2; PHPSESSID=le2lak0vghad5c98ijd3t51ls4; IPLOC=USUS5';
@@ -14,6 +16,21 @@ interface SogouItemInternal extends DataItem {
         isWeChatLink: boolean;
     };
 }
+
+const getArticleGuid = (wechatId: string, item: DataItem) => {
+    const url = new URL(item.link!);
+    if (url.hostname === 'mp.weixin.qq.com') {
+        const normalized = normalizeUrl(item.link!);
+        const canonicalUrl = new URL(normalized);
+        if (canonicalUrl.pathname.startsWith('/s/') || ['__biz', 'mid', 'idx', 'sn'].every((key) => canonicalUrl.searchParams.has(key))) {
+            return normalized;
+        }
+    }
+    if (item.pubDate && item.title) {
+        return `wechat:sogou:${wechatId}:${md5(JSON.stringify([item.author, item.title, item.pubDate]))}`;
+    }
+    return item.guid;
+};
 
 async function fetchAndParsePage(wechatId: string): Promise<SogouItemInternal[]> {
     const searchUrl = `${host}/weixin`;
@@ -36,7 +53,7 @@ async function fetchAndParsePage(wechatId: string): Promise<SogouItemInternal[]>
         response = { data: responseHtml };
     } catch (error) {
         logger.error(`Failed to fetch Sogou search for ${wechatId}: ${error instanceof Error ? error.message : String(error)}`);
-        return [];
+        throw error;
     }
 
     const $ = load(response.data);
@@ -80,8 +97,8 @@ async function fetchAndParsePage(wechatId: string): Promise<SogouItemInternal[]>
                     }
                 }
 
-                if (typeof location === 'string' && location) {
-                    if (location.startsWith('http://mp.weixin.qq.com') || location.startsWith('https://mp.weixin.qq.com')) {
+                if (location) {
+                    if (location.startsWith('http://mp.weixin.qq.com/') || location.startsWith('https://mp.weixin.qq.com/')) {
                         realLink = location;
                     } else {
                         try {
@@ -94,7 +111,7 @@ async function fetchAndParsePage(wechatId: string): Promise<SogouItemInternal[]>
                                 ignoreResponseError: true,
                             });
                             const intermediateLocation = intermediateResponse.headers?.get('location');
-                            if (intermediateLocation && (intermediateLocation.startsWith('http://mp.weixin.qq.com') || intermediateLocation.startsWith('https://mp.weixin.qq.com'))) {
+                            if (intermediateLocation && (intermediateLocation.startsWith('http://mp.weixin.qq.com/') || intermediateLocation.startsWith('https://mp.weixin.qq.com/'))) {
                                 realLink = intermediateLocation;
                             } else {
                                 // logger.warn(`Could not resolve final WeChat link for title "${title}" (wechatId: ${wechatId}) after intermediate redirect`);
@@ -109,14 +126,14 @@ async function fetchAndParsePage(wechatId: string): Promise<SogouItemInternal[]>
             }
         } catch (error: unknown) {
             const errorMsg = error instanceof Error ? error.message : String(error);
-            if (typeof error === 'object' && error !== null && 'response' in error && typeof error.response === 'object' && error.response !== null && 'status' in error.response) {
+            if (error instanceof FetchError && error.response) {
                 logger.debug(`Redirect request failed for "${title}" (wechatId: ${wechatId}) with status ${error.response.status}: ${errorMsg}`);
             } else {
                 logger.debug(`Redirect request failed for "${title}" (wechatId: ${wechatId}): ${errorMsg}`);
             }
         }
 
-        const isWeChatLink = realLink.startsWith('http://mp.weixin.qq.com') || realLink.startsWith('https://mp.weixin.qq.com');
+        const isWeChatLink = realLink.startsWith('http://mp.weixin.qq.com/') || realLink.startsWith('https://mp.weixin.qq.com/');
         const author = $li.find('span.all-time-y2').text().trim();
 
         return {
@@ -129,7 +146,7 @@ async function fetchAndParsePage(wechatId: string): Promise<SogouItemInternal[]>
             _internal: {
                 isWeChatLink,
             },
-        } as SogouItemInternal;
+        };
     });
 
     return (await Promise.all(pageItemsPromises)).filter((item): item is SogouItemInternal => item !== null);
@@ -149,7 +166,7 @@ export const route: Route = {
         supportScihub: false,
     },
     name: '公众号（搜狗来源）',
-    maintainers: ['EthanWng97', 'pseudoyu'],
+    maintainers: ['IvanWng97', 'pseudoyu'],
     handler,
 };
 
@@ -161,7 +178,7 @@ async function handler(ctx) {
     const firstPageFirstItem = allItems[0];
     const accountTitle = firstPageFirstItem?.author || wechatId;
 
-    const finalItemsPromises = allItems.map(async (item: SogouItemInternal): Promise<DataItem | null> => {
+    const finalItemsPromises = allItems.map(async (item: SogouItemInternal): Promise<DataItem> => {
         let resultItem: DataItem | SogouItemInternal = item;
         if (item._internal.isWeChatLink) {
             try {
@@ -171,23 +188,19 @@ async function handler(ctx) {
             }
         }
 
-        if (resultItem && typeof resultItem === 'object') {
-            const finalItem: DataItem = {
-                title: resultItem.title,
-                link: resultItem.link,
-                description: resultItem.description,
-                author: resultItem.author,
-                pubDate: resultItem.pubDate,
-                guid: resultItem.guid,
-                ...(resultItem.content && { content: resultItem.content }),
-            };
-            return finalItem;
-        }
-        logger.debug(`Unexpected null or non-object item during final processing for link: ${item?.link}`);
-        return null;
+        const finalItem: DataItem = {
+            title: resultItem.title,
+            link: resultItem.link,
+            description: resultItem.description,
+            author: resultItem.author,
+            pubDate: resultItem.pubDate,
+            guid: getArticleGuid(wechatId, resultItem),
+            ...(resultItem.content && { content: resultItem.content }),
+        };
+        return finalItem;
     });
 
-    const finalItems: DataItem[] = (await Promise.all(finalItemsPromises)).filter((item): item is DataItem => item !== null);
+    const finalItems = await Promise.all(finalItemsPromises);
 
     return {
         title: `${accountTitle} 的微信公众号`,

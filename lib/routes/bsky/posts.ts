@@ -2,7 +2,7 @@ import querystring from 'node:querystring';
 
 import type { Route } from '@/types';
 import { ViewType } from '@/types';
-import { parseDate } from '@/utils/parse-date';
+import { parseDate } from '@/utils/time';
 
 import { renderPost } from './templates/post';
 import { getAuthorFeed, getProfile, resolveHandle } from './utils';
@@ -32,12 +32,12 @@ export const route: Route = {
     name: 'Post',
     maintainers: ['TonyRL'],
     handler,
-    description: `| Filter Value                | Description                                          |
-| --------------------------- | ---------------------------------------------------- |
-| posts\\_with\\_replies        | Includes Posts, Replies, and Reposts                 |
-| posts\\_no\\_replies          | Includes Posts and Reposts, without Replies          |
-| posts\\_with\\_media          | Shows only Posts containing media                    |
-| posts\\_and\\_author\\_threads | Shows Posts and Threads, without Replies and Reposts |
+    description: `| Filter Value             | Description                                          |
+| ------------------------ | ---------------------------------------------------- |
+| posts_with_replies       | Includes Posts, Replies, and Reposts                 |
+| posts_no_replies         | Includes Posts and Reposts, without Replies          |
+| posts_with_media         | Shows only Posts containing media                    |
+| posts_and_author_threads | Shows Posts and Threads, without Replies and Reposts |
 
 Default value for filter is \`posts_and_author_threads\` if not specified.
 
@@ -56,11 +56,10 @@ async function handler(ctx) {
     const authorFeed = await getAuthorFeed(DID, filter);
 
     const items = authorFeed.feed.map(({ post }) => ({
-        title: post.record.text.split('\n', 1)[0],
+        title: post.record.text,
         description: renderPost({
-            text: post.record.text.replaceAll('\n', '<br>'),
+            text: post.record.text,
             embed: post.embed,
-            // embed.$type "app.bsky.embed.record#view" and "app.bsky.embed.recordWithMedia#view" are not handled
         }),
         author: post.author.displayName,
         pubDate: parseDate(post.record.createdAt),

@@ -3,18 +3,24 @@
 import type { KVNamespace } from '@cloudflare/workers-types';
 
 import { config } from '@/config';
+import { md5 } from '@/utils/hash';
 
 import type CacheModule from './base';
+import { stringify } from './base';
 
 let kvNamespace: KVNamespace | null = null;
 
 const status = { available: false };
 
+// Workers KV rejects keys longer than 512 bytes, leave room for the ttl sidecar prefix
+const KV_MAX_KEY_BYTES = 512 - 'rsshub:cacheTtl:'.length;
+const toKVKey = (key: string) => (new TextEncoder().encode(key).length > KV_MAX_KEY_BYTES ? md5(key) : key);
+
 const getCacheTtlKey = (key: string) => {
     if (key.startsWith('rsshub:cacheTtl:')) {
         throw new Error('"rsshub:cacheTtl:" prefix is reserved for the internal usage, please change your cache key');
     }
-    return `rsshub:cacheTtl:${key}`;
+    return `rsshub:cacheTtl:${toKVKey(key)}`;
 };
 
 export const setKVNamespace = (kv: KVNamespace) => {
@@ -24,6 +30,10 @@ export const setKVNamespace = (kv: KVNamespace) => {
 
 export const getKVNamespace = () => kvNamespace;
 
+// Workers KV rejects expirationTtl values below 60 seconds
+const KV_MIN_TTL = 60;
+export const toKVTtl = (ttl: number) => Math.max(ttl, KV_MIN_TTL);
+
 export default {
     init: () => {
         // KV namespace is set via setKVNamespace from Worker env binding
@@ -31,14 +41,15 @@ export default {
     get: async (key: string, refresh = true) => {
         if (key && status.available && kvNamespace) {
             const cacheTtlKey = getCacheTtlKey(key);
-            const [value, cacheTtl] = await Promise.all([kvNamespace.get(key), kvNamespace.get(cacheTtlKey)]);
+            const kvKey = toKVKey(key);
+            const [value, cacheTtl] = await Promise.all([kvNamespace.get(kvKey), kvNamespace.get(cacheTtlKey)]);
 
             if (value && refresh) {
                 const ttl = cacheTtl ? Number(cacheTtl) : config.cache.contentExpire;
                 // Refresh TTL by re-setting the value
                 // KV doesn't have a native expire refresh, so we need to re-put
                 // Use waitUntil pattern in production for non-blocking refresh
-                await Promise.all([kvNamespace.put(key, value, { expirationTtl: ttl }), cacheTtl ? kvNamespace.put(cacheTtlKey, cacheTtl, { expirationTtl: ttl }) : Promise.resolve()]);
+                await Promise.all([kvNamespace.put(kvKey, value, { expirationTtl: toKVTtl(ttl) }), cacheTtl ? kvNamespace.put(cacheTtlKey, cacheTtl, { expirationTtl: toKVTtl(ttl) }) : Promise.resolve()]);
             }
             return value || '';
         }
@@ -46,32 +57,29 @@ export default {
     },
     has: async (key: string) => {
         if (key && status.available && kvNamespace) {
-            const value = await kvNamespace.get(key);
+            const value = await kvNamespace.get(toKVKey(key));
             return value !== null;
         }
         return false;
     },
-    set: async (key: string, value?: string | Record<string, any>, maxAge = config.cache.contentExpire) => {
+    set: async <T>(key: string, value?: string | T, maxAge = config.cache.contentExpire) => {
         if (!status.available || !kvNamespace) {
             return;
         }
-        if (!value || value === 'undefined') {
-            value = '';
+        const stored = stringify(value);
+        if (!key) {
+            return;
         }
-        if (typeof value === 'object') {
-            value = JSON.stringify(value);
-        }
-        if (key) {
-            const promises: Array<Promise<void>> = [kvNamespace.put(key, value, { expirationTtl: maxAge })];
 
-            if (maxAge !== config.cache.contentExpire) {
-                // Store the cache ttl if it is not the default value
-                promises.push(kvNamespace.put(getCacheTtlKey(key), String(maxAge), { expirationTtl: maxAge }));
-            }
+        const promises: Array<Promise<void>> = [kvNamespace.put(toKVKey(key), stored, { expirationTtl: toKVTtl(maxAge) })];
 
-            await Promise.all(promises);
+        if (maxAge !== config.cache.contentExpire) {
+            // Store the cache ttl if it is not the default value
+            promises.push(kvNamespace.put(getCacheTtlKey(key), String(maxAge), { expirationTtl: toKVTtl(maxAge) }));
         }
+
+        await Promise.all(promises);
     },
     clients: {},
     status,
-} as CacheModule;
+} satisfies CacheModule;

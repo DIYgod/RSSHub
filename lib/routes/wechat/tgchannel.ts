@@ -1,8 +1,11 @@
+import type { Cheerio } from 'cheerio';
 import { load } from 'cheerio';
+import type { AnyNode } from 'domhandler';
 
-import type { Route } from '@/types';
+import type { DataItem, Route } from '@/types';
 import got from '@/utils/got';
-import { finishArticleItem } from '@/utils/wechat-mp';
+import { parseDate } from '@/utils/time';
+import { finishArticleItem, normalizeUrl } from '@/utils/wechat-mp';
 
 export const route: Route = {
     path: '/tgchannel/:id/:mpName?/:searchQueryType?',
@@ -39,31 +42,33 @@ async function handler(ctx) {
     const id = ctx.req.param('id');
     const mpName = ctx.req.param('mpName') ?? '';
     let searchQueryType = ctx.req.param('searchQueryType') ?? '0';
-    if (searchQueryType !== '0' && searchQueryType !== '1' && searchQueryType !== '2') {
+    if (!['0', '1', '2'].includes(searchQueryType)) {
         searchQueryType = '0';
     }
     searchQueryType = +searchQueryType; // 将字符串转换为数字
 
     const channelUrl = `https://t.me/s/${id}`;
-    const searchQuery = mpName && searchQueryType ? (searchQueryType === 2 ? `?q=%23${mpName}` : `?q=${mpName}`) : '';
+    const searchQuery = mpName && searchQueryType ? `?q=${encodeURIComponent(searchQueryType === 2 ? `#${mpName}` : mpName)}` : '';
     const { data } = await got.get(`${channelUrl}${searchQuery}`);
     const $ = load(data);
     const list = $('.tgme_widget_message_wrap').slice(-20);
 
     const out = await Promise.all(
         list.toArray().map(async (item) => {
-            item = $(item);
+            let $item: Cheerio<AnyNode> = $(item);
 
             if (searchQuery) {
                 // 删除关键字高亮 <mark class="highlight">
-                const highlightMarks = item.find('mark.highlight').toArray();
+                const highlightMarks = $item.find('mark.highlight').toArray();
                 if (highlightMarks) {
-                    for (let mark of highlightMarks) {
-                        mark = $(mark);
-                        const markInnerHtml = mark.html();
-                        mark.replaceWith(markInnerHtml);
+                    for (const mark of highlightMarks) {
+                        const $mark = $(mark);
+                        $mark.replaceWith($mark.contents());
                     }
-                    item = $(item.html()); // 删除关键字高亮后，相邻的裸文本节点不会被自动合并，重新生成 cheerio 对象以确保后续流程正常运行
+                    const itemHtml = $item.html();
+                    if (itemHtml !== null) {
+                        $item = $(itemHtml); // 删除关键字高亮后，相邻的裸文本节点不会被自动合并，重新生成 cheerio 对象以确保后续流程正常运行
+                    }
                 }
             }
 
@@ -95,7 +100,7 @@ async function handler(ctx) {
             let author = '';
             let titleElemIs3thA = false;
 
-            const brNode = item.find('.tgme_widget_message_text > br:nth-of-type(1)').get(0); // 获取第一个换行
+            const brNode = $item.find('.tgme_widget_message_text > br:nth-of-type(1)').get(0); // 获取第一个换行
             const authorNode = brNode && brNode.prev; // brNode 不为 undefined 时获取它的前一个节点
             const authorNodePrev = authorNode && authorNode.prev; // authorNode 不为 undefined 时获取它的前一个节点
             if (authorNode && authorNode.type === 'text') {
@@ -129,7 +134,7 @@ async function handler(ctx) {
 
             // 如果启用了 efb-patch-middleware 且 hashtag (部分)合法，第三个 a 元素会是文章链接，否则是第二个
             const titleElemNth = titleElemIs3thA ? 3 : 2;
-            const titleElem = item.find(`.tgme_widget_message_text > a:nth-of-type(${titleElemNth})`);
+            const titleElem = $item.find(`.tgme_widget_message_text > a:nth-of-type(${titleElemNth})`);
 
             if (titleElem.length === 0) {
                 // 获取不到标题 a 元素，这可能是公众号发的服务消息，丢弃它
@@ -148,7 +153,7 @@ async function handler(ctx) {
                 title = author + ': ' + title; // 给标题里加上获取到的作者
             }
 
-            const pubDate = new Date(item.find('.tgme_widget_message_date time').attr('datetime')).toUTCString();
+            const pubDate = parseDate($item.find('.tgme_widget_message_date time').attr('datetime')!);
 
             /*
              * Since 2024/4/20, t.me/s/ mistakenly have every '&' in **hyperlinks** replaced by '&amp;'.
@@ -157,29 +162,30 @@ async function handler(ctx) {
              * Considering that this is almost certain to happen, let's break guid consistency now by using
              * normalized URL from wechat-mp as guid to avoid similar issues in the future.
              */
-            const single = {
+            const single: DataItem = {
                 title,
                 pubDate,
                 link,
-                // guid: link,
+                guid: link,
             };
 
             if (link !== undefined) {
                 try {
+                    single.link = normalizeUrl(link);
+                    single.guid = single.link;
                     return await finishArticleItem(single);
                 } catch {
-                    single.description = item.find('.tgme_widget_message_text').html();
+                    single.description = $item.find('.tgme_widget_message_text').html();
                 }
             }
             return single;
         })
     );
 
-    out.reverse();
     return {
         title: mpName || $('.tgme_channel_info_header_title').text(),
         link: `https://t.me/s/${id}`,
-        item: out.filter(Boolean),
+        item: out.toReversed().filter(Boolean),
         allowEmpty: !!mpName,
     };
 }

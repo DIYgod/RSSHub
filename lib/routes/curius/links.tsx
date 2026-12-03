@@ -3,7 +3,7 @@ import { renderToString } from 'hono/jsx/dom/server';
 
 import type { Route } from '@/types';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/parse-date';
+import { parseDate } from '@/utils/time';
 
 export const route: Route = {
     path: '/links/:name',
@@ -31,43 +31,40 @@ export const route: Route = {
 async function handler(ctx) {
     const username = ctx.req.param('name');
 
-    const name_response = await got(`https://curius.app/api/users/${username}`, {
-        headers: {
-            Referer: `https://curius.app/${username}`,
-        },
-    });
+    const trpc = async (procedure: string, input: Record<string, unknown>) => {
+        const response = await got(`https://curius.app/trpc/${procedure}`, {
+            searchParams: { input: JSON.stringify(input) },
+            headers: {
+                Referer: `https://curius.app/${username}`,
+            },
+        });
+        return response.data.result.data;
+    };
 
-    const data = name_response.data;
+    const user = await trpc('user.getByHandle', { handle: username });
+    const name = user.name;
 
-    const uid = data.user.id;
-    const name = `${data.user.firstName} ${data.user.lastName}`;
+    const { bookmarks } = await trpc('bookmark.listByHandle', { handle: username, page: 0, limit: 30 });
 
-    const response = await got(`https://curius.app/api/users/${uid}/links?page=0`, {
-        headers: {
-            Referer: `https://curius.app/${username}`,
-        },
-    });
-
-    const items = response.data.userSaved.map((item) => ({
-        title: item.title,
+    const items = bookmarks.map((item) => ({
+        title: item.link.title,
         description: renderDescription(item),
-        link: item.link,
-        pubDate: parseDate(item.createdDate),
-        guid: `curius:${username}:${item.id}`,
+        link: item.link.url,
+        pubDate: parseDate(item.createdAt),
+        guid: `curius:${username}:${item.link.id}`,
     }));
 
     return {
         title: `${name} - Curius`,
         link: `https://curius.app/${username}`,
         description: `${name} - Curius`,
-        allowEmpty: true,
         item: items,
     };
 }
 
 const renderDescription = (item): string => {
-    const fullText = item.metadata?.full_text ? item.metadata.full_text.replaceAll('\n', '<br>') : '';
-    const firstComment = item.comments?.length ? item.comments[0].text.slice(0, 100) : '';
+    const fullText = item.link.snippet ? item.link.snippet.replaceAll('\n', '<br>') : '';
+    const firstComment = item.notes?.length ? item.notes[0].text.slice(0, 100) : '';
 
     return renderToString(
         <>
@@ -89,17 +86,17 @@ const renderDescription = (item): string => {
                 <>
                     评论：
                     {item.highlights.map((highlight, index) =>
-                        highlight.comment ? (
-                            <span key={`${highlight.highlight}-${index}`}>
-                                {highlight.highlight}
+                        highlight.comments?.length ? (
+                            <span key={`${highlight.text}-${index}`}>
+                                {highlight.text}
                                 <br />
-                                评论：{highlight.comment.text}
+                                评论：{highlight.comments[0].text}
                                 <br />
                             </span>
                         ) : (
-                            <span key={`${highlight.highlight}-${index}`}>
+                            <span key={`${highlight.text}-${index}`}>
                                 <br />
-                                标注：{highlight.highlight}
+                                标注：{highlight.text}
                                 <br />
                             </span>
                         )

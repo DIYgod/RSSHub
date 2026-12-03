@@ -1,11 +1,11 @@
 import { load } from 'cheerio';
+import pMap from 'p-map';
 
-import type { Route } from '@/types';
+import type { DataItem, Route } from '@/types';
 import { ViewType } from '@/types';
 import cache from '@/utils/cache';
 import ofetch from '@/utils/ofetch';
-import { parseDate } from '@/utils/parse-date';
-import timezone from '@/utils/timezone';
+import { parseDate } from '@/utils/time';
 
 export const route: Route = {
     path: '/gzc/:category?',
@@ -51,11 +51,11 @@ async function handler(ctx) {
 
     const list = $('ul.wp_article_list li.list_item')
         .toArray()
-        .map((item) => {
+        .map((item): DataItem & { link: string } => {
             const element = $(item);
-            const link = new URL(element.find('a').attr('href'), rootUrl).href;
+            const link = new URL(element.find('a').attr('href')!, rootUrl).href;
             const pubDateText = element.find('span.Article_PublishDate').text().trim();
-            const pubDate = pubDateText ? timezone(parseDate(pubDateText), 8) : null;
+            const pubDate = pubDateText ? parseDate(pubDateText, 8) : null;
             return {
                 title: element.find('a').text().trim(),
                 pubDate,
@@ -63,8 +63,9 @@ async function handler(ctx) {
             };
         });
 
-    const items = await Promise.all(
-        list.map((item) =>
+    const items = await pMap(
+        list,
+        (item) =>
             cache.tryGet(item.link, async () => {
                 if (!item.link.startsWith(rootUrl)) {
                     item.description = '本文需跳转，请点击原文链接后阅读';
@@ -77,7 +78,10 @@ async function handler(ctx) {
 
                 content.find('[style]').removeAttr('style');
                 content.find('font').contents().unwrap();
-                content.html(content.html()?.replaceAll('&nbsp;', ''));
+                const cleaned = content.html()?.replaceAll('&nbsp;', '');
+                if (cleaned !== undefined) {
+                    content.html(cleaned);
+                }
                 content.find('[align]').removeAttr('align');
 
                 return {
@@ -86,14 +90,14 @@ async function handler(ctx) {
                     pubDate: item.pubDate,
                     description: content.html(),
                 };
-            })
-        )
+            }),
+        { concurrency: 3 }
     );
 
     return {
         title: `${bigTitle} - 哈尔滨理工大学国有资产管理处`,
         link: columnUrl,
-        language: 'zh-CN',
+        language: 'zh-CN' as const,
         item: items,
     };
 }

@@ -1,7 +1,8 @@
 import { cookie as HttpCookieAgentCookie, CookieAgent } from 'http-cookie-agent/undici';
 import queryString from 'query-string';
 import { Cookie, CookieJar } from 'tough-cookie';
-import undici, { ProxyAgent } from 'undici';
+import type { ProxyAgent } from 'undici';
+import undici from 'undici';
 
 import { config } from '@/config';
 import ConfigNotFoundError from '@/errors/types/config-not-found';
@@ -9,9 +10,13 @@ import cache from '@/utils/cache';
 import logger from '@/utils/logger';
 import ofetch from '@/utils/ofetch';
 import proxy from '@/utils/proxy';
+import wait from '@/utils/wait';
 
+import { getClientTransactionId } from './client-transaction-id';
 import { baseUrl, bearerToken, gqlFeatures, gqlMap, thirdPartySupportedAPI } from './constants';
-import login from './login';
+// import login from './login';
+
+export type ApiParams = Record<string, string | number | boolean | undefined>;
 
 let authTokenIndex = 0;
 
@@ -23,11 +28,7 @@ const token2Cookie = async (token) => {
     const jar = new CookieJar();
     await jar.setCookie(`auth_token=${token}`, 'https://x.com');
     try {
-        const agent = proxy.proxyUri
-            ? new ProxyAgent({
-                  uri: proxy.proxyUri,
-              }).compose(HttpCookieAgentCookie({ jar }))
-            : new CookieAgent({ cookies: { jar } });
+        const agent = proxy.dispatcher ? proxy.dispatcher.compose(HttpCookieAgentCookie({ jar })) : new CookieAgent({ cookies: { jar } });
         if (token) {
             await ofetch('https://x.com', {
                 dispatcher: agent,
@@ -53,24 +54,26 @@ const token2Cookie = async (token) => {
 const lockPrefix = 'twitter:lock-token1:';
 
 const getAuth = async (retry: number) => {
-    if (!config.twitter.authToken || retry <= 0) {
+    if (!config.twitter.authToken?.length || retry <= 0) {
         return;
     }
     const index = authTokenIndex++ % config.twitter.authToken.length;
     const token = config.twitter.authToken[index];
     const lock = await cache.get(`${lockPrefix}${token}`, false);
     if (lock) {
-        logger.debug(`twitter debug: twitter cookie for token ${token} is locked, retry: ${retry}`);
-        await new Promise((resolve) => setTimeout(resolve, Math.random() * 500 + 500));
+        logger.debug(`twitter debug: twitter cookie is locked, retry: ${retry}`);
+        await new Promise((resolve) => {
+            setTimeout(resolve, Math.random() * 500 + 500);
+        });
         return await getAuth(retry - 1);
     }
-    logger.debug(`twitter debug: lock twitter cookie for token ${token}`);
+    logger.debug('twitter debug: lock twitter cookie');
     await cache.set(`${lockPrefix}${token}`, '1', 20);
     return {
         token,
-        username: config.twitter.username?.[index],
-        password: config.twitter.password?.[index],
-        authenticationSecret: config.twitter.authenticationSecret?.[index],
+        // username: config.twitter.username?.[index],
+        // password: config.twitter.password?.[index],
+        // authenticationSecret: config.twitter.authenticationSecret?.[index],
     };
 };
 
@@ -79,6 +82,7 @@ export const twitterGot = async (
     params,
     options?: {
         allowNoAuth?: boolean;
+        refreshTransactionId?: boolean;
     }
 ) => {
     const auth = await getAuth(30);
@@ -89,14 +93,14 @@ export const twitterGot = async (
 
     const requestUrl = `${url}?${queryString.stringify(params)}`;
 
-    let cookie: string | Record<string, any> | null | undefined = await token2Cookie(auth?.token);
-    if (!cookie && auth) {
-        cookie = await login({
-            username: auth.username,
-            password: auth.password,
-            authenticationSecret: auth.authenticationSecret,
-        });
-    }
+    const cookie = await token2Cookie(auth?.token);
+    // if (!cookie && auth) {
+    //     cookie = await login({
+    //         username: auth.username,
+    //         password: auth.password,
+    //         authenticationSecret: auth.authenticationSecret,
+    //     });
+    // }
     let dispatchers:
         | {
               jar: CookieJar;
@@ -104,17 +108,10 @@ export const twitterGot = async (
           }
         | undefined;
     if (cookie) {
-        logger.debug(`twitter debug: got twitter cookie for token ${auth?.token}`);
-        if (typeof cookie === 'string') {
-            cookie = JSON.parse(cookie);
-        }
-        const jar = CookieJar.deserializeSync(cookie as any);
-        const agent = proxy.proxyUri
-            ? new ProxyAgent({
-                  uri: proxy.proxyUri,
-              }).compose(HttpCookieAgentCookie({ jar }))
-            : new CookieAgent({ cookies: { jar } });
-        if (proxy.proxyUri) {
+        logger.debug('twitter debug: got twitter cookie');
+        const jar = CookieJar.deserializeSync(JSON.parse(cookie));
+        const agent = proxy.dispatcher ? proxy.dispatcher.compose(HttpCookieAgentCookie({ jar })) : new CookieAgent({ cookies: { jar } });
+        if (proxy.dispatcher) {
             logger.debug(`twitter debug: Proxying request: ${requestUrl}`);
         }
         dispatchers = {
@@ -122,7 +119,7 @@ export const twitterGot = async (
             agent,
         };
     } else if (auth) {
-        throw new ConfigNotFoundError(`Twitter cookie for token ${auth?.token?.replace(/(\w{8})(\w+)/, (_, v1, v2) => v1 + '*'.repeat(v2.length))} is not valid`);
+        throw new ConfigNotFoundError('Twitter authentication cookie is not valid. Check TWITTER_AUTH_TOKEN.');
     }
     const jsonCookie = dispatchers
         ? Object.fromEntries(
@@ -148,6 +145,8 @@ export const twitterGot = async (
     // Because undici.fetch is the standard Fetch API and does not support ofetch's
     // `onResponse` callback, the rate-limit and auth error handling that was
     // previously in `onResponse` is now inlined below.
+    const pathname = new URL(url).pathname;
+    const clientTransactionId = /\/(?:UserTweetsAndReplies|SearchTimeline)$/.test(pathname) ? await getClientTransactionId('GET', pathname, options?.refreshTransactionId) : undefined;
     const response = await undici.fetch(requestUrl, {
         headers: {
             authority: 'x.com',
@@ -169,6 +168,9 @@ export const twitterGot = async (
                 : {
                       'x-guest-token': jsonCookie.gt,
                   }),
+            ...(clientTransactionId && {
+                'x-client-transaction-id': clientTransactionId,
+            }),
         },
         dispatcher: dispatchers?.agent,
     });
@@ -184,52 +186,46 @@ export const twitterGot = async (
     const remaining = response.headers.get('x-rate-limit-remaining');
     const remainingInt = Number.parseInt(remaining || '0');
     const reset = response.headers.get('x-rate-limit-reset');
-    logger.debug(
-        `twitter debug: twitter rate limit remaining for token ${auth?.token} is ${remaining} and reset at ${reset}, auth: ${JSON.stringify(auth)}, status: ${response.status}, data: ${JSON.stringify(responseData?.data)}, cookie: ${JSON.stringify(dispatchers?.jar.serializeSync())}`
-    );
+    logger.debug(`twitter debug: twitter rate limit remaining is ${remaining} and reset at ${reset}, status: ${response.status}`);
     if (auth) {
         if (remaining && remainingInt < 2 && reset) {
-            const resetTime = new Date(Number.parseInt(reset) * 1000);
-            const delay = (resetTime.getTime() - Date.now()) / 1000;
-            logger.debug(`twitter debug: twitter rate limit exceeded for token ${auth.token} with status ${response.status}, will unlock after ${delay}s`);
+            const delay = (Number.parseInt(reset) * 1000 - Temporal.Now.instant().epochMilliseconds) / 1000;
+            logger.debug(`twitter debug: twitter rate limit exceeded with status ${response.status}, will unlock after ${delay}s`);
             await cache.set(`${lockPrefix}${auth.token}`, '1', Math.ceil(delay) * 2);
         } else if (response.status === 429 || JSON.stringify(responseData?.data) === '{"user":{}}') {
-            logger.debug(`twitter debug: twitter rate limit exceeded for token ${auth.token} with status ${response.status}`);
+            logger.debug(`twitter debug: twitter rate limit exceeded with status ${response.status}`);
             await cache.set(`${lockPrefix}${auth.token}`, '1', 2000);
         } else if (response.status === 403 || response.status === 401) {
-            const newCookie = await login({
-                username: auth.username,
-                password: auth.password,
-                authenticationSecret: auth.authenticationSecret,
-            });
-            if (newCookie) {
-                logger.debug(`twitter debug: reset twitter cookie for token ${auth.token}, ${newCookie}`);
-                await cache.set(`twitter:cookie:${auth.token}`, newCookie, config.cache.contentExpire);
-                await cache.set(`${lockPrefix}${auth.token}`, '', 1);
-            } else {
-                const tokenIndex = config.twitter.authToken?.indexOf(auth.token);
-                if (tokenIndex !== undefined && tokenIndex !== -1) {
-                    config.twitter.authToken?.splice(tokenIndex, 1);
-                }
-                if (auth.username) {
-                    const usernameIndex = config.twitter.username?.indexOf(auth.username);
-                    if (usernameIndex !== undefined && usernameIndex !== -1) {
-                        config.twitter.username?.splice(usernameIndex, 1);
-                    }
-                }
-                if (auth.password) {
-                    const passwordIndex = config.twitter.password?.indexOf(auth.password);
-                    if (passwordIndex !== undefined && passwordIndex !== -1) {
-                        config.twitter.password?.splice(passwordIndex, 1);
-                    }
-                }
-                logger.debug(`twitter debug: delete twitter cookie for token ${auth.token} with status ${response.status}, remaining tokens: ${config.twitter.authToken?.length}`);
-                await cache.set(`${lockPrefix}${auth.token}`, '1', 3600);
-            }
+            // const newCookie = await login({
+            //     username: auth.username,
+            //     password: auth.password,
+            //     authenticationSecret: auth.authenticationSecret,
+            // });
+            // if (newCookie) {
+            //     logger.debug('twitter debug: reset twitter cookie');
+            //     await cache.set(`twitter:cookie:${auth.token}`, newCookie, config.cache.contentExpire);
+            //     await cache.set(`${lockPrefix}${auth.token}`, '', 1);
+            // } else {
+            config.twitter.authToken = config.twitter.authToken?.filter((token) => token !== auth.token);
+            // if (auth.username) {
+            //     config.twitter.username = config.twitter.username?.filter((username) => username !== auth.username);
+            // }
+            // if (auth.password) {
+            //     config.twitter.password = config.twitter.password?.filter((password) => password !== auth.password);
+            // }
+            logger.debug(`twitter debug: delete twitter cookie with status ${response.status}, remaining tokens: ${config.twitter.authToken?.length}`);
+            await cache.set(`${lockPrefix}${auth.token}`, '1', 3600);
+            // }
         } else {
-            logger.debug(`twitter debug: unlock twitter cookie with success for token ${auth.token}`);
+            logger.debug('twitter debug: unlock twitter cookie with success');
             await cache.set(`${lockPrefix}${auth.token}`, '', 1);
         }
+    }
+
+    // X answers 404 when the cached transaction keys are no longer accepted; refetch them and retry once.
+    if (response.status === 404 && clientTransactionId && !options?.refreshTransactionId) {
+        logger.debug('twitter debug: 404 with x-client-transaction-id, refreshing transaction keys and retrying');
+        return twitterGot(url, params, { ...options, refreshTransactionId: true });
     }
 
     if (response.status >= 400) {
@@ -237,14 +233,36 @@ export const twitterGot = async (
     }
 
     if (auth?.token) {
-        logger.debug(`twitter debug: update twitter cookie for token ${auth.token}`);
+        logger.debug('twitter debug: update twitter cookie');
         await cache.set(`twitter:cookie:${auth.token}`, JSON.stringify(dispatchers?.jar.serializeSync()), config.cache.contentExpire);
     }
 
     return responseData;
 };
 
-export const paginationTweets = async (endpoint: string, userId: number | undefined, variables: Record<string, any>, path?: string[]) => {
+// A response without timeline instructions is an empty timeline (returns nothing), a rate limit (throws) or a failure to retry (returns the reason).
+const getMissingInstructionsReason = (data: any, errors: any[] | undefined, path?: string[]) => {
+    if ((path && !errors) || (!path && !errors && data?.user?.result?.__typename === 'UserUnavailable')) {
+        return;
+    }
+    if (!path && JSON.stringify(data) === '{"user":{}}') {
+        throw new Error('Twitter API rate limit exceeded');
+    }
+    const codes = errors?.map((e) => e?.code ?? e?.name).filter((value) => value !== undefined);
+    return codes?.length ? `Twitter API error (${[...new Set(codes)].join(', ')})` : 'Twitter API returned no timeline instructions';
+};
+
+const hasTimelineTweets = (pinnedEntries: any[], gridEntries: any[] | undefined, moduleItems: any[] | undefined, entries: any[]) =>
+    pinnedEntries.length > 0 || Boolean(gridEntries?.length) || Boolean(moduleItems?.length) || entries.some((e) => e.entryId?.startsWith('tweet-') || e.entryId?.startsWith('profile-conversation-'));
+
+// X sometimes answers UserTweetsAndReplies without the timeline entries, or with neither tweets nor cursors for a profile that has tweets.
+const isIncompleteTimeline = (instructions: any[], entries: any[], hasTweets: boolean, expectTweets: boolean) => {
+    const missingAddEntries = instructions.every((i) => i.type !== 'TimelineAddEntries') && !hasTweets;
+    const missingExpectedTweets = expectTweets && !hasTweets && entries.every((e) => !e.entryId?.startsWith('cursor-') && e.content?.entryType !== 'TimelineTimelineCursor');
+    return missingAddEntries || missingExpectedTweets;
+};
+
+export const paginationTweets = async (endpoint: string, userId: number | undefined, variables: ApiParams, path?: string[], expectTweets = false, retried = false) => {
     const params = {
         variables: JSON.stringify({ ...variables, userId }),
         features: JSON.stringify(gqlFeatures[endpoint]),
@@ -252,17 +270,15 @@ export const paginationTweets = async (endpoint: string, userId: number | undefi
 
     const fetchData = async () => {
         if (config.twitter.thirdPartyApi && thirdPartySupportedAPI.includes(endpoint)) {
-            const { data } = await ofetch(`${config.twitter.thirdPartyApi}${gqlMap[endpoint]}`, {
+            return await ofetch(`${config.twitter.thirdPartyApi}${gqlMap[endpoint]}`, {
                 method: 'GET',
                 params,
                 headers: {
                     'accept-encoding': 'gzip',
                 },
             });
-            return data;
         }
-        const { data } = await twitterGot(baseUrl + gqlMap[endpoint], params);
-        return data;
+        return await twitterGot(baseUrl + gqlMap[endpoint], params);
     };
 
     const getInstructions = (data: any) => {
@@ -283,51 +299,76 @@ export const paginationTweets = async (endpoint: string, userId: number | undefi
         return instructions;
     };
 
-    const data = await fetchData();
+    const retryOrThrow = async (reason: string) => {
+        if (!retried) {
+            logger.debug(`twitter debug: ${endpoint} incomplete (${reason}), retrying once`);
+            await wait(500);
+            return paginationTweets(endpoint, userId, variables, path, expectTweets, true);
+        }
+        throw new Error(reason);
+    };
+
+    const response = await fetchData();
+    const data = response?.data;
+    const errors = Array.isArray(response?.errors) && response.errors.length > 0 ? response.errors : undefined;
     const instructions = getInstructions(data);
     if (!instructions) {
-        return [];
+        const reason = getMissingInstructionsReason(data, errors, path);
+        return reason ? retryOrThrow(reason) : [];
     }
 
     const moduleItems = instructions.find((i) => i.type === 'TimelineAddToModule')?.moduleItems;
-    const entries = instructions.find((i) => i.type === 'TimelineAddEntries')?.entries;
+    const entries = instructions.find((i) => i.type === 'TimelineAddEntries')?.entries ?? [];
     const gridEntries = entries.find((i) => i.entryId === 'profile-grid-0')?.content?.items;
 
-    return gridEntries || moduleItems || entries || [];
+    const pinnedEntries = instructions.filter((instruction) => instruction.type === 'TimelinePinEntry' && instruction.entry).map((instruction) => instruction.entry);
+    if (!path && endpoint === 'UserTweetsAndReplies') {
+        const hasTweets = hasTimelineTweets(pinnedEntries, gridEntries, moduleItems, entries);
+        if (isIncompleteTimeline(instructions, entries, hasTweets, expectTweets)) {
+            return retryOrThrow('Twitter API returned an incomplete timeline response');
+        }
+    }
+
+    return new Map([...pinnedEntries, ...(gridEntries || moduleItems || entries)].map((entry) => [entry.entryId, entry])).values().toArray();
 };
 
-const getLegacyUser = (tweet: any) => tweet.core?.user_result?.result?.legacy || tweet.core?.user_results?.result?.legacy;
-
-const getCoreUser = (tweet: any) => tweet.core?.user_result?.result?.core || tweet.core?.user_results?.result?.core;
-
-const hydrateLegacyUser = (legacy: any, tweet: any) => {
-    legacy.user = getLegacyUser(tweet);
-
-    const coreUser = getCoreUser(tweet);
-    if (!legacy.user || !coreUser) {
+const hydrateLegacyTweet = (legacy: any, tweet: any) => {
+    const userResult = tweet.core?.user_results?.result;
+    if (userResult) {
+        legacy.user = {
+            name: userResult.core?.name,
+            screen_name: userResult.core?.screen_name,
+            profile_image_url_https: userResult.avatar?.image_url,
+        };
+    }
+    legacy.id_str = tweet.rest_id ?? legacy.id_str;
+    const note = tweet.note_tweet?.note_tweet_results?.result;
+    if (typeof note?.text !== 'string') {
         return;
     }
-
-    if (coreUser.name) {
-        legacy.user.name = coreUser.name;
-    }
-    if (coreUser.screen_name) {
-        legacy.user.screen_name = coreUser.screen_name;
+    legacy.full_text = note.text;
+    legacy.entities ??= {};
+    for (const field of ['hashtags', 'symbols', 'urls', 'user_mentions']) {
+        if (Array.isArray(note.entity_set?.[field])) {
+            legacy.entities[field] = note.entity_set[field];
+        }
     }
 };
 
 export function gatherLegacyFromData(entries: any[], filterNested?: string[], userId?: number | string) {
     const tweets: any[] = [];
+    const contextTweets = new Map<string, any>();
     const filteredEntries: any[] = [];
     for (const entry of entries) {
         const entryId = entry.entryId;
-        if (entryId) {
-            if (entryId.startsWith('tweet-') || entryId.startsWith('profile-grid-0-tweet-')) {
-                filteredEntries.push(entry);
-            }
-            if (filterNested && filterNested.some((f) => entryId.startsWith(f))) {
-                filteredEntries.push(...entry.content.items);
-            }
+        if (!entryId) {
+            continue;
+        }
+        if (entryId.startsWith('tweet-') || entryId.startsWith('profile-grid-0-tweet-')) {
+            filteredEntries.push(entry);
+        }
+        if (filterNested && filterNested.some((f) => entryId.startsWith(f))) {
+            filteredEntries.push(...entry.content.items);
         }
     }
     for (const entry of filteredEntries) {
@@ -352,7 +393,7 @@ export function gatherLegacyFromData(entries: any[], filterNested?: string[], us
                     reply_count: preview.reply_count ?? 0,
                     retweet_count: preview.retweet_count ?? 0,
                 };
-                hydrateLegacyUser(fakeLegacy, { core: preview.core, rest_id: preview.rest_id });
+                hydrateLegacyTweet(fakeLegacy, { core: preview.core, rest_id: preview.rest_id });
                 if (userId === undefined || fakeLegacy.user_id_str === userId + '') {
                     tweets.push(fakeLegacy);
                 }
@@ -362,39 +403,41 @@ export function gatherLegacyFromData(entries: any[], filterNested?: string[], us
         if (tweet && tweet.tweet) {
             tweet = tweet.tweet;
         }
-        if (tweet) {
-            const retweet = tweet.legacy?.retweeted_status_result?.result;
-            for (const t of [tweet, retweet]) {
-                if (!t?.legacy) {
-                    continue;
-                }
-                hydrateLegacyUser(t.legacy, t);
-                t.legacy.id_str = t.rest_id; // avoid falling back to conversation_id_str elsewhere
-                const quote = t.quoted_status_result?.result?.tweet || t.quoted_status_result?.result;
-                if (quote?.legacy) {
-                    t.legacy.quoted_status = quote.legacy;
-                    hydrateLegacyUser(t.legacy.quoted_status, quote);
-                }
-                if (t.note_tweet) {
-                    const tmp = t.note_tweet.note_tweet_results.result;
-                    t.legacy.entities.hashtags = tmp.entity_set.hashtags;
-                    t.legacy.entities.symbols = tmp.entity_set.symbols;
-                    t.legacy.entities.urls = tmp.entity_set.urls;
-                    t.legacy.entities.user_mentions = tmp.entity_set.user_mentions;
-                    t.legacy.full_text = tmp.text;
-                }
+        if (!tweet) {
+            continue;
+        }
+        const retweetResult = tweet.legacy?.retweeted_status_result?.result;
+        const retweet = retweetResult?.tweet || retweetResult;
+        for (const t of [tweet, retweet]) {
+            if (!t?.legacy) {
+                continue;
             }
-            const legacy = tweet.legacy;
-            if (legacy) {
-                if (retweet) {
-                    legacy.retweeted_status = retweet.legacy;
-                }
-                if (userId === undefined || legacy.user_id_str === userId + '') {
-                    tweets.push(legacy);
-                }
+            hydrateLegacyTweet(t.legacy, t);
+            contextTweets.set(t.rest_id, t.legacy);
+            const quote = t.quoted_status_result?.result?.tweet || t.quoted_status_result?.result;
+            if (!quote?.legacy) {
+                continue;
             }
+            t.legacy.quoted_status = quote.legacy;
+            hydrateLegacyTweet(t.legacy.quoted_status, quote);
+        }
+        const legacy = tweet.legacy;
+        if (!legacy) {
+            continue;
+        }
+        if (retweet) {
+            legacy.retweeted_status = retweet.legacy;
+        }
+        if (userId === undefined || legacy.user_id_str === userId + '') {
+            tweets.push(legacy);
         }
     }
 
+    for (const tweet of contextTweets.values()) {
+        const parent = contextTweets.get(tweet.in_reply_to_status_id_str);
+        if (parent && parent !== tweet) {
+            tweet.in_reply_to_status = parent;
+        }
+    }
     return tweets;
 }

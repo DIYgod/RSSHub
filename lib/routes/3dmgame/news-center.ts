@@ -2,8 +2,7 @@ import { load } from 'cheerio';
 
 import type { Route } from '@/types';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/parse-date';
-import timezone from '@/utils/timezone';
+import { parseDate } from '@/utils/time';
 
 import { parseArticle } from './utils';
 
@@ -28,9 +27,9 @@ export const route: Route = {
     name: '新闻中心',
     maintainers: ['zhboner', 'lyqluis'],
     handler,
-    description: `| 新闻推荐 | 游戏新闻 | 动漫影视 | 智能数码 | 时事焦点    |
-| -------- | -------- | -------- | -------- | ----------- |
-|          | game     | acg      | next     | news\\_36\\_1 |`,
+    description: `| 新闻推荐 | 游戏新闻 | 动漫影视 | 智能数码 | 时事焦点  |
+| -------- | -------- | -------- | -------- | --------- |
+|          | game     | acg      | next     | news_36_1 |`,
 };
 
 async function handler(ctx) {
@@ -42,21 +41,21 @@ async function handler(ctx) {
     const list = $(isArcPost ? '.selectarcpost' : '.selectpost')
         .toArray()
         .map((item) => {
-            item = $(item);
+            const $item = $(item);
             if (isArcPost) {
                 return {
-                    title: item.find('.bt').text(),
-                    link: item.attr('href'),
-                    description: item.find('p').text(),
-                    pubDate: timezone(parseDate(item.find('.time').text()), 8),
+                    title: $item.find('.bt').text(),
+                    link: $item.attr('href'),
+                    description: $item.find('p').text(),
+                    pubDate: parseDate($item.find('.time').text(), 8),
                 };
             }
-            const a = item.find('.text a');
+            const a = $item.find('.text a');
             return {
                 title: a.first().text(),
                 link: a.attr('href'),
-                description: item.find('.miaoshu').text(),
-                pubDate: timezone(parseDate(item.find('.time').text()), 8),
+                description: $item.find('.miaoshu').text(),
+                pubDate: parseDate($item.find('.time').text(), 8),
             };
         });
 

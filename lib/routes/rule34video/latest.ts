@@ -2,7 +2,7 @@ import { load } from 'cheerio';
 
 import type { Route } from '@/types';
 import got from '@/utils/got';
-import { parseRelativeDate } from '@/utils/parse-date';
+import { parseRelativeDate } from '@/utils/time';
 
 export const route: Route = {
     path: '/latest',
@@ -45,7 +45,7 @@ interface VideoItem {
 async function handler() {
     const response = await got({
         method: 'get',
-        url: 'https://www.rule34video.com/latest-updates/',
+        url: 'https://rule34video.com/latest-updates/',
     });
 
     const $ = load(response.data);
@@ -55,7 +55,7 @@ async function handler() {
             const $el = $(element);
             const title = $el.attr('title')?.trim() || $el.find('.thumb_title').text().trim();
             const link = $el.attr('href')?.trim() || '';
-            const preview = $el.find('img.thumb.lazy-load').attr('data-original');
+            const preview = $el.find('img.thumb').attr('data-rd-jpg');
             const duration = $el.find('.time').text().trim();
             const added = $el.find('.added').text().replaceAll(/\s+/g, ' ').trim();
             const rating = $el.find('.rating').text().trim();
@@ -75,14 +75,14 @@ async function handler() {
                 hasSound,
                 isHD,
                 videoId,
-            } as VideoItem;
+            } satisfies VideoItem;
         })
         .filter((item) => item.title && item.link);
 
     return {
         allowEmpty: true,
         title: 'Rule34 Video Latest Updates',
-        link: 'https://www.rule34video.com/latest-updates/',
+        link: 'https://rule34video.com/latest-updates/',
         description: 'Latest updates from Rule34 Video',
         item: items.map((item) => buildDataItem(item)),
     };
@@ -123,7 +123,7 @@ function buildDataItem(item: VideoItem) {
         link: item.link,
         description,
         image: item.preview,
-        ...(pubDate && { pubDate: pubDate.toISOString() }),
+        ...(pubDate && { pubDate }),
         guid: item.videoId ? `rule34video:${item.videoId}` : item.link,
         category: item.isHD ? ['HD'] : [],
     };

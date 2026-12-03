@@ -1,9 +1,11 @@
 import { load } from 'cheerio';
 
+import InvalidParameterError from '@/errors/types/invalid-parameter';
 import type { Route } from '@/types';
 import { ViewType } from '@/types';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/parse-date';
+import { parseDate } from '@/utils/time';
+import { isValidHost } from '@/utils/valid-host';
 
 import { renderDescription } from './templates/description';
 
@@ -39,6 +41,10 @@ export const route: Route = {
 
 async function handler(ctx) {
     const language = ctx.req.param('language');
+    if (!isValidHost(language)) {
+        throw new InvalidParameterError('Invalid language');
+    }
+
     const rootUrl = 'https://www.jimmyspa.com';
 
     const currentUrl = new URL(`/${language}/News/Ajax/changeList?year=&keyword=&categoryId=0&page=1`, rootUrl).href;
@@ -55,7 +61,7 @@ async function handler(ctx) {
             const image = $$('a.news_card .card_img img').prop('src') || '';
             const link = $$('a.news_card').prop('data-route');
             const itemdate = $$('a.news_card div.date').html() || '';
-            const pubDate = convertHtmlDateToStandardFormat(itemdate.toString());
+            const pubDate = convertHtmlDateToStandardFormat(itemdate);
 
             const description = renderDescription({
                 images: image
@@ -76,7 +82,6 @@ async function handler(ctx) {
                 pubDate,
                 content: {
                     html: description,
-                    text: title,
                 },
             };
         });
@@ -84,38 +89,37 @@ async function handler(ctx) {
     return {
         title: `幾米 - 最新消息(${language})`,
         link: `${rootUrl}/${language}/News`,
-        allowEmpty: true,
         item: items,
     };
 }
 
-function convertHtmlDateToStandardFormat(htmlContent: string): Date | undefined {
+function convertHtmlDateToStandardFormat(htmlContent: string): Temporal.Instant | undefined {
     const dateRegex = /<p>(\d{1,2})<\/p>\s*<p>(\d{1,2})\s*\.\s*([A-Za-z]{3})<\/p>/;
-    const match = htmlContent.match(dateRegex);
+    const match = dateRegex.exec(htmlContent);
 
     if (match) {
-        const day = Number.parseInt(match[1]) + 1;
+        const day = match[1].padStart(2, '0');
         const year = match[2];
         const monthAbbreviation = match[3];
 
-        const monthMapping: { [key: string]: string } = {
-            Jan: '01',
-            Feb: '02',
-            Mar: '03',
-            Apr: '04',
-            May: '05',
-            Jun: '06',
-            Jul: '07',
-            Aug: '08',
-            Sep: '09',
-            Oct: '10',
-            Nov: '11',
-            Dec: '12',
-        };
+        const monthMapping = new Map([
+            ['Jan', '01'],
+            ['Feb', '02'],
+            ['Mar', '03'],
+            ['Apr', '04'],
+            ['May', '05'],
+            ['Jun', '06'],
+            ['Jul', '07'],
+            ['Aug', '08'],
+            ['Sep', '09'],
+            ['Oct', '10'],
+            ['Nov', '11'],
+            ['Dec', '12'],
+        ]);
 
-        const month = monthMapping[monthAbbreviation] || '';
+        const month = monthMapping.get(monthAbbreviation) ?? '';
 
-        return parseDate(`20${year}-${month}-${day}`);
+        return parseDate(`20${year}-${month}-${day}T00:00:00+08:00`);
     }
 
     return undefined;

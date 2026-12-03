@@ -1,10 +1,12 @@
 import { load } from 'cheerio';
 import type { Context } from 'hono';
+import pMap from 'p-map';
 
-import type { DataItem, Route } from '@/types';
+import type { Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
 import ofetch from '@/utils/ofetch';
+import { parseDate } from '@/utils/time';
 
 export const route: Route = {
     path: '/:section?',
@@ -91,35 +93,34 @@ async function handler(ctx: Context) {
     section = section.replace(/^announcements-/, '');
 
     const data = await ofetch(`${baseUrl}/zh-hans/help/section/announcements-${section}`);
-    const $ = load(data);
 
-    const ssrData = JSON.parse($('script[data-id="__app_data_for_ssr__"]').text());
-    const itemsTemp: Array<{ title: string; link: string; pubDate: Date }> =
-        ssrData?.appContext?.initialProps?.sectionData?.articleList?.items?.map((item: { title: string; slug: string; publishTime: string }) => ({
+    const ssrData = JSON.parse(JSON.parse(data.match(/appContext = parseData\((".*?"), 'appState'/)![1]));
+    const itemsTemp: Array<{ title: string; link: string; pubDate: Temporal.Instant | undefined }> =
+        ssrData?.appContext?.initialProps?.sectionData?.articleList?.list?.map((item: { title: string; slug: string; publishTime: string }) => ({
             title: item.title,
             link: `${baseUrl}/zh-hans/help/${item.slug}`,
-            pubDate: new Date(item.publishTime),
+            pubDate: parseDate(item.publishTime),
         })) || [];
 
-    const items = await Promise.all(
-        itemsTemp.map((item) =>
+    const items = await pMap(
+        itemsTemp,
+        (item) =>
             cache.tryGet(item.link, async () => {
                 const response = await got(item.link);
                 const $ = load(response.data);
-                const content = $('div[class^="index_richTextContent"]').html();
+                const content = $('div[class^="richTextContent-"]').html();
 
                 return {
                     ...item,
                     description: content || '内容获取失败',
                 };
-            })
-        )
+            }),
+        { concurrency: 3 }
     );
 
     return {
         title: ssrData?.appContext?.serverSideProps?.sectionOutline?.title || 'Unknown',
         link: `${baseUrl}/zh-hans/help/section/announcements-${section}`,
-        item: items as DataItem[],
-        allowEmpty: true,
+        item: items,
     };
 }

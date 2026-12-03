@@ -1,10 +1,10 @@
 import { load } from 'cheerio';
 
 import { config } from '@/config';
-import type { Route } from '@/types';
+import type { Language, Route } from '@/types';
 import cache from '@/utils/cache';
 import ofetch from '@/utils/ofetch';
-import { parseDate } from '@/utils/parse-date';
+import { parseDate } from '@/utils/time';
 
 type NewsItem = {
     cid: string;
@@ -76,9 +76,9 @@ export const route: Route = {
 async function handler(ctx) {
     const { group = 'ALL' } = ctx.req.param();
 
-    const initialData: Promise<InitialData> = await cache.tryGet(
+    const initialData: InitialData = await cache.tryGet(
         'hypergryph:arknights:news',
-        async () => {
+        async (): Promise<InitialData> => {
             const response = await ofetch('https://ak.hypergryph.com/news');
             const $ = load(response);
             const renderData = JSON.parse(
@@ -87,13 +87,21 @@ async function handler(ctx) {
                     .text()
                     .match(/self\.__next_f\.push\((.+)\)/)?.[1] ?? ''
             );
-            return JSON.parse(renderData[1].slice(2))[3].initialData as InitialData;
+            return JSON.parse(renderData[1].slice(2))[3].initialData;
         },
         config.cache.routeExpire,
         false
     );
 
-    const list = group === 'ALL' ? Object.values(initialData).flatMap(({ list }) => parseList(list)) : parseList(initialData[group].list);
+    const candidates = group === 'ALL' ? Object.values(initialData).flatMap(({ list }) => parseList(list)) : parseList(initialData[group].list);
+    const seenLinks = new Set<string>();
+    const list = candidates.filter((item) => {
+        if (seenLinks.has(item.link)) {
+            return false;
+        }
+        seenLinks.add(item.link);
+        return true;
+    });
 
     const items = await Promise.all(
         list.map((item) =>
@@ -102,7 +110,7 @@ async function handler(ctx) {
                 const $ = load(response);
 
                 const description = $('div > div > div > div > div > div > div:nth-child(4)');
-                item.description = description.length ? description.html() : item.description;
+                item.description = (description.length ? description.html() : item.description) ?? '';
 
                 return item;
             })
@@ -113,6 +121,6 @@ async function handler(ctx) {
         title: '《明日方舟》游戏公告与新闻',
         link: 'https://ak.hypergryph.com/news',
         item: items,
-        language: 'zh-cn',
+        language: 'zh-CN' as const satisfies Language,
     };
 }

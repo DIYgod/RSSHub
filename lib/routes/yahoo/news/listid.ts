@@ -1,3 +1,5 @@
+import pMap from 'p-map';
+
 import InvalidParameterError from '@/errors/types/invalid-parameter';
 import type { Route } from '@/types';
 
@@ -30,7 +32,7 @@ export const route: Route = {
     description: `| 合作媒體 (\`HK\`) | \`:listId\`                              |
 | --------------- | -------------------------------------- |
 | 東方日報        | \`33ddd580-0ab3-11e8-bfe1-4b555fb1e429\` |
-| now\\.com        | \`01b4d760-0ab4-11e8-af3a-54037d3dced3\` |
+| now.com         | \`01b4d760-0ab4-11e8-af3a-54037d3dced3\` |
 | am730           | \`c4842090-0ab2-11e8-af7f-041a72ce7398\` |
 | BBC             | \`4d3fc9a0-fac8-11e9-87f2-564ca250983e\` |
 | 信報財經新聞    | \`5a8a0aa0-0ab3-11e8-b3dc-d990c79d6cb1\` |
@@ -53,9 +55,9 @@ async function handler(ctx) {
     // console.log('Is response an array?', Array.isArray(response.stream_items));
     const list = parseList(region, response.stream_items);
 
-    const items = await Promise.all(list.map((item) => parseItem(item)));
+    const items = await pMap(list, parseItem, { concurrency: 3 });
 
-    const author = items[0].author;
+    const author = items[0]?.author;
     const atIndex = author?.indexOf('@'); // fing '@'
     const source = atIndex === -1 ? author : author?.slice(atIndex + 1).trim();
     // console.log(source);

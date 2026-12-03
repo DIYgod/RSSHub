@@ -4,54 +4,9 @@ import { renderToString } from 'hono/jsx/dom/server';
 import type { DataItem, Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/parse-date';
+import { parseDate, parseDateRange } from '@/utils/time';
 
 import { namespace } from './namespace';
-
-// format the date to YYYY-MM-DD and handle missing year or month
-const extractDates = (durationStr: string) => {
-    let startDate: string | undefined;
-    let endDate: string | undefined;
-
-    if (!durationStr) {
-        return { startDate, endDate };
-    }
-
-    const parts = durationStr.split(/——|[-—~]/).map((p) => p.trim()); // currently ——and- is used, add — or ~ for redundency
-    const startStr = parts[0];
-    const endStr = parts[1];
-
-    let startYear: string | undefined;
-    let startMonth: string | undefined;
-
-    const startRegex = /(\d{4})年(\d{1,2})月(\d{1,2})日/;
-    const startMatch = startStr.match(startRegex);
-
-    if (startMatch) {
-        startYear = startMatch[1];
-        startMonth = startMatch[2].padStart(2, '0');
-        const startDay = startMatch[3].padStart(2, '0');
-        startDate = `${startYear}-${startMonth}-${startDay}`;
-    }
-
-    if (endStr && startDate) {
-        const endRegex = /(?:(\d{4})年)?(?:(\d{1,2})月)?(\d{1,2})日/;
-        const endMatch = endStr.match(endRegex);
-
-        if (endMatch) {
-            const matchYear = endMatch[1];
-            const matchMonth = endMatch[2]?.padStart(2, '0');
-            const matchDay = endMatch[3].padStart(2, '0');
-
-            const finalEndYear = matchYear || startYear;
-            const finalEndMonth = matchMonth || startMonth;
-            const finalEndDay = matchDay;
-            endDate = `${finalEndYear}-${finalEndMonth}-${finalEndDay}`;
-        }
-    }
-
-    return { startDate, endDate };
-};
 
 export const route: Route = {
     path: '/information/exhibition/:type?',
@@ -104,7 +59,7 @@ export const route: Route = {
                 // use seperate cache key for special path
                 const cacheKey = isSpecial ? `${item.itemLink}-special` : item.itemLink;
 
-                return cache.tryGet(cacheKey, async (): Promise<Record<string, any>> => {
+                return cache.tryGet(cacheKey, async (): Promise<Partial<DataItem>> => {
                     const detailResponse = await got({
                         method: 'get',
                         url: item.itemLink,
@@ -117,7 +72,7 @@ export const route: Route = {
                         .find((text) => text.includes('发布日期'))!
                         .replaceAll('发布日期:', '')
                         .trim();
-                    const pubDate = parseDate(pubDateRaw);
+                    const pubDate = parseDate(pubDateRaw, 'YYYY-MM-DD', 8);
 
                     // Default path: return as news, no detail information for return
                     if (!isSpecial) {
@@ -130,7 +85,7 @@ export const route: Route = {
                                     <img src={item.imgUrl} />
                                 </div>
                             ),
-                        } as Record<string, any>;
+                        };
                     }
 
                     // Special path to return detail exhibition information
@@ -142,12 +97,12 @@ export const route: Route = {
 
                     // filter out items without title, for example: https://www.chnmus.net/ch/information/exhibition/details.html?id=7400076083917230080#list
                     if (!title) {
-                        return {} as Record<string, any>;
+                        return {};
                     }
 
                     const location = texts
-                        .find((text) => text.includes('展览地点：'))!
-                        .replaceAll('展览地点：', '')
+                        .find((text) => /^展览地点\s*[:：]/.test(text))
+                        ?.replace(/^展览地点\s*[:：]\s*/, '')
                         .trim();
 
                     const fullDuration = texts
@@ -155,17 +110,19 @@ export const route: Route = {
                         ?.replaceAll(/(展览|开展)时间：/g, '')
                         ?.trim();
 
-                    const { startDate, endDate } = extractDates(fullDuration || '');
+                    const { startDate, endDate } = parseDateRange(fullDuration);
                     const { imgUrl, itemLink } = item;
 
                     const description = renderToString(
                         <div>
                             <img src={imgUrl} />
                             <br />
-                            <p>
-                                <b>地点：</b>
-                                {location}
-                            </p>
+                            {location && (
+                                <p>
+                                    <b>地点：</b>
+                                    {location}
+                                </p>
+                            )}
                             <p>
                                 <b>开展：</b>
                                 {startDate ?? '未定/常设'}
@@ -195,8 +152,8 @@ export const route: Route = {
                             endDate,
                             itemLink,
                         },
-                    } as Record<string, any>;
-                }) as Promise<DataItem>;
+                    };
+                });
             })
         );
 
@@ -204,7 +161,7 @@ export const route: Route = {
             title: `${museumName} - 展览资讯${isSpecial ? ' - 特展详情' : ''}`,
             link: apiUrl,
             language: 'zh-CN',
-            item: items.filter((item) => item.title) as DataItem[],
+            item: items.filter((item): item is DataItem => Boolean(item.title)),
         };
     },
 };

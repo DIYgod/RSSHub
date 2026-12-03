@@ -1,10 +1,10 @@
 import { load } from 'cheerio';
+import pMap from 'p-map';
 
 import type { Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/parse-date';
-import timezone from '@/utils/timezone';
+import { parseDate } from '@/utils/time';
 
 import data from '../data';
 import extractor from '../extractor';
@@ -30,25 +30,32 @@ export const route: Route = {
 | gzzd     | zyjs     | sjjx     | zbfc     | fwzn     | jwyw     | gztz     | jwjb     | cyxz     |`,
 };
 
+type ExtractedArticle = {
+    description?: string | null;
+    author?: string;
+    exactDate?: Temporal.Instant;
+};
+
 async function handler(ctx) {
     const column = ctx.req.param('column') ?? 'gztz';
     const baseUrl = data.wh.jwc.url;
     const response = await got(baseUrl + data.wh.jwc.columns[column].url);
     const $ = load(response.data);
     const items = $('.articleul li');
-    const out = await Promise.all(
-        items.map(async (index, item) => {
-            item = $(item);
-            const anchor = item.find('a');
-            const dateElement = item.find('div:last-of-type');
+    const out = await pMap(
+        items.toArray(),
+        async (item) => {
+            const $item = $(item);
+            const anchor = $item.find('a');
+            const dateElement = $item.find('div:last-of-type');
             const dateText = dateElement.text();
             dateElement.remove();
             const href = anchor.attr('href');
-            const link = href.startsWith('http') ? href : baseUrl + href;
-            const title = item.text();
-            const { description, author: exactAuthor, exactDate } = await cache.tryGet(link, () => extractor(link));
+            const link = href!.startsWith('http') ? href : baseUrl + href;
+            const title = $item.text();
+            const { description, author: exactAuthor, exactDate } = await cache.tryGet<ExtractedArticle>(link!, () => extractor(link));
             const author = exactAuthor ?? '教务处';
-            const pubDate = exactDate ?? timezone(parseDate(dateText.slice(1, -1), 'YYYY-MM-DD'), 8);
+            const pubDate = exactDate ?? parseDate(dateText.slice(1, -1), 'YYYY-MM-DD', 8);
             return {
                 title,
                 link,
@@ -56,7 +63,8 @@ async function handler(ctx) {
                 pubDate,
                 author,
             };
-        })
+        },
+        { concurrency: 3 }
     );
 
     return {

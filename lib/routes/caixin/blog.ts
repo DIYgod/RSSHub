@@ -4,7 +4,8 @@ import InvalidParameterError from '@/errors/types/invalid-parameter';
 import type { Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/parse-date';
+import { getRouteLimit } from '@/utils/route-limit';
+import { parseDate } from '@/utils/time';
 import { isValidHost } from '@/utils/valid-host';
 
 import { parseBlogArticle } from './utils';
@@ -23,14 +24,14 @@ export const route: Route = {
         supportScihub: false,
     },
     name: '用户博客',
-    maintainers: [],
+    maintainers: ['Maecenas'],
     handler,
     description: '通过提取文章全文，以提供比官方源更佳的阅读体验.',
 };
 
 async function handler(ctx) {
     const column = ctx.req.param('column');
-    const { limit = 20 } = ctx.req.query();
+    const limit = getRouteLimit(ctx, 20);
     if (column) {
         if (!isValidHost(column)) {
             throw new InvalidParameterError('Invalid column');
@@ -43,17 +44,17 @@ async function handler(ctx) {
             .slice('window.user = '.length + 1)
             .split(';', 1)[0]
             .replaceAll(/\s/g, '');
-        const authorId = user.match(/id:"(\d+)"/)[1];
-        const authorName = user.match(/name:"(.*?)"/)[1];
-        const avatar = user.match(/avatar:"(.*?)"/)[1];
-        const introduce = user.match(/introduce:"(.*?)"/)[1];
+        const authorId = user.match(/id:"(\d+)"/)![1];
+        const authorName = user.match(/name:"(.*?)"/)![1];
+        const avatar = user.match(/avatar:"(.*?)"/)![1];
+        const introduce = user.match(/introduce:"(.*?)"/)![1];
 
         const {
             data: { data },
         } = await got('https://blog.caixin.com/blog-api/post/posts', {
             searchParams: {
                 page: 1,
-                size: ctx.req.query('limit') ? Number.parseInt(ctx.req.query('limit')) : 20,
+                size: limit,
                 content: '',
                 authorId,
                 sort: 'publishTime',

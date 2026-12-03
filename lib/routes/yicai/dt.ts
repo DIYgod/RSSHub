@@ -1,17 +1,46 @@
 import { load } from 'cheerio';
+import pMap from 'p-map';
 
-import type { Route } from '@/types';
+import InvalidParameterError from '@/errors/types/invalid-parameter';
+import type { DataItem, Language, Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/parse-date';
+import { getRouteLimit } from '@/utils/route-limit';
+import { parseDate } from '@/utils/time';
 
 import { renderDescription } from './templates/description';
+import { getVideo } from './utils';
 
 const columns = {
     article: 2,
     report: 3,
     visualization: 4,
 };
+
+type ArticleDetails = Pick<DataItem, 'author' | 'description'>;
+
+async function fetchArticleDetails(link: string): Promise<ArticleDetails> {
+    const { data: detailResponse } = await got(link);
+    const content = load(detailResponse);
+    content('div.logintips').remove();
+    content('img').each((_, e) => {
+        const image = content(e);
+        image.replaceWith(
+            renderDescription({
+                image: {
+                    src: image.prop('data-original') ?? image.prop('src'),
+                    alt: image.prop('alt'),
+                    width: image.prop('width'),
+                    height: image.prop('height'),
+                },
+            })
+        );
+    });
+    return {
+        description: renderDescription({ description: content('div.txt').html() ?? undefined }),
+        author: content('div.authortime h3').text(),
+    };
+}
 
 export const route: Route = {
     path: '/dt/:column?/:category?',
@@ -74,7 +103,11 @@ export const route: Route = {
 
 async function handler(ctx) {
     const { column = 'article', category = '0' } = ctx.req.param();
-    const limit = ctx.req.query('limit') ? Number(ctx.req.query('limit')) : 30;
+    if (!Object.hasOwn(columns, column)) {
+        throw new InvalidParameterError('Invalid column: use article, report, or visualization');
+    }
+
+    const limit = getRouteLimit(ctx, 30);
 
     const rootUrl = 'https://dt.yicai.com';
     const apiUrl = new URL('api/getNewsList', rootUrl).href;
@@ -89,9 +122,9 @@ async function handler(ctx) {
         },
     });
 
-    let items = response.data.data.slice(0, limit).map((item) => {
-        const enclosureUrl = item.originVideo;
-        const enclosureExt = enclosureUrl.split(/\./).pop();
+    let items: Array<DataItem & { link: string }> = response.data.data.slice(0, limit).map((item) => {
+        const video = getVideo(item.originVideo);
+        const enclosureUrl = video?.type ? video.src : undefined;
 
         return {
             title: item.newstitle,
@@ -109,43 +142,22 @@ async function handler(ctx) {
             pubDate: parseDate(item.utc_createdate),
             updated: parseDate(item.utc_lastdate),
             enclosure_url: enclosureUrl,
-            enclosure_type: enclosureUrl ? `${enclosureExt === 'mp4' ? 'video' : 'application'}/${enclosureExt}` : undefined,
+            enclosure_type: video?.type,
             upvotes: item.newsscore ?? 0,
         };
     });
 
-    items = await Promise.all(
-        items.map((item) =>
-            cache.tryGet(item.link, async () => {
-                const { data: detailResponse } = await got(item.link);
-
-                const content = load(detailResponse);
-
-                content('div.logintips').remove();
-
-                content('img').each((_, e) => {
-                    e = content(e);
-
-                    content(e).replaceWith(
-                        renderDescription({
-                            image: {
-                                src: e.prop('data-original') ?? e.prop('src'),
-                                alt: e.prop('alt'),
-                                width: e.prop('width'),
-                                height: e.prop('height'),
-                            },
-                        })
-                    );
-                });
-
-                item.description += renderDescription({
-                    description: content('div.txt').html() ?? undefined,
-                });
-                item.author = content('div.authortime h3').text();
-
-                return item;
-            })
-        )
+    items = await pMap(
+        items,
+        async (item) => {
+            const details = await cache.tryGet<ArticleDetails>(`yicai:dt:article:${item.link}`, () => fetchArticleDetails(item.link));
+            return {
+                ...item,
+                author: details.author,
+                description: details.description || item.description,
+            };
+        },
+        { concurrency: 3, stopOnError: false }
     );
 
     const { data: currentResponse } = await got(currentUrl);
@@ -154,19 +166,18 @@ async function handler(ctx) {
 
     const title = $('title').text();
     const image = $('div.logo a img').prop('src');
-    const icon = new URL($('link[rel="shortcut icon"]').prop('href'), rootUrl).href;
+    const icon = new URL($('link[rel="shortcut icon"]').prop('href')!, rootUrl).href;
 
     return {
         item: items,
         title: `${$(`a[data-cid="${category}"]`).text()}${title}`,
         link: currentUrl,
         description: $('meta[name="keywords"]').prop('content'),
-        language: 'zh',
+        language: 'zh' as const satisfies Language,
         image,
         icon,
         logo: icon,
         subtitle: $('meta[name="description"]').prop('content'),
         author: title.split(/_/).pop(),
-        allowEmpty: true,
     };
 }

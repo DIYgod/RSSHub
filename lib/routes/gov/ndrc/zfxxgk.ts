@@ -1,12 +1,15 @@
 import { load } from 'cheerio';
+import pMap from 'p-map';
 
-import type { Route } from '@/types';
+import type { DataItem, Language, Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/parse-date';
+import { getRouteLimit } from '@/utils/route-limit';
+import { parseDate } from '@/utils/time';
 
-export const handler = async (ctx) => {
-    const limit = ctx.req.query('limit') ? Number(ctx.req.query('limit')) : 15;
+const handler = async (ctx) => {
+    const limit = getRouteLimit(ctx, 15);
+    const candidateLimit = ctx.req.query('sorted') === 'false' ? limit : Math.max(15, limit);
 
     const rootUrl = 'https://zfxxgk.ndrc.gov.cn';
     const currentUrl = new URL('web/dirlist.jsp', rootUrl).href;
@@ -15,35 +18,38 @@ export const handler = async (ctx) => {
 
     const $ = load(response);
 
-    const language = $('html').prop('lang');
+    const language = $('html').prop('lang') as Language;
 
     $('th').parent().remove();
 
     let items = $('div.zwxxkg-result tr')
-        .slice(0, limit)
+        .slice(0, candidateLimit)
         .toArray()
-        .map((item) => {
-            item = $(item);
+        .map((item): DataItem & { link: string } => {
+            const $item = $(item);
 
-            const a = item.find('a.xxgk_list1');
+            const a = $item.find('a.xxgk_list1');
 
             return {
                 title: a.text(),
-                pubDate: parseDate(item.find('td').last().text()),
-                link: new URL(a.prop('href'), currentUrl).href,
+                pubDate: parseDate($item.find('td').last().text(), 8),
+                link: new URL(a.prop('href')!, currentUrl).href,
                 language,
             };
         });
 
-    items = await Promise.all(
-        items.map((item) =>
+    items = await pMap(
+        items,
+        (item) =>
             cache.tryGet(item.link, async () => {
                 const { data: detailResponse } = await got(item.link);
 
                 const $$ = load(detailResponse);
 
                 const title = $$('meta[name="ArticleTitle"]').prop('content');
-                const description = $$('div.zwgkdetail').html();
+                const article = $$('div.article, div.zhengwen');
+                article.append($$('table.enclosure, div.downloadbtn'));
+                const description = article.html();
 
                 item.title = title;
                 item.description = description;
@@ -51,25 +57,24 @@ export const handler = async (ctx) => {
                 item.author = $$('meta[name="ContentSource"]').prop('content');
                 item.content = {
                     html: description,
-                    text: $$('div.article').text(),
+                    text: article.text(),
                 };
                 item.language = language;
-                item.enclosure_url = $$('table.enclosure a.xxgk_list1').length === 0 ? undefined : new URL($$('table.enclosure a.xxgk_list1').first().prop('href'), currentUrl).href;
+                item.enclosure_url = $$('table.enclosure a.xxgk_list1').length === 0 ? undefined : new URL($$('table.enclosure a.xxgk_list1').first().prop('href')!, currentUrl).href;
                 item.enclosure_title = item.enclosure_url ? $$('table.enclosure a.xxgk_list1').first().text() : undefined;
 
                 return item;
-            })
-        )
+            }),
+        { concurrency: 3 }
     );
 
-    const image = new URL($('div.zwgklogo img').prop('src'), currentUrl).href;
+    const image = new URL($('div.zwgklogo img').prop('src')!, currentUrl).href;
 
     return {
         title: `${$('meta[name="SiteName"]').prop('content')} - ${$('div.zwgktoptitle').text()}`,
         description: $('meta[name="ColumnDescription"]').prop('content'),
         link: currentUrl,
         item: items,
-        allowEmpty: true,
         image,
         author: $('meta[name="SiteName"]').prop('content'),
         language,

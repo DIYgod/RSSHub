@@ -4,7 +4,7 @@ import type { Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
 import ofetch from '@/utils/ofetch';
-import { parseDate } from '@/utils/parse-date';
+import { parseDate } from '@/utils/time';
 
 export const route: Route = {
     path: '/advisor/data/:type?/:category?',
@@ -23,7 +23,7 @@ export const route: Route = {
             source: ['github.com/advisories', 'github.com'],
         },
     ],
-    name: 'Github Advisory Database RSS',
+    name: 'Advisory Database RSS',
     maintainers: ['sd0ric4'],
     handler,
     description: `| Type       | Description | Explanation |
@@ -51,7 +51,8 @@ async function handler(ctx) {
     const { category, type } = ctx.req.param();
 
     const apiRootUrl = 'https://github.com/advisories';
-    const apiUrl = `${apiRootUrl}?query=type%3A${type}+ecosystem%3A${category}`;
+    const query = [type ? `type:${type}` : undefined, category ? `ecosystem:${category}` : undefined].filter(Boolean).join(' ');
+    const apiUrl = `${apiRootUrl}?${new URLSearchParams({ query })}`;
     const currentUrl = 'https://github.com/advisories';
 
     const response = await got({
@@ -63,9 +64,9 @@ async function handler(ctx) {
     const list = $('div.Box-row')
         .toArray()
         .map((item) => {
-            item = $(item);
-            const a = item.find('a.Link--primary');
-            const b = item.find('relative-time').attr('datetime');
+            const $item = $(item);
+            const a = $item.find('a.Link--primary');
+            const b = $item.find('relative-time').attr('datetime');
             const title = a.text() || 'No title';
             const link = a.attr('href') || '#';
             const pubDate = parseDate(b || '');
@@ -83,14 +84,14 @@ async function handler(ctx) {
                 const response = await ofetch(item.link);
                 const $ = load(response);
 
-                item.description = $('.comment-body').html();
+                item.description = $('.comment-body').html() ?? '';
 
                 return item;
             })
         )
     );
     return {
-        title: `GitHub Advisory Database RSS - ${category} - ${type}`,
+        title: ['GitHub Advisory Database RSS', category, type].filter(Boolean).join(' - '),
         link: currentUrl,
         item: items,
     };

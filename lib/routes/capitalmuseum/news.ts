@@ -1,9 +1,8 @@
 import { load } from 'cheerio';
 
-import type { DataItem, Route } from '@/types';
+import type { Route } from '@/types';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/parse-date';
-import timezone from '@/utils/timezone';
+import { parseDate } from '@/utils/time';
 
 import { namespace } from './namespace';
 
@@ -26,7 +25,7 @@ export const route: Route = {
     handler: async (ctx) => {
         const typeParam = ctx.req.param('type') || 'all';
 
-        const typeMap: Record<string, string> = {
+        const typeMap = {
             notice: '通知公告',
             news: '新闻资讯',
         };
@@ -57,7 +56,7 @@ export const route: Route = {
             return $container
                 .find('a[href^="/news/"]')
                 .toArray()
-                .map((el) => $(el).attr('href') as string);
+                .map((el) => $(el).attr('href')!);
         };
 
         let targetHrefs: string[] = [];
@@ -76,14 +75,14 @@ export const route: Route = {
             const newsObj = nuxtData.find((item: any) => nuxtData[item.newsid] === newsId);
 
             const pubTime = nuxtData[newsObj.publishtime];
-            const pubDate = timezone(parseDate(pubTime, 'YYYY-MM-DD'), 8);
+            const pubDate = parseDate(pubTime, 'YYYY-MM-DD', 8);
             const title = nuxtData[newsObj.title];
 
             return {
                 title,
                 link,
                 pubDate,
-            } as DataItem;
+            };
         });
 
         return {

@@ -6,9 +6,9 @@ import { config } from '@/config';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
 import logger from '@/utils/logger';
-import { getPlaywrightPage } from '@/utils/playwright';
-import { getCookies } from '@/utils/playwright-utils';
+import ofetch from '@/utils/ofetch';
 import { fallback, queryToBoolean, queryToInteger } from '@/utils/readable-social';
+import { parseDate, parseDateStrict } from '@/utils/time';
 
 class RenewWeiboCookiesError extends Error {
     constructor(message: string) {
@@ -17,7 +17,26 @@ class RenewWeiboCookiesError extends Error {
     }
 }
 
-const getDescriptionRenderParams = (routeParams, params = {}) => ({
+interface FormatExtendedParams {
+    readable?: boolean;
+    authorNameBold?: boolean;
+    showAuthorInTitle?: boolean;
+    showAuthorInDesc?: boolean;
+    showAuthorAvatarInDesc?: boolean;
+    showAtBeforeAuthor?: boolean;
+    showEmojiForRetweet?: boolean;
+    showRetweetTextInTitle?: boolean;
+    addLinkForPics?: boolean;
+    showTimestampInDescription?: boolean;
+    widthOfPics?: number;
+    heightOfPics?: number;
+    sizeOfAuthorAvatar?: number;
+    showEmojiInDescription?: boolean;
+    showLinkIconInDescription?: boolean;
+    preferMobileLink?: boolean;
+}
+
+const getDescriptionRenderParams = (routeParams, params: FormatExtendedParams = {}) => ({
     showEmojiInDescription: fallback(params.showEmojiInDescription, queryToInteger(routeParams.showEmojiInDescription), false),
     showLinkIconInDescription: fallback(params.showLinkIconInDescription, queryToInteger(routeParams.showLinkIconInDescription), true),
 });
@@ -36,6 +55,34 @@ const formatDescriptionText = (html, { showEmojiInDescription, showLinkIconInDes
     return formattedHtml;
 };
 
+const needsCompletePictures = (status) => Number(status.pic_num) > Object.values(status.pics || {}).length || (status.retweeted_status && needsCompletePictures(status.retweeted_status));
+
+const mergeDesktopStatus = (status, desktopStatus) => {
+    const pictures = desktopStatus.pic_ids
+        ?.map((id) => desktopStatus.pic_infos?.[id])
+        .filter(Boolean)
+        .map((picture) => {
+            const large = picture.largest || picture.original || picture.large;
+            return {
+                ...picture,
+                pid: picture.pic_id,
+                url: picture.bmiddle?.url || large?.url,
+                large: large && { ...large, geo: { width: large.width, height: large.height } },
+            };
+        });
+
+    return {
+        ...desktopStatus,
+        ...status,
+        text: desktopStatus.text,
+        bid: desktopStatus.mblogid || status?.bid,
+        pics: pictures?.length ? pictures : status?.pics,
+        ...(desktopStatus.retweeted_status && {
+            retweeted_status: mergeDesktopStatus(status?.retweeted_status, desktopStatus.retweeted_status),
+        }),
+    };
+};
+
 const weiboUtils = {
     apiHeaders: {
         'MWeibo-Pwa': 1,
@@ -45,9 +92,65 @@ const weiboUtils = {
     RenewWeiboCookiesError,
     getCookies: (() => {
         const url = 'https://m.weibo.cn/';
+        const cacheKey = 'weibo:visitor-cookies';
         const coolingDownMessage = `Cooling down before new visitor Cookies from ${url} may be fetched`;
         let coolingDown = false;
         let visitorCookiesPromise: Promise<string> | undefined;
+
+        const fetchVisitorCookies = async (renew: any = false) => {
+            if (visitorCookiesPromise) {
+                return await visitorCookiesPromise;
+            }
+            if (coolingDown) {
+                if (renew?.message) {
+                    logger.warn(coolingDownMessage);
+                    throw renew;
+                }
+                throw new Error(coolingDownMessage);
+            }
+            coolingDown = true;
+            setTimeout(() => {
+                coolingDown = false;
+            }, config.cache.routeExpire * 1000);
+
+            if (renew) {
+                logger.warn(`Renewing visitor Cookies from ${url}`);
+            } else {
+                logger.info(`Fetching visitor Cookies from ${url}`);
+            }
+            visitorCookiesPromise = (async () => {
+                const headers = { 'User-Agent': weiboUtils.apiHeaders['User-Agent'] };
+                const visitorPage = await ofetch<string, 'text'>(url, { headers, responseType: 'text' });
+                const body = new URLSearchParams({
+                    cb: 'visitor_gray_callback',
+                    ver: visitorPage.match(/&ver=(\d+)/)![1],
+                    request_id: visitorPage.match(/request_id = "(\w+)"/)![1],
+                    tid: '',
+                    from: 'weibo',
+                    webdriver: 'false',
+                    rid: `${Temporal.Now.instant().epochMilliseconds}`,
+                    return_url: url,
+                });
+                const response = await ofetch.raw('https://visitor.passport.weibo.cn/visitor/genvisitor2', { method: 'POST', headers, body });
+                const cookies = response.headers
+                    .getSetCookie()
+                    .map((cookie) => cookie.split(';', 1)[0])
+                    .join('; ');
+                if (!cookies) {
+                    throw new Error('Unable to fetch visitor cookies. Please set WEIBO_COOKIES.');
+                }
+                if (renew) {
+                    await cache.set(cacheKey, cookies);
+                }
+                return cookies;
+            })();
+
+            try {
+                return await visitorCookiesPromise;
+            } finally {
+                visitorCookiesPromise = undefined;
+            }
+        };
 
         return async (renew: any = false) => {
             if (config.weibo.cookies) {
@@ -57,66 +160,10 @@ const weiboUtils = {
                 return config.weibo.cookies;
             }
 
-            const cacheKey = 'weibo:visitor-cookies';
             if (renew) {
-                cache.set(cacheKey, '', 1);
+                return await fetchVisitorCookies(renew);
             }
-            return await cache.tryGet(cacheKey, async () => {
-                if (visitorCookiesPromise) {
-                    return await visitorCookiesPromise;
-                }
-                if (coolingDown) {
-                    if (renew?.message) {
-                        logger.warn(coolingDownMessage);
-                        throw renew;
-                    }
-                    throw new Error(coolingDownMessage);
-                }
-                coolingDown = true;
-                setTimeout(() => {
-                    coolingDown = false;
-                }, config.cache.routeExpire * 1000);
-
-                if (renew) {
-                    logger.warn(`Renewing visitor Cookies from ${url}`);
-                } else {
-                    logger.info(`Fetching visitor Cookies from ${url}`);
-                }
-                visitorCookiesPromise = (async () => {
-                    let times = 0;
-                    const { page, destroy } = await getPlaywrightPage(url, {
-                        onBeforeLoad: async (page) => {
-                            const expectResourceTypes = new Set(['document', 'script', 'xhr', 'fetch']);
-                            await page.setExtraHTTPHeaders({ 'User-Agent': weiboUtils.apiHeaders['User-Agent'] });
-                            await page.route('**/*', (route) => {
-                                const request = route.request();
-                                // 1st: initial request, 302 to visitor.passport.weibo.cn; 2nd: auth ok
-                                if (!expectResourceTypes.has(request.resourceType()) || times >= 2) {
-                                    route.abort();
-                                    return;
-                                }
-                                if (request.url().startsWith(url)) {
-                                    times++;
-                                }
-                                route.continue();
-                            });
-                        },
-                        gotoConfig: { waitUntil: 'networkidle' },
-                    });
-                    const cookies: string = await getCookies(page, 'weibo.cn');
-                    await destroy();
-                    if (times < 2 || !cookies) {
-                        throw new Error(`Unable to fetch visitor cookies. Please set WEIBO_COOKIES. Redirection: ${times}, last URL: ${page.url()}`);
-                    }
-                    return cookies;
-                })();
-
-                try {
-                    return await visitorCookiesPromise;
-                } finally {
-                    visitorCookiesPromise = undefined;
-                }
-            });
+            return await cache.tryGet(cacheKey, fetchVisitorCookies);
         };
     })(),
     tryWithCookies: (() => {
@@ -133,7 +180,7 @@ const weiboUtils = {
                 if (error.message?.includes('WEIBO_COOKIES')) {
                     throw error;
                 }
-                if (errors > 10) {
+                if (errors > 10 && !config.weibo.cookies) {
                     logger.warn(`Too many errors while fetching data from weibo API, renewing Cookies: ${error.message}`);
                     logger.info('Please open an issue on GitHub if renewing Cookies fixes the error');
                 } else if ((error.name === 'HTTPError' || error.name === 'FetchError') && error.status === 432) {
@@ -149,6 +196,7 @@ const weiboUtils = {
             }
         };
     })(),
+    parseCreatedAt: (value: Temporal.Instant | string) => (value instanceof Temporal.Instant ? value : (parseDate(value) ?? parseDateStrict(value, 'ddd MMM DD HH:mm:ss ZZ YYYY'))),
     formatTitle: (html) =>
         html
             .replaceAll(/<span class=["']url-icon["']><img\s[^>]*?alt=["']?([^>\s"']+)["']?\s[^>]*?\/?><\/span>/g, '$1') // 表情转换
@@ -159,7 +207,7 @@ const weiboUtils = {
             .replaceAll(/<[^<]*>/g, '')
             .replaceAll('\n', ' ')
             .trim(),
-    formatExtended: (ctx, status, uid, params = {}, picsPrefixes = []) => {
+    formatExtended: (ctx, status, uid?, params: FormatExtendedParams = {}, picsPrefixes: string[] = []) => {
         // `uid = undefined` to explicitly mark it as optional, avoiding IDEs prompting warnings
 
         // undefined and strings like "1" is also safely parsed, so no if branch is needed
@@ -204,7 +252,7 @@ const weiboUtils = {
             heightOfPics,
             sizeOfAuthorAvatar,
             preferMobileLink,
-        } = params;
+        } = mergedParams;
 
         let retweeted = '';
         // 长文章的处理
@@ -247,7 +295,7 @@ const weiboUtils = {
         // status.pics can be either an array or an object:
         // array: [ object, object, ... ]
         // object: { '0': object, '1': object, ... }  // REALLY AMAZING data structure
-        if (status.pics && !Array.isArray(status.pics) && typeof status.pics === 'object') {
+        if (status.pics && !Array.isArray(status.pics)) {
             status.pics = Object.values(status.pics);
         }
 
@@ -333,10 +381,12 @@ const weiboUtils = {
                 };
             }
             // 插入转发的微博
-            const retweetedParams = Object.assign({}, params);
-            retweetedParams.showAuthorInDesc = true;
-            retweetedParams.showAuthorAvatarInDesc = false;
-            retweetedParams.showAtBeforeAuthor = true;
+            const retweetedParams: FormatExtendedParams = {
+                ...params,
+                showAuthorInDesc: true,
+                showAuthorAvatarInDesc: false,
+                showAtBeforeAuthor: true,
+            };
             retweeted += weiboUtils.formatExtended(ctx, status.retweeted_status, undefined, retweetedParams, picsPrefixes).description;
 
             html += retweeted;
@@ -345,7 +395,7 @@ const weiboUtils = {
                 html += `<br><small>原博：<a href="https://weibo.com/${status.retweeted_status.user.id}/${status.retweeted_status.bid}" target="_blank" rel="noopener noreferrer">https://weibo.com/${status.retweeted_status.user.id}/${status.retweeted_status.bid}</a></small>`;
             }
             if (showTimestampInDescription) {
-                html += '<br><small>' + new Date(status.retweeted_status.created_at).toLocaleString() + '</small>';
+                html += '<br><small>' + (weiboUtils.parseCreatedAt(status.retweeted_status.created_at)?.toLocaleString(undefined, { timeZone: 'UTC' }) ?? '') + '</small>';
             }
             if (readable) {
                 html += '<br clear="both" /><div style="clear: both"></div>';
@@ -395,13 +445,34 @@ const weiboUtils = {
     },
     getShowData: async (uid, bid) => {
         const link = `https://m.weibo.cn/statuses/show?id=${bid}`;
-        const itemResponse = await got.get(link, {
-            headers: {
-                Referer: `https://m.weibo.cn/u/${uid}`,
-                ...weiboUtils.apiHeaders,
-            },
+        return await weiboUtils.tryWithCookies(async (cookies, verifier) => {
+            const itemResponse = await got.get(link, {
+                headers: {
+                    Cookie: cookies,
+                    Referer: `https://m.weibo.cn/u/${uid}`,
+                    ...weiboUtils.apiHeaders,
+                },
+            });
+            verifier(itemResponse);
+            const status = itemResponse.data.data;
+            if (status?.text && !needsCompletePictures(status)) {
+                return status;
+            }
+
+            const desktopResponse = await got('https://weibo.com/ajax/statuses/show', {
+                searchParams: { id: bid, isGetLongText: true },
+                headers: {
+                    Cookie: cookies,
+                    Referer: `https://weibo.com/${uid}/${bid}`,
+                },
+            });
+            verifier(desktopResponse);
+            const desktopStatus = desktopResponse.data;
+            if (desktopStatus?.ok !== 1 || !desktopStatus.text) {
+                throw new Error('Unable to retrieve the Weibo post. Please verify that it is visible and update WEIBO_COOKIES if login is required.');
+            }
+            return mergeDesktopStatus(status, desktopStatus);
         });
-        return itemResponse.data.data;
     },
     formatVideo: (itemDesc, status) => {
         const pageInfo = status.page_info;
@@ -513,22 +584,22 @@ const weiboUtils = {
                 // 正文处理，加入一些在微博文章页的 CSS 中定义的不可或缺的样式
                 const $ = load(content);
                 $('p').each((_, elem) => {
-                    elem = $(elem);
-                    let style = elem.attr('style') || '';
+                    const $elem = $(elem);
+                    let style = $elem.attr('style') || '';
                     style = 'margin: 0;padding: 0;border: 0;' + style;
-                    elem.attr('style', style);
+                    $elem.attr('style', style);
                 });
                 $('.image').each((_, elem) => {
-                    elem = $(elem);
-                    let style = elem.attr('style') || '';
+                    const $elem = $(elem);
+                    let style = $elem.attr('style') || '';
                     style = 'display: table;text-align: center;margin-left: auto;margin-right: auto;clear: both;min-width: 50px;' + style;
-                    elem.attr('style', style);
+                    $elem.attr('style', style);
                 });
                 $('img').each((_, elem) => {
-                    elem = $(elem);
-                    let style = elem.attr('style') || '';
+                    const $elem = $(elem);
+                    let style = $elem.attr('style') || '';
                     style = 'display: block;max-width: 100%;margin-left: auto;margin-right: auto;min-width: 50px;' + style;
-                    elem.attr('style', style);
+                    $elem.attr('style', style);
                 });
                 const contentHtml = $.html();
                 html += `<div style="line-height: 1.59;text-align: justify;font-size: 1.0625rem;color: #333;">${contentHtml}</div>`; // 正文
@@ -582,13 +653,14 @@ const weiboUtils = {
                             if (matches) {
                                 for (const match of matches) {
                                     const hrefMatch = match.match(/href="https:\/\/weibo\.cn\/sinaurl\?u=([^"]+)"/);
-                                    if (hrefMatch) {
-                                        // 获取并解码 href 中的图片 URL
-                                        const imgSrc = decodeURIComponent(hrefMatch[1]);
-                                        const imgTag = `<img src="${imgSrc}" style="width: 1rem; height: 1rem;">`;
-                                        // 用替换后的 img 标签替换原来的 <a> 标签部分
-                                        replyText = replyText.replaceAll(match, () => imgTag);
+                                    if (!hrefMatch) {
+                                        continue;
                                     }
+                                    // 获取并解码 href 中的图片 URL
+                                    const imgSrc = decodeURIComponent(hrefMatch[1]);
+                                    const imgTag = `<img src="${imgSrc}" style="width: 1rem; height: 1rem;">`;
+                                    // 用替换后的 img 标签替换原来的 <a> 标签部分
+                                    replyText = replyText.replaceAll(match, () => imgTag);
                                 }
                             }
                             replyText = formatDescriptionText(replyText, descriptionRenderParams);

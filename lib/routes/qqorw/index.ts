@@ -1,10 +1,13 @@
 import { load } from 'cheerio';
+import pMap from 'p-map';
 
-import type { Route } from '@/types';
+import InvalidParameterError from '@/errors/types/invalid-parameter';
+import type { DataItem, Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/parse-date';
-import timezone from '@/utils/timezone';
+import { getRouteLimit } from '@/utils/route-limit';
+import { parseDate } from '@/utils/time';
+import { isValidHost } from '@/utils/valid-host';
 
 export const route: Route = {
     path: '/:category?',
@@ -34,7 +37,11 @@ export const route: Route = {
 
 async function handler(ctx) {
     const { category = '' } = ctx.req.param();
-    const limit = ctx.req.query('limit') ? Number(ctx.req.query('limit')) : 10;
+    if (category && !isValidHost(category)) {
+        throw new InvalidParameterError('Invalid category');
+    }
+
+    const limit = getRouteLimit(ctx, 10);
 
     const rootUrl = 'https://qqorw.cn';
     const currentUrl = new URL(category, rootUrl).href;
@@ -46,27 +53,28 @@ async function handler(ctx) {
     let items = $('article.excerpt')
         .slice(0, limit)
         .toArray()
-        .map((item) => {
-            item = $(item);
+        .map((item): DataItem => {
+            const $item = $(item);
 
-            const a = item.find('h2 a');
+            const a = $item.find('h2 a');
 
             return {
                 title: a.text(),
                 link: a.prop('href'),
-                description: item.find('span.note').text(),
-                category: item
+                description: $item.find('span.note').text(),
+                category: $item
                     .find('a.label')
                     .toArray()
                     .map((c) => $(c).text()),
-                pubDate: timezone(parseDate(item.find('p.auth-span span.muted').first().text().trim()), 8),
-                upvotes: item.find('span.count').text() ? Number(item.find('span.count').text()) : 0,
+                pubDate: parseDate($item.find('p.auth-span span.muted').first().text().trim(), 8),
+                upvotes: $item.find('span.count').text() ? Number($item.find('span.count').text()) : 0,
             };
         });
 
-    items = await Promise.all(
-        items.map((item) =>
-            cache.tryGet(item.link, async () => {
+    items = await pMap(
+        items,
+        (item) =>
+            cache.tryGet(item.link!, async () => {
                 const { data: detailResponse } = await got(item.link);
 
                 const content = load(detailResponse);
@@ -83,8 +91,8 @@ async function handler(ctx) {
                 item.upvotes = content('#Addlike span.count').text() ? Number(content('#Addlike span.count').text()) : item.upvotes;
 
                 return item;
-            })
-        )
+            }),
+        { concurrency: 3 }
     );
 
     const author = '早报网';
@@ -96,8 +104,8 @@ async function handler(ctx) {
         title: `${author}${title ? ` - ${title}` : ''}`,
         link: currentUrl,
         description: $('meta[name="description"]').prop('content'),
-        language: 'zh-cn',
-        image: new URL($('h1.site-title a img').prop('src'), rootUrl).href,
+        language: 'zh-CN' as const,
+        image: new URL($('h1.site-title a img').prop('src')!, rootUrl).href,
         icon,
         logo: icon,
         subtitle: $('meta[name="keywords"]').prop('content'),

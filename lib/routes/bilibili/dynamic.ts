@@ -6,9 +6,8 @@ import type { Route } from '@/types';
 import { ViewType } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
-import { parseDuration } from '@/utils/helpers';
-import { parseDate } from '@/utils/parse-date';
 import { fallback, queryToBoolean } from '@/utils/readable-social';
+import { parseDate, parseDuration } from '@/utils/time';
 
 import type { BilibiliWebDynamicResponse, Item2, Modules } from './api-interface';
 import cacheIn from './cache';
@@ -45,7 +44,7 @@ export const route: Route = {
 4.  视频和专栏，UP 主粉丝及关注只要求 \`SESSDATA\` 字段，动态需复制整段 Cookie`,
             },
         ],
-        requirePuppeteer: false,
+        requirePuppeteer: true,
         antiCrawler: false,
         supportBT: false,
         supportPodcast: false,
@@ -287,11 +286,11 @@ async function handler(ctx) {
 
     let body: BilibiliWebDynamicResponse;
 
-    const cookie = (await cacheIn.getCookie()) as string;
+    const cookie = await cacheIn.getCookie();
     body = await getDynamic(cookie);
 
     if (body?.code === -352) {
-        const cookie = (await cacheIn.getCookie(true)) as string;
+        const cookie = await cacheIn.getCookie(true);
         body = await getDynamic(cookie);
 
         if (body?.code === -352) {
@@ -299,7 +298,7 @@ async function handler(ctx) {
             throw new CaptchaError('遇到源站风控校验，请稍后再试');
         }
     }
-    const items = (body as BilibiliWebDynamicResponse)?.data?.items;
+    const items = body?.data?.items;
 
     let author = items[0]?.modules?.module_author?.name;
     let face = items[0]?.modules?.module_author?.face;

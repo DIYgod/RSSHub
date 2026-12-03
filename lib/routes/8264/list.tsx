@@ -2,11 +2,11 @@ import { load } from 'cheerio';
 import { renderToString } from 'hono/jsx/dom/server';
 import iconv from 'iconv-lite';
 
-import type { Route } from '@/types';
+import type { DataItem, Language, Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/parse-date';
-import timezone from '@/utils/timezone';
+import { getRouteLimit } from '@/utils/route-limit';
+import { parseDate } from '@/utils/time';
 
 export const route: Route = {
     path: '/list/:id?',
@@ -86,7 +86,7 @@ export const route: Route = {
 
 async function handler(ctx) {
     const { id = '751' } = ctx.req.param();
-    const limit = ctx.req.query('limit') ? Number(ctx.req.query('limit')) : 30;
+    const limit = getRouteLimit(ctx, 30);
 
     const rootUrl = 'https://www.8264.com';
     const currentUrl = new URL(`list/${id}`, rootUrl).href;
@@ -103,20 +103,20 @@ async function handler(ctx) {
         .find('a')
         .slice(0, limit)
         .toArray()
-        .map((item) => {
-            item = $(item);
+        .map((item): DataItem => {
+            const $item = $(item);
 
-            const link = item.prop('href');
+            const link = $item.prop('href');
 
             return {
-                title: item.text(),
-                link: link.startsWith('http') ? link : new URL(link, rootUrl).href,
+                title: $item.text(),
+                link: link!.startsWith('http') ? link : new URL(link!, rootUrl).href,
             };
         });
 
     items = await Promise.all(
         items.map((item) =>
-            cache.tryGet(item.link, async () => {
+            cache.tryGet(item.link!, async () => {
                 const { data: detailResponse } = await got(item.link, {
                     responseType: 'buffer',
                 });
@@ -127,7 +127,7 @@ async function handler(ctx) {
                 content('i.pstatus').remove();
                 content('div.crly').remove();
 
-                const pubDate = content('span.pub-time').text() || content('span.fby span').first().prop('title') || content('span.fby').first().text().split('发表于').pop().trim();
+                const pubDate = content('span.pub-time').text() || content('span.fby span').first().prop('title') || content('span.fby').first().text().split('发表于').pop()!.trim();
 
                 content('img').each((_, el) => {
                     content(el).replaceWith(
@@ -145,14 +145,14 @@ async function handler(ctx) {
                 item.category = content('div.fl_dh a, div.site a')
                     .toArray()
                     .map((c) => content(c).text().trim());
-                item.pubDate = timezone(parseDate(pubDate, ['YYYY-MM-DD HH:mm', 'YYYY-M-D HH:mm']), 8);
+                item.pubDate = parseDate(pubDate, ['YYYY-MM-DD HH:mm', 'YYYY-M-D HH:mm'], 8);
 
                 return item;
             })
         )
     );
 
-    const description = $('meta[name="description"]').prop('content').trim();
+    const description = $('meta[name="description"]').prop('content')?.trim() ?? '';
     const icon = new URL('favicon', rootUrl).href;
 
     return {
@@ -160,10 +160,10 @@ async function handler(ctx) {
         title: `${$('span.country, h2').text()} - ${description.split(',').pop()}`,
         link: currentUrl,
         description,
-        language: 'zh-cn',
+        language: 'zh-CN' as const satisfies Language,
         icon,
         logo: icon,
-        subtitle: $('meta[name="keywords"]').prop('content').trim(),
+        subtitle: $('meta[name="keywords"]').prop('content')?.trim(),
         author: $('meta[name="author"]').prop('content'),
     };
 }

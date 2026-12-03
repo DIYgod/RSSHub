@@ -3,6 +3,7 @@ import ConfigNotFoundError from '@/errors/types/config-not-found';
 import type { Data, Route } from '@/types';
 import { ViewType } from '@/types';
 import { fallback, queryToBoolean } from '@/utils/readable-social';
+import { getRouteLimit } from '@/utils/route-limit';
 
 import { getNSFWUserNovels } from './novel-api/user-novels/nsfw';
 import { getSFWUserNovels } from './novel-api/user-novels/sfw';
@@ -54,14 +55,14 @@ refresh_token after Pixiv login, required for accessing R18 novels
         },
     ],
     name: 'User Novels',
-    maintainers: ['TonyRL', 'SnowAgar25'],
+    maintainers: ['TonyRL', 'Tsuyumi25'],
     handler,
-    description: `| 小說類型 Novel Type | full\\_content | PIXIV\\_REFRESHTOKEN | 返回內容 Content |
-| ------------------- | ------------- | ------------------- | ---------------- |
-| Non R18             | false         | 不需要 Not Required | 簡介 Basic info  |
-| Non R18             | true          | 不需要 Not Required | 全文 Full text   |
-| R18                 | false         | 需要 Required       | 簡介 Basic info  |
-| R18                 | true          | 需要 Required       | 全文 Full text   |
+    description: `| 小說類型 Novel Type | full_content | PIXIV_REFRESHTOKEN  | 返回內容 Content |
+| ------------------- | ------------ | ------------------- | ---------------- |
+| Non R18             | false        | 不需要 Not Required | 簡介 Basic info  |
+| Non R18             | true         | 不需要 Not Required | 全文 Full text   |
+| R18                 | false        | 需要 Required       | 簡介 Basic info  |
+| R18                 | true         | 需要 Required       | 全文 Full text   |
 
 Default value for \`full_content\` is \`false\` if not specified.
 
@@ -76,7 +77,7 @@ const hasPixivAuth = () => Boolean(config.pixiv && config.pixiv.refreshToken);
 async function handler(ctx): Promise<Data> {
     const id = ctx.req.param('id');
     const fullContent = fallback(undefined, queryToBoolean(ctx.req.param('full_content')), false);
-    const { limit } = ctx.req.query();
+    const limit = getRouteLimit(ctx, 100);
 
     if (hasPixivAuth()) {
         return await getNSFWUserNovels(id, fullContent, limit);

@@ -4,8 +4,7 @@ import { renderToString } from 'hono/jsx/dom/server';
 import type { DataItem, Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/parse-date';
-import timezone from '@/utils/timezone';
+import { parseDate } from '@/utils/time';
 
 export const route: Route = {
     path: '/news/:suffix{.+}?',
@@ -73,13 +72,13 @@ async function handler(ctx) {
     } else {
         const list = $('#list li')
             .toArray()
-            .map((item) => {
-                item = $(item);
-                const a = item.find('a');
+            .map((item): DataItem & { link: string } => {
+                const $item = $(item);
+                const a = $item.find('a');
                 return {
                     title: a.text(),
                     link: `${baseUrl}${a.attr('href')}`,
-                    pubDate: timezone(parseDate(item.find('.data').text(), 'YYYY-MM-DD'), 8),
+                    pubDate: parseDate($item.find('.data').text(), 'YYYY-MM-DD', 8),
                 };
             });
 

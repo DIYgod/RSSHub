@@ -1,9 +1,12 @@
 import { load } from 'cheerio';
 
-import type { Route } from '@/types';
+import InvalidParameterError from '@/errors/types/invalid-parameter';
+import type { Language, Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/parse-date';
+import { getRouteLimit } from '@/utils/route-limit';
+import { parseDateStrict } from '@/utils/time';
+import { isValidHost } from '@/utils/valid-host';
 
 import { renderDescription } from './templates/description';
 
@@ -28,9 +31,15 @@ export const route: Route = {
 | portraits    | characters |`,
 };
 
+const parseYear = (value: string) => parseDateStrict(`${value}-01-01`, 'YYYY-MM-DD');
+
 async function handler(ctx) {
     const { category = 'portraits' } = ctx.req.param();
-    const limit = ctx.req.query('limit') ? Number(ctx.req.query('limit')) : 30;
+    if (!isValidHost(category)) {
+        throw new InvalidParameterError('Invalid category');
+    }
+
+    const limit = getRouteLimit(ctx, 30);
 
     const author = 'Ian Spriggs';
     const rootUrl = 'https://ianspriggs.com';
@@ -44,33 +53,33 @@ async function handler(ctx) {
         .slice(0, limit)
         .toArray()
         .map((item) => {
-            item = $(item);
+            const $item = $(item);
 
-            const image = item.find('img').first();
+            const image = $item.find('img');
 
             return {
-                title: item.find('div.work-info').text(),
-                link: item.find('a').prop('href'),
+                title: $item.find('div.work-info').text(),
+                link: $item.find('a').prop('href'),
                 description: renderDescription({
-                    images: image?.prop('src')
+                    images: image.prop('src')
                         ? [
                               {
-                                  src: image.prop('src').replace(/_thumbnail\./, '.'),
+                                  src: image.prop('src')!.replace(/_thumbnail\./, '.'),
                                   alt: image.prop('alt'),
                               },
                           ]
                         : undefined,
                 }),
                 author,
-                pubDate: parseDate(item.find('div.work-info p').last(), 'YYYY'),
-                enclosure_url: image?.prop('src') ?? undefined,
-                enclosure_type: image?.prop('src') ? 'image/jpeg' : undefined,
+                pubDate: parseYear($item.find('div.work-info p').text()),
+                enclosure_url: image.prop('src'),
+                enclosure_type: image.prop('src') ? 'image/jpeg' : undefined,
             };
         });
 
     items = await Promise.all(
         items.map((item) =>
-            cache.tryGet(item.link, async () => {
+            cache.tryGet(item.link!, async () => {
                 const { data: detailResponse } = await got(item.link);
 
                 const content = load(detailResponse);
@@ -78,20 +87,20 @@ async function handler(ctx) {
                 const images = content('div.work-item img')
                     .toArray()
                     .map((item) => {
-                        item = content(item);
+                        const $item = content(item);
 
                         return {
-                            src: item.prop('src').replace(/-\d+x\d+\./, '.'),
-                            alt: item.prop('alt'),
+                            src: $item.prop('src')!.replace(/-\d+x\d+\./, '.'),
+                            alt: $item.prop('alt'),
                         };
                     });
 
                 item.title = content('div.project-title').text();
                 item.description += renderDescription({
                     images,
-                    description: content('div.nectar-fancy-ul').html(),
+                    description: content('div.nectar-fancy-ul').html() ?? undefined,
                 });
-                item.pubDate = parseDate(content('span.subheader').last().text(), 'YYYY');
+                item.pubDate = parseYear(content('span.subheader').text());
 
                 return item;
             })
@@ -105,7 +114,7 @@ async function handler(ctx) {
         title: $('title').text(),
         link: currentUrl,
         description: $('meta[property="og:description"]').prop('content'),
-        language: $('html').prop('lang'),
+        language: $('html').prop('lang') as Language,
         icon,
         logo: icon,
         subtitle: $('a[aria-current="page"] span.menu-title-text').text(),

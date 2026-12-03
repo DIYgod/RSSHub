@@ -3,8 +3,7 @@ import { load } from 'cheerio';
 import type { Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/parse-date';
-import timezone from '@/utils/timezone';
+import { parseDate } from '@/utils/time';
 
 export const route: Route = {
     path: '/roll',
@@ -31,10 +30,9 @@ export const route: Route = {
 };
 
 async function handler() {
-    const baseUrl = 'https://roll.caijing.com.cn';
-    const response = await got(`${baseUrl}/ajax_lists.php`, {
+    const baseUrl = 'http://roll.caijing.com.cn';
+    const response = await got(`${baseUrl}/json/lists1.json`, {
         searchParams: {
-            modelid: 0,
             time: Math.random(),
         },
     });
@@ -42,7 +40,6 @@ async function handler() {
     const list = response.data.map((item) => ({
         title: item.title,
         link: item.url.replace('http://', 'https://'),
-        pubDate: timezone(parseDate(item.published, 'MM-DD HH:mm'), 8),
         category: item.cat,
     }));
 
@@ -51,6 +48,8 @@ async function handler() {
             cache.tryGet(item.link, async () => {
                 const response = await got(item.link);
                 const $ = load(response.data);
+                const publishedTime = $('#pubtime_baidu').text();
+                item.pubDate = publishedTime ? parseDate(publishedTime, 'YYYY-MM-DD HH:mm:ss', 8) : undefined;
                 item.author = $('.editor').text().trim() || $('#editor_baidu').text().trim().replaceAll(/[()]/g, '');
                 item.description = $('.article-content').html();
                 item.category = [
@@ -67,7 +66,7 @@ async function handler() {
     return {
         title: '滚动新闻-财经网',
         image: 'https://www.caijing.com.cn/favicon.ico',
-        link: response.url,
+        link: `${baseUrl}/index1.html`,
         item: items,
     };
 }

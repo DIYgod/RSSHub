@@ -1,9 +1,10 @@
 import { load } from 'cheerio';
+import pMap from 'p-map';
 
-import type { Route } from '@/types';
+import type { Language, Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/parse-date';
+import { parseDate } from '@/utils/time';
 
 export const route: Route = {
     path: '/realtime/:category?',
@@ -26,8 +27,8 @@ export const route: Route = {
     description: '',
     radar: [
         {
-            source: ['news.ebc.net.tw/realtime/:category'],
-            target: '/:category',
+            source: ['news.ebc.net.tw/realtime/:category?'],
+            target: '/realtime/:category?',
         },
     ],
 };
@@ -51,14 +52,21 @@ async function handler(ctx) {
     const feed = $('div.list > a')
         .toArray()
         .map((item) => new URL($(item).attr('href') ?? '', 'https://news.ebc.net.tw').href);
-    const items = await Promise.all(
-        feed.map((url) =>
+    const items = await pMap(
+        feed,
+        (url) =>
             cache.tryGet(url, async () => {
                 const response = await got(url);
                 const $ = load(response.data);
                 const metadata = $('[type="application/ld+json"]')
                     .toArray()
-                    .flatMap((item) => JSON.parse($(item).text()))
+                    .flatMap((item) =>
+                        JSON.parse(
+                            $(item)
+                                .text()
+                                .replaceAll(/[\r\n\t]/g, ' ')
+                        )
+                    )
                     .find((item) => item['@type'] === 'NewsArticle');
                 // handle image box
                 $('.img_box').each((_, elem) => {
@@ -80,16 +88,16 @@ async function handler(ctx) {
                     link: url,
                     pubDate: parseDate(metadata.datePublished),
                     author: metadata.author.name,
-                    description: cover.html() + content.html(),
+                    description: cover.html()! + content.html()!,
                     category: metadata.keywords ? [metadata.articleSection, ...metadata.keywords.split(',')] : [metadata.articleSection],
                 };
-            })
-        )
+            }),
+        { concurrency: 3 }
     );
     return {
         title: '東森新聞|即時',
         link: category ? `https://news.ebc.net.tw/realtime/${category}` : 'https://news.ebc.net.tw/realtime',
-        language: 'zh-TW',
+        language: 'zh-TW' as const satisfies Language,
         item: items,
     };
 }

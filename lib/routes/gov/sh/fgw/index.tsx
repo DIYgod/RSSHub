@@ -1,12 +1,22 @@
 import { load } from 'cheerio';
 import { raw } from 'hono/html';
 import { renderToString } from 'hono/jsx/dom/server';
+import { getMimeType } from 'hono/utils/mime';
 
-import type { Route } from '@/types';
+import type { DataItem, Language, Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/parse-date';
-import timezone from '@/utils/timezone';
+import { getRouteLimit } from '@/utils/route-limit';
+import { parseDateStrict } from '@/utils/time';
+
+const documentMimeTypes = {
+    docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+};
+const getEnclosureType = (link: string) => {
+    const pathname = new URL(link).pathname;
+    return (getMimeType(pathname) ?? getMimeType(pathname, documentMimeTypes))?.split(';', 1)[0];
+};
 
 const renderDescription = ({ images, description }) =>
     renderToString(
@@ -23,39 +33,39 @@ const renderDescription = ({ images, description }) =>
             {description ? <>{raw(description)}</> : null}
         </>
     );
-export const handler = async (ctx) => {
+const handler = async (ctx) => {
     const { category = 'fgw_zxxxgk' } = ctx.req.param();
-    const limit = ctx.req.query('limit') ? Number(ctx.req.query('limit')) : 20;
+    const limit = getRouteLimit(ctx, 20);
 
     const rootUrl = 'https://fgw.sh.gov.cn';
-    const currentUrl = new URL(`${category}/index.html`, rootUrl).href;
+    const currentUrl = `${rootUrl}/${category}/index.html`;
 
     const { data: response } = await got(currentUrl);
 
     const $ = load(response);
 
-    const language = $('html').prop('lang');
+    const language = $('html').prop('lang') as Language;
 
     let items = $('ul.nowrapli li')
-        .slice(0, limit)
+        .slice(0, ctx.req.query('sorted') === 'false' ? limit : Math.max(20, limit))
         .toArray()
-        .map((item) => {
-            item = $(item);
+        .map((item): DataItem => {
+            const $item = $(item);
 
             return {
-                title: item.find('a').prop('title'),
-                pubDate: parseDate(item.find('span.time').text()),
-                link: new URL(item.find('a').prop('href'), rootUrl).href,
+                title: $item.find('a').prop('title'),
+                pubDate: parseDateStrict($item.find('span.time').text(), 'YYYY-MM-DD', 8),
+                link: new URL($item.find('a').prop('href')!, rootUrl).href,
                 language,
             };
         });
 
     items = await Promise.all(
         items.map((item) =>
-            cache.tryGet(item.link, async () => {
-                if (!item.link.endsWith('.html')) {
+            cache.tryGet(item.link!, async () => {
+                if (!item.link!.endsWith('.html')) {
                     item.enclosure_url = item.link;
-                    item.enclosure_type = item.link ? `application/${item.link.split(/\./).pop()}` : undefined;
+                    item.enclosure_type = getEnclosureType(item.link!);
                     item.enclosure_title = item.title;
 
                     return item;
@@ -66,7 +76,8 @@ export const handler = async (ctx) => {
                 const $$ = load(detailResponse);
 
                 const title = $$('meta[name="ArticleTitle"]').prop('content');
-                const image = $$('div.pdf-content img').first().prop('src');
+                const imageUrl = $$('div.pdf-content img').prop('src');
+                const image = imageUrl ? new URL(imageUrl, item.link).href : undefined;
                 const description = renderDescription({
                     images: image
                         ? [
@@ -81,7 +92,8 @@ export const handler = async (ctx) => {
 
                 item.title = title;
                 item.description = description;
-                item.pubDate = timezone(parseDate($$('meta[name="PubDate"]').prop('content')), 8);
+                const date = $$('meta[name="PubDate"]').prop('content').replaceAll('∶', ':');
+                item.pubDate = parseDateStrict(date, ['YYYY-MM-DD HH:mm:ss', 'YYYY-MM-DD HH:mm'], 8);
                 item.category = [...new Set([$$('meta[name="ColumnName"]').prop('content'), $$('meta[name="ColumnKeywords"]').prop('content')])].filter(Boolean);
                 item.author = $$('meta[name="ContentSource"]').prop('content');
                 item.content = {
@@ -92,10 +104,10 @@ export const handler = async (ctx) => {
                 item.banner = image;
                 item.language = language;
 
-                const enclosureUrl = $$('div.pdf-content a, div.xgfj a').first().prop('href');
+                const enclosureUrl = $$('div.pdf-content a, div.xgfj a').prop('href');
 
-                item.enclosure_url = enclosureUrl ? new URL(enclosureUrl, rootUrl).href : undefined;
-                item.enclosure_type = enclosureUrl ? `application/${enclosureUrl.split(/\./).pop()}` : undefined;
+                item.enclosure_url = enclosureUrl ? new URL(enclosureUrl, item.link).href : undefined;
+                item.enclosure_type = item.enclosure_url ? getEnclosureType(item.enclosure_url) : undefined;
                 item.enclosure_title = title;
 
                 return item;
@@ -104,14 +116,14 @@ export const handler = async (ctx) => {
     );
 
     const author = $('meta[name="SiteName"]').prop('content');
-    const image = $('span.logo-icon img').prop('src');
+    const imageUrl = $('span.logo-icon img').prop('src');
+    const image = imageUrl ? new URL(imageUrl, currentUrl).href : undefined;
 
     return {
         title: `${author} - ${$('meta[name="ColumnName"]').prop('content')}`,
         description: $('meta[name="ColumnDescription"]').prop('content'),
         link: currentUrl,
         item: items,
-        allowEmpty: true,
         image,
         author,
         language,
@@ -130,9 +142,9 @@ export const route: Route = {
 若订阅 [最新信息公开](https://fgw.sh.gov.cn/fgw_zxxxgk/index.html)，网址为 \`https://fgw.sh.gov.cn/fgw_zxxxgk/index.html\`。截取 \`https://fgw.sh.gov.cn/\` 到末尾 \`/index.html\` 的部分 \`fgw_zxxxgk\` 作为参数填入，此时路由为 [\`/gov/sh/fgw/fgw_zxxxgk\`](https://rsshub.app/gov/sh/fgw/fgw_zxxxgk)。
 :::
 
-| 最新信息公开 | 要闻动态    |
-| ------------ | ----------- |
-| fgw\\_zxxxgk  | fgw\\_fzggdt |`,
+| 最新信息公开 | 要闻动态   |
+| ------------ | ---------- |
+| fgw_zxxxgk   | fgw_fzggdt |`,
     categories: ['government'],
 
     features: {
@@ -146,22 +158,28 @@ export const route: Route = {
     },
     radar: [
         {
-            source: ['fgw.sh.gov.cn/:category'],
-            target: (params) => {
-                const category = params.category.replace(/\/index\.html/, '');
-
-                return `/gov/sh/fgw${category ? `/${category}` : ''}`;
-            },
+            source: ['fgw.sh.gov.cn/'],
+            target: '/fgw',
         },
         {
-            title: '最新信息公开',
             source: ['fgw.sh.gov.cn/fgw_zxxxgk/index.html'],
             target: '/fgw/fgw_zxxxgk',
         },
         {
-            title: '要闻动态',
             source: ['fgw.sh.gov.cn/fgw_fzggdt/index.html'],
             target: '/fgw/fgw_fzggdt',
+        },
+        {
+            source: ['fgw.sh.gov.cn/fgw_jggl/index.html'],
+            target: '/fgw/fgw_jggl',
+        },
+        {
+            source: ['fgw.sh.gov.cn/fgw_ny/index.html'],
+            target: '/fgw/fgw_ny',
+        },
+        {
+            source: ['fgw.sh.gov.cn/fgw_fzgh/index.html'],
+            target: '/fgw/fgw_fzgh',
         },
     ],
 };

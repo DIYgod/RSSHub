@@ -2,10 +2,45 @@ import { raw } from 'hono/html';
 import { renderToString } from 'hono/jsx/dom/server';
 
 import { config } from '@/config';
+import InvalidParameterError from '@/errors/types/invalid-parameter';
 import type { DataItem } from '@/types';
 import cache from '@/utils/cache';
 import ofetch from '@/utils/ofetch';
-import { parseDate } from '@/utils/parse-date';
+import { parseDate } from '@/utils/time';
+
+interface SharedPost {
+    title: string;
+    summary?: string;
+    image?: string;
+    permalink: string;
+}
+
+interface FeedPost extends SharedPost {
+    id: string;
+    type: string;
+    commentsPermalink?: string;
+    createdAt: string;
+    numUpvotes?: number;
+    numComments?: number;
+    author?: { name: string };
+    tags?: string[];
+    contentHtml?: string;
+    sharedPost: SharedPost;
+}
+
+export interface FeedEdge {
+    node: FeedPost;
+}
+
+export const getDateSort = (value?: string): boolean => {
+    if (value === undefined || value === 'true') {
+        return true;
+    }
+    if (value === 'false') {
+        return false;
+    }
+    throw new InvalidParameterError('Invalid dateSort: use "true" or "false".');
+};
 
 export const baseUrl = 'https://app.daily.dev';
 const gqlUrl = 'https://api.daily.dev/graphql';
@@ -46,7 +81,7 @@ const render = ({ image, content }: { image?: string; content?: string }) =>
         </>
     );
 
-export const getList = (edges, dateSort: boolean) =>
+export const getList = (edges: FeedEdge[]): DataItem[] =>
     edges.map(({ node }) => {
         const post = node.type === 'share' ? node.sharedPost : node;
 
@@ -57,13 +92,13 @@ export const getList = (edges, dateSort: boolean) =>
             guid: node.permalink,
             description: render({
                 image: post.image?.includes('/public/Placeholder') ? undefined : post.image,
-                content: node.contentHtml?.replaceAll('\n', '<br>') ?? post.summary,
+                content: node.contentHtml ?? post.summary,
             }),
             author: node.author?.name,
             itunes_item_image: post.image,
-            pubDate: dateSort ? parseDate(node.createdAt) : '',
+            pubDate: parseDate(node.createdAt),
             upvotes: node.numUpvotes,
             comments: node.numComments,
             category: node.tags,
-        } as DataItem;
+        };
     });

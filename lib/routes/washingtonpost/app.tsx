@@ -1,15 +1,14 @@
-import dayjs from 'dayjs';
-import advancedFormat from 'dayjs/plugin/advancedFormat.js';
-import timezone from 'dayjs/plugin/timezone.js';
-import utc from 'dayjs/plugin/utc.js';
+import { load } from 'cheerio';
 import { raw } from 'hono/html';
 import { renderToString } from 'hono/jsx/dom/server';
-import type { JSX } from 'hono/jsx/jsx-runtime';
 import { FetchError } from 'ofetch';
+import pMap from 'p-map';
 
-import type { Route } from '@/types';
+import type { DataItem, Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
+import { jsx } from '@/utils/jsx';
+import { formatDate, parseDate } from '@/utils/time';
 
 export const route: Route = {
     path: '/app/:category{.+}?',
@@ -22,7 +21,7 @@ export const route: Route = {
         requirePuppeteer: false,
         antiCrawler: false,
         supportBT: false,
-        supportPodcast: false,
+        supportPodcast: true,
         supportScihub: false,
     },
     name: 'App',
@@ -40,7 +39,7 @@ For example, the category for <https://www.washingtonpost.com/national/investiga
 };
 
 function handleDuplicates(array) {
-    const objects = {};
+    const objects: Record<string, DataItem> = {};
     for (const obj of array) {
         const existing = objects[obj.id];
         objects[obj.id] = existing ? Object.assign(existing, obj) : obj;
@@ -55,9 +54,6 @@ async function handler(ctx) {
         Connection: 'keep-alive',
         'User-Agent': 'Classic/6.70.0',
     };
-    dayjs.extend(utc);
-    dayjs.extend(timezone);
-    dayjs.extend(advancedFormat);
 
     const url = `https://jsonapp1.washingtonpost.com/fusion_prod/v2/${category}`;
     const response = await got.get(url, { headers });
@@ -68,12 +64,12 @@ async function handler(ctx) {
         main.items[0].items
             .filter((item) => item.is_from_feed === true)
             .map((item) => {
-                const object = {
+                const object: DataItem = {
                     id: item.id,
                     title: item.headline.text,
                     link: item.link.url,
-                    pubDate: item.link.display_date,
-                    updated: item.link.last_modified,
+                    pubDate: parseDate(item.link.display_date),
+                    updated: parseDate(item.link.last_modified),
                 };
                 if (item.blurbs?.items[0]?.text) {
                     object.description = item.blurbs?.items[0]?.text;
@@ -82,29 +78,45 @@ async function handler(ctx) {
             })
     );
     const feed = handleDuplicates(list);
-    const items = await Promise.all(
-        feed.map((item) =>
-            cache.tryGet(item.link, async () => {
-                let response;
-                try {
-                    response = await got(`https://rainbowapi-a.wpdigital.net/rainbow-data-service/rainbow/content-by-url.json?followLinks=false&url=${item.link}`, { headers });
-                } catch (error) {
-                    if (error instanceof FetchError && error.statusCode === 415) {
-                        // Interactive or podcast contents will return 415 Unsupported Media Type. Keep calm and carry on.
-                        return item;
+    const items = await pMap(
+        feed,
+        async (item) => {
+            const itemLink = item.link;
+            if (!itemLink) {
+                throw new Error(`Washington Post item ${item.id} has no link`);
+            }
+            const details = await cache.tryGet<Partial<Pick<DataItem, 'title' | 'author' | 'description' | 'category' | 'enclosure_type' | 'enclosure_url' | 'itunes_duration' | 'itunes_item_image'>>>(
+                `washingtonpost:detail-with-category:${itemLink}`,
+                async () => {
+                    let response;
+                    try {
+                        response = await got(`https://rainbowapi-a.wpdigital.net/rainbow-data-service/rainbow/content-by-url.json?followLinks=false&url=${itemLink}`, { headers });
+                    } catch (error) {
+                        if (error instanceof FetchError && error.statusCode === 415) {
+                            // Interactive or podcast contents will return 415 Unsupported Media Type. Keep calm and carry on.
+                            return {};
+                        }
+                        throw error;
                     }
-                    throw error;
+                    const audio = response.data.items.find((entry) => entry.type === 'audio' && entry.rawUrl);
+                    return {
+                        title: response.data.title,
+                        category: response.data.items.filter((entry) => entry.type === 'kicker' && entry.content).map((entry) => entry.content),
+                        author: response.data.items
+                            .filter((entry) => entry.type === 'byline')
+                            .flatMap((entry) => entry.authors.map((author) => author.name))
+                            .join(', '),
+                        description: renderDescription(response.data.items),
+                        enclosure_url: audio?.rawUrl,
+                        enclosure_type: audio ? 'audio/mpeg' : undefined,
+                        itunes_duration: audio?.duration ? Math.floor(audio.duration / 1000) : undefined,
+                        itunes_item_image: audio?.image?.imageURL,
+                    };
                 }
-                item.title = response.data.title ?? item.title;
-                item.author =
-                    response.data.items
-                        .filter((entry) => entry.type === 'byline')
-                        ?.flatMap((entry) => entry.authors.map((author) => author.name))
-                        ?.join(', ') ?? '';
-                item.description = renderDescription(response.data.items);
-                return item;
-            })
-        )
+            );
+            return { ...item, ...details, title: details.title ?? item.title, description: details.description ?? item.description };
+        },
+        { concurrency: 3 }
     );
 
     return {
@@ -114,8 +126,8 @@ async function handler(ctx) {
     };
 }
 
-const renderDescription = (content): string =>
-    renderToString(
+const renderDescription = (content): string => {
+    const html = renderToString(
         <>
             {content?.map((entry, index) => {
                 if (!entry) {
@@ -123,12 +135,11 @@ const renderDescription = (content): string =>
                 }
 
                 if (entry.type === 'title' && entry.subtype !== 'h1') {
-                    const TitleTag = (entry.subtype || 'h2') as keyof JSX.IntrinsicElements;
-                    return <TitleTag key={`title-${index}`}>{entry.mime === 'text/html' ? raw(entry.content) : entry.content}</TitleTag>;
+                    return jsx(entry.subtype || 'h2', { key: `title-${index}` }, entry.mime === 'text/html' ? raw(entry.content) : entry.content);
                 }
 
                 if (entry.type === 'sanitized_html') {
-                    if (entry.subtype === 'paragraph') {
+                    if (!entry.subtype || entry.subtype === 'paragraph') {
                         return (
                             <p key={`paragraph-${index}`}>
                                 {entry.mime === 'text/html' ? raw(entry.content) : entry.content}
@@ -138,13 +149,7 @@ const renderDescription = (content): string =>
                     }
 
                     if (entry.subtype === 'subhead') {
-                        const SubheadTag = `h${entry.subhead_level || 4}` as keyof JSX.IntrinsicElements;
-                        return (
-                            <SubheadTag key={`subhead-${index}`}>
-                                {entry.mime === 'text/html' ? raw(entry.content) : entry.content}
-                                {entry.oembed ? raw(entry.oembed) : null}
-                            </SubheadTag>
-                        );
+                        return jsx(`h${entry.subhead_level || 4}`, { key: `subhead-${index}` }, entry.mime === 'text/html' ? raw(entry.content) : entry.content, entry.oembed ? raw(entry.oembed) : null);
                     }
                 } else if (entry.type === 'deck') {
                     return (
@@ -152,6 +157,18 @@ const renderDescription = (content): string =>
                             <p>{entry.mime === 'text/html' ? raw(entry.content) : entry.content}</p>
                         </blockquote>
                     );
+                }
+
+                if (entry.type === 'correction') {
+                    return <p key={`correction-${index}`}>{entry.mime === 'text/html' ? raw(entry.content) : entry.content}</p>;
+                }
+
+                if (entry.type === 'web_embed' && entry.url) {
+                    return <iframe key={`embed-${index}`} src={entry.url} title={entry.subtype || 'Article embed'} />;
+                }
+
+                if (entry.type === 'audio' && entry.rawUrl) {
+                    return <audio key={`audio-${index}`} controls src={entry.rawUrl} />;
                 }
 
                 if (entry.type === 'image') {
@@ -208,10 +225,17 @@ const renderDescription = (content): string =>
                 }
 
                 if (entry.type === 'date' && entry.subtype === 'live-update') {
-                    return entry.content ? <span key={`date-${index}`}>{dayjs.tz(entry.content, 'America/New_York').locale('en').format('dddd, MMMM D, YYYY h:mm A z')}</span> : null;
+                    const date = entry.content ? parseDate(entry.content, undefined, 'America/New_York') : undefined;
+                    return date ? <span key={`date-${index}`}>{formatDate(date, 'dddd, MMMM D, YYYY h:mm A z', 'America/New_York')}</span> : null;
                 }
 
                 return null;
             })}
         </>
     );
+    const $ = load(html, {}, false);
+    $('a[href^="FTS_"]').each((_, element) => {
+        $(element).replaceWith($(element).contents());
+    });
+    return $.html();
+};

@@ -1,11 +1,11 @@
 import { load } from 'cheerio';
-import { JSDOM } from 'jsdom';
 
 import { config } from '@/config';
 import ConfigNotFoundError from '@/errors/types/config-not-found';
 import type { Route } from '@/types';
+import { evaluateScriptCallback } from '@/utils/evaluate-script';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/parse-date';
+import { parseDate } from '@/utils/time';
 
 export const route: Route = {
     path: '/tag/:name?/:type?',
@@ -52,7 +52,7 @@ async function handler(ctx) {
     const apiUrl = `${rootUrl}/dwr/call/plaincall/TagBean.search.dwr`;
 
     const cookie = config.lofter.cookies;
-    if (cookie === undefined) {
+    if (!cookie?.trim()) {
         throw new ConfigNotFoundError('Lofter 用户登录后的 Cookie 值');
     }
 
@@ -60,7 +60,7 @@ async function handler(ctx) {
         method: 'post',
         url: apiUrl,
         body: new URLSearchParams({
-            callCount: 1,
+            callCount: '1',
             scriptSessionId: '${scriptSessionId}187',
             httpSessionId: '',
             'c0-scriptName': 'TagBean',
@@ -75,7 +75,7 @@ async function handler(ctx) {
             'c0-param6': `number:${pageSize}`,
             'c0-param7': `number:${startingIndex}`,
             'c0-param8': 'number:0',
-            batchId: 493053,
+            batchId: '493053',
         }),
         headers: {
             Referer: `https://www.lofter.com/tag/${encodeURI(name)}`,
@@ -83,18 +83,7 @@ async function handler(ctx) {
         },
     });
 
-    const dom = new JSDOM(
-        `<script>if (dwr == null) var dwr = {};
-        if (dwr.engine == null) dwr.engine = {};
-        dwr.engine._remoteHandleCallback = function () {
-            this.data = arguments;
-        };
-        ${response.data}</script>`,
-        {
-            runScripts: 'dangerously',
-        }
-    );
-    const data = dom.window.dwr.engine.data[2];
+    const data = await evaluateScriptCallback<any[]>(response.data, 'dwr.engine._remoteHandleCallback');
 
     const title =
         {

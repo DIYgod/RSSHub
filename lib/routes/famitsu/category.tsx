@@ -1,16 +1,30 @@
 import { load } from 'cheerio';
 import { raw } from 'hono/html';
 import { renderToString } from 'hono/jsx/dom/server';
+import pMap from 'p-map';
 
 import { config } from '@/config';
-import type { Route } from '@/types';
+import type { DataItem, Route } from '@/types';
 import cache from '@/utils/cache';
 import ofetch from '@/utils/ofetch';
-import { parseDate } from '@/utils/parse-date';
+import { parseDate } from '@/utils/time';
 
 import type { ArticleDetail, Category, CategoryArticle } from './types';
 
 const baseUrl = 'https://www.famitsu.com';
+
+interface CategoryPageData {
+    pageProps: {
+        categoryArticleDataForPc: CategoryArticle[];
+        targetCategory: Category;
+    };
+}
+
+interface ArticlePageData {
+    pageProps: {
+        articleDetailData: ArticleDetail;
+    };
+}
 
 export const route: Route = {
     path: '/category/:category?',
@@ -90,6 +104,9 @@ function renderJSON(c) {
         case 'LINK':
         case 'LINK_TAB':
             return `<a href="${c.url}">${c.content}</a><br>`;
+        case 'ARTICLE_AD':
+        case 'ARTICLE_2ND_BANNER':
+            return '';
         default:
             throw new Error(`Unhandle type: ${c.type}`);
     }
@@ -101,16 +118,16 @@ async function handler(ctx) {
 
     const buildId = await getBuildId();
 
-    const data = await ofetch(`https://www.famitsu.com/_next/data/${buildId}/category/${category}/page/1.json`, {
+    const data = await ofetch<CategoryPageData>(`https://www.famitsu.com/_next/data/${buildId}/category/${category}/page/1.json`, {
         query: {
             categoryCode: category,
             pageNumber: 1,
         },
     });
 
-    const list = (data.pageProps.categoryArticleDataForPc as CategoryArticle[])
+    const list = data.pageProps.categoryArticleDataForPc
         .filter((item) => !item.advertiserName)
-        .map((item) => {
+        .map((item): DataItem & { link: string; pubDate?: Temporal.Instant; publicationDate: string | undefined; articleId: string } => {
             const publicationDate = item.publishedAt?.slice(0, 7).replace('-', '');
             return {
                 title: item.title,
@@ -122,17 +139,19 @@ async function handler(ctx) {
             };
         });
 
-    const items = await Promise.all(
-        list.map((item) =>
+    const items = await pMap(
+        list,
+        (item) =>
             cache.tryGet(item.link, async () => {
-                const data = await ofetch(`https://www.famitsu.com/_next/data/${buildId}/article/${item.publicationDate}/${item.articleId}.json`, {
+                const data = await ofetch<ArticlePageData>(`https://www.famitsu.com/_next/data/${buildId}/article/${item.publicationDate}/${item.articleId}.json`, {
                     query: {
                         publicationDate: item.publicationDate,
                         articleId: item.articleId,
                     },
                 });
 
-                const articleDetail = data.pageProps.articleDetailData as ArticleDetail;
+                const articleDetail = data.pageProps.articleDetailData;
+                item.updated = parseDate(articleDetail.updatedAt);
                 item.author = articleDetail.authors?.map((a) => a.name_ja).join(', ') ?? articleDetail.user.name_ja;
                 item.description = render({
                     bannerImage: articleDetail.ogpImageUrl ?? articleDetail.thumbnailUrl,
@@ -140,16 +159,16 @@ async function handler(ctx) {
                 });
 
                 return item;
-            })
-        )
+            }),
+        { concurrency: 3 }
     );
 
     return {
-        title: `${(data.pageProps.targetCategory as Category).nameJa}の最新記事 | ゲーム・エンタメ最新情報のファミ通.com`,
+        title: `${data.pageProps.targetCategory.nameJa}の最新記事 | ゲーム・エンタメ最新情報のファミ通.com`,
         image: 'https://www.famitsu.com/img/1812/favicons/apple-touch-icon.png',
         link: url,
         item: items,
-        language: 'ja',
+        language: 'ja' as const,
     };
 }
 

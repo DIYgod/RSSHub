@@ -3,7 +3,7 @@ import type { Context } from 'hono';
 
 import type { Data, DataItem, Route } from '@/types';
 
-import { bbsOrigin, fetchThread, generateDescription, getDate } from '../utils';
+import { bbsOrigin, fetchThread, generateDescription, getDate, getUpdated } from '../utils';
 
 export const route: Route = {
     name: 'BBS - 讨论串',
@@ -17,6 +17,7 @@ export const route: Route = {
     handler,
     features: {
         antiCrawler: true,
+        requirePuppeteer: false,
         requireConfig: [
             {
                 optional: true,
@@ -40,7 +41,7 @@ export const route: Route = {
 async function handler(ctx: Context): Promise<Data> {
     const tid = ctx.req.param('tid');
 
-    const { data, link } = await fetchThread(tid, { ordertype: '1' });
+    const { data, link } = await fetchThread(tid!, { ordertype: '1' });
 
     if (!data) {
         return {
@@ -63,6 +64,7 @@ async function handler(ctx: Context): Promise<Data> {
             const nickName = profileBlock.find('.authi').text();
             const floor = isOP ? '主楼' : $tr.find(`#postnum${postId} em`).text();
             const link = isOP ? `${bbsOrigin}/forum.php?mod=viewthread&tid=${tid}` : `${bbsOrigin}/forum.php?mod=redirect&goto=findpost&ptid=${tid}&pid=${postId}`;
+            const updated = getUpdated($item);
             const description = generateDescription($item, postId);
 
             const createTime = $tr
@@ -72,9 +74,11 @@ async function handler(ctx: Context): Promise<Data> {
 
             return {
                 title: `${floor} - ${nickName}`,
+                author: nickName,
                 link,
                 description,
                 pubDate: getDate(createTime),
+                updated,
             };
         });
 

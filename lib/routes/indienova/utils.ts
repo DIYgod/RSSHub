@@ -1,8 +1,7 @@
 import { load } from 'cheerio';
 
 import got from '@/utils/got';
-import { parseDate } from '@/utils/parse-date';
-import timezone from '@/utils/timezone';
+import { parseDate, parseRelativeDate } from '@/utils/time';
 
 const baseUrl = 'https://indienova.com';
 
@@ -10,13 +9,13 @@ const parseList = ($) =>
     $('.article-panel')
         .toArray()
         .map((item) => {
-            item = $(item);
-            const a = item.find('h4 a');
+            const $item = $(item);
+            const a = $item.find('h4 a');
             return {
                 title: a.text(),
                 link: new URL(a.attr('href'), baseUrl).href,
-                upvotes: item.find('.number-first').text(),
-                comments: item.find('.number-last').text(),
+                upvotes: $item.find('.number-first').text(),
+                comments: $item.find('.number-last').text(),
             };
         });
 
@@ -26,13 +25,13 @@ const parseItem = async (item) => {
 
     item.description = $('.single-post').html();
     item.author = $('.header-info > a').text();
-    const pubDate = $('.header-info')
+    const info = $('.header-info')
         .contents()
         .filter((_, el) => el.nodeType === 3)
-        .text()
-        .trim()
-        .match(/(\d{4}-\d{2}-\d{2})/)?.[0];
-    item.pubDate = pubDate ? timezone(parseDate(pubDate, 'YYYY-MM-DD'), 8) : null;
+        .text();
+    const pubDate = info.match(/\d{4}-\d{2}-\d{2}|\d{2}-\d{2} \d{2}:\d{2}/)?.[0];
+    const ago = info.match(/\d+ \S+前/)?.[0];
+    item.pubDate = pubDate ? parseDate(pubDate, ['YYYY-MM-DD', 'MM-DD HH:mm'], 8) : ago ? parseRelativeDate(ago) : undefined;
 
     return item;
 };

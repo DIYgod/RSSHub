@@ -16,15 +16,22 @@
 
 <table>
 <tr>
-<td align="center" width="50%">
-<a href="https://sx.org/?c=p9gKCb"><img src="https://github.com/user-attachments/assets/801b4587-f6fe-41f3-8538-c656c0eb2910" alt="SX.org proxies for RSSHub" width="419"></a>
-<br>
-<a href="https://sx.org/?c=p9gKCb">SX.org</a> proxies fit well with RSSHub's proxy configuration and self-hosted RSS workflows. Use promo code <code>RSShub3gb</code> to get a free trial period for RSSHub users.
-</td>
-<td align="center" width="50%">
+<td align="center" valign="top" colspan="2">
 <a href="https://folo.is/"><img src="https://github.com/user-attachments/assets/68c66528-8c79-4a8a-8e43-ade7d936ab80" alt="Folo" width="419"></a>
 <br>
 RSSHub pairs especially well with <a href="https://folo.is/">Folo</a>, an AI RSS reader for feed discovery and modern reading workflows. The project is also open source on <a href="https://github.com/RSSNext/Folo">GitHub</a>.
+</td>
+</tr>
+<tr>
+<td align="center" valign="top" width="50%">
+<a href="https://www.swiftproxy.net/?ref=diygod"><img src="https://docs.rsshub.app/img/sponsors/swiftproxy.png" alt="Swiftproxy" width="419"></a>
+<br>
+<a href="https://www.swiftproxy.net/?ref=diygod">Swiftproxy</a> provides 80M+ residential IPs across 220+ locations, helping users access geo-restricted websites and collect web data worldwide. Supports rotating and static residential proxies with HTTP(S)/SOCKS5. Get a free test and 10% off with code <code>PROXY90</code>.
+</td>
+<td align="center" valign="top" width="50%">
+<a href="https://www.rapidproxy.io/?ref=rsshub"><img src="https://github.com/user-attachments/assets/23b68f68-959c-4176-aa6c-ff3b2e4ebfdf" alt="RapidProxy" width="419"></a>
+<br>
+<a href="https://www.rapidproxy.io/?ref=rsshub">RapidProxy</a> offers reliable residential proxies for scraping and global data access, with 90M+ IPs across 200+ countries. Traffic never expires, starting at just $0.55/GB. <a href="https://www.rapidproxy.io/?ref=rsshub">try free now</a>
 </td>
 </tr>
 </table>
@@ -53,6 +60,10 @@ We welcome all pull requests. Suggestions and feedback are also welcomed [here](
 Refer to [Quick Start](https://docs.rsshub.app/joinus/)
 
 ## Deployment
+
+Deploy RSSHub with a single click on Hostinger – pre-configured and ready to run
+
+[![Deploy on Hostinger](https://assets.hostinger.com/vps/deploy.svg)](https://www.hostg.xyz/aff_c?offer_id=48&aff_id=244128&url_id=6824)
 
 Refer to [Deployment](https://docs.rsshub.app/deploy/)
 

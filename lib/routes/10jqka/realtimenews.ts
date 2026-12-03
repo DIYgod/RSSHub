@@ -1,13 +1,14 @@
 import { load } from 'cheerio';
 import iconv from 'iconv-lite';
 
-import type { Route } from '@/types';
+import type { Language, Route } from '@/types';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/parse-date';
+import { getRouteLimit } from '@/utils/route-limit';
+import { parseDate } from '@/utils/time';
 
-export const handler = async (ctx) => {
+const handler = async (ctx) => {
     const { tag } = ctx.req.param();
-    const limit = ctx.req.query('limit') ? Number(ctx.req.query('limit')) : 20;
+    const limit = getRouteLimit(ctx, 20);
 
     const rootUrl = 'https://news.10jqka.com.cn';
     const apiUrl = new URL('tapp/news/push/stock', rootUrl).href;
@@ -19,7 +20,7 @@ export const handler = async (ctx) => {
 
     const $ = load(iconv.decode(currentResponse, 'gbk'));
 
-    const language = $('html').prop('lang');
+    const language = $('html').prop('lang') as Language;
 
     const { data: response } = await got(apiUrl, {
         searchParams: {

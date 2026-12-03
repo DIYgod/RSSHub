@@ -1,12 +1,13 @@
 import { load } from 'cheerio';
 import { renderToString } from 'hono/jsx/dom/server';
+import pMap from 'p-map';
 
 import InvalidParameterError from '@/errors/types/invalid-parameter';
-import type { Route } from '@/types';
+import type { DataItem, Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/parse-date';
 import parser from '@/utils/rss-parser';
+import { parseDate } from '@/utils/time';
 
 const allowRegion = new Set(['tw', 'hk']);
 
@@ -42,18 +43,20 @@ async function handler(ctx) {
     const feed = await parser.parseURL(`https://www.eprice.com.${region}/news/rss.xml`);
 
     for (const e of feed.items) {
-        e.link = e.link.replace(/^http:\/\//i, 'https://');
+        e.link = e.link!.replace(/^http:\/\//i, 'https://');
     }
+    const list = feed.items;
 
-    const items = await Promise.all(
-        feed.items.map((item) =>
-            cache.tryGet(item.link, async () => {
+    const items = await pMap(
+        list,
+        (item) =>
+            cache.tryGet<DataItem>(item.link!, async () => {
                 const response = await got(item.link);
 
                 const $ = load(response.data);
 
                 // remove unwanted elements
-                $('noscript').remove();
+                $('noscript, style').remove();
                 $('div[id^=dablewidget]').remove();
                 $('div[class^=parallax-ads]').remove();
                 $('.adsbygoogle, .join-eprice-fb, .teads').remove();
@@ -67,29 +70,30 @@ async function handler(ctx) {
 
                 // fix lazyload image
                 $('a').each((_, e) => {
-                    e = $(e);
-                    if (e.attr('href') && e.attr('href').endsWith('.jpg')) {
-                        e.after(
-                            renderToString(
-                                <figure>
-                                    <img src={e.attr('href')} alt={e.attr('title') ?? ''} title={e.attr('title') ?? ''} />
-                                    <figcaption>{e.attr('title') ?? ''}</figcaption>
-                                </figure>
-                            )
-                        );
-                        e.remove();
+                    const $e = $(e);
+                    if (!$e.attr('href')?.endsWith('.jpg')) {
+                        return;
                     }
+
+                    $e.after(
+                        renderToString(
+                            <figure>
+                                <img src={$e.attr('href')} alt={$e.attr('title') ?? ''} title={$e.attr('title') ?? ''} />
+                                <figcaption>{$e.attr('title') ?? ''}</figcaption>
+                            </figure>
+                        )
+                    );
+                    $e.remove();
                 });
                 $('img').each((_, e) => {
-                    e = $(e);
-                    if (e.attr('data-original')) {
-                        e.attr('src', e.attr('data-original'));
+                    const $e = $(e);
+                    if ($e.attr('data-original')) {
+                        $e.attr('src', $e.attr('data-original'));
                     }
                 });
 
                 // remove unwanted key value
                 delete item.categories;
-                delete item.content;
                 delete item.contentSnippet;
                 delete item.creator;
                 delete item.enclosure;
@@ -97,19 +101,23 @@ async function handler(ctx) {
 
                 // tw || tw || hk || hk || hk
                 item.description = $('div.user-comment-block').html() || $('div.content').html() || $('li.inner').html() || $('div.section-content').html() || $('.article__content').html();
-                item.pubDate = parseDate(item.pubDate);
 
-                return item;
-            })
-        )
+                return {
+                    ...item,
+                    title: item.title!,
+                    content: undefined,
+                    pubDate: parseDate(item.pubDate!),
+                };
+            }),
+        { concurrency: 3 }
     );
 
     const ret = {
-        title: feed.title,
+        title: feed.title!,
         link: feed.link,
         description: feed.description,
         item: items,
-        image: feed.image.url,
+        image: feed.image!.url,
         language: feed.language,
     };
 

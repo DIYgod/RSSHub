@@ -3,8 +3,8 @@ import { renderToString } from 'hono/jsx/dom/server';
 
 import type { Route } from '@/types';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/parse-date';
-import timezone from '@/utils/timezone';
+import { getRouteLimit } from '@/utils/route-limit';
+import { parseDate } from '@/utils/time';
 
 import { categories, convertToQueryString, getInfo, processItems, rootUrl, title } from './util';
 
@@ -58,7 +58,7 @@ async function handler(ctx) {
         category = `ac/${category}`;
     }
 
-    const limit = ctx.req.query('limit') ? Number(ctx.req.query('limit')) : 20;
+    const limit = getRouteLimit(ctx, 20);
 
     const queryString = convertToQueryString(category);
     const currentUrl = new URL(`newsclass.aspx${queryString}`, rootUrl).href;
@@ -73,24 +73,24 @@ async function handler(ctx) {
         .slice(0, limit)
         .toArray()
         .map((item) => {
-            item = $(item);
+            const $item = $(item);
 
             return {
-                title: item.find('div.news_title').text(),
-                link: new URL(item.find('div.news_title span.newst a').prop('href'), rootUrl).href,
+                title: $item.find('div.news_title').text(),
+                link: new URL($item.find('div.news_title span.newst a').prop('href')!, rootUrl).href,
                 description: renderToString(
                     <>
-                        {item.find('a.newsimg img').prop('src') ? (
+                        {$item.find('a.newsimg img').prop('src') ? (
                             <figure>
-                                <img src={item.find('a.newsimg img').prop('src')} />
+                                <img src={$item.find('a.newsimg img').prop('src')} />
                             </figure>
                         ) : null}
                     </>
                 ),
-                author: item.find('p.tname').text(),
-                guid: item.prop('data-id'),
-                pubDate: timezone(parseDate(item.find('p.ttime').text()), 8),
-                comments: item.find('a.tpinglun').text() ? Number(item.find('a.tpinglun').text()) : 0,
+                author: $item.find('p.tname').text(),
+                guid: $item.prop('data-id'),
+                pubDate: parseDate($item.find('p.ttime').text(), 8),
+                comments: $item.find('a.tpinglun').text() ? Number($item.find('a.tpinglun').text()) : 0,
             };
         });
 

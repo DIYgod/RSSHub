@@ -3,32 +3,46 @@ import { load } from 'cheerio';
 import type { Element } from 'domhandler';
 import type { Context } from 'hono';
 
-import type { Data, DataItem, Route } from '@/types';
+import type { Data, DataItem, Language, Route } from '@/types';
 import { ViewType } from '@/types';
 import ofetch from '@/utils/ofetch';
-import { parseDate } from '@/utils/parse-date';
-import timezone from '@/utils/timezone';
+import { getRouteLimit } from '@/utils/route-limit';
+import { parseDate } from '@/utils/time';
 
 import { renderDescription } from './templates/description';
 
-export const handler = async (ctx: Context): Promise<Data> => {
-    const { id = 'hourly-temperature/html' } = ctx.req.param();
-    const limit = Number(ctx.req.query('limit') ?? '50');
+const leadTimeForecastRegex = /^(\d{4})(\d{2})(\d{2}) (\d{2}:\d{2}) \d+小时$/;
+const leadTimeRegex = /\d+小时$/;
+
+const handler = async (ctx: Context): Promise<Data> => {
+    const { id = 'observations/hourly-temperature/html' } = ctx.req.param();
+    const productId = id.replace(/\.(html|htm)$/, '/$1');
+    const limit = getRouteLimit(ctx, 50);
 
     const baseUrl = 'https://www.nmc.cn';
-    const pathSegment: string = id.split(/\//).pop() === 'htm' ? 'htm' : 'html';
-    const targetUrl: string = new URL(`publish/${id.replace(new RegExp(String.raw`\/${pathSegment}$`), '')}.${pathSegment}`, baseUrl).href;
+    const pathSegment: string = productId.split(/\//).pop() === 'htm' ? 'htm' : 'html';
+    const targetUrl: string = new URL(`publish/${productId.replace(new RegExp(String.raw`\/${pathSegment}$`), '')}.${pathSegment}`, baseUrl).href;
 
     const response = await ofetch(targetUrl);
     const $: CheerioAPI = load(response);
-    const language = $('html').attr('lang') ?? 'zh';
+    const language = ($('html').attr('lang') ?? 'zh') as Language;
+
+    const productName =
+        $('div.nav1 a.actived, div#menuNavBar button.dropdown-toggle')
+            .toArray()
+            .map((el) => $(el).text())
+            .join(' - ') || $('title').text();
+    // Lead-time forecasts list one image per forecast hour of a single issue, labeled like
+    // "20261109 14:00 01小时" (e.g. 近海海雾预报) or "024小时" with the issue time below it
+    // (e.g. 降水量预报), so each issue becomes one item with the image the page shows.
+    const isLeadTimeForecast = leadTimeRegex.test($('div[data-img]').attr('data-time') ?? '');
 
     const items: DataItem[] =
         $('div.row div[data-img]').length === 0
             ? $('div#text')
                   .slice(0, limit)
                   .toArray()
-                  .map((el): Element => {
+                  .map((el) => {
                       const $el: Cheerio<Element> = $(el);
 
                       const timeStrArray = $el
@@ -37,9 +51,9 @@ export const handler = async (ctx: Context): Promise<Data> => {
                           .map((el) => $(el).text());
                       const pubDateStr: string | undefined = `${timeStrArray.pop()}:00 ${timeStrArray.join('/')}`;
 
-                      const title = `${pubDateStr} - ${$el.find('div.title').text().replaceAll(/\s/g, '')}`;
+                      const title = `${pubDateStr} - ${$el.find('div.title').text()}`;
                       const description: string | undefined = renderDescription({
-                          description: $el.find('div.writing').html(),
+                          description: $el.find('div.writing').html() ?? undefined,
                       });
 
                       const linkUrl: string | undefined = targetUrl;
@@ -51,7 +65,7 @@ export const handler = async (ctx: Context): Promise<Data> => {
                           .split(/\s/)
                           .filter(Boolean)
                           .map((name) => ({
-                              name: name.split(/：/).pop(),
+                              name: name.split(/：/).pop()!,
                               url: undefined,
                               avatar: undefined,
                           }));
@@ -61,33 +75,30 @@ export const handler = async (ctx: Context): Promise<Data> => {
                       const processedItem: DataItem = {
                           title,
                           description,
-                          pubDate: timezone(parseDate(pubDateStr, 'HH:mm YYYY/MM/DD'), 8),
+                          pubDate: parseDate(pubDateStr, 'HH:mm YYYY/MM/DD', 8),
                           link: linkUrl ? new URL(linkUrl, baseUrl).href : undefined,
                           author: authors,
                           guid,
                           id: guid,
                           content: {
                               html: description,
-                              text: description,
                           },
-                          updated: timezone(parseDate(upDatedStr, 'HH:mm YYYY/MM/DD'), 8),
+                          updated: parseDate(upDatedStr, 'HH:mm YYYY/MM/DD', 8),
                           language,
                       };
 
                       return processedItem;
                   })
-            : $('div[data-img]')
+            : $(isLeadTimeForecast ? 'div[data-img].actived' : 'div[data-img]')
                   .slice(0, limit)
                   .toArray()
-                  .map((el): Element => {
+                  .map((el) => {
                       const $el: Cheerio<Element> = $(el);
 
                       const image: string | undefined = $el.attr('data-img');
+                      const issueTime = $el.attr('data-time')?.match(leadTimeForecastRegex);
 
-                      const title = `${$el.find('div').text().trim()} - ${$('div.nav1 a.actived, div#menuNavBar button.dropdown-toggle')
-                          .toArray()
-                          .map((el) => $(el).text())
-                          .join(' - ')}`;
+                      const title = `${issueTime ? `${issueTime[2]}/${issueTime[3]} ${issueTime[4]}` : $el.find('div').text()} - ${productName}`;
                       const description: string | undefined = renderDescription({
                           images: image
                               ? [
@@ -99,7 +110,9 @@ export const handler = async (ctx: Context): Promise<Data> => {
                               : undefined,
                       });
                       const year: string | undefined = image?.match(/product\/(\d{4})\//)?.[1];
-                      const pubDateStr: string | undefined = `${year ? `${year}/` : ''}${$el.attr('data-time')}`;
+                      const pubDateStr: string | undefined = issueTime
+                          ? `${issueTime[1]}/${issueTime[2]}/${issueTime[3]} ${issueTime[4]}`
+                          : `${year ? `${year}/` : ''}${isLeadTimeForecast ? $el.find('div').text().trim() : $el.attr('data-time')}`;
                       const linkUrl: string | undefined = targetUrl;
                       const guid = `${linkUrl}#${pubDateStr}`;
                       const upDatedStr: string | undefined = pubDateStr;
@@ -107,17 +120,16 @@ export const handler = async (ctx: Context): Promise<Data> => {
                       const processedItem: DataItem = {
                           title,
                           description,
-                          pubDate: timezone(parseDate(pubDateStr), 8),
+                          pubDate: parseDate(pubDateStr, 8),
                           link: linkUrl ? new URL(linkUrl, baseUrl).href : undefined,
                           guid,
                           id: guid,
                           content: {
                               html: description,
-                              text: description,
                           },
                           image,
                           banner: image,
-                          updated: timezone(parseDate(upDatedStr), 8),
+                          updated: parseDate(upDatedStr, 8),
                           language,
                       };
 
@@ -146,7 +158,7 @@ export const route: Route = {
     example: '/nmc/publish/observations/hourly-temperature/html',
     parameters: {
         id: {
-            description: '分类，默认为 `hourly-temperature` 即全国逐时气温，可在对应分类页 URL 中找到',
+            description: '分类，默认为 `observations/hourly-temperature/html` 即全国逐时气温，可在对应分类页 URL 中找到',
             options: [
                 {
                     label: '首页 - 卫星云图',
@@ -486,9 +498,9 @@ export const route: Route = {
 | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [天气公报](https://www.nmc.cn/publish/weather-bulletin/index.htm)                                               | [weather-bulletin/index/htm](https://rsshub.app/nmc/publish/weather-bulletin/index/htm)                                                                 |
 | [每日天气提示](https://www.nmc.cn/publish/weatherperday/index.htm)                                              | [weatherperday/index/htm](https://rsshub.app/nmc/publish/weatherperday/index/htm)                                                                       |
-| [春运气象服务专报](https://www.nmc.cn/publish/weather_forecast/swssr.htm)                                       | [weather\\_forecast/swssr/htm](https://rsshub.app/nmc/publish/weather_forecast/swssr/htm)                                                                |
+| [春运气象服务专报](https://www.nmc.cn/publish/weather_forecast/swssr.htm)                                       | [weather_forecast/swssr/htm](https://rsshub.app/nmc/publish/weather_forecast/swssr/htm)                                                                 |
 | [气象灾害预警](https://www.nmc.cn/publish/country/warning/fog.html)                                             | [country/warning/fog/html](https://rsshub.app/nmc/publish/country/warning/fog/html)                                                                     |
-| [重要天气提示](https://www.nmc.cn/publish/news/weather_new.html)                                                | [news/weather\\_new/html](https://rsshub.app/nmc/publish/news/weather_new/html)                                                                          |
+| [重要天气提示](https://www.nmc.cn/publish/news/weather_new.html)                                                | [news/weather_new/html](https://rsshub.app/nmc/publish/news/weather_new/html)                                                                           |
 | [重要天气盘点](https://www.nmc.cn/publish/tianqiyubao/zhongyaotianqipandian/index.html)                         | [tianqiyubao/zhongyaotianqipandian/index/html](https://rsshub.app/nmc/publish/tianqiyubao/zhongyaotianqipandian/index/html)                             |
 | [降水量预报](https://www.nmc.cn/publish/precipitation/1-day.html)                                               | [precipitation/1-day/html](https://rsshub.app/nmc/publish/precipitation/1-day/html)                                                                     |
 | [冻雨预报](https://www.nmc.cn/publish/tianqiyubao/dongyuyubao/index.html)                                       | [tianqiyubao/dongyuyubao/index/html](https://rsshub.app/nmc/publish/tianqiyubao/dongyuyubao/index/html)                                                 |
@@ -511,10 +523,10 @@ export const route: Route = {
 
 | Category                                                                              | ID                                                                                                                      |
 | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| [台风快讯与报文](https://www.nmc.cn/publish/typhoon/typhoon_new.html)                 | [typhoon/typhoon\\_new/html](https://rsshub.app/nmc/publish/typhoon/typhoon_new/html)                                    |
+| [台风快讯与报文](https://www.nmc.cn/publish/typhoon/typhoon_new.html)                 | [typhoon/typhoon_new/html](https://rsshub.app/nmc/publish/typhoon/typhoon_new/html)                                     |
 | [台风路径预报](https://www.nmc.cn/publish/typhoon/probability-img2.html)              | [typhoon/probability-img2/html](https://rsshub.app/nmc/publish/typhoon/probability-img2/html)                           |
 | [台风公报](https://www.nmc.cn/publish/typhoon/warning.html)                           | [typhoon/warning/html](https://rsshub.app/nmc/publish/typhoon/warning/html)                                             |
-| [台风预警](https://www.nmc.cn/publish/typhoon/warning_index.html)                     | [typhoon/warning\\_index/html](https://rsshub.app/nmc/publish/typhoon/warning_index/html)                                |
+| [台风预警](https://www.nmc.cn/publish/typhoon/warning_index.html)                     | [typhoon/warning_index/html](https://rsshub.app/nmc/publish/typhoon/warning_index/html)                                 |
 | [海区预报](https://www.nmc.cn/publish/marine/newcoastal.html)                         | [marine/newcoastal/html](https://rsshub.app/nmc/publish/marine/newcoastal/html)                                         |
 | [海事公报](https://www.nmc.cn/publish/marine/maritime.html)                           | [marine/maritime/html](https://rsshub.app/nmc/publish/marine/maritime/html)                                             |
 | [海洋天气预报](https://www.nmc.cn/publish/marine/forecast.htm)                        | [marine/forecast/htm](https://rsshub.app/nmc/publish/marine/forecast/htm)                                               |
@@ -541,7 +553,7 @@ export const route: Route = {
 | [雾预报](https://www.nmc.cn/publish/fog.html)                                                            | [fog/html](https://rsshub.app/nmc/publish/fog/html)                                                                                                   |
 | [霾预报](https://www.nmc.cn/publish/haze.html)                                                           | [haze/html](https://rsshub.app/nmc/publish/haze/html)                                                                                                 |
 | [沙尘天气预报](https://www.nmc.cn/publish/severeweather/dust.html)                                       | [severeweather/dust/html](https://rsshub.app/nmc/publish/severeweather/dust/html)                                                                     |
-| [空气污染气象条件预报](https://www.nmc.cn/publish/environment/air_pollution-24.html)                     | [environment/air\\_pollution-24/html](https://rsshub.app/nmc/publish/environment/air_pollution-24/html)                                                |
+| [空气污染气象条件预报](https://www.nmc.cn/publish/environment/air_pollution-24.html)                     | [environment/air_pollution-24/html](https://rsshub.app/nmc/publish/environment/air_pollution-24/html)                                                 |
 | [环境气象公报](https://www.nmc.cn/publish/observations/environmental.html)                               | [observations/environmental/html](https://rsshub.app/nmc/publish/observations/environmental/html)                                                     |
 | [大气环境气象公报](https://www.nmc.cn/publish/environment/National-Bulletin-atmospheric-environment.htm) | [environment/National-Bulletin-atmospheric-environment/htm](https://rsshub.app/nmc/publish/environment/National-Bulletin-atmospheric-environment/htm) |
 
@@ -550,8 +562,8 @@ export const route: Route = {
 | Category                                                                                                                 | ID                                                                                                                                                                                    |
 | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [土壤水分监测](https://www.nmc.cn/publish/agro/soil-moisture-monitoring-10cm.html)                                       | [agro/soil-moisture-monitoring-10cm/html](https://rsshub.app/nmc/publish/agro/soil-moisture-monitoring-10cm/html)                                                                     |
-| [农业干旱综合监测](https://www.nmc.cn/publish/agro/disastersmonitoring/Agricultural_Drought_Monitoring.htm)              | [agro/disastersmonitoring/Agricultural\\_Drought\\_Monitoring/htm](https://rsshub.app/nmc/publish/agro/disastersmonitoring/Agricultural_Drought_Monitoring/htm)                         |
-| [关键农时农事](https://www.nmc.cn/publish/agro/weatherservices/harvest_in_autumn.html)                                   | [agro/weatherservices/harvest\\_in\\_autumn/html](https://rsshub.app/nmc/publish/agro/weatherservices/harvest_in_autumn/html)                                                           |
+| [农业干旱综合监测](https://www.nmc.cn/publish/agro/disastersmonitoring/Agricultural_Drought_Monitoring.htm)              | [agro/disastersmonitoring/Agricultural_Drought_Monitoring/htm](https://rsshub.app/nmc/publish/agro/disastersmonitoring/Agricultural_Drought_Monitoring/htm)                           |
+| [关键农时农事](https://www.nmc.cn/publish/agro/weatherservices/harvest_in_autumn.html)                                   | [agro/weatherservices/harvest_in_autumn/html](https://rsshub.app/nmc/publish/agro/weatherservices/harvest_in_autumn/html)                                                             |
 | [农业气象周报](https://www.nmc.cn/publish/agro/ten-week/index.html)                                                      | [agro/ten-week/index/html](https://rsshub.app/nmc/publish/agro/ten-week/index/html)                                                                                                   |
 | [农业气象月报](https://www.nmc.cn/publish/agro/monthly/index.html)                                                       | [agro/monthly/index/html](https://rsshub.app/nmc/publish/agro/monthly/index/html)                                                                                                     |
 | [生态气象监测评估](https://www.nmc.cn/publish/nongyeqixiang/shengtaiqixiangjiance/caodishengtaiqixiangjiance/index.html) | [nongyeqixiang/shengtaiqixiangjiance/caodishengtaiqixiangjiance/index/html](https://rsshub.app/nmc/publish/nongyeqixiang/shengtaiqixiangjiance/caodishengtaiqixiangjiance/index/html) |
@@ -573,14 +585,8 @@ export const route: Route = {
     },
     radar: [
         {
-            source: [String.raw`www.nmc.cn/publish/$:path(.*)\.(:ext(html|htm))`],
-            target: (params) => {
-                const path: string | undefined = params.path;
-                const ext: string | undefined = params.ext;
-                const id: string | undefined = path && ext ? `${path}/${ext}` : undefined;
-
-                return `/nmc/publish${id ? `/${id}` : ''}`;
-            },
+            source: ['www.nmc.cn/publish/*id'],
+            target: '/publish/:id',
         },
         {
             title: '首页 - 卫星云图',

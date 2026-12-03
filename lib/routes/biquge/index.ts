@@ -3,12 +3,11 @@ import iconv from 'iconv-lite';
 
 import { config } from '@/config';
 import ConfigNotFoundError from '@/errors/types/config-not-found';
-import type { Route } from '@/types';
+import type { DataItem, Route } from '@/types';
 import cache from '@/utils/cache';
-import { getSubPath } from '@/utils/common-utils';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/parse-date';
-import timezone from '@/utils/timezone';
+import { getRouteLimit } from '@/utils/route-limit';
+import { parseDate } from '@/utils/time';
 
 const allowHost = new Set([
     'www.xbiquwx.la',
@@ -29,16 +28,41 @@ const allowHost = new Set([
 ]);
 
 export const route: Route = {
-    path: '*',
-    name: 'Unknown',
-    maintainers: [],
+    path: '/:url{.+}',
+    categories: ['reading'],
+    example: '/biquge/https://www.b520.cc/0_7/',
+    parameters: { url: '小说 Url，即对应小说详情页的 Url，可在地址栏中找到' },
+    features: {
+        antiCrawler: true,
+    },
+    name: '小说',
+    maintainers: ['jjeejj', 'machsix', 'nczitzk'],
+    description: `::: tip
+
+#### 使用方法
+
+如订阅 [《大主宰》](https://www.b520.cc/0_7/)，此时在 [b520.cc](https://www.b520.cc) 中查询得到对应小说详情页 URL 为 \`https://www.b520.cc/0_7/\`。此时，路由为 [\`/biquge/https://www.b520.cc/0_7/\`](https://rsshub.app/biquge/https://www.b520.cc/0_7/)
+
+#### 关于章节数
+
+路由默认返回最新 **1** 个章节，如有需要一次性获取多个章节，可在路由后指定 \`limit\` 参数。如上面的例子：订阅 [《大主宰》](https://www.b520.cc/0_7/) 并指定最多获取最新的 **10** 个章节。此时，路由为 [\`/biquge/https://www.b520.cc/0_7/?limit=10\`](https://rsshub.app/biquge/https://www.b520.cc/0_7/?limit=10)
+
+源站仅提供最新章节的更新时间，因此只有与源站最新章节信息匹配的条目包含更新时间，其他章节不提供时间。
+
+另外，若设置获取章节数目过多，可能会触发网站反爬，导致路由不可用。
+:::
+
+::: warning
+上方列举的网址可能部分不可用，这取决于该网站的维护者是否持续运营网站。请选择可以正常访问的网址，获取更新的前提是该网站可以正常访问。
+:::`,
     handler,
 };
 
 async function handler(ctx) {
-    const rootUrl = getSubPath(ctx).split('/').slice(1, 4).join('/');
-    const currentUrl = getSubPath(ctx).slice(1);
-    if (!config.feature.allow_user_supply_unsafe_domain && !allowHost.has(new URL(rootUrl).hostname)) {
+    const currentUrl = ctx.req.param('url');
+    const rootUrl = currentUrl.split('/').slice(0, 3).join('/');
+    const { protocol, hostname } = new URL(rootUrl);
+    if (!config.feature.allow_user_supply_unsafe_domain && (!['http:', 'https:'].includes(protocol) || !allowHost.has(hostname))) {
         throw new ConfigNotFoundError(`This RSS is disabled unless 'ALLOW_USER_SUPPLY_UNSAFE_DOMAIN' is set to 'true'.`);
     }
 
@@ -51,36 +75,44 @@ async function handler(ctx) {
 
     const $ = load(iconv.decode(response.data, encoding));
     const author = $('meta[property="og:novel:author"]').attr('content');
-    const pubDate = timezone(parseDate($('meta[property="og:novel:update_time"]').attr('content')), 8);
+    const latestChapterTitle = $('meta[property="og:novel:latest_chapter_name"]').attr('content');
+    const updateTime = $('meta[property="og:novel:update_time"]').attr('content');
+    const pubDate = updateTime ? parseDate(updateTime, 8) : undefined;
+    const chapterLinks = new Set<string>();
 
     let items = $('dl dd a')
         .toArray()
         .toReversed()
-        .slice(0, ctx.req.query('limit') ? Number.parseInt(ctx.req.query('limit')) : 1)
-        .map((item) => {
-            item = $(item);
-
-            let link: string;
-            const url = item.attr('href');
-            if (url.startsWith('http')) {
-                link = url;
-            } else if (url.startsWith('/')) {
-                link = `${rootUrl}${url}`;
-            } else {
-                link = `${currentUrl}/${url}`;
+        .filter((item) => {
+            const href = $(item).attr('href');
+            if (!href) {
+                return false;
             }
+            const url = new URL(href, currentUrl);
+            // only follow links on the site itself
+            if (!['http:', 'https:'].includes(url.protocol) || url.hostname !== hostname || url.pathname === '/' || chapterLinks.has(url.href)) {
+                return false;
+            }
+            chapterLinks.add(url.href);
+            return true;
+        })
+        .slice(0, getRouteLimit(ctx, 1))
+        .map((item): DataItem => {
+            const $item = $(item);
+
+            const link = new URL($item.attr('href')!, currentUrl).href;
 
             return {
-                title: item.text(),
+                title: $item.text(),
                 link,
                 author,
-                pubDate,
+                pubDate: $item.text() === latestChapterTitle ? pubDate : undefined,
             };
         });
 
     items = await Promise.all(
         items.map((item) =>
-            cache.tryGet(item.link, async () => {
+            cache.tryGet(item.link!, async () => {
                 const detailResponse = await got(item.link, {
                     responseType: 'buffer',
                 });

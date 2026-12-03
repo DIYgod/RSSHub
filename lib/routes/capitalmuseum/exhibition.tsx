@@ -1,37 +1,13 @@
 import { load } from 'cheerio';
 import { renderToString } from 'hono/jsx/dom/server';
+import pMap from 'p-map';
 
 import type { DataItem, Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/parse-date';
-import timezone from '@/utils/timezone';
+import { parseDate, parseDateRange } from '@/utils/time';
 
 import { namespace } from './namespace';
-
-// parse exhibition date string like "2024年5月1日 - 2024年6月30日" or "2024年5月1日-" or "2024年5月1日 - 6月30日"
-const parseExhibitionDates = (fullDuration: string | undefined) => {
-    let startDate: string | undefined;
-    let endDate: string | undefined;
-
-    if (fullDuration) {
-        // Regex to capture start and optional end dates.
-        const dateRegex = /(\d{4})年(\d{1,2})月(\d{1,2})日(?:\D+(?:(\d{4})年)?(\d{1,2})月(\d{1,2})日)?/;
-        const match = fullDuration.match(dateRegex);
-
-        if (match) {
-            const startYear = match[1];
-            startDate = `${startYear}-${match[2].padStart(2, '0')}-${match[3].padStart(2, '0')}`;
-
-            if (match[5] && match[6]) {
-                const endYear = match[4] || startYear; // If end year is not present, use start year
-                endDate = `${endYear}-${match[5].padStart(2, '0')}-${match[6].padStart(2, '0')}`;
-            }
-        }
-    }
-
-    return { startDate, endDate };
-};
 
 export const route: Route = {
     path: '/exhibition/:type?',
@@ -52,7 +28,7 @@ export const route: Route = {
     handler: async (ctx) => {
         const typeParam = ctx.req.param('type') || 'all';
 
-        const typeMap: Record<string, string> = {
+        const typeMap = {
             new: '最新展览',
             review: '展览回顾',
         };
@@ -72,7 +48,7 @@ export const route: Route = {
         const targetType = typeMap[typeParam];
 
         const exhibitionList = nuxtData.filter((item: any) => {
-            if (typeof item === 'object' && 'eid' in item) {
+            if (item instanceof Object && 'eid' in item) {
                 const itemType = nuxtData[item.cid];
                 // when typeParam is 'all', include all items; otherwise, filter by the specific type
                 return typeParam === 'all' ? Object.values(typeMap).includes(itemType) : itemType === targetType;
@@ -100,8 +76,9 @@ export const route: Route = {
         });
 
         // get location and fullDuration from the detail page of each exhibition
-        const items: DataItem[] = await Promise.all(
-            listItems.map((item: ExhibitionListItem) =>
+        const items: DataItem[] = await pMap(
+            listItems,
+            (item: ExhibitionListItem) =>
                 cache.tryGet(item.itemlink, async () => {
                     const detailResponse = await got({
                         method: 'get',
@@ -112,12 +89,12 @@ export const route: Route = {
                     const detailNuxtDataStr = detail$('#__NUXT_DATA__').text();
                     const detailNuxtData = JSON.parse(detailNuxtDataStr);
 
-                    const detailObj = detailNuxtData.find((obj: any) => typeof obj === 'object' && 'address' in obj);
+                    const detailObj = detailNuxtData.find((obj: any) => obj instanceof Object && 'address' in obj);
 
                     const location = detailNuxtData[detailObj.address];
                     const fullDuration = detailNuxtData[detailObj.open_time];
-                    const { startDate, endDate } = parseExhibitionDates(fullDuration);
-                    const pubDate = startDate ? timezone(parseDate(startDate, 'YYYY-MM-DD'), 8) : undefined;
+                    const { startDate, endDate } = parseDateRange(fullDuration);
+                    const pubDate = startDate ? parseDate(startDate, 'YYYY-MM-DD', 8) : undefined;
 
                     const description = renderToString(
                         <div>
@@ -155,16 +132,16 @@ export const route: Route = {
                             startDate,
                             endDate,
                         },
-                    } as DataItem;
-                })
-            )
+                    };
+                }),
+            { concurrency: 3 }
         );
 
         return {
             title: `${museumName} - 展览陈列${targetType ? ` - ${targetType}` : ''}`,
             link: apiUrl,
             language: 'zh-CN',
-            item: items as DataItem[],
+            item: items,
         };
     },
 };

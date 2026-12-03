@@ -3,29 +3,30 @@ import { load } from 'cheerio';
 import type { Element } from 'domhandler';
 import type { Context } from 'hono';
 
-import type { Data, DataItem, Route } from '@/types';
+import type { Data, DataItem, Language, Route } from '@/types';
 import { ViewType } from '@/types';
 import cache from '@/utils/cache';
 import ofetch from '@/utils/ofetch';
-import { parseDate } from '@/utils/parse-date';
+import { getRouteLimit } from '@/utils/route-limit';
+import { parseDate } from '@/utils/time';
 
 import { renderDescription } from './templates/description';
 
-export const handler = async (ctx: Context): Promise<Data> => {
+const handler = async (ctx: Context): Promise<Data> => {
     const { filter } = ctx.req.param();
-    const limit = Number(ctx.req.query('limit') ?? '100');
+    const limit = getRouteLimit(ctx, 100);
 
     const baseUrl = 'https://0xxx.ws';
     const targetUrl: string = new URL(filter ? `?${filter}` : '', baseUrl).href;
 
     const response = await ofetch(targetUrl);
     const $: CheerioAPI = load(response);
-    const language = $('html').attr('lang') ?? 'en';
+    const language = ($('html').attr('lang') ?? 'en') as Language;
 
     let items: DataItem[] = $('table#home-table tr:not(.gore)')
         .slice(0, limit)
         .toArray()
-        .map((el): Element => {
+        .map((el) => {
             const $el: Cheerio<Element> = $(el);
 
             const $categoryEl: Cheerio<Element> = $el.find('td.category');
@@ -44,11 +45,11 @@ export const handler = async (ctx: Context): Promise<Data> => {
                           },
                       ]
                     : undefined,
-                category: $categoryEl.html(),
-                catalogue: $catalogueEl.html(),
+                category: $categoryEl.html() ?? undefined,
+                catalogue: $catalogueEl.html() ?? undefined,
                 title,
                 size: $el.find('td.size').text(),
-                date: $dateEl.html(),
+                date: $dateEl.html() ?? undefined,
             });
             const pubDateStr: string | undefined = $dateEl.text();
             const linkUrl: string | undefined = $el.find('td.title a').attr('href');
@@ -81,7 +82,7 @@ export const handler = async (ctx: Context): Promise<Data> => {
             }
 
             return cache.tryGet(item.link, async (): Promise<DataItem> => {
-                const detailResponse = await ofetch(item.link);
+                const detailResponse = await ofetch(item.link!);
                 const $$: CheerioAPI = load(detailResponse);
 
                 const description: string | undefined =
@@ -108,14 +109,15 @@ export const handler = async (ctx: Context): Promise<Data> => {
     );
 
     const title: string | undefined = $('title').text()?.split(/\|/).pop();
+    const logoSrc: string | undefined = $('div.logo img').attr('src');
 
     return {
-        title: title ? `${title} - ${filter}` : filter,
+        title: title && filter ? `${title} - ${filter}` : title || filter,
         description: $('meta[name="description"]').attr('content'),
         link: targetUrl,
         item: items,
         allowEmpty: true,
-        image: $('div.logo img').attr('src') ? new URL($('div.logo img').attr('src') as string, baseUrl).href : undefined,
+        image: logoSrc ? new URL(logoSrc, baseUrl).href : undefined,
         author: $('meta[property="og:site_name"]').attr('content'),
         language,
         id: targetUrl,
@@ -146,7 +148,7 @@ To subscribe to [Movie HD 1080p](https://0xxx.ws?category=Movie-HD-1080p), where
         supportBT: false,
         supportPodcast: false,
         supportScihub: false,
-        nfsw: true,
+        nsfw: true,
     },
     radar: [
         {

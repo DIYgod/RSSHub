@@ -1,9 +1,11 @@
+import type { CheerioAPI } from 'cheerio';
 import { load } from 'cheerio';
+import pMap from 'p-map';
 
-import type { Route } from '@/types';
+import type { DataItem, Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/parse-date';
+import { parseDate } from '@/utils/time';
 
 const host = 'https://jwb.shu.edu.cn/';
 const alias = new Map([
@@ -14,10 +16,17 @@ const alias = new Map([
 
 export const route: Route = {
     path: '/jwb/:type?',
+    categories: ['university'],
+    example: '/shu/jwb/notice',
+    parameters: { type: '消息类型,默认为`notice`' },
     radar: [
         {
-            source: ['www.shu.edu.cn/index'],
-            target: '/:type?',
+            source: ['jwb.shu.edu.cn/index/tzgg.htm'],
+            target: '/jwb/notice',
+        },
+        {
+            source: ['jwb.shu.edu.cn/index/xw.htm'],
+            target: '/jwb/news',
         },
     ],
     name: '教务部',
@@ -27,6 +36,24 @@ export const route: Route = {
 | -------- | ---- | -------------- |
 | notice   | news | policy         |`,
 };
+
+function restorePdfContent($: CheerioAPI) {
+    $('.v_news_content script').each((_, element) => {
+        const script = $(element).html() || '';
+        const pdfPath = script.match(/showVsbpdfIframe\(["']([^"']+)["']/)?.[1];
+        if (!pdfPath) {
+            return;
+        }
+        const content = $('<div></div>');
+        content.append($('<a>PDF</a>').attr('href', pdfPath));
+        const pagesJson = script.match(/var\s+vsb_pdf_image_data\s*=\s*(\[[\s\S]*?\])/)?.[1];
+        const pages: string[] = pagesJson ? JSON.parse(pagesJson) : [];
+        for (const page of pages) {
+            content.append($('<img>').attr('src', page));
+        }
+        $(element).replaceWith(content);
+    });
+}
 
 async function handler(ctx) {
     const type = ctx.req.param('type') || 'notice';
@@ -38,23 +65,26 @@ async function handler(ctx) {
         .find('li')
         .slice(0, 10)
         .toArray()
-        .map((ele) => ({
+        .map((ele): DataItem & { date: string; link: string } => ({
             title: $(ele).find('a').text(),
-            link: new URL($(ele).find('a').attr('href'), host).href,
+            link: new URL($(ele).find('a').attr('href')!, host).href,
             date: $(ele).children('span').text(),
         }));
 
-    const all = await Promise.all(
-        list.map((item) =>
-            cache.tryGet(item.link, async () => {
+    const all = await pMap(
+        list,
+        async (item) => {
+            const details = await cache.tryGet(`shu:jwb:v3:${item.link}`, async () => {
                 const response = await got.get(item.link);
                 const $ = load(response.data);
+                restorePdfContent($);
                 item.author = $('[id$=_lblUser]').text().trim();
-                item.pubDate = parseDate(item.date, 'YYYY年MM月DD日');
                 item.description = $('.v_news_content').html() || item.title;
-                return item;
-            })
-        )
+                return { description: item.description, author: item.author };
+            });
+            return { ...item, ...details, pubDate: parseDate(item.date, 'YYYY年MM月DD日', 8) };
+        },
+        { concurrency: 3 }
     );
     return {
         title,

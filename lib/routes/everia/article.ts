@@ -1,20 +1,11 @@
-import { load } from 'cheerio';
+import { parseDate } from '@/utils/time';
 
-import got from '@/utils/got';
-
-export const loadArticle = async (link) => {
-    const resp = await got(link);
-    const article = load(resp.body);
-
-    const title = article('h2.entry-title').text().trim();
-    const description = article('.wp-block-image')
-        .toArray()
-        .map((element) => article.html(element))
-        .join('');
-
-    return {
-        title,
-        description,
-        link,
-    };
-};
+export const loadArticle = (post) => ({
+    title: post.title.rendered,
+    description: post.content.rendered,
+    pubDate: parseDate(`${post.date_gmt}Z`),
+    updated: parseDate(`${post.modified_gmt}Z`),
+    link: post.link,
+    author: post._embedded?.author?.[0]?.name,
+    category: post._embedded?.['wp:term']?.flat().map((term) => term.name) ?? [],
+});

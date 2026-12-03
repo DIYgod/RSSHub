@@ -3,6 +3,7 @@ import { renderToString } from 'hono/jsx/dom/server';
 
 import type { Route } from '@/types';
 import got from '@/utils/got';
+import { parseDate } from '@/utils/time';
 
 const host = 'https://magazinelib.com';
 const renderImage = (imgUrl) =>
@@ -25,7 +26,7 @@ export const route: Route = {
         supportScihub: false,
     },
     name: 'Latest Magazine',
-    maintainers: ['EthanWng97'],
+    maintainers: ['IvanWng97'],
     handler,
     description: 'For instance, when doing search at <https://magazinelib.com> and you get url `https://magazinelib.com/?s=new+yorker`, the query is `new+yorker`',
 };
@@ -51,31 +52,32 @@ async function handler(ctx) {
     }
 
     const items = response.data.map((obj) => {
+        const $ = load(obj.content.rendered);
+        const content = $('.vk-att');
+        content.find('img[src="https://magazinelib.com/wp-includes/images/media/default.png"]').remove();
+        const contentHtml = content.html();
+        const imgUrl = obj._embedded['wp:featuredmedia'][0].source_url;
         const data = {
             date: obj.date_gmt,
             link: obj.link,
             featuredMediaLink: obj._links['wp:featuredmedia'][0].href,
             title: obj.title.rendered,
+            content: contentHtml,
+            description: contentHtml + renderImage(imgUrl),
+            categories: obj._embedded['wp:term'][0].map((item) => item.name),
         };
-        const $ = load(obj.content.rendered);
-        const content = $('.vk-att');
-        content.find('img[src="https://magazinelib.com/wp-includes/images/media/default.png"]').remove();
-        data.content = content.html();
-        const imgUrl = obj._embedded['wp:featuredmedia'][0].source_url;
-        data.description = data.content + renderImage(imgUrl);
-        data.categories = obj._embedded['wp:term'][0].map((item) => item.name);
         return data;
     });
 
     return {
         title: `MagazineLib - Latest Magazines${subtitle}`,
-        link: `${host}/?s=${query}`,
+        link: query === undefined ? host : `${host}/?s=${query}`,
         description: `MagazineLib - Latest Magazines${subtitle}`,
         item: items.map((item) => ({
             title: item.title,
             link: item.link,
             category: item.categories,
-            pubDate: new Date(item.pubDate).toUTCString(),
+            pubDate: parseDate(item.date, 0),
             description: item.description,
         })),
     };

@@ -2,13 +2,17 @@ import { load } from 'cheerio';
 
 import type { Route } from '@/types';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/parse-date';
+import { parseDate } from '@/utils/time';
 
 export const route: Route = {
     path: ['/:language/:domain?', '/scripts/sort/:sort/:language?'],
     categories: ['program-update'],
     example: '/greasyfork/en/google.com',
-    parameters: { language: "language, located on the top right corner of Greasy Fork's search page, set to `all` for including all languages", domain: "the script's target domain" },
+    parameters: {
+        language: "language, located on the top right corner of Greasy Fork's search page, set to `all` for including all languages",
+        domain: "the script's target domain",
+        sort: 'Sorting mode from the table below; defaults to updated',
+    },
     features: {
         requireConfig: false,
         requirePuppeteer: false,
@@ -25,14 +29,14 @@ export const route: Route = {
     name: 'Script Update',
     maintainers: ['imlonghao', 'miles170'],
     handler,
-    description: `| Sort            | Description    |
-| --------------- | -------------- |
-| today           | Daily installs |
-| total\\_installs | Total installs |
-| ratings         | Ratings        |
-| created         | Created date   |
-| updated         | Updated date   |
-| name            | Name           |`,
+    description: `| Sort           | Description    |
+| -------------- | -------------- |
+| today          | Daily installs |
+| total_installs | Total installs |
+| ratings        | Ratings        |
+| created        | Created date   |
+| updated        | Updated date   |
+| name           | Name           |`,
 };
 
 async function handler(ctx) {
@@ -58,15 +62,15 @@ async function handler(ctx) {
         link: currentUrl,
         description: $('meta[name=description]').attr('content'),
         item: list?.toArray().map((item) => {
-            item = $(item);
-            const h2 = item.find('h2');
+            const $item = $(item);
+            const h2 = $item.find('h2');
             return {
                 title: h2.find('a').text(),
                 description: h2.find('.description').text(),
-                link: new URL(h2.find('a').attr('href'), 'https://greasyfork.org').href,
-                pubDate: parseDate(item.find('.script-list-created-date relative-time').attr('datetime')),
-                updated: parseDate(item.find('.script-list-updated-date relative-time').attr('datetime')),
-                author: item
+                link: new URL(h2.find('a').attr('href')!, 'https://greasyfork.org').href,
+                pubDate: parseDate($item.find('.script-list-created-date relative-time').attr('datetime')!),
+                updated: parseDate($item.find('.script-list-updated-date relative-time').attr('datetime')!),
+                author: $item
                     .find('.script-list-author a')
                     .toArray()
                     .map((a) => $(a).text())

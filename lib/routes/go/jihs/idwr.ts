@@ -3,28 +3,29 @@ import { load } from 'cheerio';
 import type { Element } from 'domhandler';
 import type { Context } from 'hono';
 
-import type { Data, DataItem, Route } from '@/types';
+import type { Data, DataItem, Language, Route } from '@/types';
 import { ViewType } from '@/types';
 import ofetch from '@/utils/ofetch';
-import { parseDate } from '@/utils/parse-date';
+import { getRouteLimit } from '@/utils/route-limit';
+import { parseDate } from '@/utils/time';
 
-export const handler = async (ctx: Context): Promise<Data> => {
-    const { year = new Date().getFullYear() } = ctx.req.param();
-    const limit = Number(ctx.req.query('limit') ?? '30');
+const handler = async (ctx: Context): Promise<Data> => {
+    const { year = Temporal.Now.zonedDateTimeISO('UTC').year } = ctx.req.param();
+    const limit = getRouteLimit(ctx, 30);
 
     const baseUrl = 'https://id-info.jihs.go.jp';
     const targetUrl: string = new URL(`surveillance/idwr/idwr/${year}/`, baseUrl).href;
 
     const response = await ofetch(targetUrl);
     const $: CheerioAPI = load(response);
-    const language = $('html').attr('lang') ?? 'ja';
+    const language = ($('html').attr('lang') ?? 'ja') as Language;
 
     const author: string = $('span.drawer-branding__subtitle').text();
 
     const items: DataItem[] = $('a.sizeview')
         .slice(0, limit)
         .toArray()
-        .map((el): Element => {
+        .map((el) => {
             const $el: Cheerio<Element> = $(el);
             const $pEl: Cheerio<Element> = $el.parent('p');
 
@@ -32,19 +33,19 @@ export const handler = async (ctx: Context): Promise<Data> => {
             const description = $pEl.html();
             const pubDateStr: string | undefined = $pEl.text().match(/〔(\d{4}年\d{1,2}月\d{1,2}日)発行〕/)?.[1];
             const linkUrl: string | undefined = $el.attr('href');
-            const upDatedStr: string | undefined = pubDateStr;
+            const pubDate = pubDateStr ? parseDate(pubDateStr, 'YYYY年M月D日', 9) : undefined;
 
             let processedItem: DataItem = {
                 title,
                 description,
-                pubDate: pubDateStr ? parseDate(pubDateStr, 'YYYY年M月D日') : undefined,
+                pubDate,
                 link: linkUrl ? new URL(linkUrl, targetUrl).href : undefined,
                 author,
                 content: {
                     html: description,
-                    text: description,
+                    text: $pEl.text(),
                 },
-                updated: upDatedStr ? parseDate(upDatedStr, 'YYYY年M月D日') : undefined,
+                updated: pubDate,
                 language,
             };
 
@@ -67,13 +68,14 @@ export const handler = async (ctx: Context): Promise<Data> => {
             return processedItem;
         });
 
+    const logoSrc: string | undefined = $('img.common-branding__logo-image').attr('src');
+
     return {
         title: $('title').text(),
         description: $('meta[name="keywords"]').attr('content'),
         link: targetUrl,
         item: items,
-        allowEmpty: true,
-        image: $('img.common-branding__logo-image').attr('src') ? new URL($('img.common-branding__logo-image').attr('src') as string, baseUrl).href : undefined,
+        image: logoSrc ? new URL(logoSrc, baseUrl).href : undefined,
         author,
         language,
         id: targetUrl,
@@ -108,11 +110,7 @@ To subscribe to [感染症発生動向調査週報](https://id-info.jihs.go.jp/s
     radar: [
         {
             source: ['id-info.jihs.go.jp/surveillance/idwr/idwr/:year'],
-            target: (params) => {
-                const year: string = params.year;
-
-                return `/go/jihs/idwr${year ? `/${year}` : ''}`;
-            },
+            target: '/jihs/idwr/:year',
         },
     ],
     view: ViewType.Articles,

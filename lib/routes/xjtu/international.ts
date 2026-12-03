@@ -1,14 +1,18 @@
 import { load } from 'cheerio';
+import pMap from 'p-map';
 
-import type { Route } from '@/types';
+import type { DataItem, Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/parse-date';
+import { parseDate } from '@/utils/time';
 
 export const route: Route = {
     path: '/international/:subpath{.+}',
-    name: 'Unknown',
-    maintainers: [],
+    categories: ['university'],
+    example: '/xjtu/international/hzjl',
+    parameters: { subpath: '栏目路径，支持多级，不包括末尾的`.htm`' },
+    name: '国际处通知',
+    maintainers: ['guitaoliu'],
     handler,
 };
 
@@ -23,33 +27,35 @@ async function handler(ctx) {
     const name = $('div.pageTitle').text();
     const list = $('.news-list-a > .c')
         .toArray()
-        .map((item) => {
-            item = $(item);
-            const title = item.find('a').attr('title');
-            const pubDate = parseDate(item.find('p.list-time').text());
-            const link = new URL(item.find('a').attr('href'), base).href;
+        .map((item): DataItem => {
+            const $item = $(item);
+            const title = $item.find('a').attr('title');
+            const pubDate = parseDate($item.find('p.list-time').text());
+            const link = new URL($item.find('a').attr('href')!, base).href;
             return {
-                title,
+                title: title!,
                 pubDate,
                 link,
             };
         });
 
-    const item = await Promise.all(
-        list.map((item) =>
-            cache.tryGet(item.link, async () => {
-                if (new URL(item.link).pathname.startsWith === '/content.jsp') {
-                    return item;
-                }
+    const item = await pMap(
+        list,
+        async (item) => {
+            if (new URL(item.link!).pathname.startsWith('/content.jsp')) {
+                return item;
+            }
+            const detail = await cache.tryGet(`xjtu:international:content:v2:${item.link}`, async () => {
                 const resp = await got(item.link);
 
                 const $Des = load(resp.data);
                 const description = $Des('div.ctnCont').html();
 
-                item.description = description;
-                return item;
-            })
-        )
+                return { description };
+            });
+            return { ...item, ...detail };
+        },
+        { concurrency: 3, stopOnError: false }
     );
 
     return {

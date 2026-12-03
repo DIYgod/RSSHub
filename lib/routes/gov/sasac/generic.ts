@@ -1,9 +1,10 @@
 import { load } from 'cheerio';
+import pMap from 'p-map';
 
-import type { Route } from '@/types';
+import type { DataItem, Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/parse-date';
+import { parseDate } from '@/utils/time';
 
 export const route: Route = {
     path: '/:path{.+}',
@@ -12,7 +13,7 @@ export const route: Route = {
     parameters: { path: '路径，可在 URL 找到' },
     radar: [
         {
-            source: ['www.sasac.gov.cn/*path/index.html', 'www.sasac.gov.cn/*path'],
+            source: ['www.sasac.gov.cn/*path/index.html'],
             target: '/:path',
         },
     ],
@@ -37,25 +38,27 @@ async function handler(ctx) {
     const list = $('.zsy_conlist li')
         .toArray()
         .filter((item) => !$(item).attr('style'))
-        .map((item) => {
-            item = $(item);
+        .map((item): DataItem => {
+            const $item = $(item);
+            const dateText = $item.find('span').text().replace('[', '').replace(']', '');
             return {
-                title: item.find('a').attr('title'),
-                link: new URL(item.find('a').attr('href'), url).href,
-                pubDate: parseDate(item.find('span').text().replace('[', '').replace(']', '')),
+                title: $item.find('a').attr('title')!,
+                link: new URL($item.find('a').attr('href')!, url).href,
+                pubDate: dateText ? parseDate(dateText, 8) : undefined,
             };
         });
 
-    const items = await Promise.all(
-        list.map((item) =>
-            cache.tryGet(item.link, async () => {
+    const items = await pMap(
+        list,
+        (item) =>
+            cache.tryGet(item.link!, async () => {
                 const response = await got(item.link);
                 const $ = load(response.data);
                 $('style, #qr_container, #div_div, [class^=jiathis]').remove();
                 item.description = $('.zsy_comain').html();
                 return item;
-            })
-        )
+            }),
+        { concurrency: 3 }
     );
 
     return {

@@ -1,10 +1,9 @@
 import { load } from 'cheerio';
 
-import type { Route } from '@/types';
+import type { DataItem, Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/parse-date';
-import timezone from '@/utils/timezone';
+import { parseDate } from '@/utils/time';
 
 const DOMAIN = 'www.moj.gov.cn';
 
@@ -43,15 +42,15 @@ async function handler() {
     const icon = new URL('/images/sfbgw_favicon.ico', rootUrl).href;
     const indexes = $('ul.newsMsgList_zzy li')
         .toArray()
-        .map((li) => {
+        .map((li): DataItem => {
             const a = $(li).find('a');
             const pubDate = $(li).find('div.rightData').text();
             const href = a.prop('href');
-            const link = href.startsWith('http') ? href : new URL(href, currentUrl).href;
+            const link = href!.startsWith('http') ? href : new URL(href!, currentUrl).href;
             return {
                 title: a.text(),
                 link,
-                pubDate: timezone(parseDate(pubDate), 8),
+                pubDate: pubDate ? parseDate(pubDate, 8) : undefined,
             };
         });
 
@@ -63,7 +62,7 @@ async function handler() {
                 item.description = content('div.TRS_Editor').html();
                 item.author = content('div.sT_left span:first').text().split('：', 2)[1];
                 const pubDate = content('div.sT_left span:last').text().split('：', 2)[1];
-                item.pubDate = pubDate ? timezone(parseDate(pubDate), 8) : item.pubDate;
+                item.pubDate = pubDate ? parseDate(pubDate, 8) : item.pubDate;
                 return item;
             })
         )

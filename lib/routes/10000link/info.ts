@@ -3,29 +3,36 @@ import { load } from 'cheerio';
 import type { Element } from 'domhandler';
 import type { Context } from 'hono';
 
-import type { Data, DataItem, Route } from '@/types';
+import InvalidParameterError from '@/errors/types/invalid-parameter';
+import type { Data, DataItem, Language, Route } from '@/types';
 import { ViewType } from '@/types';
 import cache from '@/utils/cache';
 import ofetch from '@/utils/ofetch';
-import { parseDate, parseRelativeDate } from '@/utils/parse-date';
+import { getRouteLimit } from '@/utils/route-limit';
+import { parseDate, parseRelativeDate } from '@/utils/time';
+import { isValidHost } from '@/utils/valid-host';
 
 import { renderDescription } from './templates/description';
 
-export const handler = async (ctx: Context): Promise<Data> => {
+const handler = async (ctx: Context): Promise<Data> => {
     const { category = 'newslists', id } = ctx.req.param();
-    const limit = Number(ctx.req.query('limit') ?? '30');
+    if (!isValidHost(category)) {
+        throw new InvalidParameterError('Invalid category');
+    }
+
+    const limit = getRouteLimit(ctx, 30);
 
     const baseUrl = 'https://info.10000link.com';
     const targetUrl: string = new URL(`${category}.aspx${id ? `?chid=${id}` : ''}`, baseUrl).href;
 
     const response = await ofetch(targetUrl);
     const $: CheerioAPI = load(response);
-    const language = $('html').attr('lang') ?? 'zh';
+    const language = ($('html').attr('lang') ?? 'zh') as Language;
 
     let items: DataItem[] = $('ul.l_newshot li dl.lhotnew2')
         .slice(0, limit)
         .toArray()
-        .map((el): Element => {
+        .map((el) => {
             const $el: Cheerio<Element> = $(el);
             const $aEl: Cheerio<Element> = $el.find('dd h1 a');
 
@@ -69,18 +76,18 @@ export const handler = async (ctx: Context): Promise<Data> => {
                 }
 
                 return cache.tryGet(item.link, async (): Promise<DataItem> => {
-                    const detailResponse = await ofetch(item.link);
+                    const detailResponse = await ofetch(item.link!);
                     const $$: CheerioAPI = load(detailResponse);
 
                     const title: string = $$('div.entity_title h1 a').text();
                     const image: string | undefined = $$('div.entity_thumb img.img-responsive').attr('src');
 
                     const description: string | undefined = renderDescription({
-                        description: $$('div.entity_content').html(),
+                        description: $$('div.entity_content').html() ?? undefined,
                     });
                     const pubDateStr: string | undefined = detailResponse.match(/var\stime\s=\s"(.*?)";/)?.[1];
                     const categoryEls: Element[] = $$('div.entity_tag span a').toArray();
-                    const categories: string[] = [...new Set([...categoryEls.map((el) => $$(el).text()), ...(item.category ?? [])].filter(Boolean))];
+                    const categories: string[] = [...new Set([...categoryEls.map((el) => $$(el).text()), ...[item.category ?? []].flat()].filter(Boolean))];
                     const upDatedStr: string | undefined = pubDateStr;
 
                     const processedItem: DataItem = {
@@ -108,7 +115,8 @@ export const handler = async (ctx: Context): Promise<Data> => {
     ).filter((_): _ is DataItem => true);
 
     const author = '10000万联网';
-    const title: string = $('h1').contents().first().text();
+    const title: string = $('h2').text();
+    const logoSrc: string | undefined = $('a.navbar-brand img').attr('src');
 
     return {
         title: `${author} - ${title}`,
@@ -116,7 +124,7 @@ export const handler = async (ctx: Context): Promise<Data> => {
         link: targetUrl,
         item: items,
         allowEmpty: true,
-        image: $('a.navbar-brand img').attr('src') ? new URL($('a.navbar-brand img').attr('src') as string, baseUrl).href : undefined,
+        image: logoSrc ? new URL(logoSrc, baseUrl).href : undefined,
         author,
         language,
         id: $('meta[property="og:url"]').attr('content'),
@@ -127,7 +135,7 @@ export const route: Route = {
     path: '/info/:category?/:id?',
     name: '新闻',
     url: 'info.10000link.com',
-    maintainers: ['nczitzk'],
+    maintainers: ['kt286', 'nczitzk'],
     handler,
     example: '/10000link/info/newslists/My01',
     parameters: {
@@ -231,7 +239,7 @@ export const route: Route = {
             target: (params, url) => {
                 const urlObj: URL = new URL(url);
                 const id: string | undefined = urlObj.searchParams.get('chid') ?? undefined;
-                const category: string = params.category;
+                const category: string = params.category.replace(/\.aspx$/i, '');
 
                 return `/10000link/info${category ? `/${category}${id ? `/${id}` : ''}` : ''}`;
             },

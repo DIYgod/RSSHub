@@ -1,9 +1,10 @@
 import { load } from 'cheerio';
 
-import type { Route } from '@/types';
+import InvalidParameterError from '@/errors/types/invalid-parameter';
+import type { Language, Route } from '@/types';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/parse-date';
-import timezone from '@/utils/timezone';
+import { getRouteLimit } from '@/utils/route-limit';
+import { parseDate } from '@/utils/time';
 
 export const route: Route = {
     path: '/video/:category?',
@@ -27,7 +28,7 @@ export const route: Route = {
 
 async function handler(ctx) {
     const { category = '今日聚焦' } = ctx.req.param();
-    const limit = ctx.req.query('limit') ? Number(ctx.req.query('limit')) : 50;
+    const limit = getRouteLimit(ctx, 50);
 
     const rootUrl = 'https://video.cs.com.cn';
     const apiCategoryUrl = new URL('web/api/getCategory', rootUrl).href;
@@ -44,7 +45,10 @@ async function handler(ctx) {
         sortType: c.categorySortType,
     }));
 
-    const selected = categories.find((c) => c.title === category || c.id === category);
+    const selected = categories.find((c) => c.title === category || String(c.id) === category);
+    if (!selected) {
+        throw new InvalidParameterError(`Unknown video category: ${category}. Use a category name or ID from ${rootUrl}.`);
+    }
 
     const currentUrl = new URL(`list.html?title=${selected.title}&id=${selected.id}`, rootUrl).href;
 
@@ -64,8 +68,8 @@ async function handler(ctx) {
         link: new URL(item.contentUrl, rootUrl).href,
         description: item.contentDetails,
         author: item.contentSource,
-        pubDate: timezone(parseDate(item.contentDatetime), 8),
-        updated: timezone(parseDate(item.updateDate), 8),
+        pubDate: parseDate(item.contentDatetime, 8),
+        updated: parseDate(item.updateDate, 8),
     }));
 
     const { data: currentResponse } = await got(currentUrl);
@@ -74,19 +78,18 @@ async function handler(ctx) {
 
     const title = $('title').text();
     const image = selected.image;
-    const icon = new URL($('link[rel="icon"]').prop('href'), rootUrl).href;
+    const icon = new URL($('link[rel="icon"]').prop('href')!, rootUrl).href;
 
     return {
         item: items,
         title: `${title} | ${selected.title}`,
         link: currentUrl,
         description: $('meta[name="Description"]').prop('content'),
-        language: $('html').prop('lang'),
+        language: $('html').prop('lang') as Language,
         image,
         icon,
         logo: icon,
         subtitle: $('meta[name="Keywords"]').prop('content'),
-        author: title.split('-').pop().trim(),
-        allowEmpty: true,
+        author: title.split('-').pop()!.trim(),
     };
 }

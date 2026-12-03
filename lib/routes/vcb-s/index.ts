@@ -1,6 +1,7 @@
 import type { Route } from '@/types';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/parse-date';
+import { getRouteLimit } from '@/utils/route-limit';
+import { parseDate } from '@/utils/time';
 
 import { renderDescription } from './templates/post';
 
@@ -9,27 +10,26 @@ const postsAPIUrl = `${rootUrl}/wp-json/wp/v2/posts`;
 
 export const route: Route = {
     path: '/',
+    categories: ['anime'],
+    example: '/vcb-s',
     radar: [
         {
             source: ['vcb-s.com/'],
             target: '',
         },
     ],
-    name: 'Unknown',
+    name: '最新文章',
     maintainers: ['cxfksword'],
     handler,
     url: 'vcb-s.com/',
 };
 
 async function handler(ctx) {
-    const limit = ctx.req.query('limit') ?? 7;
+    const limit = Math.min(getRouteLimit(ctx, 7), 100);
     const url = `${postsAPIUrl}?per_page=${limit}&_embed`;
 
     const response = await got.get(url);
-    if (typeof response.data === 'string') {
-        response.data = JSON.parse(response.body.trim());
-    }
-    const data = response.data;
+    const data = JSON.parse(response.body.trim());
 
     const items = data.map((item) => {
         const description = renderDescription({
@@ -41,7 +41,7 @@ async function handler(ctx) {
             title: item.title.rendered,
             link: item.link,
             description,
-            pubDate: parseDate(item.date_gmt),
+            pubDate: parseDate(`${item.date_gmt}Z`),
             author: item._embedded.author[0].name,
         };
     });

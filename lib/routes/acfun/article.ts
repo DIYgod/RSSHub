@@ -5,7 +5,7 @@ import type { Route } from '@/types';
 import { ViewType } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/parse-date';
+import { parseDate } from '@/utils/time';
 
 const baseUrl = 'https://www.acfun.cn';
 const categoryMap = {
@@ -133,7 +133,7 @@ async function handler(ctx) {
                 const $ = load(response.data);
                 const articleInfo = $('.main script')
                     .text()
-                    .match(/window.articleInfo = (.*);\n\s*window.likeDomain/)[1];
+                    .match(/window.articleInfo = (.*);\n\s*window.likeDomain/)![1];
                 const data = JSON.parse(articleInfo);
 
                 item.description = data.parts[0].content;

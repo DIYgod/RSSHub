@@ -38,7 +38,7 @@ export const route: Route = {
 
 所有演员编号参见 [演員庫](https://javdb.com/actors)
 
-可用 addon\\_tags 参数添加额外的过滤 tag，可从网页 url 中获取，例如 \`/javdb/actors/R2Vg?addon_tags=212,18\` 可筛选 \`VR\` 和 \`中出\`。`,
+可用 addon_tags 参数添加额外的过滤 tag，可从网页 url 中获取，例如 \`/javdb/actors/R2Vg?addon_tags=212,18\` 可筛选 \`VR\` 和 \`中出\`。`,
 };
 
 async function handler(ctx) {
@@ -47,7 +47,7 @@ async function handler(ctx) {
     const addonTags = ctx.req.query('addon_tags') ?? '';
 
     const finalTags = addonTags && filter ? `${filter},${addonTags}` : `${filter}${addonTags}`;
-    const currentUrl = `/actors/${id}${finalTags ? `?t=${finalTags}` : ''}`;
+    const currentUrl = `/actors/${encodeURIComponent(id)}${finalTags ? `?t=${finalTags}` : ''}`;
 
     const filters = {
         '': '',

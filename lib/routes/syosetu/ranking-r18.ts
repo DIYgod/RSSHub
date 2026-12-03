@@ -3,10 +3,12 @@ import type { SearchParams } from 'narou';
 import { NarouNovelFetch, SearchBuilderR18 } from 'narou';
 
 import InvalidParameterError from '@/errors/types/invalid-parameter';
-import type { Data, DataItem, Route } from '@/types';
+import type { Data, Route } from '@/types';
+import { getRouteLimit } from '@/utils/route-limit';
 
 import { renderDescription } from './templates/description';
 import { NovelType, novelTypeToJapanese, periodToJapanese, periodToOrder, RankingPeriod, SyosetuSub, syosetuSubToJapanese, syosetuSubToNocgenre } from './types/ranking-r18';
+import { getNovelDates } from './utils';
 
 /**
  * Implementation of "Syosetu" R18 Rankings
@@ -78,7 +80,7 @@ export const route: Route = {
     },
     name: 'R18 Rankings',
     url: 'syosetu.com/site/group',
-    maintainers: ['SnowAgar25'],
+    maintainers: ['Tsuyumi25'],
     handler,
     description: `| Period  | Description       | 説明             |
 | ------- | ----------------- | ---------------- |
@@ -120,22 +122,17 @@ For example: \`daily_total\`, \`weekly_r\`, \`monthly_er\`
     ],
 };
 
-function parseRankingType(type: string): { period: RankingPeriod; novelType: NovelType } {
+function parseRankingType(type: string) {
     const [periodStr, novelTypeStr] = type.split('_', 2);
 
-    const period = periodStr as RankingPeriod;
-    const novelType = novelTypeStr as NovelType;
+    const period = Object.values(RankingPeriod).find((value) => value === periodStr);
+    const novelType = Object.values(NovelType).find((value) => value === novelTypeStr);
 
-    const isValid = [Object.values(RankingPeriod).includes(period), Object.values(NovelType).includes(novelType)].every(Boolean);
-
-    if (!isValid) {
+    if (!period || !novelType) {
         throw new InvalidParameterError(`Invalid ranking type: ${type}`);
     }
 
-    return {
-        period: periodStr as RankingPeriod,
-        novelType: novelTypeStr as NovelType,
-    };
+    return { period, novelType };
 }
 
 function getRankingTitle(type: string, limit: number): string {
@@ -149,7 +146,7 @@ async function handler(ctx: Context): Promise<Data> {
     const rankingUrl = `${baseUrl}/rank/list/type/${type}`;
     const api = new NarouNovelFetch();
 
-    const limit = Math.min(Number(ctx.req.query('limit') ?? 300), 300);
+    const limit = Math.min(getRouteLimit(ctx, 300), 300);
     const { period, novelType } = parseRankingType(type);
 
     const searchParams: SearchParams = {
@@ -173,8 +170,9 @@ async function handler(ctx: Context): Promise<Data> {
 
     const items = result.values.map((novel, index) => ({
         title: `#${index + 1} ${novel.title}`,
-        link: `https://novel18.syosetu.com/${String(novel.ncode).toLowerCase()}`,
+        link: `https://novel18.syosetu.com/${novel.ncode.toLowerCase()}`,
         description: renderDescription({ novel }),
+        ...getNovelDates(novel),
         author: novel.writer,
         category: novel.keyword.split(/[\s/\u{FF0F}]/u).filter(Boolean),
     }));
@@ -182,7 +180,8 @@ async function handler(ctx: Context): Promise<Data> {
     return {
         title: `小説家になろう (${sub}) - ${getRankingTitle(type, limit)}`,
         link: rankingUrl,
-        item: items as DataItem[],
+        item: items,
+        sortItems: false,
         language: 'ja',
     };
 }

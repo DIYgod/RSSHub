@@ -1,26 +1,20 @@
 // oxlint-disable no-useless-concat unicorn-js/no-useless-concat
 import { load } from 'cheerio';
 import Parser from 'rss-parser';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, assert, describe, expect, it } from 'vitest';
 
 import InvalidParameterError from '@/errors/types/invalid-parameter';
+import { toInstant } from '@/utils/time';
 import { exportedForTestingOnly, fetchArticle, finishArticleItem, fixArticleContent, normalizeUrl, WeChatMpError } from '@/utils/wechat-mp';
 
 const { toggleWerror, ExtractMetadata, showTypeMapReverse } = exportedForTestingOnly;
 
-vi.mock('@/utils/request-rewriter', () => ({ default: null }));
 const { default: app } = await import('@/app');
 const parser = new Parser();
 
 afterEach(() => toggleWerror(false));
 
-const expectedItem: {
-    title: string;
-    summary: string;
-    author: string;
-    mpName: string;
-    link: string;
-} = {
+const expectedItem = {
     title: 'title',
     summary: 'summary',
     author: 'author',
@@ -28,12 +22,8 @@ const expectedItem: {
     link: '', // to be filled
 };
 
-// date from the cache will be an ISO8601 string, so we need to use this function
-const compareDate = (date1, date2) => {
-    date1 = typeof date1 === 'string' ? new Date(date1) : date1;
-    date2 = typeof date2 === 'string' ? new Date(date2) : date2;
-    return date1.getTime() === date2.getTime();
-};
+// date from the cache will be an ISO8601 string, so normalize both sides before comparing
+const compareDate = (date1: Temporal.Instant | string | undefined, date2: Temporal.Instant | string | undefined) => date1 !== undefined && date2 !== undefined && toInstant(date1)!.equals(toInstant(date2)!);
 const genScriptHtmlStr = (script: string) => `
     <html lang="">
         <script type="text/javascript" nonce="123456789">
@@ -46,7 +36,7 @@ const testFetchArticleFinishArticleItem = async (path: string, { setMpNameAsAuth
     const httpsUrl = `https://mp.weixin.qq.com/rsshub_test${path}`;
     const httpUrl = 'http' + httpsUrl.slice(5);
 
-    const expectedDate = new Date(ct * 1000);
+    const expectedDate = Temporal.Instant.fromEpochMilliseconds(ct * 1000);
 
     const expectedItem_ = {
         ...expectedItem,
@@ -417,14 +407,15 @@ describe('wechat-mp', () => {
             await fetchArticle('https://mp.weixin.qq.com/s/rsshub_test_hit_waf');
             expect.unreachable('Should throw an error');
         } catch (error) {
-            expect(error).toBeInstanceOf(WeChatMpError);
-            expect((error as WeChatMpError).message).not.toContain('console.log');
-            expect((error as WeChatMpError).message).not.toContain('.style');
-            expect((error as WeChatMpError).message).not.toContain('Consider raise an issue');
-            expect((error as WeChatMpError).message).toContain('request blocked by WAF:');
-            expect((error as WeChatMpError).message).toContain('/mp/rsshub_test/waf');
-            expect((error as WeChatMpError).message).toContain('Title');
-            expect((error as WeChatMpError).message).toContain('环境异常');
+            assert.instanceOf(error, WeChatMpError);
+            const { message } = error;
+            expect(message).not.toContain('console.log');
+            expect(message).not.toContain('.style');
+            expect(message).not.toContain('Consider raise an issue');
+            expect(message).toContain('request blocked by WAF:');
+            expect(message).toContain('/mp/rsshub_test/waf');
+            expect(message).toContain('Title');
+            expect(message).toContain('环境异常');
         }
     });
 
@@ -434,13 +425,14 @@ describe('wechat-mp', () => {
             await fetchArticle(unknownPageUrl);
             expect.unreachable('Should throw an error');
         } catch (error) {
-            expect(error).toBeInstanceOf(WeChatMpError);
-            expect((error as WeChatMpError).message).not.toContain('console.log');
-            expect((error as WeChatMpError).message).not.toContain('.style');
-            expect((error as WeChatMpError).message).toContain('Consider raise an issue');
-            expect((error as WeChatMpError).message).toContain('unknown page,');
-            expect((error as WeChatMpError).message).toContain('Title Unknown paragraph');
-            expect((error as WeChatMpError).message).toContain(unknownPageUrl);
+            assert.instanceOf(error, WeChatMpError);
+            const { message } = error;
+            expect(message).not.toContain('console.log');
+            expect(message).not.toContain('.style');
+            expect(message).toContain('Consider raise an issue');
+            expect(message).toContain('unknown page,');
+            expect(message).toContain('Title Unknown paragraph');
+            expect(message).toContain(unknownPageUrl);
         }
     });
 
@@ -451,13 +443,14 @@ describe('wechat-mp', () => {
             await fetchArticle(deletedPageUrl);
             expect.unreachable('Should throw an error');
         } catch (error) {
-            expect(error).toBeInstanceOf(WeChatMpError);
-            expect((error as WeChatMpError).message).not.toContain('console.log');
-            expect((error as WeChatMpError).message).not.toContain('.style');
-            expect((error as WeChatMpError).message).not.toContain('Consider raise an issue');
-            expect((error as WeChatMpError).message).toContain('deleted by author:');
-            expect((error as WeChatMpError).message).toContain('Title 该内容已被发布者删除');
-            expect((error as WeChatMpError).message).toContain(deletedPageUrl);
+            assert.instanceOf(error, WeChatMpError);
+            const { message } = error;
+            expect(message).not.toContain('console.log');
+            expect(message).not.toContain('.style');
+            expect(message).not.toContain('Consider raise an issue');
+            expect(message).toContain('deleted by author:');
+            expect(message).toContain('Title 该内容已被发布者删除');
+            expect(message).toContain(deletedPageUrl);
         }
     });
 
@@ -476,7 +469,7 @@ describe('wechat-mp', () => {
         const responseShort = await app.request('/test/wechat-mp/rsshub_test');
         const parsedShort = await parser.parseString(await responseShort.text());
         const expectedItemShort = {
-            author: expectedItem.author,
+            creator: expectedItem.author,
             title: expectedItem.title,
             link: 'https://mp.weixin.qq.com/s/rsshub_test',
         };

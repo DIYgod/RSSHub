@@ -1,6 +1,7 @@
 import { load } from 'cheerio';
 import { renderToString } from 'hono/jsx/dom/server';
 
+import InvalidParameterError from '@/errors/types/invalid-parameter';
 import type { Route } from '@/types';
 import got from '@/utils/got';
 
@@ -14,7 +15,7 @@ const categoryMap = {
 function extractSfrmUrl(url) {
     const urlObj = new URL(url);
     const sfrmValue = urlObj.searchParams.get('sfrm');
-    urlObj.search = new URLSearchParams({ sfrm: sfrmValue }).toString();
+    urlObj.search = new URLSearchParams({ sfrm: String(sfrmValue) }).toString();
     return urlObj.href;
 }
 export const route: Route = {
@@ -31,7 +32,7 @@ export const route: Route = {
         supportScihub: false,
     },
     name: 'New Arrivals',
-    maintainers: [],
+    maintainers: ['IvanWng97'],
     handler,
     description: `| Men's | Women's | Kids' & Baby | Packs & Gear |
 | ----- | ------- | ------------ | ------------ |
@@ -40,6 +41,9 @@ export const route: Route = {
 
 async function handler(ctx) {
     const category = ctx.req.param('category');
+    if (!Object.hasOwn(categoryMap, category)) {
+        throw new InvalidParameterError('Category must be mens, womens, kids, or luggage.');
+    }
     const url = `${host}/on/demandware.store/Sites-patagonia-us-Site/en_US/Search-LazyGrid`;
     const response = await got({
         method: 'get',
@@ -55,16 +59,17 @@ async function handler(ctx) {
     const list = $('.product')
         .toArray()
         .map((element) => {
+            const pricing = $(element).find('product-tile-pricing');
             const data = {
-                title: $(element).find('.product-tile').data('tealium').product_name[0],
+                title: $(element).find('.product-tile__name').text(),
                 link: host + '/' + $(element).find('[itemprop="url"]').attr('href'),
                 description: '',
-                category: $(element).find('[itemprop="category"]').attr('content'),
+                category: pricing.attr('primary-category'),
             };
-            let imgUrl = new URL($(element).find('[itemprop="image"]').attr('content'));
+            let imgUrl: string | URL = new URL($(element).find('[itemprop="image"]').attr('content')!);
             imgUrl = extractSfrmUrl(imgUrl);
 
-            const price = $(element).find('[itemprop="price"]').eq(0).text();
+            const price = pricing.attr('sale-price-formatted');
             data.description =
                 price +
                 renderToString(
@@ -75,6 +80,7 @@ async function handler(ctx) {
             return data;
         });
     return {
+        language: 'en' as const,
         title: `Patagonia - New Arrivals - ${category.toUpperCase()}`,
         link: `${host}/shop/${categoryMap[category][1]}`,
         description: `Patagonia - New Arrivals - ${category.toUpperCase()}`,

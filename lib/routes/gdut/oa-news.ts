@@ -2,11 +2,12 @@ import { load } from 'cheerio';
 import pMap from 'p-map';
 import { CookieJar } from 'tough-cookie';
 
-import type { Route } from '@/types';
+import InvalidParameterError from '@/errors/types/invalid-parameter';
+import type { DataItem, Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/parse-date';
-import timezone from '@/utils/timezone';
+import { getRouteLimit } from '@/utils/route-limit';
+import { parseDate } from '@/utils/time';
 
 const site = 'https://oas.gdut.edu.cn/seeyon';
 const typeMap = {
@@ -36,6 +37,9 @@ const typeMap = {
     },
 };
 
+const styBlocklist = new Set(['color:rgb(0,0,0)', 'color:black', 'background:rgb(255,255,255)', 'background:white', 'text-align:left', 'text-align:justify', 'font-style:normal', 'font-weight:normal']);
+const styPrefixBlocklist = ['font-family', 'font-size', 'background', 'text-autospace', 'text-transform', 'letter-spacing', 'line-height', 'padding', 'margin', 'text-justify', 'word-break', 'vertical-align', 'mso-', '-ms-'];
+
 function getArg(type) {
     return JSON.stringify([
         { page: 1, size: 50 },
@@ -48,9 +52,9 @@ export const route: Route = {
     categories: ['university'],
     example: '/gdut/oa_news/notice',
     parameters: {
-        type: '通知类型，留空则获取所有分类',
+        type: '通知类型，默认为 notice（校内通知），可选值见下表',
     },
-    feature: {
+    features: {
         requireConfig: false,
         requirePuppeteer: false,
         antiCrawler: false,
@@ -70,31 +74,31 @@ export const route: Route = {
     url: 'oas.gdut.edu.cn/seeyon',
     description: `学校可能会因为 IP 来源非学校而做出一定的限制，建议在校内网络环境下使用 RSS 阅读器订阅。
 
-| 类型     | 参数           | 可能需要校内访问 |
-| -------- | -------------- | ---------------- |
-| 部处简讯 | department     | 是               |
-| 学院简讯 | academy        | 是               |
-| 校内通知 | notice         | 是               |
-| 公示公告 | announcement   | 是               |
-| 招标结果 | tender\\_result | 否               |
-| 招标公告 | tender\\_invite | 否               |`,
+| 类型     | 参数          | 可能需要校内访问 |
+| -------- | ------------- | ---------------- |
+| 部处简讯 | department    | 是               |
+| 学院简讯 | academy       | 是               |
+| 校内通知 | notice        | 是               |
+| 公示公告 | announcement  | 是               |
+| 招标结果 | tender_result | 否               |
+| 招标公告 | tender_invite | 否               |`,
 };
 
 async function handler(ctx) {
     const typeParam = ctx.req.param('type') ?? 'notice';
-    if (typeMap[typeParam] === undefined) {
-        throw new Error('通知类型' + typeParam + '未定义');
+    if (!Object.hasOwn(typeMap, typeParam)) {
+        throw new InvalidParameterError('type must be department, academy, notice, announcement, tender_result, or tender_invite.');
     }
 
     const type = typeMap[typeParam];
 
-    // 获取cookie
+    // Initialize the public portal session.
     const cookieJar = new CookieJar();
     await got(site + '/ggIP.do?method=portalSeachMore&subject=&departmentName=&newsType=&startDate=&endDate=', {
         cookieJar,
     });
 
-    // 获取文章列表
+    // Fetch the first article list page.
     const listUrl = '/ajax.do?method=ajaxAction&managerName=ggManager&rnd=1';
     const resp = await got.post(site + listUrl, {
         cookieJar,
@@ -107,60 +111,50 @@ async function handler(ctx) {
         throw new Error('文章列表获取失败，可能是被临时限制了访问，请稍后重试\n' + JSON.stringify(resp.data));
     }
 
-    // 构造文章数组
-    const articles = resp.data.data.map((item) => ({
+    // Read article metadata from the list.
+    let articles: Array<DataItem & { link: string }> = resp.data.data.map((item): DataItem & { link: string } => ({
         title: item.title,
         guid: item.id,
         link: site + '/newsData.do?method=newsView&newsId=' + item.id,
-        pubDate: timezone(parseDate(item.publishDate), 8),
+        pubDate: parseDate(item.publishDate, 8),
         author: item.publishUserDepart,
         category: item.typeName,
     }));
+    const limit = getRouteLimit(ctx);
+    if (limit) {
+        if (ctx.req.query('sorted') !== 'false') {
+            articles.sort((a, b) => Temporal.Instant.compare(b.pubDate as Temporal.Instant, a.pubDate as Temporal.Instant));
+        }
+        articles = articles.slice(0, limit);
+    }
 
     const results = await pMap(
         articles,
         async (data) => {
             const link = data.link;
             data.description = await cache.tryGet(link, async () => {
-                // 获取数据
+                // Fetch the article body.
                 const response = await got(link, {
                     cookieJar,
                 });
 
                 const $ = load(response.data);
                 const node = $('#content');
-                // 清理样式
+                // Remove page styling from the article body.
                 node.find('*')
-                    .filter((_, el) => el.type === 'comment' || el.tagName === 'meta' || el.tagName === 'style')
+                    .filter((_, el) => el.tagName === 'meta' || el.tagName === 'style')
                     .remove();
                 node.find('*')
                     .contents()
-                    .filter((_, el) => el.type === 'comment' || el.tagName === 'meta' || el.tagName === 'style')
+                    .filter((_, el) => el.type === 'comment' || $(el).is('meta, style'))
                     .remove();
                 node.find('*').each((_, el) => {
                     if (el.attribs.style !== undefined) {
                         const newSty = el.attribs.style
                             .split(';')
                             .filter((s) => {
-                                const styBlocklist = ['color:rgb(0,0,0)', 'color:black', 'background:rgb(255,255,255)', 'background:white', 'text-align:left', 'text-align:justify', 'font-style:normal', 'font-weight:normal'];
-                                const styPrefixBlocklist = [
-                                    'font-family',
-                                    'font-size',
-                                    'background',
-                                    'text-autospace',
-                                    'text-transform',
-                                    'letter-spacing',
-                                    'line-height',
-                                    'padding',
-                                    'margin',
-                                    'text-justify',
-                                    'word-break',
-                                    'vertical-align',
-                                    'mso-',
-                                    '-ms-',
-                                ];
                                 const sty = s.trim();
-                                if (styBlocklist.includes(sty.replaceAll(/\s+/g, ''))) {
+                                if (styBlocklist.has(sty.replaceAll(/\s+/g, ''))) {
                                     return false;
                                 }
                                 for (const prefix of styPrefixBlocklist) {
@@ -196,7 +190,7 @@ async function handler(ctx) {
                     }
                 });
 
-                return node.html();
+                return node.html() ?? '';
             });
             return data;
         },

@@ -1,10 +1,9 @@
 import { load } from 'cheerio';
 
-import type { Route } from '@/types';
+import type { DataItem, Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/parse-date';
-import timezone from '@/utils/timezone';
+import { parseDate } from '@/utils/time';
 
 export const route: Route = {
     path: '/news',
@@ -21,13 +20,13 @@ export const route: Route = {
     },
     radar: [
         {
-            source: ['news.ahjzu.edu.cn/20/list.htm'],
+            source: ['www.ahjzu.edu.cn/20/list.htm'],
         },
     ],
     name: '通知公告',
     maintainers: ['Yuk-0v0'],
     handler,
-    url: 'news.ahjzu.edu.cn/20/list.htm',
+    url: 'www.ahjzu.edu.cn/20/list.htm',
 };
 
 async function handler() {
@@ -41,26 +40,22 @@ async function handler() {
 
     const $ = load(response.data);
 
-    const list = $('#wp_news_w9')
-        .find('li')
+    const list = $('.news_list li')
         .toArray()
-        .map((item) => {
-            item = $(item);
-            const date = item.find('.column-news-date').text();
-
-            // 置顶链接自带http前缀，其他不带，需要手动判断
-            const a = item.find('a').attr('href');
-            const link = a.slice(0, 4) === 'http' ? a : rootUrl + a;
+        .map((item): DataItem => {
+            const $item = $(item);
+            const date = $item.find('.news_metat').text();
+            const a = $item.find('.news_title a');
             return {
-                title: item.find('a').attr('title'),
-                link,
-                pubDate: timezone(parseDate(date), 8),
+                title: a.text(),
+                link: new URL(a.attr('href')!, rootUrl).href,
+                pubDate: parseDate(date, 8),
             };
         });
 
     const items = await Promise.all(
         list.map((item) =>
-            cache.tryGet(item.link, async () => {
+            cache.tryGet(item.link!, async () => {
                 const detailResponse = await got({
                     method: 'get',
                     url: item.link,

@@ -1,11 +1,9 @@
 import { load } from 'cheerio';
 import { renderToString } from 'hono/jsx/dom/server';
-import { base32 } from 'rfc4648';
 
 import cache from '@/utils/cache';
 import ofetch from '@/utils/ofetch';
-import { parseDate } from '@/utils/parse-date';
-import timezone from '@/utils/timezone';
+import { parseDate } from '@/utils/time';
 
 import Zaobao from './zaobao';
 
@@ -25,9 +23,11 @@ export const parseList = async (
     resultList: Array<{
         title: string;
         description?: string;
-        pubDate: Date;
+        pubDate?: Temporal.Instant;
+        updated?: Temporal.Instant;
         link: string;
         category?: string[];
+        author?: Array<{ name: string; url?: string }>;
     }>;
 }> => {
     const pageResponse = await ofetch.raw(baseUrl + sectionUrl);
@@ -39,46 +39,52 @@ export const parseList = async (
     }
     const origin = new URL(pageResponse.url).origin;
 
-    const title = $('meta[property="og:title"]').attr('content') as string;
+    const title = $('meta[property="og:title"]').attr('content');
+    if (!title) {
+        throw new Error(`zaobao: no og:title on ${sectionUrl}`);
+    }
 
     const resultList = await Promise.all(
         data.toArray().map((item) => {
             const $item = $(item);
-            const link = baseUrl + $item.attr('href');
+            const href = $item.attr('href');
+            if (!href) {
+                throw new Error(`zaobao: article link without href on ${sectionUrl}`);
+            }
+            const link = new URL(href, origin).href;
 
-            return cache.tryGet(link, async () => {
-                if ($item.attr('href')?.includes('https://')) {
+            return cache.tryGet(`zaobao:article:v4:${link}`, async () => {
+                if (href.includes('https://')) {
                     const isSingapore = pageResponse.url.startsWith('https://www.zaobao.com.sg/');
                     return {
                         title: isSingapore ? $item.text().trim() : ($item.attr('title')?.trim() as string),
-                        link: $item.attr('href') as string,
-                        pubDate: timezone($item.next().text().trim().includes(':') ? parseDate($item.next().text().trim(), 'HH:mm') : parseDate($item.next().text().trim(), 'MM月DD日'), 8),
+                        link: href,
+                        pubDate: $item.next().text().trim().includes(':') ? parseDate($item.next().text().trim(), 'HH:mm', 8) : parseDate($item.next().text().trim(), 'MM月DD日', 8),
                     };
                 }
-                const response = await ofetch.raw(new URL($item.attr('href') as string, origin).href);
+                const response = await ofetch.raw(new URL(href, origin).href);
                 let $1 = load(response._data);
 
-                let title, pubDate, category, images;
-                const jsonText = $1('script[type="application/ld+json"]')
+                let category, images;
+                const jsonText = $1('script[type="application/ld+json"]:contains("NewsArticle")')
                     .text()
                     .replaceAll(/\p{Cc}/gu, '');
                 const ldJson = JSON.parse(jsonText);
 
+                const title = ldJson.headline;
+                const pubDate = parseDate(ldJson.datePublished);
+                const updated = ldJson.dateModified ? parseDate(ldJson.dateModified) : undefined;
+                const author = ldJson.author?.name ? [{ name: ldJson.author.name, url: ldJson.author.url }] : undefined;
+
                 const isSingapore = response.url.startsWith('https://www.zaobao.com.sg/');
                 if (isSingapore) {
-                    const ldJson = JSON.parse($1('#seo-article-page').text());
-                    const article = ldJson['@graph'].find((item) => item['@type'] === 'NewsArticle');
-                    title = article.headline;
-                    pubDate = parseDate(article.datePublished);
                     category = $1('meta[name="keywords"]')
                         .attr('content')
                         ?.split(',')
                         .map((s) => s.trim());
-                    $1 = load($1('.articleBody').html(), null, false);
-                    images = [{ url: article.image.url }];
+                    $1 = load($1('.articleBody').html()!, null, false);
+                    images = [{ url: ldJson.image[0].url }];
                 } else {
-                    title = ldJson.headline;
-                    pubDate = parseDate(ldJson.datePublished);
                     category = ldJson.keywords?.split(',');
                 }
 
@@ -109,8 +115,10 @@ export const parseList = async (
                     title,
                     description,
                     pubDate,
+                    updated,
                     link,
                     category,
+                    author,
                 };
             });
         })
@@ -121,36 +129,6 @@ export const parseList = async (
     };
 };
 
-export const orderContent = (parent) => {
-    const sortedChildren = parent
-        .children()
-        .toArray()
-        .toSorted((a, b) => {
-            const index = Buffer.from(base32.parse('GM======')).toString(); // substring(3)
-            a = Buffer.from(
-                base32.parse(
-                    parent
-                        .find((element) => a(element))
-                        .data('s')
-                        .slice(index)
-                )
-            ).toString();
-            b = Buffer.from(
-                base32.parse(
-                    parent
-                        .find((element) => b(element))
-                        .data('s')
-                        .slice(index)
-                )
-            ).toString();
-            return a - b;
-        });
-    for (const [i, e] of sortedChildren.entries()) {
-        parent.find((element) => e(element)).attr('s', i);
-        parent.append(e);
-    }
-};
-
 export interface ImageData {
     type: string;
     html: string;
@@ -158,17 +136,14 @@ export interface ImageData {
     title?: string;
 }
 
-const processImageData = (isSg, images, $1) => {
+const processImageData = (isSg, images, $1): ImageData[] => {
     if (isSg && images) {
         return images.map((img) => ({
             type: 'data',
             html: '',
-            src: img.url
-                .replaceAll(/\/\/.*\.com\/s3fs-public/g, '//static.zaobao.com/s3fs-public')
-                .replaceAll('s3/files', 's3fs-public')
-                .split('?', 1)[0],
+            src: img.url,
             title: img.caption,
-        })) as ImageData[];
+        }));
     }
 
     const hkImg = $1('[data-testid="article-banner"] img');
@@ -177,14 +152,10 @@ const processImageData = (isSg, images, $1) => {
             {
                 type: 'data',
                 html: hkImg.prop('outerHTML'),
-                src: hkImg
-                    .attr('src')
-                    .replaceAll(/\/\/.*\.com\/s3fs-public/g, '//static.zaobao.com/s3fs-public')
-                    .replaceAll('s3/files', 's3fs-public')
-                    .split('?', 1)[0],
+                src: hkImg.attr('src'),
                 title: hkImg.attr('title'),
             },
-        ] as ImageData[];
+        ];
     }
 
     return [];

@@ -1,12 +1,13 @@
 import { load } from 'cheerio';
 import { raw } from 'hono/html';
 import { renderToString } from 'hono/jsx/dom/server';
+import pMap from 'p-map';
 
-import type { Route } from '@/types';
+import type { DataItem, Route } from '@/types';
 import cache from '@/utils/cache';
 import ofetch from '@/utils/ofetch';
-import { parseDate } from '@/utils/parse-date';
 import parser from '@/utils/rss-parser';
+import { parseDate } from '@/utils/time';
 
 const renderFanBox = (media): string =>
     renderToString(
@@ -39,7 +40,7 @@ const fixFancybox = (element, $) => {
     const url = new URL($e.attr('href'));
     let video;
     if (url.hostname === 'videop.mingpao.com') {
-        video = new URL(url.searchParams.get('file'));
+        video = new URL(url.searchParams.get('file')!);
         video.hostname = 'cfrvideo.mingpao.com'; // use cloudflare cdn
         video = video.href;
     }
@@ -69,12 +70,12 @@ export const route: Route = {
         {
             title: '即時新聞',
             source: ['news.mingpao.com/ins/:categoryName/section/:date/:category'],
-            target: '/mingpao/ins/:category',
+            target: '/ins/:category',
         },
         {
             title: '每日明報',
             source: ['news.mingpao.com/pns/:categoryName/section/:date/:category'],
-            target: '/mingpao/pns/:category',
+            target: '/pns/:category',
         },
     ],
     maintainers: ['TonyRL'],
@@ -114,9 +115,11 @@ async function handler(ctx) {
     const category = ctx.req.param('category') ?? (type === 'ins' ? 'all' : 's00001');
     const link = `https://news.mingpao.com/rss/${type}/${category}.xml`;
 
-    const feed = await parser.parseURL(link);
-    const items = await Promise.all(
-        feed.items.map((item) =>
+    const feed = await parser.parseString(await ofetch(link));
+    const list = feed.items.map((item) => ({ ...item, link: item.link!.split(/[\s"\\]/, 1)[0] }));
+    const items = await pMap(
+        list,
+        (item) =>
             cache.tryGet(item.link, async () => {
                 const response = await ofetch(item.link, {
                     headers: {
@@ -172,20 +175,19 @@ async function handler(ctx) {
                 delete item.isoDate;
 
                 item.description = renderDesc(fancybox, $('.txt4').html() ?? $('.article_content.line_1_5em').html() ?? $('.txt3').html());
-                item.pubDate = parseDate(item.pubDate);
                 item.guid = item.link.includes('?') ? item.link : item.link.slice(0, item.link.lastIndexOf('/'));
 
-                return item;
-            })
-        )
+                return { ...item, pubDate: parseDate(item.pubDate!) };
+            }),
+        { concurrency: 6 }
     );
 
     return {
-        title: feed.title,
+        title: feed.title!,
         link: feed.link,
         description: feed.description,
-        item: items,
-        image: feed.image.url,
+        item: items as DataItem[],
+        image: feed.image!.url,
         language: feed.language,
     };
 }

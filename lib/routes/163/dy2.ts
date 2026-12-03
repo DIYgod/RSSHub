@@ -2,8 +2,8 @@ import { load } from 'cheerio';
 
 import type { Route } from '@/types';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/parse-date';
-import timezone from '@/utils/timezone';
+import { getRouteLimit } from '@/utils/route-limit';
+import { parseDate } from '@/utils/time';
 
 import { parseDyArticle } from './utils';
 
@@ -29,7 +29,7 @@ export const route: Route = {
 
 async function handler(ctx) {
     const id = ctx.req.param('id');
-    const limit = ctx.req.query('limit') ?? 30;
+    const limit = getRouteLimit(ctx, 30);
     const url = `https://www.163.com/dy/media/${id}.html`;
     const res = await got(url);
     const $ = load(res.data);
@@ -38,12 +38,12 @@ async function handler(ctx) {
         .slice(0, limit)
         .toArray()
         .map((item) => {
-            item = $(item);
-            const itemImg = item.find('a.img img');
+            const $item = $(item);
+            const itemImg = $item.find('a.img img');
             return {
-                title: item.find('h4 a').text(),
-                link: item.find('a').first().attr('href'),
-                pubDate: timezone(parseDate(item.find('.time').text()), 8),
+                title: $item.find('h4 a').text(),
+                link: $item.find('a').first().attr('href'),
+                pubDate: parseDate($item.find('.time').text(), 8),
                 imgsrc: itemImg.attr('src') ?? itemImg.attr('_src'),
             };
         });

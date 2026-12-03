@@ -3,10 +3,11 @@ import { load } from 'cheerio';
 import type { Context } from 'hono';
 import { renderToString } from 'hono/jsx/dom/server';
 
-import type { Data, DataItem, Route } from '@/types';
+import type { Data, DataItem, Language, Route } from '@/types';
 import { ViewType } from '@/types';
 import ofetch from '@/utils/ofetch';
-import { parseDate } from '@/utils/parse-date';
+import { getRouteLimit } from '@/utils/route-limit';
+import { parseDate } from '@/utils/time';
 
 const renderDescription = (description, images) =>
     renderToString(
@@ -24,8 +25,8 @@ const renderDescription = (description, images) =>
         </>
     );
 
-export const handler = async (ctx: Context): Promise<Data> => {
-    const limit = Number(ctx.req.query('limit') ?? '100');
+const handler = async (ctx: Context): Promise<Data> => {
+    const limit = getRouteLimit(ctx, 100);
 
     const baseUrl = 'https://tf.121.com.cn';
     const imgBaseUrl = 'https://wx.121.com.cn';
@@ -34,7 +35,7 @@ export const handler = async (ctx: Context): Promise<Data> => {
 
     const targetResponse = await ofetch(targetUrl);
     const $: CheerioAPI = load(targetResponse);
-    const language = $('html').attr('lang') ?? 'zh';
+    const language = ($('html').attr('lang') ?? 'zh') as Language;
 
     const response = await ofetch(apiUrl);
     const messages = await response.text();
@@ -77,14 +78,14 @@ export const handler = async (ctx: Context): Promise<Data> => {
         });
 
     const title: string = $('title').text();
+    const logoSrc: string | undefined = $('img').first().attr('src');
 
     return {
         title,
         description: title,
         link: targetUrl,
         item: items,
-        allowEmpty: true,
-        image: $('img').first().attr('src') ? new URL($('img').first().attr('src') as string, baseUrl).href : undefined,
+        image: logoSrc ? new URL(logoSrc, baseUrl).href : undefined,
         author: $('div#webnameDiv').text(),
         language,
         id: targetUrl,

@@ -2,6 +2,8 @@ import { load } from 'cheerio';
 
 import type { Route } from '@/types';
 import got from '@/utils/got';
+import { getRouteLimit } from '@/utils/route-limit';
+import { parseDate } from '@/utils/time';
 
 export const route: Route = {
     path: '/rsc/:type',
@@ -21,7 +23,7 @@ export const route: Route = {
             source: ['www5.zzu.edu.cn/rsc/'],
         },
     ],
-    name: '郑大人事部',
+    name: '人事部',
     maintainers: ['amandus1990'],
     handler,
     description: `| 人事要闻 | 通知公告 | 招聘公告 |
@@ -46,12 +48,12 @@ async function handler(ctx) {
 
     // 解析页面内容并提取文章信息
     const list = $('.list_guild')
+        .slice(0, Math.max(14, getRouteLimit(ctx, 14)))
         .toArray()
-        .slice(0, 14)
         .map((element) => {
             const $element = $(element);
             const $link = $element.find('a');
-            const link = new URL($link.attr('href'), typeDict[type][1]).href;
+            const link = new URL($link.attr('href')!, typeDict[type][1]).href;
             const title = $link.attr('title') || $link.text();
 
             // 获取发布时间
@@ -60,7 +62,7 @@ async function handler(ctx) {
             return {
                 title,
                 link,
-                pubDate: pubDateText || null,
+                pubDate: parseDate(pubDateText),
             };
         });
 

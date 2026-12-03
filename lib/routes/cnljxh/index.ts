@@ -3,27 +3,34 @@ import { load } from 'cheerio';
 import type { Element } from 'domhandler';
 import type { Context } from 'hono';
 
-import type { Data, DataItem, Route } from '@/types';
+import InvalidParameterError from '@/errors/types/invalid-parameter';
+import type { Data, DataItem, Language, Route } from '@/types';
 import { ViewType } from '@/types';
 import cache from '@/utils/cache';
 import ofetch from '@/utils/ofetch';
-import { parseDate } from '@/utils/parse-date';
+import { getRouteLimit } from '@/utils/route-limit';
+import { parseDate } from '@/utils/time';
+import { isValidHost } from '@/utils/valid-host';
 
-export const handler = async (ctx: Context): Promise<Data> => {
+const handler = async (ctx: Context): Promise<Data> => {
     const { category = 'news', id = '10' } = ctx.req.param();
-    const limit = Number(ctx.req.query('limit') ?? '20');
+    if (!isValidHost(category)) {
+        throw new InvalidParameterError('Invalid category');
+    }
+
+    const limit = getRouteLimit(ctx, 20);
 
     const baseUrl = 'https://www.cnljxh.org.cn';
     const targetUrl: string = new URL(`${category}/?classid=${id}`, baseUrl).href;
 
     const response = await ofetch(targetUrl);
     const $: CheerioAPI = load(response);
-    const language = $('html').attr('lang') ?? 'zh';
+    const language = ($('html').attr('lang') ?? 'zh') as Language;
 
     let items: DataItem[] = $('div.main_left ul li')
         .slice(0, limit)
         .toArray()
-        .map((el): Element => {
+        .map((el) => {
             const $el: Cheerio<Element> = $(el);
             const $aEl: Cheerio<Element> = $el.find('a');
 
@@ -34,9 +41,9 @@ export const handler = async (ctx: Context): Promise<Data> => {
 
             const processedItem: DataItem = {
                 title,
-                pubDate: pubDateStr ? parseDate(pubDateStr) : undefined,
+                pubDate: pubDateStr ? parseDate(pubDateStr, 'YYYY-MM-DD', 8) : undefined,
                 link: linkUrl ? new URL(linkUrl, baseUrl).href : undefined,
-                updated: upDatedStr ? parseDate(upDatedStr) : undefined,
+                updated: upDatedStr ? parseDate(upDatedStr, 'YYYY-MM-DD', 8) : undefined,
                 language,
             };
 
@@ -50,7 +57,7 @@ export const handler = async (ctx: Context): Promise<Data> => {
             }
 
             return cache.tryGet(item.link, async (): Promise<DataItem> => {
-                const detailResponse = await ofetch(item.link);
+                const detailResponse = await ofetch(item.link!);
                 const $$: CheerioAPI = load(detailResponse);
 
                 const title: string = $$('div.content_title h2').text();
@@ -68,7 +75,7 @@ export const handler = async (ctx: Context): Promise<Data> => {
                     language,
                 };
 
-                const $enclosureEl: Cheerio<Element> = $$('div.content_div embed').first();
+                const $enclosureEl: Cheerio<Element> = $$('div.content_div embed');
                 const enclosureUrl: string | undefined = $enclosureEl.attr('src');
 
                 if (enclosureUrl) {
@@ -88,13 +95,14 @@ export const handler = async (ctx: Context): Promise<Data> => {
         })
     );
 
+    const imageUrl: string | undefined = $('div.logo a img').attr('src');
+
     return {
         title: `${$('title').text()}${$('div.mianbao').contents().last().text()}`,
         description: $('meta[name="description"]').attr('content'),
         link: targetUrl,
         item: items,
-        allowEmpty: true,
-        image: $('div.logo a img').attr('src') ? new URL($('div.logo a img').attr('src') as string, targetUrl).href : undefined,
+        image: imageUrl ? new URL(imageUrl, targetUrl).href : undefined,
         author: $('meta[name="keywords"]').attr('content'),
         language,
         id: targetUrl,
@@ -354,14 +362,8 @@ export const route: Route = {
     },
     radar: [
         {
-            source: ['www.cnljxh.org.cn/:category'],
-            target: (params, url) => {
-                const urlObj: URL = new URL(url);
-                const category: string = params.category;
-                const id: string | undefined = urlObj.searchParams.get('classid') ?? undefined;
-
-                return `/cnljxh${category ? `/${category}${id ? `/${id}` : ''}` : ''}`;
-            },
+            source: ['www.cnljxh.org.cn/'],
+            target: '/news/10',
         },
         {
             title: '协会专区 - 协会简介',

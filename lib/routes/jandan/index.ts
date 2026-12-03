@@ -1,9 +1,9 @@
-import { load } from 'cheerio';
+import pMap from 'p-map';
 
 import type { DataItem, Route } from '@/types';
 import cache from '@/utils/cache';
 import ofetch from '@/utils/ofetch';
-import parser from '@/utils/rss-parser';
+import { parseDate } from '@/utils/time';
 
 export const route: Route = {
     path: '/',
@@ -21,8 +21,8 @@ export const route: Route = {
     },
     radar: [
         {
-            source: ['i.jandan.net'],
-            target: '/jandan',
+            source: ['jandan.net/'],
+            target: '/',
         },
     ],
     handler,
@@ -33,34 +33,37 @@ async function handler(): Promise<{
     link: string;
     item: DataItem[];
 }> {
-    const rootUrl = 'https://i.jandan.net';
-    const feed = await parser.parseURL(`${rootUrl}/feed/`);
-    const items = await Promise.all(
-        feed.items.map((item) =>
-            cache.tryGet(item.link || '', async () => {
-                if (!item.link) {
-                    return undefined as unknown as DataItem;
-                }
-                const response = await ofetch(item.link);
-                const $ = load(response);
-                $('.wechat-hide').prev().nextAll().remove();
-                $('img').replaceWith((i, e) => {
-                    const src = $(e).attr('src');
-                    const alt = $(e).attr('alt');
-                    const newSrc = src?.replace(/https?:\/\/(\w+)\.moyu\.im/, 'https://$1.sinaimg.cn');
-                    return `<img src="${newSrc}" alt="${alt}">`;
-                });
-                const single: DataItem = {
-                    title: item.title || '',
-                    description: $('.entry').html(),
-                    pubDate: item.pubDate,
-                    link: item.link,
-                    author: item['dc:creator'],
-                    category: item.categories,
+    const rootUrl = 'https://jandan.net';
+    const timeline = await ofetch(`${rootUrl}/api/post/timeline?page=1&limit=10`);
+    const posts: Array<{ id: number; title: string; date: string }> = timeline.data.flatMap((day) => day.posts);
+    const items = await pMap(
+        posts,
+        async (post): Promise<DataItem> => {
+            const link = `${rootUrl}/p/${post.id}`;
+            const detail = await cache.tryGet(`jandan:post:${post.id}`, async () => {
+                const { data } = await ofetch(`${rootUrl}/api/post/${post.id}`);
+                return {
+                    author: data.author?.display_name,
+                    category: data.tags?.map((tag) => tag.name),
+                    // The content is stored with blank lines between paragraphs, as WordPress does
+                    description: data.content
+                        .split(/(?:\r?\n){2,}/)
+                        .map((block) => block.trim())
+                        .filter(Boolean)
+                        .map((block) => (block.startsWith('<blockquote') ? block : `<p>${block.replaceAll(/\r?\n/g, '<br>')}</p>`))
+                        .join(''),
                 };
-                return single;
-            })
-        )
+            });
+            return {
+                title: post.title,
+                description: detail.description,
+                pubDate: parseDate(post.date),
+                link,
+                author: detail.author,
+                category: detail.category,
+            };
+        },
+        { concurrency: 3 }
     );
 
     return {

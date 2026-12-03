@@ -3,12 +3,13 @@ import { load } from 'cheerio';
 import type { Context } from 'hono';
 
 import InvalidParameterError from '@/errors/types/invalid-parameter';
-import type { Data, DataItem, Route } from '@/types';
+import type { Data, DataItem, Language, Route } from '@/types';
 import { ViewType } from '@/types';
 import cache from '@/utils/cache';
 import ofetch from '@/utils/ofetch';
-import { parseDate, parseRelativeDate } from '@/utils/parse-date';
-import timezone from '@/utils/timezone';
+import { getRouteLimit } from '@/utils/route-limit';
+import { parseDate, parseRelativeDate } from '@/utils/time';
+import { isOnSite } from '@/utils/valid-host';
 
 const processMenu = (data: any[]) => {
     const result = {};
@@ -17,7 +18,7 @@ const processMenu = (data: any[]) => {
         const currentPath = parentPath ? `${parentPath}/${item.name}` : item.name;
         const currentUrl = item.url || parentUrl;
         const currentApiUrl = item.api || item.children?.[0]?.api;
-        const currentShort = parentShort || currentUrl.split('/channel/').pop();
+        const currentShort = parentShort || currentUrl?.split('/channel/').pop();
 
         if (currentUrl && currentApiUrl) {
             result[currentPath] = {
@@ -41,9 +42,9 @@ const processMenu = (data: any[]) => {
     return result;
 };
 
-export const handler = async (ctx: Context): Promise<Data> => {
+const handler = async (ctx: Context): Promise<Data> => {
     const { name = '热点' } = ctx.req.param();
-    const limit = Number(ctx.req.query('limit') ?? '30');
+    const limit = getRouteLimit(ctx, 30);
 
     const domain = 'm.21jingji.com';
     const baseUrl = `https://${domain}`;
@@ -60,12 +61,12 @@ export const handler = async (ctx: Context): Promise<Data> => {
     const currentChannel = menu[name];
 
     const apiUrl: string = new URL(currentChannel.apiUrl, baseUrl).href;
-    const targetUrl: string = new URL(`#/${currentChannel.url}`, baseUrl).href;
+    const targetUrl: string = new URL(`#${currentChannel.url}`, baseUrl).href;
     const authUrl: string = new URL('reader/cbhChannelAuth', baseUrl).href;
 
     const targetResponse = await ofetch(targetUrl);
     const $: CheerioAPI = load(targetResponse);
-    const language: string = $('html').attr('lang') ?? 'zh-CN';
+    const language = ($('html').attr('lang') ?? 'zh-CN') as Language;
 
     const authResponse = await ofetch(authUrl, {
         method: 'POST',
@@ -91,7 +92,7 @@ export const handler = async (ctx: Context): Promise<Data> => {
             const title: string = item.title;
             const pubDate: string = item.inputtime;
             const linkUrl: string | undefined = item.url;
-            const categories: string[] = [...new Set(((item.keywords ?? '') as string)?.split(/,/).filter(Boolean))];
+            const categories: string[] = [...new Set<string>((item.keywords ?? '').split(/,/).filter(Boolean))];
             const authors: DataItem['author'] = [...new Set([item.mp?.name, item.author, item.editor, item.source].filter(Boolean))].map((name) => ({
                 name,
             }));
@@ -101,7 +102,7 @@ export const handler = async (ctx: Context): Promise<Data> => {
 
             const processedItem: DataItem = {
                 title,
-                pubDate: pubDate ? timezone(parseRelativeDate(pubDate), 8) : undefined,
+                pubDate: pubDate ? parseRelativeDate(pubDate, 8) : undefined,
                 link: linkUrl,
                 category: categories,
                 author: authors,
@@ -119,12 +120,13 @@ export const handler = async (ctx: Context): Promise<Data> => {
     items = (
         await Promise.all(
             items.map((item) => {
-                if (!item.link) {
+                // only follow links on the site itself
+                if (!isOnSite(item.link, '21jingji.com')) {
                     return item;
                 }
 
-                return cache.tryGet(item.link, async (): Promise<DataItem> => {
-                    const detailResponse = await ofetch(item.link);
+                return cache.tryGet(item.link!, async (): Promise<DataItem> => {
+                    const detailResponse = await ofetch(item.link!);
                     const $$: CheerioAPI = load(detailResponse);
 
                     $$('div.rela-box').remove();
@@ -135,19 +137,19 @@ export const handler = async (ctx: Context): Promise<Data> => {
                     const pubDateStr: string | undefined = $$('div.author-infos span')
                         .text()
                         .match(/(\d{4}-\d{2}-\d{2}\s\d{2}:\d{2})/)?.[1];
-                    const categories: string[] = $$('meta[name="keywords"]').attr('content')?.split(/,/) ?? item.category ?? [];
+                    const categories: DataItem['category'] = $$('meta[name="keywords"]').attr('content')?.split(/,/) ?? item.category ?? [];
                     const upDatedStr: string | undefined = pubDateStr;
 
                     const processedItem: DataItem = {
                         title,
                         description,
-                        pubDate: pubDateStr ? timezone(parseDate(pubDateStr), 8) : item.pubDate,
+                        pubDate: pubDateStr ? parseDate(pubDateStr, 8) : item.pubDate,
                         category: categories,
                         content: {
                             html: description,
                             text: description,
                         },
-                        updated: upDatedStr ? timezone(parseDate(upDatedStr), 8) : item.updated,
+                        updated: upDatedStr ? parseDate(upDatedStr, 8) : item.updated,
                         language,
                     };
 
@@ -182,7 +184,7 @@ export const route: Route = {
     handler,
     example: '/21caijing/channel/热点',
     parameters: {
-        category: '分类，默认为热点，可在对应分类页 URL 中找到',
+        name: '频道名称，默认为热点，可在对应分类页 URL 中找到',
     },
     description: `::: tip
 若订阅 [热点](https://m.21jingji.com/#/)，请将 \`热点\` 作为 \`name\` 参数填入，此时目标路由为 [\`/21caijing/channel/热点\`](https://rsshub.app/21caijing/channel/热点)。

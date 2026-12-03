@@ -4,8 +4,7 @@ import type { Context } from 'hono';
 import type { Data, DataItem, Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/parse-date';
-import timezone from '@/utils/timezone';
+import { parseDate } from '@/utils/time';
 
 export const route: Route = {
     path: '/news/:type',
@@ -23,32 +22,35 @@ export const route: Route = {
     name: '新闻网',
     maintainers: ['AlanDecode'],
     handler,
-    description: `| 综合新闻 | 信息公告  | 学术文化     | 校园风采  | 科教在线  | 媒体北航  | 专题新闻 | 北航人物 |
-| -------- | --------- | ------------ | --------- | --------- | --------- | -------- | -------- |
-| zhxw     | xxgg\\_new | xsjwhhd\\_new | xyfc\\_new | kjzx\\_new | mtbh\\_new | ztxw     | bhrw     |`,
+    description: `| 综合新闻 | 信息公告 | 学术文化    | 校园风采 | 科教在线 | 媒体北航 | 专题新闻 | 北航人物 |
+| -------- | -------- | ----------- | -------- | -------- | -------- | -------- | -------- |
+| zhxw     | xxgg_new | xsjwhhd_new | xyfc_new | kjzx_new | mtbh_new | ztxw     | bhrw     |`,
 };
 
 async function handler(ctx: Context): Promise<Data> {
     const baseUrl = 'https://news.buaa.edu.cn';
     const type = ctx.req.param('type');
 
-    const { data: response, url: link } = await got(`${baseUrl}/${type}.htm`);
+    const link = `${baseUrl}/${type}.htm`;
+    const { data: response } = await got(link);
 
     const $ = load(response);
-    const title = $('.subnav span').text().trim();
-    const list: DataItem[] = $('.mainleft > .listlefttop > .listleftop1')
+    const title = $('.position-box a').last().text();
+    const list: DataItem[] = $('.twlist > ul > li')
         .toArray()
         .map((item_) => {
             const item = $(item_);
-            const title = item.find('h2 > a');
+            const title = item.find('.pub_info h3');
+            const link = item.find('a');
+            const yearMonth = item.find('.pub_date span').text();
+            const day = item.find('.pub_date b').text();
             return {
                 title: title.text(),
-                link: new URL(title.attr('href')!, baseUrl).href,
-                pubDate: timezone(parseDate(item.find('h2 em').text(), '[YYYY-MM-DD]'), 8),
+                link: new URL(link.attr('href')!, baseUrl).href,
+                pubDate: parseDate(`${yearMonth.replace('.', '-')}-${day}`, 'YYYY-MM-DD', 8),
             };
         });
-
-    const result = (await Promise.all(
+    const result = await Promise.all(
         list.map((item) =>
             cache.tryGet(item.link!, async () => {
                 const response = await got(item.link);
@@ -60,7 +62,7 @@ async function handler(ctx: Context): Promise<Data> {
                 return item;
             })
         )
-    )) as DataItem[];
+    );
 
     return {
         title: `北航新闻 - ${title}`,

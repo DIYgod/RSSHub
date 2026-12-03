@@ -1,33 +1,33 @@
 import { load } from 'cheerio';
 import { renderToString } from 'hono/jsx/dom/server';
 
-import type { Route } from '@/types';
+import type { DataItem, Language, Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/parse-date';
-import timezone from '@/utils/timezone';
+import { getRouteLimit } from '@/utils/route-limit';
+import { parseDate } from '@/utils/time';
 
-export const handler = async (ctx) => {
+const handler = async (ctx) => {
     const { category = 'zx' } = ctx.req.param();
-    const limit = ctx.req.query('limit') ? Number(ctx.req.query('limit')) : 20;
+    const limit = getRouteLimit(ctx, 20);
 
     const rootUrl = 'https://005.tv';
-    const currentUrl = new URL(category ? `${category}/` : '', rootUrl).href;
+    const currentUrl = `${rootUrl}/${category ? `${category}/` : ''}`;
 
     const { data: response } = await got(currentUrl);
 
     const $ = load(response);
 
-    const language = $('html').prop('lang');
+    const language = $('html').prop('lang') as Language;
 
     let items = $('div.article-list ul li')
         .slice(0, limit)
         .toArray()
-        .map((item) => {
-            item = $(item);
+        .map((item): DataItem & { link: string } => {
+            const $item = $(item);
 
-            const title = item.find('h3').text();
-            const image = item.find('img').prop('src');
+            const title = $item.find('h3').text();
+            const image = $item.find('img').prop('src');
 
             const description = renderToString(
                 <>
@@ -36,18 +36,18 @@ export const handler = async (ctx) => {
                             <img src={image} alt={title} />
                         </figure>
                     ) : null}
-                    {item.find('div.p-row').text() ? <blockquote>{item.find('div.p-row').text()}</blockquote> : null}
+                    {$item.find('div.p-row').text() ? <blockquote>{$item.find('div.p-row').text()}</blockquote> : null}
                 </>
             );
 
             return {
                 title,
                 description,
-                pubDate: parseDate(item.find('span.time').text()),
-                link: new URL(item.find('h3 a').prop('href'), rootUrl).href,
+                pubDate: parseDate($item.find('span.time').text()),
+                link: new URL($item.find('h3 a').prop('href')!, rootUrl).href,
                 content: {
                     html: description,
-                    text: item.find('div.p-row').text(),
+                    text: $item.find('div.p-row').text(),
                 },
                 image,
                 banner: image,
@@ -66,11 +66,11 @@ export const handler = async (ctx) => {
                 const description = $$('div.articleContent').html();
 
                 item.title = title;
-                item.description = description;
-                item.pubDate = timezone(parseDate($$('.time').text()), 8);
+                item.description = description ?? '';
+                item.pubDate = parseDate($$('.time').text(), 8);
                 item.category = $$('meta[name="keywords"]').prop('content').split(/,/);
                 item.content = {
-                    html: description,
+                    html: description ?? '',
                     text: $$('div.articleContent').text(),
                 };
                 item.language = language;
@@ -99,7 +99,7 @@ export const route: Route = {
     path: '/:category?',
     name: '资讯',
     url: '005.tv',
-    maintainers: ['nczitzk'],
+    maintainers: ['junfengP', 'nczitzk'],
     handler,
     example: '/005/zx',
     parameters: { category: '分类，可在对应分类页 URL 中找到，默认为二次元资讯' },

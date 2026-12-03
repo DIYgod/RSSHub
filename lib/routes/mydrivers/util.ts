@@ -1,9 +1,10 @@
 import { load } from 'cheerio';
+import pMap from 'p-map';
 
+import type { DataItem, Language } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/parse-date';
-import timezone from '@/utils/timezone';
+import { parseDate } from '@/utils/time';
 
 const domain = 'mydrivers.com';
 const rootUrl = `https://m.${domain}`;
@@ -25,7 +26,7 @@ const categories = {
  */
 const convertToQueryString = (path) => {
     const parts = path.split('/');
-    const queryStringParams = [];
+    const queryStringParams: string[] = [];
 
     for (let i = 0; i < parts.length; i += 2) {
         const key = parts[i];
@@ -44,13 +45,13 @@ const convertToQueryString = (path) => {
  * @param {number|undefined} [range] - The index value of the range (optional).
  * @returns {Promise<Object>} - A promise that resolves to an object containing the retrieved information.
  */
-const getInfo = (url, range) =>
-    cache.tryGet(url, async () => {
+const getInfo = (url, range?) =>
+    cache.tryGet(url + '#range=' + (range ?? ''), async () => {
         const { data: response } = await got(url);
 
         const $ = load(response);
 
-        const icon = new URL($('link[rel="apple-touch-icon-precomposed"]').prop('href'), rootUrl).href;
+        const icon = new URL($('link[rel="apple-touch-icon-precomposed"]').prop('href')!, rootUrl).href;
         const image = `https:${$('div.logo a img').prop('src')}`;
         const ranges = $('div.hottime a')
             .toArray()
@@ -60,13 +61,12 @@ const getInfo = (url, range) =>
             title: `${title} - ${range !== undefined && ranges ? ranges[range] : $(`a[data-id="${url.split(/=/).pop()}"]`).text() || $('#newsEventSwitch a.cur').text()}`,
             link: url,
             description: $('meta[name="description"]').prop('content'),
-            language: 'zh-cn',
+            language: 'zh-CN' as const satisfies Language,
             image,
             icon,
             logo: icon,
             subtitle: $('meta[name="keywords"]').prop('content'),
             author: title,
-            allowEmpty: true,
         };
     });
 
@@ -74,12 +74,12 @@ const getInfo = (url, range) =>
  * Process items asynchronously.
  *
  * @param {Array<Object>} items - The array of items to process.
- * @param {function} tryGet - The tryGet function that handles the retrieval process.
  * @returns {Promise<Array<Object>>} Returns a Promise that resolves to an array of processed items.
  */
-const processItems = async (items) =>
-    await Promise.all(
-        items.map((item) =>
+const processItems = async <T extends DataItem>(items: T[]) =>
+    await pMap(
+        items,
+        (item) =>
             cache.tryGet(`${domain}#${item.guid}`, async () => {
                 const { data: detailResponse } = await got(`${rootUrl}/newsview/${item.guid}.html`);
 
@@ -95,20 +95,20 @@ const processItems = async (items) =>
                 item.description = content('#content').html() ?? item.description;
                 item.author = content('li.writer').text() || item.author;
                 item.category = [
-                    ...(item.category ?? []),
+                    ...[item.category ?? []].flat(),
                     ...content('div.bqian1 a')
                         .toArray()
                         .map((c) => content(c).contents().last().text().trim()),
                 ].filter(Boolean);
                 item.guid = `${domain}#${item.guid}`;
-                item.pubDate ??= timezone(parseDate(content('li.writer').next().text().trim(), 'YYYY年MM月DD日 HH:mm'), 8);
+                item.pubDate ??= parseDate(content('li.writer').next().text(), 'YYYY年MM月DD日 HH:mm', 8);
                 item.upvotes = voteResponse.NewsSupport ? Number(voteResponse.NewsSupport) : 0;
                 item.downvotes = voteResponse.NewsOppose ? Number(voteResponse.NewsOppose) : 0;
                 item.comments = content('#tpinglun').text() ? Number(content('#tpinglun').text()) : 0;
 
                 return item;
-            })
-        )
+            }),
+        { concurrency: 6 }
     );
 
 export { categories, convertToQueryString, getInfo, processItems, rootRSSUrl, rootUrl, title };

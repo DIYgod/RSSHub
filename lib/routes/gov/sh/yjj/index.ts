@@ -1,10 +1,10 @@
 import { load } from 'cheerio';
 
-import type { Route } from '@/types';
+import type { DataItem, Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/parse-date';
-import timezone from '@/utils/timezone';
+import { parseDateStrict } from '@/utils/time';
+import { isOnSite } from '@/utils/valid-host';
 
 export const route: Route = {
     path: '/yjj/:path{.+}?',
@@ -43,36 +43,37 @@ async function handler(ctx) {
 
     let items = $('.pageList li a')
         .toArray()
-        .map((item) => {
-            item = $(item);
+        .map((item): DataItem => {
+            const $item = $(item);
 
-            const link = item.attr('href');
+            const link = $item.attr('href');
 
             return {
-                title: item.text(),
-                pubDate: parseDate(item.next().text()),
-                link: link.startsWith('http') ? link : `${rootUrl}${link}`,
+                title: $item.text(),
+                pubDate: parseDateStrict($item.next().text(), ['YYYY.MM.DD', 'YYYY-MM-DD'], 8),
+                link: new URL(link!, currentUrl).href,
             };
         });
 
     items = await Promise.all(
         items.map((item) =>
-            cache.tryGet(item.link, async () => {
-                try {
-                    const detailResponse = await got({
-                        method: 'get',
-                        url: item.link,
-                    });
-
-                    const content = load(detailResponse.data);
-
-                    const pubDate = content('meta[name="pubdate"]').attr('content') || content('meta[name="PubDate"]').attr('content');
-
-                    item.description = content('#ivs_content').html();
-                    item.pubDate = timezone(parseDate(pubDate, ['YYYY-MM-DD HH:mm:ss', 'YYYY-MM-DD HH:mm']), 8);
-                } catch {
-                    // no-empty
+            cache.tryGet(item.link!, async () => {
+                // only follow links on the site itself
+                if (!isOnSite(item.link, 'yjj.sh.gov.cn')) {
+                    return item;
                 }
+
+                const detailResponse = await got({
+                    method: 'get',
+                    url: item.link,
+                });
+
+                const content = load(detailResponse.data);
+
+                const date = (content('meta[name="pubdate"]').prop('content') || content('meta[name="PubDate"]').prop('content')).replaceAll('∶', ':');
+
+                item.description = content('#ivs_content').html();
+                item.pubDate = parseDateStrict(date, ['YYYY-MM-DD HH:mm:ss', 'YYYY-MM-DD HH:mm'], 8);
 
                 return item;
             })

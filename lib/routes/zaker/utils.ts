@@ -7,7 +7,7 @@ import type { DataItem } from '@/types';
 import cache from '@/utils/cache';
 import logger from '@/utils/logger';
 import ofetch from '@/utils/ofetch';
-import { parseRelativeDate } from '@/utils/parse-date';
+import { parseRelativeDate } from '@/utils/time';
 
 const hints = ['globalThis', 'headless', 'languages', 'permHook', 'vendor', 'webDriverValue', 'webdriver'];
 export const baseUrl = 'https://www.myzaker.com';
@@ -152,7 +152,7 @@ export const getSafeLineCookieWithData = async (link): Promise<{ cookie: string;
     };
 };
 
-export const parseList = ($: CheerioAPI) => {
+export const parseList = ($: CheerioAPI): DataItem[] => {
     const winPageData = JSON.parse(
         $('script:contains("window.WinPageData")')
             .text()
@@ -162,18 +162,18 @@ export const parseList = ($: CheerioAPI) => {
     return winPageData.data.article.map((item) => ({
         title: item.title,
         description: item.desc,
-        link: 'https:' + item.url,
+        link: new URL(item.url, baseUrl).href,
         author: item.author_name,
         pubDate: parseRelativeDate(item.date, 'MM月DD日'),
         category: item.tag.map((t) => t.tag),
         image: item.thumbnail_mpic,
-    })) as DataItem[];
+    }));
 };
 
 export const fetchItem = async (item: DataItem, cookie: string) => {
     const response = await ofetch(item.link!, {
         headers: {
-            Cookie: cookie as string,
+            Cookie: cookie,
         },
     });
 

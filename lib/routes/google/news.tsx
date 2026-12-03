@@ -1,12 +1,22 @@
 import { load } from 'cheerio';
 import { renderToString } from 'hono/jsx/dom/server';
 
+import InvalidParameterError from '@/errors/types/invalid-parameter';
 import type { Route } from '@/types';
 import cache from '@/utils/cache';
 import ofetch from '@/utils/ofetch';
-import { parseDate } from '@/utils/parse-date';
+import { parseDate } from '@/utils/time';
 
 const baseUrl = 'https://news.google.com';
+
+const getPublisherUrl = (metadata: string | undefined, fallback: string) => {
+    const encoded = metadata?.match(/(?:^|;)\s*5:\s*([^;]+)/)?.[1];
+    if (!encoded) {
+        return fallback;
+    }
+    const values: string[] = JSON.parse(Buffer.from(encoded, 'base64').toString('utf8'));
+    return values.find((value) => typeof value === 'string' && /^https?:\/\//.test(value));
+};
 
 export const route: Route = {
     path: '/news/:category/:locale',
@@ -31,32 +41,36 @@ async function handler(ctx) {
     const locale = ctx.req.param('locale');
 
     const categoryUrls = await cache.tryGet(`google:news:${locale}`, async () => {
-        const front_data = await ofetch(`${baseUrl}/?${locale}`);
+        const frontData = await ofetch(`${baseUrl}/?${locale}`);
 
-        const $ = load(front_data);
+        const $ = load(frontData);
         return [
             ...$('a.brSCsc')
-                .toArray()
                 .slice(3) // skip Home, For you and Following
+                .toArray()
                 .map((item) => {
-                    item = $(item);
+                    const $item = $(item);
                     return {
-                        category: item.text(),
-                        url: new URL(item.attr('href'), baseUrl).href,
+                        category: $item.text(),
+                        url: new URL($item.attr('href')!, baseUrl).href,
                     };
                 }),
             ...$('a.aqvwYd') // Home
                 .toArray()
                 .map((item) => {
-                    item = $(item);
+                    const $item = $(item);
                     return {
-                        category: item.text(),
-                        url: new URL(item.attr('href'), baseUrl).href,
+                        category: $item.text(),
+                        url: new URL($item.attr('href')!, baseUrl).href,
                     };
                 }),
         ];
     });
-    const categoryUrl = categoryUrls.find((item) => item.category === category).url;
+    const selectedCategory = categoryUrls.find((item) => item.category === category || (category === 'Top stories' && item.category === 'Home'));
+    if (!selectedCategory) {
+        throw new InvalidParameterError(`Unknown Google News category "${category}". Available categories: ${categoryUrls.map((item) => item.category).join(', ')}.`);
+    }
+    const categoryUrl = selectedCategory.url;
 
     const data = await ofetch(categoryUrl);
     const $ = load(data);
@@ -64,11 +78,13 @@ async function handler(ctx) {
     const list = [...$('.UwIKyb'), ...$('.IBr9hb'), ...$('.IFHyqb')]; // 3 rows of news, 3-rows-wide news, single row news
 
     const items = list.map((item) => {
-        item = $(item);
+        const $item = $(item);
 
-        const title = item.find('.gPFEn').text();
+        const title = $item.find('.gPFEn, .JtKRv').text();
+        const anchor = $item.find('a.WwrzSb');
+        const newsUrl = new URL(anchor.attr('href')!, baseUrl).href;
 
-        const authorText = item.find('.bInasb span').text();
+        const authorText = $item.find('.bInasb span').text();
         const authors = authorText
             ? authorText
                   .replace(/^By\s+/i, '') // Handle 'By' case-insensitively
@@ -88,10 +104,11 @@ async function handler(ctx) {
 
         return {
             title,
-            description: renderDescription(item.find('img.Quavad').attr('src'), title),
-            pubDate: parseDate(item.find('time').attr('datetime')),
+            description: renderDescription($item.find('img.Quavad').attr('src')),
+            pubDate: parseDate($item.find('time').attr('datetime')!),
             author: authors,
-            link: new URL(item.find('a.WwrzSb').first().attr('href'), baseUrl).href,
+            link: getPublisherUrl(anchor.attr('jslog'), newsUrl),
+            guid: newsUrl,
         };
     });
 
@@ -102,15 +119,12 @@ async function handler(ctx) {
     };
 }
 
-const renderDescription = (img: string | undefined, brief: string): string =>
-    renderToString(
-        <>
-            {img ? (
-                <>
-                    <img src={img} />
-                    <br />
-                </>
-            ) : null}
-            {brief}
-        </>
-    );
+const renderDescription = (img: string | undefined): string | undefined =>
+    img
+        ? renderToString(
+              <>
+                  <img src={new URL(img, baseUrl).href} />
+                  <br />
+              </>
+          )
+        : undefined;

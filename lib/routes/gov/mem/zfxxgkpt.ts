@@ -1,9 +1,10 @@
 import { load } from 'cheerio';
 
-import type { Route } from '@/types';
+import type { DataItem, Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/parse-date';
+import { getRouteLimit } from '@/utils/route-limit';
+import { parseDate } from '@/utils/time';
 
 export const route: Route = {
     path: '/gk/zfxxgkpt/fdzdgknr',
@@ -31,7 +32,8 @@ export const route: Route = {
 };
 
 async function handler(ctx) {
-    const limit = ctx.req.query('limit') ? Number(ctx.req.query('limit')) : 30;
+    const sourceLimit = getRouteLimit(ctx, 30);
+    const limit = ctx.req.query('sorted') === 'false' ? sourceLimit : Math.max(30, sourceLimit);
 
     const rootUrl = 'https://www.mem.gov.cn';
     const currentUrl = new URL('gk/zfxxgkpt/fdzdgknr/', rootUrl).href;
@@ -39,33 +41,33 @@ async function handler(ctx) {
     const { data: fdzdgknrResponse } = await got(currentUrl);
     const fdzdgknr$ = load(fdzdgknrResponse);
 
-    const iframeUrl = fdzdgknr$('div.scy_main_r iframe').attr('src');
+    const iframeUrl = new URL(fdzdgknr$('div.scy_main_r iframe').attr('src')!, currentUrl).href;
     const { data: response } = await got(iframeUrl);
     const $ = load(response);
     const icon = new URL('favicon.ico', rootUrl).href;
 
     let items = $('div.scy_main_V2_list')
         .find('tr')
-        .slice(1, limit)
+        .slice(1, limit + 1)
         .toArray()
-        .map((item) => {
+        .map((item): (DataItem & { link: string }) | null => {
             const aLabel = $(item).find('a[href]');
             const href = aLabel.attr('href');
-            if (href) {
-                const link = currentUrl + aLabel.attr('href').replaceAll('..', '');
-                return {
-                    title: aLabel.contents().first().text(),
-                    link,
-                    pubDate: parseDate($(item).find('.fbsj').text()),
-                };
+            if (!href) {
+                return null;
             }
-            return null;
+            const link = new URL(href, iframeUrl).href;
+            return {
+                title: aLabel.contents().first().text(),
+                link,
+                pubDate: parseDate($(item).find('.fbsj').text(), 8),
+            };
         })
-        .filter(Boolean);
+        .filter((item) => item !== null);
 
     items = await Promise.all(
         items.map((item) =>
-            cache.tryGet(item.link, async () => {
+            cache.tryGet(item.link, async (): Promise<DataItem & { link: string }> => {
                 if (!item.link.endsWith('.html') && !item.link.endsWith('.shtml')) {
                     return item;
                 }
@@ -80,8 +82,8 @@ async function handler(ctx) {
                 return {
                     ...item,
                     description,
-                    author: author || '未知机构',
-                    category: category || '未知分类',
+                    author,
+                    category,
                 };
             })
         )

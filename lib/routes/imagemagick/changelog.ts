@@ -1,9 +1,9 @@
 import { load } from 'cheerio';
-import MarkdownIt from 'markdown-it';
 
 import type { Route } from '@/types';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/parse-date';
+import MarkdownIt from '@/utils/markdown-it';
+import { parseDate } from '@/utils/time';
 
 const md = MarkdownIt({
     html: true,
@@ -24,20 +24,20 @@ export const route: Route = {
     },
     radar: [
         {
-            source: ['imagemagick.org/script/download.php', 'imagemagick.org/script', 'imagemagick.org/'],
+            source: ['imagemagick.org/download', 'imagemagick.org/changelog', 'imagemagick.org/script/download.php', 'imagemagick.org/script', 'imagemagick.org/'],
         },
     ],
     name: 'Changelog',
     maintainers: ['nczitzk'],
     handler,
-    url: 'imagemagick.org/script/download.php',
+    url: 'imagemagick.org/download',
 };
 
 async function handler() {
     const rootUrl = 'https://imagemagick.org';
-    const currentUrl = `${rootUrl}/script/download.php`;
-    const logUrl = 'https://github.com/ImageMagick/Website/blob/main/ChangeLog.md';
-    const rawLogUrl = 'https://raw.githubusercontent.com/ImageMagick/Website/main/ChangeLog.md';
+    const currentUrl = `${rootUrl}/download/`;
+    const logUrl = 'https://github.com/ImageMagick/Website/blob/main/docs/changelog/index.md';
+    const rawLogUrl = 'https://raw.githubusercontent.com/ImageMagick/Website/main/docs/changelog/index.md';
 
     const response = await got({
         method: 'get',
@@ -49,20 +49,20 @@ async function handler() {
     const items = $('h2')
         .toArray()
         .map((item) => {
-            item = $(item);
+            const $item = $(item);
 
-            const title = item.text();
+            const title = $item.text();
 
             let description = '';
-            item.nextUntil('h2').each((_, el) => {
-                description += $(el).html();
+            $item.nextUntil('h2').each((_, el) => {
+                description += $(el).prop('outerHTML');
             });
 
             return {
                 title,
                 description,
                 link: `${logUrl}#${title.replaceAll(/\s+/g, '-').replaceAll('.', '')}`,
-                pubDate: parseDate(title.match(/- (\d{4}-\d{2}-\d{2})/)[1]),
+                pubDate: parseDate(`${title.match(/- (\d{4}-\d{2}-\d{2})/)![1]}T00:00:00Z`),
             };
         });
 

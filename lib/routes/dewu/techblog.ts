@@ -1,8 +1,8 @@
 import type { Route } from '@/types';
 import ofetch from '@/utils/ofetch';
-import { parseDate } from '@/utils/parse-date';
+import { parseDate } from '@/utils/time';
 
-const categoryMap: Record<string, string> = {
+const categoryMap = {
     1: '大前端',
     2: 'Java',
     3: '音视频',
@@ -51,20 +51,15 @@ export const route: Route = {
 async function handler(ctx) {
     const categoryId = ctx.req.param('categoryId');
 
-    const params: Record<string, string> = { page: '1' };
-    if (categoryId) {
-        params.category_id = categoryId;
-    }
-
     const response = await ofetch('https://tech.dewu.com/api/v1/article', {
-        query: params,
+        query: categoryId ? { page: '1', category_id: categoryId } : { page: '1' },
     });
 
     const items = response.data.data.map((item) => ({
         title: item.title,
         link: `https://tech.dewu.com/article?id=${item.id}`,
         description: item.html_content,
-        pubDate: parseDate(item.created_at),
+        pubDate: parseDate(item.created_at, 8),
         author: item.operator,
         category: item.category_info?.name ? [item.category_info.name] : [],
         image: item.img_url,

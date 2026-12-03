@@ -1,17 +1,20 @@
 import type { Route } from '@/types';
 import got from '@/utils/got';
+import { parseDate } from '@/utils/time';
 
 import { renderEshopUsDescription } from './templates/eshop-us';
 
 export const route: Route = {
     path: '/eshop/us',
+    categories: ['game'],
+    example: '/nintendo/eshop/us',
     radar: [
         {
             source: ['nintendo.com/store/games', 'nintendo.com/'],
         },
     ],
-    name: 'Unknown',
-    maintainers: [],
+    name: 'eShop New Game Releases (US)',
+    maintainers: ['HFO4'],
     handler,
     url: 'nintendo.com/store/games',
 };
@@ -24,8 +27,8 @@ async function handler(ctx) {
         },
         json: {
             params: new URLSearchParams({
-                hitsPerPage: 40,
-                page: 0,
+                hitsPerPage: '40',
+                page: '0',
                 facetFilters: JSON.stringify([['availability:Available now', 'availability:Pre-order']]),
             }).toString(),
         },
@@ -41,6 +44,7 @@ async function handler(ctx) {
             title: item.title,
             description: renderEshopUsDescription(item),
             link: `https://www.nintendo.com${item.url}`,
+            pubDate: parseDate(item.releaseDate),
         })),
     };
 }

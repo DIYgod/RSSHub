@@ -2,13 +2,17 @@ import { load } from 'cheerio';
 
 import type { Route } from '@/types';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/parse-date';
+import { getRouteLimit } from '@/utils/route-limit';
+import { parseDate } from '@/utils/time';
 
 import { ossUrl, ProcessFeed, rootUrl } from './utils';
 
 export const route: Route = {
-    path: ['/ranking/:id?/:period?', '/toplist/:id?/:period?'],
-    name: 'Unknown',
+    path: '/toplist/:id?/:period?',
+    categories: ['reading'],
+    example: '/aisixiang/toplist/1/7',
+    parameters: { id: '类型', period: '范围, 仅适用于点击排行榜, 可选一天(1)，一周(7)，一月(30)，所有(-1)，默认为一天' },
+    name: '排行',
     maintainers: ['HenryQW', 'nczitzk'],
     handler,
     description: `| 文章点击排行 | 最近更新文章 | 文章推荐排行 |
@@ -18,7 +22,7 @@ export const route: Route = {
 
 async function handler(ctx) {
     const { id = '1', period = '1' } = ctx.req.param();
-    const limit = ctx.req.query('limit') ? Number(ctx.req.query('limit')) : 30;
+    const limit = getRouteLimit(ctx, 30);
 
     const currentUrl = new URL(`toplist${id ? `?id=${id}${id === '1' ? `&period=${period}` : ''}` : ''}`, rootUrl).href;
 
@@ -32,15 +36,15 @@ async function handler(ctx) {
         .slice(0, limit)
         .toArray()
         .map((item) => {
-            item = $(item);
+            const $item = $(item);
 
-            const a = item.find('div.tips a');
+            const a = $item.find('div.tips a');
 
             return {
                 title: a.text(),
-                link: new URL(a.prop('href'), rootUrl).href,
-                author: item.find('div.name').text(),
-                pubDate: parseDate(item.find('div.times').text()),
+                link: new URL(a.prop('href')!, rootUrl).href,
+                author: $item.find('div.name').text(),
+                pubDate: parseDate($item.find('div.times').text()),
             };
         });
 
@@ -48,7 +52,7 @@ async function handler(ctx) {
         item: await ProcessFeed(limit, items),
         title: `爱思想 - ${title}`,
         link: currentUrl,
-        language: 'zh-cn',
+        language: 'zh-CN' as const,
         image: new URL('images/logo_toplist.jpg', ossUrl).href,
         subtitle: title,
     };

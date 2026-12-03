@@ -4,10 +4,11 @@ import type { Context } from 'hono';
 
 import type { Data, DataItem, Route } from '@/types';
 import ofetch from '@/utils/ofetch';
-import { parseDate } from '@/utils/parse-date';
+import { getRouteLimit } from '@/utils/route-limit';
+import { parseDate } from '@/utils/time';
 
 const handler = async (ctx: Context): Promise<Data> => {
-    const limit = Number(ctx.req.query('limit') ?? '25');
+    const limit = getRouteLimit(ctx, 25);
 
     const baseUrl = 'https://code.claude.com';
     const targetUrl = `${baseUrl}/docs/en/changelog`;
@@ -18,11 +19,11 @@ const handler = async (ctx: Context): Promise<Data> => {
     const items: DataItem[] = $('div.update-container')
         .slice(0, limit)
         .toArray()
-        .map((el): DataItem => {
+        .map((el): DataItem | null => {
             const $entry = $(el);
             const version = $entry.find('[data-component-part="update-label"]').text();
             if (!version) {
-                return null as unknown as DataItem;
+                return null;
             }
 
             const dateText = $entry.find('[data-component-part="update-description"]').text();
@@ -35,19 +36,18 @@ const handler = async (ctx: Context): Promise<Data> => {
                 title: version,
                 description,
                 link,
-                pubDate: dateText ? parseDate(dateText) : undefined,
+                pubDate: dateText ? parseDate(dateText, 'MMMM D, YYYY', 0) : undefined,
                 guid: `claude-code-${version}`,
                 id: `claude-code-${version}`,
             };
         })
-        .filter(Boolean);
+        .filter((item): item is DataItem => item !== null);
 
     return {
         title: 'Claude Code Changelog',
         description: 'Changelog for Claude Code CLI',
         link: targetUrl,
         item: items,
-        allowEmpty: true,
     };
 };
 

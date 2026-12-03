@@ -2,11 +2,11 @@ import { load } from 'cheerio';
 import { raw } from 'hono/html';
 import { renderToString } from 'hono/jsx/dom/server';
 
-import type { Route } from '@/types';
+import type { DataItem, Route } from '@/types';
 import cache from '@/utils/cache';
 import ofetch from '@/utils/ofetch';
-import { parseDate } from '@/utils/parse-date';
-import timezone from '@/utils/timezone';
+import { getRouteLimit } from '@/utils/route-limit';
+import { parseDateStrict } from '@/utils/time';
 
 type Attachment = {
     link: string;
@@ -49,8 +49,16 @@ export const route: Route = {
     handler,
     radar: [
         {
-            source: ['www.stats.gov.cn/*path'],
-            target: '/:path',
+            source: ['www.stats.gov.cn/sj/zxfb/'],
+            target: '/sj/zxfb',
+        },
+        {
+            source: ['www.stats.gov.cn/sj/sjjd/'],
+            target: '/sj/sjjd',
+        },
+        {
+            source: ['www.stats.gov.cn/xw/szyw/zyjs/'],
+            target: '/xw/szyw/zyjs',
         },
     ],
     description: `::: tip
@@ -66,8 +74,12 @@ export const route: Route = {
 :::`,
 };
 
+function parsePublicationDate(date: string) {
+    return parseDateStrict(date, ['YYYY/MM/DD HH:mm:ss', 'YYYY/MM/DD HH:mm', 'YYYY-MM-DD HH:mm:ss', 'YYYY-MM-DD HH:mm', 'YYYY/MM/DD', 'YYYY-MM-DD'], 8);
+}
+
 async function handler(ctx) {
-    const limit = ctx.req.query('limit') ? Number.parseInt(ctx.req.query('limit')) : 15;
+    const limit = getRouteLimit(ctx, 15);
     const rootUrl = 'http://www.stats.gov.cn';
 
     const { headers } = await ofetch.raw(rootUrl);
@@ -92,19 +104,19 @@ async function handler(ctx) {
     let items = $($('a.pchide').length === 0 ? 'a[title]' : '.list-content a.pchide')
         .slice(0, limit)
         .toArray()
-        .map((item) => {
-            item = $(item);
+        .map((item): DataItem => {
+            const $item = $(item);
 
             return {
-                title: item.attr('title'),
-                link: new URL(item.attr('href'), currentUrl).href,
+                title: $item.attr('title')!,
+                link: new URL($item.attr('href')!, currentUrl).href,
             };
         });
 
     items = await Promise.all(
         items.map((item) =>
-            cache.tryGet(item.link, async () => {
-                const detailResponse = await ofetch(item.link, {
+            cache.tryGet(item.link!, async () => {
+                const detailResponse = await ofetch(item.link!, {
                     headers: {
                         Cookie: sid,
                         Referer: rootUrl,
@@ -115,9 +127,9 @@ async function handler(ctx) {
 
                 // articles from www.news.cn or www.gov.cn
 
-                if (/news\.cn|www\.gov\.cn/.test(item.link)) {
+                if (/news\.cn|www\.gov\.cn/.test(item.link!)) {
                     if (content('.year').text()) {
-                        item.pubDate = timezone(parseDate(`${content('.year').text()}/${content('.day').text()} ${content('.time').text()}`, 'YYYY/MM/DD HH:mm:ss'), 8);
+                        item.pubDate = parsePublicationDate(`${content('.year').text()}/${content('.day').text()} ${content('.time').first().text()}`);
                         item.author = content('.source')
                             .text()
                             .replace(/来源：/, '')
@@ -126,7 +138,7 @@ async function handler(ctx) {
                         content('.pages_print').remove();
 
                         const info = content('.info, .pages-date').text().split('来源：');
-                        item.pubDate = timezone(parseDate(info[0].trim()), 8);
+                        item.pubDate = parsePublicationDate(info[0].trim());
                         item.author = info.pop();
                     }
 
@@ -141,16 +153,16 @@ async function handler(ctx) {
                 content('.pchide').remove();
 
                 item.title ||= content('div.detail-title h1').text();
-                item.pubDate = timezone(parseDate(content('div.detail-title-des h2 p, .info').first().text().trim()), 8);
+                item.pubDate = parsePublicationDate(content('div.detail-title-des h2 p, .info').first().text().trim());
                 item.description = renderDescription({
-                    description: content('.TRS_Editor').html() || content('.TRS_UEDITOR').html(),
+                    description: (content('.TRS_Editor').html() || content('.TRS_UEDITOR').html()) ?? undefined,
                     attachments: content('a[oldsrc]')
                         .toArray()
                         .map((a) => {
-                            a = $(a);
+                            const $a = $(a);
                             return {
-                                link: new URL(a.attr('href'), item.link).href,
-                                name: a.text().trim(),
+                                link: new URL($a.attr('href')!, item.link).href,
+                                name: $a.text().trim(),
                             };
                         }),
                 });

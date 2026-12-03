@@ -3,6 +3,7 @@ import type { Context } from 'hono';
 
 import type { Data, Route } from '@/types';
 import ofetch from '@/utils/ofetch';
+import { getRouteLimit } from '@/utils/route-limit';
 
 import { feedMeta, fetchArticle, handler as commonHandler, parseCardList } from './common';
 
@@ -91,7 +92,7 @@ export const route: Route = {
 
 | [正午](https://www.jiemian.com/lists/53.html) | [箭厂](https://www.jiemian.com/video/lists/195_1.html) |
 | --------------------------------------------- | ------------------------------------------------------ |
-| 53                                            | video/lists/195\\_1                                     |
+| 53                                            | video/lists/195_1                                      |
 
 #### [快报](https://www.jiemian.com/lists/4.html)
 
@@ -104,7 +105,7 @@ export const route: Route = {
 
 async function handler(ctx: Context): Promise<Data> {
     const { id } = ctx.req.param();
-    const limit = ctx.req.query('limit') ? Number(ctx.req.query('limit')) : 20;
+    const limit = getRouteLimit(ctx, 20);
 
     const currentUrl = `https://www.jiemian.com/lists/${id}.html`;
     const pageResponse = await ofetch(currentUrl);
@@ -124,7 +125,7 @@ async function handler(ctx: Context): Promise<Data> {
         const kuaixunResponse = await ofetch('https://papi.jiemian.com/page/api/kuaixun/getlistmore', {
             query: {
                 cid: kbId,
-                start_time: Math.floor(Date.now() / 1000),
+                start_time: Math.floor(Temporal.Now.instant().epochMilliseconds / 1000),
                 page: 1,
                 tagid: kbId.replace('kb', ''),
             },

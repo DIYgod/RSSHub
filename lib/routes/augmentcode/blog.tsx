@@ -5,11 +5,12 @@ import type { Context } from 'hono';
 import { raw } from 'hono/html';
 import { renderToString } from 'hono/jsx/dom/server';
 
-import type { Data, DataItem, Route } from '@/types';
+import type { Data, DataItem, Language, Route } from '@/types';
 import { ViewType } from '@/types';
 import cache from '@/utils/cache';
 import ofetch from '@/utils/ofetch';
-import { parseDate } from '@/utils/parse-date';
+import { getRouteLimit } from '@/utils/route-limit';
+import { parseDate } from '@/utils/time';
 
 type DescriptionImage = {
     src?: string;
@@ -30,50 +31,42 @@ const renderDescription = ({ images, description }: { images?: DescriptionImage[
         </>
     );
 
-export const handler = async (ctx: Context): Promise<Data> => {
-    const limit = Number(ctx.req.query('limit') ?? '50');
+const handler = async (ctx: Context): Promise<Data> => {
+    const limit = getRouteLimit(ctx, 50);
 
     const baseUrl = 'https://augmentcode.com';
     const targetUrl: string = new URL('blog', baseUrl).href;
 
     const response = await ofetch(targetUrl);
     const $: CheerioAPI = load(response);
-    const language = $('html').attr('lang') ?? 'en';
+    const language = ($('html').attr('lang') ?? 'en') as Language;
 
-    let items: DataItem[] = $('div[data-slot="card"]')
+    let items: DataItem[] = $('a.group[href^="/blog/"]:has(h2, h3)')
         .slice(0, limit)
         .toArray()
-        .map((el): Element => {
-            const $el: Cheerio<Element> = $(el);
-
-            const title: string = $el.find('div[data-slot="card-content"]').text();
-            const pubDateStr: string | undefined = $el.find('div[data-slot="card-footer"] p').last().text();
-            const linkUrl: string | undefined = $el.parent().attr('href');
-            const authorEls: Element[] = $el.find('div[data-slot="card-footer"] p').first().find('span').toArray();
-            const authors: DataItem['author'] = authorEls.map((authorEl) => {
-                const $authorEl: Cheerio<Element> = $(authorEl);
-
-                return {
-                    name: $authorEl.contents().first().text(),
-                    url: undefined,
-                    avatar: undefined,
-                };
-            });
-            const image: string | undefined = $el.find('div[data-slot="card-header"] img').attr('src');
-            const upDatedStr: string | undefined = pubDateStr;
-
-            const processedItem: DataItem = {
+        .map((el) => {
+            const $el = $(el);
+            const title = $el.find('h2, h3').first().text();
+            const timestamp = $el
+                .find('[title^="Unix:"]')
+                .attr('title')
+                ?.match(/^Unix:\s*(\d+)$/)?.[1];
+            const image = $el
+                .find('img')
+                .filter((_, image) => $(image).attr('alt') === title)
+                .attr('src');
+            const authors = $el
+                .find('[class*="-space-x"] img')
+                .toArray()
+                .map((image) => ({ name: $(image).attr('alt')! }));
+            return {
                 title,
-                pubDate: pubDateStr ? parseDate(pubDateStr) : undefined,
-                link: linkUrl ? new URL(linkUrl, baseUrl).href : undefined,
+                link: new URL($el.attr('href')!, baseUrl).href,
+                pubDate: parseDate(Number(timestamp)),
                 author: authors,
-                image,
-                banner: image,
-                updated: upDatedStr ? parseDate(upDatedStr) : undefined,
+                image: image ? new URL(image, baseUrl).href : undefined,
                 language,
             };
-
-            return processedItem;
         });
 
     items = await Promise.all(
@@ -83,10 +76,10 @@ export const handler = async (ctx: Context): Promise<Data> => {
             }
 
             return cache.tryGet(item.link, async (): Promise<DataItem> => {
-                const detailResponse = await ofetch(item.link);
+                const detailResponse = await ofetch(item.link!);
                 const $$: CheerioAPI = load(detailResponse);
 
-                const title: string = $$('article h1').text();
+                const title: string = $$('h1').text();
                 const image: string | undefined = $$('meta[property="og:image"]').attr('content') ?? item.image;
                 const description: string | undefined = renderDescription({
                     images: image
@@ -105,12 +98,13 @@ export const handler = async (ctx: Context): Promise<Data> => {
                     const $$authorEl: Cheerio<Element> = $$(authorEl);
 
                     return {
-                        name: $$authorEl.attr('content'),
+                        name: $$authorEl.attr('content')!,
                         url: undefined,
                         avatar: undefined,
                     };
                 });
-                const upDatedStr: string | undefined = pubDateStr;
+                const articleMetadata = JSON.parse($$('script[type="application/ld+json"]:contains("BlogPosting")').text());
+                const upDatedStr: string | undefined = articleMetadata?.dateModified;
 
                 const processedItem: DataItem = {
                     title,
@@ -142,7 +136,6 @@ export const handler = async (ctx: Context): Promise<Data> => {
         description: $('meta[name="description"]').attr('content'),
         link: targetUrl,
         item: items,
-        allowEmpty: true,
         image: $('meta[property="og:image"]').attr('content'),
         author: title.split(/-/).pop()?.trim(),
         language,

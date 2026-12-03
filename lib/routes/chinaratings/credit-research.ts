@@ -7,11 +7,12 @@ import type { Data, DataItem, Route } from '@/types';
 import { ViewType } from '@/types';
 import cache from '@/utils/cache';
 import ofetch from '@/utils/ofetch';
-import { parseDate } from '@/utils/parse-date';
+import { getRouteLimit } from '@/utils/route-limit';
+import { parseDate } from '@/utils/time';
 
-export const handler = async (ctx: Context): Promise<Data> => {
+const handler = async (ctx: Context): Promise<Data> => {
     const { category = 'Industry/Comment' } = ctx.req.param();
-    const limit = Number(ctx.req.query('limit') ?? '15');
+    const limit = getRouteLimit(ctx, 15);
 
     const baseUrl = 'https://www.chinaratings.com.cn';
     const targetUrl: string = new URL(`CreditResearch/${category.endsWith('/') ? category : `${category}/`}`, baseUrl).href;
@@ -23,7 +24,7 @@ export const handler = async (ctx: Context): Promise<Data> => {
     let items: DataItem[] = $('div.contRight ul.list li')
         .slice(0, limit)
         .toArray()
-        .map((el): Element => {
+        .map((el) => {
             const $el: Cheerio<Element> = $(el);
             const $aEl: Cheerio<Element> = $el.find('a');
 
@@ -34,9 +35,9 @@ export const handler = async (ctx: Context): Promise<Data> => {
 
             const processedItem: DataItem = {
                 title,
-                pubDate: pubDateStr ? parseDate(pubDateStr) : undefined,
+                pubDate: pubDateStr ? parseDate(pubDateStr, 'YYYY-MM-DD', 8) : undefined,
                 link: linkUrl ? new URL(linkUrl, targetUrl).href : undefined,
-                updated: upDatedStr ? parseDate(upDatedStr) : undefined,
+                updated: upDatedStr ? parseDate(upDatedStr, 'YYYY-MM-DD', 8) : undefined,
                 language,
             };
 
@@ -51,7 +52,7 @@ export const handler = async (ctx: Context): Promise<Data> => {
                 }
 
                 return cache.tryGet(item.link, async (): Promise<DataItem> => {
-                    const detailResponse = await ofetch(item.link);
+                    const detailResponse = await ofetch(item.link!);
                     const $$: CheerioAPI = load(detailResponse);
 
                     const title: string = $$('div.newshead h2, div.title h3').text();
@@ -65,13 +66,13 @@ export const handler = async (ctx: Context): Promise<Data> => {
                     let processedItem: DataItem = {
                         title,
                         description,
-                        pubDate: pubDateStr ? parseDate(pubDateStr) : item.pubDate,
+                        pubDate: pubDateStr ? parseDate(pubDateStr, 'YYYY-MM-DD', 8) : item.pubDate,
                         author: authors,
                         content: {
                             html: description,
-                            text: description,
+                            text: $$('div.news div.content').text(),
                         },
-                        updated: upDatedStr ? parseDate(upDatedStr) : item.updated,
+                        updated: upDatedStr ? parseDate(upDatedStr, 'YYYY-MM-DD', 8) : item.updated,
                         language,
                     };
 
@@ -102,8 +103,7 @@ export const handler = async (ctx: Context): Promise<Data> => {
         title,
         link: targetUrl,
         item: items,
-        allowEmpty: true,
-        image: $('a.logo_c').attr('href') ? new URL($('a.logo_c').attr('href') as string, targetUrl).href : undefined,
+        image: new URL('img/logo.png', baseUrl).href,
         author: title.split(/-/).pop(),
         language,
         id: targetUrl,
@@ -135,12 +135,16 @@ export const route: Route = {
     },
     radar: [
         {
-            source: ['www.chinaratings.com.cn/CreditResearch/:category'],
-            target: (params) => {
-                const category: string = params.category;
-
-                return `/chinaratings/CreditResearch${category ? `/${category}` : ''}`;
-            },
+            source: ['www.chinaratings.com.cn/CreditResearch/:category', 'www.chinaratings.com.cn/CreditResearch/:category/index.html'],
+            target: '/CreditResearch/:category',
+        },
+        {
+            source: ['www.chinaratings.com.cn/CreditResearch/Industry/:category', 'www.chinaratings.com.cn/CreditResearch/Industry/:category/index.html'],
+            target: '/CreditResearch/Industry/:category',
+        },
+        {
+            source: ['www.chinaratings.com.cn/CreditResearch/StructuredFinancial/:category', 'www.chinaratings.com.cn/CreditResearch/StructuredFinancial/:category/index.html'],
+            target: '/CreditResearch/StructuredFinancial/:category',
         },
     ],
     view: ViewType.Articles,

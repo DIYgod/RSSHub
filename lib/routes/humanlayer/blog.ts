@@ -1,9 +1,10 @@
 import { load } from 'cheerio';
+import pMap from 'p-map';
 
-import type { DataItem, Route } from '@/types';
+import type { Data, DataItem, Route } from '@/types';
 import cache from '@/utils/cache';
 import ofetch from '@/utils/ofetch';
-import { parseDate } from '@/utils/parse-date';
+import { parseDate } from '@/utils/time';
 
 export const route: Route = {
     path: '/blog',
@@ -21,7 +22,7 @@ export const route: Route = {
     radar: [
         {
             source: ['www.humanlayer.dev/blog'],
-            target: '/humanlayer/blog',
+            target: '/blog',
         },
     ],
     name: 'Blog',
@@ -30,7 +31,7 @@ export const route: Route = {
     url: 'www.humanlayer.dev/blog',
 };
 
-async function handler() {
+async function handler(): Promise<Data> {
     const baseUrl = 'https://www.humanlayer.dev';
     const listUrl = `${baseUrl}/blog`;
 
@@ -39,7 +40,7 @@ async function handler() {
 
     const list = $('a.block.py-2.group[href^="/blog/"]')
         .toArray()
-        .map((el) => {
+        .map((el): DataItem & { link: string } => {
             const $el = $(el);
             const href = $el.attr('href')!;
             const title = $el.find('h2').text();
@@ -57,15 +58,16 @@ async function handler() {
                 link: `${baseUrl}${href}`,
                 author,
                 description,
-                pubDate: dateStr ? parseDate(dateStr) : undefined,
+                pubDate: parseDate(dateStr) ?? parseDate(dateStr, 'MMMM D, YYYY'),
                 category,
-            } as DataItem;
+            };
         });
 
-    const items = (await Promise.all(
-        list.map((item) =>
-            cache.tryGet(item.link!, async () => {
-                const resp = await ofetch(item.link!);
+    const items = await pMap(
+        list,
+        async (item) => {
+            const detail = await cache.tryGet(`${item.link}:detail`, async (): Promise<Partial<DataItem>> => {
+                const resp = await ofetch(item.link);
                 const $detail = load(resp);
 
                 const ogTitle = $detail('meta[property="og:title"]').attr('content');
@@ -77,16 +79,24 @@ async function handler() {
                 const content = $detail('div.prose').html();
 
                 return {
-                    ...item,
-                    title: ogTitle || item.title,
-                    description: content || ogDesc || item.description,
-                    pubDate: publishedTime ? parseDate(publishedTime) : item.pubDate,
-                    author: ogAuthor || item.author,
+                    title: ogTitle,
+                    description: content || ogDesc,
+                    pubDate: publishedTime ? parseDate(publishedTime) : undefined,
+                    author: ogAuthor,
                     banner: ogImage,
-                } as DataItem;
-            })
-        )
-    )) as DataItem[];
+                };
+            });
+            return {
+                ...item,
+                title: detail.title || item.title,
+                description: detail.description || item.description,
+                pubDate: detail.pubDate || item.pubDate,
+                author: detail.author || item.author,
+                banner: detail.banner,
+            };
+        },
+        { concurrency: 3 }
+    );
 
     return {
         title: 'HumanLayer Blog',

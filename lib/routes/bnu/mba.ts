@@ -1,54 +1,61 @@
 import { load } from 'cheerio';
 
-import type { Route } from '@/types';
+import type { DataItem, Language, Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/parse-date';
+import { getRouteLimit } from '@/utils/route-limit';
+import { parseDate } from '@/utils/time';
 
-export const handler = async (ctx) => {
+const handler = async (ctx) => {
     const { category = 'xwdt' } = ctx.req.param();
-    const limit = ctx.req.query('limit') ? Number(ctx.req.query('limit')) : 20;
+    const limit = getRouteLimit(ctx, 20);
 
     const rootUrl = 'https://mba.bnu.edu.cn';
-    const currentUrl = new URL(`${category.replace(/\/$/, '')}/`, rootUrl).href;
+    const currentUrl = `${rootUrl}/${category.replace(/\/$/, '')}/`;
 
     const { data: response } = await got(currentUrl);
 
     const $ = load(response);
 
-    const language = $('html').prop('lang');
+    const language = $('html').prop('lang') as Language;
 
     let items = $('ul.concrcc li')
         .slice(0, limit)
         .toArray()
-        .map((item) => {
-            item = $(item);
+        .map((item): DataItem => {
+            const $item = $(item);
 
-            const a = item.find('a.listlj');
+            const a = $item.find('a.listlj');
             const title = a.text();
 
             return {
                 title,
-                pubDate: parseDate(item.find('div.crq').text()),
-                link: new URL(a.prop('href'), currentUrl).href,
+                pubDate: parseDate($item.find('div.crq').text(), 8),
+                link: new URL(a.prop('href')!, currentUrl).href,
                 language,
             };
         });
 
     items = await Promise.all(
-        items.map((item) =>
-            cache.tryGet(item.link, async () => {
+        items.map((item) => {
+            // some entries link straight to pdf or docx attachments, keep the list item for those
+            if (!item.link!.endsWith('.html')) {
+                return item;
+            }
+
+            return cache.tryGet(item.link!, async () => {
                 const { data: detailResponse } = await got(item.link);
 
                 const $$ = load(detailResponse);
 
                 const title = $$('div.connewst').text();
                 const description = $$('div.concrczw').html();
-                const image = $$('div.concrczw img').first().prop('src');
+                const imageUrl = $$('div.concrczw img').prop('src');
+                const image = imageUrl ? new URL(imageUrl, item.link).href : undefined;
 
                 item.title = title;
                 item.description = description;
-                item.pubDate = parseDate($$('div.connewstis-time').text().split(/：/).pop());
+                item.pubDate = parseDate($$('div.connewstis-time').text().split(/：/).pop()!, 8);
                 item.content = {
                     html: description,
                     text: $$('div.concrczw').text(),
@@ -58,8 +65,8 @@ export const handler = async (ctx) => {
                 item.language = language;
 
                 return item;
-            })
-        )
+            });
+        })
     );
 
     const author = $('title').text();
@@ -130,12 +137,12 @@ export const route: Route = {
     },
     radar: [
         {
-            source: ['mba.bnu.edu.cn/:category?'],
-            target: (params) => {
-                const category = params.category;
-
-                return category ? `/${category.replace(/\/index\.html$/, '')}` : '';
-            },
+            source: ['mba.bnu.edu.cn/', 'mba.bnu.edu.cn/index.html'],
+            target: '/mba',
+        },
+        {
+            source: ['mba.bnu.edu.cn/:category', 'mba.bnu.edu.cn/:category/index.html'],
+            target: '/mba/:category',
         },
         {
             title: '新闻聚焦',

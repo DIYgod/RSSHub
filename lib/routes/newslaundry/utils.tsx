@@ -3,22 +3,27 @@ import { renderToString } from 'hono/jsx/dom/server';
 
 import type { Data, DataItem } from '@/types';
 import ofetch from '@/utils/ofetch';
-import { parseDate } from '@/utils/parse-date';
+import { parseDate } from '@/utils/time';
 
 export const rootUrl = 'https://www.newslaundry.com';
 
-export async function fetchCollection(collectionSlug: string, customUrl?: string, skipFirstItem: boolean = false) {
+interface Collection {
+    name: string;
+    summary?: string;
+    items?: Array<{ story?: any }>;
+}
+
+export async function fetchCollection(collectionSlug: string, customUrl?: string): Promise<Data> {
     const apiUrl = `${rootUrl}/api/v1/collections/${collectionSlug}`;
     const currentUrl = customUrl || `${rootUrl}/${collectionSlug}`;
 
-    const response = await ofetch(apiUrl);
+    const response = await ofetch<Collection>(apiUrl);
 
     if (!response.items || !response.items.length) {
         throw new Error('No articles found');
     }
 
-    // Skip first item if requested
-    const itemsToProcess = skipFirstItem ? response.items.slice(1) : response.items;
+    const itemsToProcess = response.items.filter((item) => item.story);
     const items = itemsToProcess.map((item) => processStory(item.story));
 
     return {
@@ -29,22 +34,26 @@ export async function fetchCollection(collectionSlug: string, customUrl?: string
         language: 'en',
         logo: `${rootUrl}/favicon.ico`,
         icon: `${rootUrl}/favicon.ico`,
-    } as Data;
+    };
+}
+
+function flattenElements(elements: any[] = []): any[] {
+    return elements.flatMap((element) => (element.type === 'composite' ? flattenElements(element['story-elements']) : [element]));
 }
 
 function processStory(story: any): DataItem {
     const articleUrl = story.url;
-    const pubDate = story['published-at'] ? parseDate(story['published-at']) : null;
+    const pubDate = story['published-at'] ? parseDate(story['published-at']) : undefined;
 
     // Prepare data for template
-    const heroImage = story['hero-image-s3-key'] ? `https://media.assettype.com/${story['hero-image-s3-key']}?auto=format%2Ccompress&fit=max&dpr=1.0&format=webp` : null;
+    const heroImage = story['hero-image-s3-key'] ? `https://media.assettype.com/${story['hero-image-s3-key']}?auto=format%2Ccompress&fit=max&dpr=1.0&format=webp` : undefined;
 
     // Extract elements from cards
     const elements =
         story.cards?.flatMap(
             (card) =>
-                card?.['story-elements']
-                    ?.map((element) => {
+                flattenElements(card?.['story-elements'])
+                    .map((element) => {
                         if (element.type === 'text' && element.text) {
                             return {
                                 type: 'text',
@@ -150,5 +159,5 @@ function processStory(story: any): DataItem {
         updated: story['last-correction-published-at'] ? parseDate(story['last-correction-published-at']) : undefined,
         author: authors.length > 0 ? authors : story['author-name'],
         category: story.tags?.map((tag) => tag.name) || [],
-    } as DataItem;
+    };
 }

@@ -2,6 +2,8 @@ import { config } from '@/config';
 import type { Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
+import { getRouteLimit } from '@/utils/route-limit';
+import { parseDate } from '@/utils/time';
 
 import getToken from '../_access';
 import constants from '../_constants';
@@ -10,6 +12,20 @@ import { getFilteredLanguages } from '../_profile';
 import { toQueryString } from '../_utils';
 
 const DEFAULT_LIMIT = 25;
+
+/**
+ * @see https://api.mangadex.org/docs/redoc.html#tag/CustomList/operation/get-list-id-feed
+ */
+interface Chapter {
+    id: string;
+    attributes: {
+        volume: string | null;
+        chapter: string | null;
+        title: string | null;
+        publishAt: string;
+    };
+    relationships: Array<{ id: string; type: string }>;
+}
 
 export const route: Route = {
     name: 'MDList Feed',
@@ -20,7 +36,7 @@ export const route: Route = {
             target: '/mdlist/:id',
         },
     ],
-    description: 'Sepcific MangaDex MDList Feed',
+    description: 'Specific MangaDex MDList Feed. The existing `private` query option requires authentication to access a private list.',
     example: '/mangadex/mdlist/10cca803-8dc9-4f0e-86a8-6659a3ce5188?limit=10&private=true',
     maintainers: ['chrisis58'],
     categories: ['anime'],
@@ -28,8 +44,8 @@ export const route: Route = {
         id: {
             description: 'The list id of the manga list',
         },
-        private: {
-            description: '(Query Param) Needed to access private lists, any value will be treated as true',
+        lang: {
+            description: 'The translated chapter language, combined with the configured language preferences',
         },
     },
     features: {
@@ -68,14 +84,16 @@ export const route: Route = {
 async function handler(ctx) {
     const { id, lang } = ctx.req.param();
 
-    const limit = ctx.req.query('limit') ? Number.parseInt(ctx.req.query('limit')) : DEFAULT_LIMIT;
+    const requestedLimit = getRouteLimit(ctx, DEFAULT_LIMIT);
+    const limit = Math.min(ctx.req.query('sorted') === 'false' ? requestedLimit : Math.max(DEFAULT_LIMIT, requestedLimit), 500);
     const isPrivate = !!ctx.req.query('private');
 
     const accessToken = isPrivate ? await getToken() : undefined;
 
-    const languagesQuery = new Set([...(typeof lang === 'string' ? [lang] : lang || []), ...(await getFilteredLanguages())].filter(Boolean));
+    const filteredLanguages = await getFilteredLanguages();
+    const languagesQuery = new Set([...(lang ? [lang] : []), ...filteredLanguages].filter(Boolean));
 
-    const { listName, listAuthor } = (await cache.tryGet(
+    const { listName, listAuthor } = await cache.tryGet<{ listName: string; listAuthor: string | undefined }>(
         `mangadex:mdlist-info-${id}`,
         async () => {
             const response = await got.get(
@@ -101,26 +119,25 @@ async function handler(ctx) {
             return { listName, listAuthor };
         },
         config.cache.contentExpire
-    )) as Record<string, any>;
+    );
 
-    const feed = (await cache.tryGet(
-        `mangadex:mdlist-feed-${id}`,
+    const feedUrl = `${constants.API.BASE}/list/${id}/feed${toQueryString({
+        limit,
+        translatedLanguage: languagesQuery,
+        order: {
+            publishAt: 'desc',
+        },
+    })}`;
+
+    const feed = await cache.tryGet<Chapter[]>(
+        `mangadex:mdlist-feed:v2:${isPrivate}:${feedUrl}`,
         async () => {
-            const response = await got.get(
-                `${constants.API.BASE}/list/${id}/feed${toQueryString({
-                    limit,
-                    translatedLanguage: languagesQuery,
-                    order: {
-                        publishAt: 'desc',
-                    },
-                })}`,
-                {
-                    headers: {
-                        Authorization: isPrivate ? `Bearer ${accessToken}` : '',
-                        'User-Agent': config.trueUA,
-                    },
-                }
-            );
+            const response = await got.get(feedUrl, {
+                headers: {
+                    Authorization: isPrivate ? `Bearer ${accessToken}` : '',
+                    'User-Agent': config.trueUA,
+                },
+            });
 
             const feed = response?.data?.data;
             if (!feed) {
@@ -131,11 +148,11 @@ async function handler(ctx) {
         },
         config.cache.routeExpire,
         false
-    )) as Array<Record<string, any>>;
+    );
 
-    const mangaIds = feed.map((chapter) => chapter?.relationships.find((relationship) => relationship.type === 'manga')?.id);
+    const mangaIds = feed.map((chapter) => chapter.relationships.find((relationship) => relationship.type === 'manga')?.id).filter((mangaId) => mangaId !== undefined);
 
-    const mangaMetas = await getMangaMetaByIds(mangaIds);
+    const mangaMetas = await getMangaMetaByIds(mangaIds, true, [...languagesQuery]);
 
     return {
         title: `MDList - ${listName} by ${listAuthor}`,
@@ -143,13 +160,13 @@ async function handler(ctx) {
         description: 'The latest updates of all the manga in a sepcific list',
         item: feed.map((chapter) => {
             const mangaId = chapter.relationships.find((relationship) => relationship.type === 'manga')?.id;
-            const mangaMeta = mangaMetas.get(mangaId);
+            const mangaMeta = mangaId === undefined ? undefined : mangaMetas.get(mangaId);
             const chapterTitile = [chapter.attributes.volume ? `Vol. ${chapter.attributes.volume}` : null, chapter.attributes.chapter ? `Ch. ${chapter.attributes.chapter}` : null, chapter.attributes.title].filter(Boolean).join(' ');
 
             return {
                 title: mangaMeta?.title || 'Unknown',
                 link: `${constants.API.MANGA_CHAPTERS}${chapter.id}`,
-                pubDate: new Date(chapter.attributes.publishAt),
+                pubDate: parseDate(chapter.attributes.publishAt),
                 description: chapterTitile,
                 image: mangaMeta?.cover,
             };

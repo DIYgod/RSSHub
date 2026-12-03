@@ -5,7 +5,7 @@ import { config } from '@/config';
 import type { Data, DataItem, Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/parse-date';
+import { parseDate } from '@/utils/time';
 
 const actualParametersDescTable = `
 | Name              | Default  | Description                                                                                                                                                                                                                                          |
@@ -189,7 +189,7 @@ async function handler(ctx): Promise<Data> {
     const modeInTitle = searchParams.get('modeInTitle') ?? 'true'; // show mode name in title, default to true.
 
     // fetch beatmap JSON info from website within cache
-    let beatmapsetList = (await cache.tryGet(
+    let beatmapsetList = await cache.tryGet<BeatmapsetInfo[]>(
         'https://osu.ppy.sh/beatmapsets:JSON',
         async () => {
             const link = 'https://osu.ppy.sh/beatmapsets';
@@ -210,7 +210,7 @@ async function handler(ctx): Promise<Data> {
         },
         config.cache.routeExpire,
         false
-    )) as BeatmapsetInfo[];
+    );
 
     // Sort beatmap by difficultyRate.desc
     // This step is necessary even if difficultyLimit not enabled, since we want the beatmap
@@ -229,7 +229,7 @@ async function handler(ctx): Promise<Data> {
 
     let upperLimit = 99; // Osu! will never have maps with 99+ star rating right?
     let lowerLimit = 0;
-    if (difficultyLimits && difficultyLimits.length > 0 && difficultyLimits.length < 2) {
+    if (difficultyLimits && difficultyLimits.length > 0) {
         for (const dfLimit of difficultyLimits) {
             if (dfLimit.startsWith('U')) {
                 upperLimit = Number(dfLimit.slice(1));
@@ -312,7 +312,7 @@ async function handler(ctx): Promise<Data> {
                     </li>
                 </ul>
                 <h3>Difficulties</h3>
-                <table border="1">
+                <table border={1}>
                     <thead>
                         <tr>
                             <th>Version</th>

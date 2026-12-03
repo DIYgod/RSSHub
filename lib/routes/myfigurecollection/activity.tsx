@@ -4,8 +4,7 @@ import { renderToString } from 'hono/jsx/dom/server';
 import InvalidParameterError from '@/errors/types/invalid-parameter';
 import type { Route } from '@/types';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/parse-date';
-import timezone from '@/utils/timezone';
+import { parseDate } from '@/utils/time';
 import { isValidHost } from '@/utils/valid-host';
 
 export const route: Route = {
@@ -31,7 +30,7 @@ export const route: Route = {
     radar: [
         {
             source: ['zh.myfigurecollection.net/browse', 'zh.myfigurecollection.net/'],
-            target: '/:category?/:language?',
+            target: '/activity/:category?/:language?',
         },
     ],
     name: 'Activity',
@@ -89,22 +88,22 @@ async function handler(ctx) {
     const items = $('.activity-wrapper')
         .toArray()
         .map((item) => {
-            item = $(item);
+            const $item = $(item);
 
             return {
-                title: `${item.find('.activity-label').text().split(' • ', 1)[0]}: ${item.find('.stamp-anchor').text()}`,
-                link: `${rootUrl}${item.find('.stamp-anchor .tbx-tooltip').attr('href')}`,
-                pubDate: timezone(parseDate(item.find('.activity-time span').attr('title')), 0),
-                author: item.find('.user-anchor').text(),
+                title: `${$item.find('.activity-label').text().split(' • ', 1)[0]}: ${$item.find('.stamp-anchor').text()}`,
+                link: `${rootUrl}${$item.find('.stamp-anchor .tbx-tooltip').attr('href')}`,
+                pubDate: parseDate($item.find('.activity-time span').attr('title')!, 0),
+                author: $item.find('.user-anchor').text(),
                 description: renderDescription(
-                    item.find('.changelog').text(),
-                    item
+                    $item.find('.changelog').text(),
+                    $item
                         .find('.picture-icon')
                         .toArray()
                         .map((image) =>
                             $(image)
-                                .html()
-                                .match(/url\((.*)\)/)[1]
+                                .html()!
+                                .match(/url\((.*)\)/)![1]
                                 .replace(/\/thumbnails/, '')
                         )
                 ),

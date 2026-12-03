@@ -1,13 +1,15 @@
 import { load } from 'cheerio';
+import pMap from 'p-map';
 
 import InvalidParameterError from '@/errors/types/invalid-parameter';
-import type { Route } from '@/types';
+import type { DataItem, Route } from '@/types';
+import cache from '@/utils/cache';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/parse-date';
-import timezone from '@/utils/timezone';
+import { parseDate } from '@/utils/time';
 
 /* 研究生院 */
-const host = 'http://yjszs.nudt.edu.cn';
+const host = 'https://yjszs.nudt.edu.cn';
+const collegeGot = got.extend({ allowH2: false });
 
 // 目前研究生院最近仍在更新的链接
 const yjszs = new Map([
@@ -49,7 +51,7 @@ export const route: Route = {
         },
     ],
     name: '研究生院',
-    maintainers: ['Blank0120'],
+    maintainers: ['nczitzk', 'Blank0120'],
     handler,
     url: 'yjszs.nudt.edu.cn/',
     description: `| 通知公告 | 首页 | 招生简章 | 学校政策 | 硕士招生 | 博士招生 | 院所发文 | 数据统计 |
@@ -65,21 +67,37 @@ async function handler(ctx) {
     }
     let link = `${host}/pubweb/homePageList`;
     link += keyId === '2' ? '/searchContent.view' : `/recruitStudents.view?keyId=${keyId}`;
-    const response = await got({
+    const response = await collegeGot({
         method: 'get',
         url: link,
     });
 
     const $ = load(response.data);
     const content = $('.news-list li');
-    const items = content.toArray().map((elem) => {
-        elem = $(elem);
+    const list = content.toArray().map((elem): DataItem & { link: string } => {
+        const $elem = $(elem);
         return {
-            link: new URL(elem.find('a').attr('href'), host).href,
-            title: elem.find('h3').text().trim(),
-            pubDate: timezone(parseDate(elem.find('.time').text(), 'YYYY-MM-DD'), -8),
+            link: new URL($elem.find('a').attr('href')!, host).href,
+            title: $elem.find('h3').text().trim(),
+            pubDate: parseDate($elem.find('.time').text(), 'YYYY-MM-DD', 8),
         };
     });
+
+    const items = await pMap(
+        list,
+        async (item) => {
+            const article = await cache.tryGet(`nudt:article:${item.link}`, async () => {
+                const detailResponse = await collegeGot({ method: 'get', url: item.link });
+                const content = load(detailResponse.data);
+                const pubDate = parseDate(content('p.time').first().text(), 8);
+                content('h1').remove();
+                content('div.time-browse').remove();
+                return { pubDate, description: content('div.content').html() };
+            });
+            return { ...item, ...article };
+        },
+        { concurrency: 3 }
+    );
 
     return {
         title: info.title,
