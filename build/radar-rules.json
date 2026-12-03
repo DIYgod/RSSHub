@@ -25315,6 +25315,27 @@
       }
     ]
   },
+  "hdmuseum.cn": {
+    "_name": "Handan Museum",
+    "www": [
+      {
+        "title": "News",
+        "docs": "https://docs.rsshub.app/routes/hdmuseum",
+        "source": [
+          "/about/news/:type"
+        ],
+        "target": "/hdmuseum/news/:type"
+      },
+      {
+        "title": "Exhibition",
+        "docs": "https://docs.rsshub.app/routes/hdmuseum",
+        "source": [
+          "/exhibition/:type"
+        ],
+        "target": "/hdmuseum/exhibition/:type"
+      }
+    ]
+  },
   "hebeimuseum.org.cn": {
     "_name": "Hebei Museum",
     "www": [

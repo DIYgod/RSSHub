@@ -69148,6 +69148,64 @@ export default {
     "description": "An unofficial, alternative Hacker News interface that lists stories by the day they appeared, with top 10, top 20 and top 50% views.",
     "lang": "en"
   },
+  "hdmuseum": {
+    "routes": {
+      "/news/:type": {
+        "path": "/news/:type",
+        "categories": [
+          "travel"
+        ],
+        "example": "/hdmuseum/news/notice",
+        "parameters": {
+          "type": "News type, supported values: `notice` (场馆公告), `dynamic` (馆内动态), `finance` (预决算公开)."
+        },
+        "name": "News",
+        "maintainers": [
+          "magazian"
+        ],
+        "radar": [
+          {
+            "source": [
+              "www.hdmuseum.cn/about/news/:type"
+            ],
+            "target": "/news/:type"
+          }
+        ],
+        "location": "news.ts",
+        "module": () => import('@/routes/hdmuseum/news.ts')
+      },
+      "/exhibition/:type": {
+        "path": "/exhibition/:type",
+        "categories": [
+          "travel"
+        ],
+        "example": "/hdmuseum/exhibition/temporary",
+        "parameters": {
+          "type": "Exhibition type, supported values: `permanent` (常设展览), `temporary` (临时展览), `review` (特色展览), `online` (网上展厅)."
+        },
+        "name": "Exhibition",
+        "maintainers": [
+          "magazian"
+        ],
+        "radar": [
+          {
+            "source": [
+              "www.hdmuseum.cn/exhibition/:type"
+            ],
+            "target": "/exhibition/:type"
+          }
+        ],
+        "location": "exhibition.tsx",
+        "module": () => import('@/routes/hdmuseum/exhibition.tsx')
+      }
+    },
+    "apiRoutes": {},
+    "name": "Handan Museum",
+    "url": "www.hdmuseum.cn",
+    "zh": {
+      "name": "邯郸市博物馆"
+    }
+  },
   "hebeimuseum": {
     "routes": {
       "/list/:type?": {
