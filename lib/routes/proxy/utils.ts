@@ -44,12 +44,13 @@ function isBlockedIP(host: string): boolean {
 }
 
 /**
- * The path parameter carries the target URL, while the RSSHub request's own
- * query string belongs to that target (the target's `?` cannot survive as a
- * path segment). Reassemble the two before parsing.
+ * The target URL is supplied as the `url` query parameter, already decoded by
+ * Hono, so its own `?category=tech` stays intact and can never be confused
+ * with RSSHub's parameters. `search` is kept as a fallback for callers that
+ * pass a bare path URL.
  */
-export function resolveTargetUrl(pathUrl: string, search: string): URL {
-    const raw = pathUrl.includes('?') ? pathUrl : pathUrl + search;
+export function resolveTargetUrl(rawUrl: string, search = ''): URL {
+    const raw = rawUrl.includes('?') ? rawUrl : rawUrl + search;
 
     let target: URL;
     try {
@@ -74,4 +75,33 @@ export function resolveTargetUrl(pathUrl: string, search: string): URL {
     }
 
     return target;
+}
+
+type UnknownRecord = Record<string, unknown>;
+
+/** rss-parser returns custom fields in several shapes depending on the feed. */
+export function extractImageUrl(value: unknown): string | undefined {
+    if (typeof value === 'string') {
+        return value;
+    }
+    if (Array.isArray(value)) {
+        return extractImageUrl(value[0]);
+    }
+    if (value && typeof value === 'object') {
+        const obj = value as UnknownRecord;
+        for (const key of ['url', 'href']) {
+            if (typeof obj[key] === 'string') {
+                return obj[key] as string;
+            }
+        }
+        if (obj.$ && typeof obj.$ === 'object') {
+            const attrs = obj.$ as UnknownRecord;
+            for (const key of ['url', 'href']) {
+                if (typeof attrs[key] === 'string') {
+                    return attrs[key] as string;
+                }
+            }
+        }
+    }
+    return undefined;
 }
