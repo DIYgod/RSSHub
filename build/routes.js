@@ -127554,6 +127554,42 @@ export default {
     "url": "vice.com",
     "lang": "en"
   },
+  "videogameschronicle": {
+    "routes": {
+      "/latest": {
+        "path": "/latest",
+        "name": "Latest articles",
+        "example": "/videogameschronicle/latest",
+        "url": "www.videogameschronicle.com",
+        "categories": [
+          "game"
+        ],
+        "description": "Full articles from the official feed, including news, guides, reviews, and features.",
+        "zh": {
+          "name": "最新文章",
+          "description": "补全官方订阅中的游戏新闻、攻略、评测和专题正文。"
+        },
+        "maintainers": [
+          "ljh12138164"
+        ],
+        "radar": [
+          {
+            "source": [
+              "www.videogameschronicle.com/",
+              "www.videogameschronicle.com/feed/"
+            ],
+            "target": "/latest"
+          }
+        ],
+        "location": "latest.ts",
+        "module": () => import('@/routes/videogameschronicle/latest.ts')
+      }
+    },
+    "apiRoutes": {},
+    "name": "VGC (Video Games Chronicle)",
+    "url": "videogameschronicle.com",
+    "lang": "en"
+  },
   "vimeo": {
     "routes": {
       "/user/:username/:cat?": {
