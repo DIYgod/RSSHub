@@ -82,7 +82,7 @@ async function handler(ctx) {
     const link = `${baseUrl}/${user}/${repo}/pulse/${pulsePeriod}`;
     const { data: pulsePage } = await got(link);
     const $ = load(pulsePage);
-    const embeddedData = $('react-app[app-name="repos-pulse"] script[data-target="react-app.embeddedData"]').text();
+    const embeddedData = $('react-app script[data-target="react-app.embeddedData"]').text();
     if (!embeddedData) {
         throw new Error('GitHub Pulse page does not provide the expected public data endpoints.');
     }
