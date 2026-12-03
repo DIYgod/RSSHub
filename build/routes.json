@@ -99149,6 +99149,37 @@
     "url": "oo-software.com",
     "lang": "en"
   },
+  "openclaw": {
+    "routes": {
+      "/releases": {
+        "path": "/releases",
+        "categories": [
+          "program-update"
+        ],
+        "example": "/openclaw/releases",
+        "url": "docs.openclaw.ai/releases",
+        "radar": [
+          {
+            "source": [
+              "docs.openclaw.ai/releases"
+            ],
+            "target": "/releases"
+          }
+        ],
+        "name": "Release Notes",
+        "maintainers": [
+          "xbot"
+        ],
+        "description": "Each entry includes the summary from the official release notes index and a link to the full notes.",
+        "location": "releases.ts",
+        "module": "() => import('@/routes/openclaw/releases.ts')"
+      }
+    },
+    "apiRoutes": {},
+    "name": "OpenClaw",
+    "url": "docs.openclaw.ai",
+    "lang": "en"
+  },
   "openrice": {
     "routes": {
       "/:lang/hongkong/voting/top/:categoryKey": {

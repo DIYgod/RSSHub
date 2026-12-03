@@ -38900,6 +38900,19 @@
       }
     ]
   },
+  "openclaw.ai": {
+    "_name": "OpenClaw",
+    "docs": [
+      {
+        "title": "Release Notes",
+        "docs": "https://docs.rsshub.app/routes/openclaw",
+        "source": [
+          "/releases"
+        ],
+        "target": "/openclaw/releases"
+      }
+    ]
+  },
   "ornl.gov": {
     "_name": "Oak Ridge National Laboratory",
     "www": [

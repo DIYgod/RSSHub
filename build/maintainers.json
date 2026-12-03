@@ -6889,6 +6889,9 @@
   "/oo-software/changelog/:id": [
     "nczitzk"
   ],
+  "/openclaw/releases": [
+    "xbot"
+  ],
   "/openrice/:lang/hongkong/voting/top/:categoryKey": [
     "after9"
   ],
