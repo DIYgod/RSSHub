@@ -57,7 +57,7 @@ export const route: Route = {
                     let fullDuration = '';
                     $d('.zhengwen p').each((_, el) => {
                         const text = $d(el).text().trim();
-                        const match = text.match(/(?:展览时间|展期)：(.*)/);
+                        const match = text.match(/(?:时间|展期)：(.*)/);
                         if (match) {
                             fullDuration = match[1];
                         }
