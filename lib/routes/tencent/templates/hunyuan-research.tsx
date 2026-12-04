@@ -234,12 +234,8 @@ const cardRenderers = new Map<string, (card: Card) => Child>([
     ['DocChatCard', (card) => <Compare card={card} />],
 ]);
 
-function renderCard(name: string, card: Card) {
-    const render = cardRenderers.get(name);
-    if (!render) {
-        throw new Error(`Unsupported Hunyuan article component: ${name}`);
-    }
-    return render(card);
+function renderCard(name: string, card: Card | string) {
+    return cardRenderers.get(name)?.(typeof card === 'string' ? parse(card) : card);
 }
 
 function blockRule(state: StateBlock, start: number, end: number, silent: boolean) {
@@ -274,6 +270,9 @@ function mathRule(state: StateInline, silent: boolean) {
     const delimiter = state.src.startsWith('$$', start) ? '$$' : '$';
     const end = state.src.indexOf(delimiter, start + delimiter.length);
     if (end === -1) {
+        return false;
+    }
+    if (delimiter === '$' && (/\s/.test(state.src.charAt(end - 1)) || /\d/.test(state.src.charAt(end + 1)))) {
         return false;
     }
     if (!silent) {
@@ -321,7 +320,7 @@ markdown.block.ruler.before('fence', 'hunyuan_card', blockRule, { alt: ['paragra
 markdown.block.ruler.before('fence', 'hunyuan_alignment', alignmentRule, { alt: ['paragraph'] });
 markdown.inline.ruler.before('escape', 'hunyuan_math', mathRule);
 markdown.inline.ruler.before('emphasis', 'hunyuan_emphasis', emphasisRule);
-markdown.renderer.rules.hunyuan_card = (tokens, index) => renderToString(renderCard(tokens[index].info, parse(tokens[index].content)));
+markdown.renderer.rules.hunyuan_card = (tokens, index) => renderToString(renderCard(tokens[index].info, tokens[index].content));
 markdown.renderer.rules.hunyuan_math = (tokens, index) => temml.renderToString(tokens[index].content, { displayMode: tokens[index].markup === '$$', throwOnError: false });
 markdown.renderer.rules.hunyuan_emphasis = (tokens, index, options, env) => renderToString(<strong>{raw(markdown.renderer.renderInline(tokens[index].children!, options, env))}</strong>);
 
