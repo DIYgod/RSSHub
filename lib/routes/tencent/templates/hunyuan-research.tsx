@@ -297,9 +297,9 @@ function blockRule(state: StateBlock, start: number, end: number, silent: boolea
     return true;
 }
 
-function findMathEnd(source: string, delimiter: string, from: number) {
+function findMathEnd(source: string, delimiter: string, from: number, max: number) {
     let index = source.indexOf(delimiter, from);
-    while (index !== -1) {
+    while (index !== -1 && index + delimiter.length <= max) {
         let backslashes = 0;
         while (index - backslashes - 1 >= from && source[index - backslashes - 1] === '\\') {
             backslashes++;
@@ -317,7 +317,7 @@ function isInlineMath(content: string, nextChar: string) {
         return false;
     }
     const stripped = content.replaceAll(/\\(?:text|mathrm|mathbf|mathit|mathsf|mathtt|operatorname)\{[^{}]*\}/g, '');
-    return !/[\p{Script=Han}，；：！？、]/u.test(stripped) && !/。(?!$)/.test(stripped);
+    return !/[\p{Script=Han}，；：！？、]/u.test(stripped) && !/。(?!$)/.test(stripped) && !/^\d+(?:[.,]\d+)*[,;:]\s*[a-z]{2,}/i.test(stripped);
 }
 
 function mathRule(state: StateInline, silent: boolean) {
@@ -326,12 +326,13 @@ function mathRule(state: StateInline, silent: boolean) {
         return false;
     }
     const delimiter = state.src.startsWith('$$', start) ? '$$' : '$';
-    const end = findMathEnd(state.src, delimiter, start + delimiter.length);
+    const end = findMathEnd(state.src, delimiter, start + delimiter.length, state.posMax);
     if (end === -1) {
         return false;
     }
     const content = state.src.slice(start + delimiter.length, end);
-    if (delimiter === '$' && !isInlineMath(content, state.src.charAt(end + 1))) {
+    const nextChar = end + 1 < state.posMax ? state.src.charAt(end + 1) : '';
+    if (delimiter === '$' && !isInlineMath(content, nextChar)) {
         return false;
     }
     if (!silent) {

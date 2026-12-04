@@ -30,7 +30,7 @@ interface ListResponse {
 
 interface DetailResponse {
     code: number;
-    data: { detail: Post };
+    data?: { detail?: Post };
 }
 
 const site = 'https://hunyuan.tencent.com';
@@ -44,16 +44,20 @@ function fetchPost(id: number, language: string) {
             headers: { 'accept-language': language },
             body: { id },
         });
-        const post = response.data.detail;
-        if (response.code !== 0 || !post.content || !post.title) {
+        if (response.code !== 0) {
+            throw new Error(`Hunyuan research article request failed: ${id}`);
+        }
+        const post = response.data?.detail;
+        if (!post?.content || !post.title) {
             throw new Error(`Hunyuan research article is missing its title or content: ${id}`);
         }
         const link = `${site}/research/${encodeURIComponent(post.customUrl || String(post.id))}?langVersion=${language}`;
+        const publishTime = post.displayPublishTime || post.publishedAt;
         return {
             title: post.title,
             link,
             author: post.author.replaceAll(';', ', '),
-            pubDate: parseDate((post.displayPublishTime || post.publishedAt) * 1000),
+            pubDate: publishTime ? parseDate(publishTime * 1000) : undefined,
             image: post.coverImage,
             description: renderDescription(post.content, post.descVisible === 1 ? post.desc : undefined),
         };
