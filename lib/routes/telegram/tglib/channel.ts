@@ -160,6 +160,8 @@ export default async function handler(ctx: Context) {
     const entity = await client.getEntity(peer);
 
     let attachments: string[] = [];
+    let captions: string[] = [];
+    let titleText = '';
     const messages = await client.getMessages(peer, { limit: 50 });
 
     const item: DataItem[] = [];
@@ -189,6 +191,11 @@ export default async function handler(ctx: Context) {
             }
         }
         attachments.unshift(...parts);
+        // any message of an album may have a caption; messages come newest first, so this keeps album order and the earliest caption sets the title
+        if (message.message) {
+            captions.unshift(`<p>${HTMLParser.unparse(message.message, message.entities).replaceAll('\n', '<br/>')}</p>`);
+            titleText = message.text;
+        }
         if (message.groupedId && messages[index + 1]?.groupedId?.eq(message.groupedId)) {
             continue;
         }
@@ -199,12 +206,13 @@ export default async function handler(ctx: Context) {
         let description = attachments.join('<br/>\n');
         attachments = []; // emitting these, buffer other ones
 
-        if (message.message) {
-            description += `<p>${HTMLParser.unparse(message.message, message.entities).replaceAll('\n', '<br/>')}</p>`;
-        }
+        // some senders repeat the same caption on every message of an album
+        description += [...new Set(captions)].join('');
+        captions = [];
 
         const pubDate = parseDate(message.date * 1000)!;
-        const title = message.text.split('\n', 1)[0] || toRFC822(pubDate);
+        const title = titleText.split('\n', 1)[0] || toRFC822(pubDate);
+        titleText = '';
         item.push({
             title,
             description,
