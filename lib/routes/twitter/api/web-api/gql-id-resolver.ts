@@ -42,8 +42,8 @@ async function fetchAndExtractIds(): Promise<Record<string, string>> {
 let resolvePromise: Promise<Record<string, string>> | null = null;
 
 export async function resolveQueryIds(): Promise<Record<string, string>> {
-    // Check cache first
-    const cached = await cache.get(CACHE_KEY);
+    // Check cache first (do not renew TTL on read so stale IDs expire and refresh)
+    const cached = await cache.get(CACHE_KEY, false);
     if (cached) {
         try {
             const parsed: Record<string, string> = JSON.parse(cached);
