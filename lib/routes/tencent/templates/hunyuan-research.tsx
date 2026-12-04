@@ -269,15 +269,7 @@ const cardRenderers = new Map<string, (card: Card) => Child>([
 ]);
 
 function renderCard(name: string, card: Card | string) {
-    const renderer = cardRenderers.get(name);
-    if (!renderer) {
-        return null;
-    }
-    try {
-        return renderer(typeof card === 'string' ? parse(card) : card);
-    } catch {
-        return null;
-    }
+    return cardRenderers.get(name)?.(typeof card === 'string' ? parse(card) : card);
 }
 
 function blockRule(state: StateBlock, start: number, end: number, silent: boolean) {
@@ -392,7 +384,13 @@ markdown.inline.ruler.before('escape', 'hunyuan_math', mathRule);
 markdown.inline.ruler.before('emphasis', 'hunyuan_emphasis', emphasisRule);
 const renderFence = markdown.renderer.rules.fence;
 markdown.renderer.rules.fence = (tokens, index, options, env, renderer) => (tokens[index].info.trim() === 'echarts' ? renderChart(tokens[index].content) : renderFence(tokens, index, options, env, renderer));
-markdown.renderer.rules.hunyuan_card = (tokens, index) => renderToString(renderCard(tokens[index].info, tokens[index].content));
+markdown.renderer.rules.hunyuan_card = (tokens, index) => {
+    try {
+        return renderToString(renderCard(tokens[index].info, tokens[index].content));
+    } catch {
+        return '';
+    }
+};
 markdown.renderer.rules.hunyuan_math = (tokens, index) => temml.renderToString(tokens[index].content, { displayMode: tokens[index].markup === '$$', throwOnError: false });
 markdown.renderer.rules.hunyuan_emphasis = (tokens, index, options, env) => renderToString(<strong>{raw(markdown.renderer.renderInline(tokens[index].children!, options, env))}</strong>);
 
