@@ -24,18 +24,24 @@ async function handler(ctx: Context) {
 
     const $ = load(iconv.decode(Buffer.from(response), 'gbk'));
     const list: DataItem[] = $('ul.newslist li')
-        .slice(0, 10)
         .toArray()
-        .map((item) => {
+        .flatMap((item) => {
             const $item = $(item);
             const a = $item.find('a').eq(1);
 
+            const href = a.attr('href') ?? '';
+            const link = /^https?:\/\//i.test(href) ? href : a.attr('onclick')?.match(/^newsnlink\(\s*\d+\s*,\s*['"](https?:\/\/[^'"]+)['"]\s*\)/i)?.[1];
+            if (!link) {
+                return [];
+            }
+
             return {
                 title: a.text(),
-                link: a.attr('href'),
+                link,
                 pubDate: parseDate($item.find('time').text(), 8),
             };
-        });
+        })
+        .slice(0, 10);
 
     const limit = getRouteLimit(ctx, 10);
     const selected = ctx.req.query('sorted') === 'false' ? list : list.toSorted((a, b) => compareDates(b.pubDate, a.pubDate));
@@ -45,7 +51,7 @@ async function handler(ctx: Context) {
                 const res = await ofetch(item.link!, { responseType: 'arrayBuffer' });
                 const content = load(iconv.decode(Buffer.from(res), 'gbk'));
 
-                item.description = content('#newsContent').html();
+                item.description = content('#newsContent, .diary_content').first().html();
 
                 return item;
             })

@@ -52,6 +52,30 @@ describe('route parameters', () => {
 });
 
 const parser = new Parser();
+
+it('keeps news and blog articles with their bodies and applies the requested order and limit', async () => {
+    const news = 'https://news.creaders.net/us/2026/12/03/1.html';
+    const blog = 'https://blog.creaders.net/u/1/202612/2.html';
+    const pages = new Map([
+        [
+            'https://news.creaders.net/headline/',
+            `<ul class="newslist"><li><a></a><a href="${news}">News</a><time>2026-12-03 21:00</time></li><li class="hr"></li><li><a></a><a href="null">Unavailable</a></li><li><a></a><a href="javascript:void(0);" onclick="newsnlink(2,'${blog}')">Blog</a><time>2026-12-03 22:00</time></li></ul>`,
+        ],
+        [news, '<div id="newsContent"><p>News body</p></div>'],
+        [blog, '<table><tr><td class="diary_content"><p>Blog body</p></td></tr></table>'],
+    ]);
+    server.use(...[...pages].map(([url, html]) => http.get(url, () => HttpResponse.html(html))));
+    const feed = async (query: string) => {
+        const response = await app.request(`/creaders/headline?${query}`);
+        expect(response.status).toBe(200);
+        return (await parser.parseString(await response.text())).items;
+    };
+    const expectedNews = { title: 'News', link: news, content: '<p>News body</p>' };
+    const expectedBlog = { title: 'Blog', link: blog, content: '<p>Blog body</p>' };
+    expect(await feed('sorted=false')).toMatchObject([expectedNews, expectedBlog]);
+    expect(await feed('limit=1')).toMatchObject([expectedBlog]);
+});
+
 const redirectStatuses = new Set([301, 302, 303, 307, 308]);
 
 const requestRoute = async (path: string, hop = 0): Promise<Response> => {
