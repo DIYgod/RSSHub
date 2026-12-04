@@ -57,15 +57,13 @@ async function handler(ctx) {
     const now = Temporal.Now.instant();
     const items = response.data.data.Catalog.searchStore.elements
         .filter((item) => {
-            if (
-                !(
-                    item.promotions &&
-                    item.promotions.promotionalOffers &&
-                    item.promotions.promotionalOffers.length &&
-                    item.promotions.promotionalOffers[0].promotionalOffers[0].discountSetting.discountType === 'PERCENTAGE' &&
-                    item.promotions.promotionalOffers[0].promotionalOffers[0].discountSetting.discountPercentage === 0
-                )
-            ) {
+            if (!(
+                item.promotions &&
+                item.promotions.promotionalOffers &&
+                item.promotions.promotionalOffers.length &&
+                item.promotions.promotionalOffers[0].promotionalOffers[0].discountSetting.discountType === 'PERCENTAGE' &&
+                item.promotions.promotionalOffers[0].promotionalOffers[0].discountSetting.discountPercentage === 0
+            )) {
                 return false;
             }
             const startDate = parseDate(item.promotions.promotionalOffers[0].promotionalOffers[0].startDate);

@@ -11,15 +11,13 @@ const baseUrl = 'https://www.nature.com';
 const fixFigure = (html) => {
     html('picture source').each((_, i) => {
         const $i = html(i);
-        if (
-            !(
-                $i.attr('srcset') &&
-                ($i.attr('srcset').startsWith('//media.springernature.com/lw685/') ||
-                    $i.attr('srcset').startsWith('//media.springernature.com/m312/') ||
-                    $i.attr('srcset').startsWith('//media.springernature.com/relative-r300-703_m1050/') ||
-                    $i.attr('srcset').startsWith('//media.springernature.com/w300/'))
-            )
-        ) {
+        if (!(
+            $i.attr('srcset') &&
+            ($i.attr('srcset').startsWith('//media.springernature.com/lw685/') ||
+                $i.attr('srcset').startsWith('//media.springernature.com/m312/') ||
+                $i.attr('srcset').startsWith('//media.springernature.com/relative-r300-703_m1050/') ||
+                $i.attr('srcset').startsWith('//media.springernature.com/w300/'))
+        )) {
             return;
         }
 
@@ -30,15 +28,13 @@ const fixFigure = (html) => {
     });
     html('img').each((_, i) => {
         const $i = html(i);
-        if (
-            !(
-                $i.attr('src') &&
-                ($i.attr('src').startsWith('//media.springernature.com/lw685/') ||
-                    $i.attr('src').startsWith('//media.springernature.com/m312/') ||
-                    $i.attr('src').startsWith('//media.springernature.com/relative-r300-703_m1050/') ||
-                    $i.attr('src').startsWith('//media.springernature.com/w300/'))
-            )
-        ) {
+        if (!(
+            $i.attr('src') &&
+            ($i.attr('src').startsWith('//media.springernature.com/lw685/') ||
+                $i.attr('src').startsWith('//media.springernature.com/m312/') ||
+                $i.attr('src').startsWith('//media.springernature.com/relative-r300-703_m1050/') ||
+                $i.attr('src').startsWith('//media.springernature.com/w300/'))
+        )) {
             return;
         }
 
