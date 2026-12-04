@@ -31,7 +31,7 @@ interface News {
     title: string;
     publishTime: string | number;
     author: string;
-    tagDTOList: Array<{
+    tagDTOList?: Array<{
         name: string;
     }>;
     thumbnail?: string;
@@ -73,7 +73,7 @@ async function handler(ctx) {
                 link: newsLink,
                 guid: newsLink,
                 author: entity.author,
-                category: entity.tagDTOList.map((tag) => tag.name),
+                category: entity.tagDTOList?.map((tag) => tag.name),
                 image: entity.thumbnail,
                 description: detail.description,
             };
