@@ -606,8 +606,8 @@ importers:
         specifier: 0.3.1
         version: 0.3.1
       vite-tsconfig-paths:
-        specifier: 7.0.0-alpha.3
-        version: 7.0.0-alpha.3(supports-color@10.2.2)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+        specifier: 7.0.0-rc.3
+        version: 7.0.0-rc.3(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1(@noble/hashes@2.4.0))(msw@3.0.8(@types/node@26.6.11)(@typescript/typescript6@6.0.2)(supports-color@10.2.2)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
@@ -5797,8 +5797,8 @@ packages:
   vfile@6.0.3:
     resolution: {integrity: sha512-KzIbH/9tXat2u30jf+smMwFCsno4wHVdNmzFyL+T/L3UGqqk6JKfVqOFOZEpZSHADH1k40ab6NUIXZq422ov3Q==}
 
-  vite-tsconfig-paths@7.0.0-alpha.3:
-    resolution: {integrity: sha512-uPXtQM+KtQHUsRDgIw+09oSk9XWPUrSmTYkT8ByNO+stMTUiqKL+ABGAS0taO827NKkTGVL2InQVTNydFB9+DQ==}
+  vite-tsconfig-paths@7.0.0-rc.3:
+    resolution: {integrity: sha512-kbbDi8i4UMbp3Q69Uxuv5FEXmvshj7lqdWYBE+Ywlluj8spPoNDA8d6VK5M4oD7gWZuek+8/6tUkpWgk33duGA==}
     engines: {node: '>=20.20.0'}
     peerDependencies:
       vite: '>=5.0.0'
@@ -11011,14 +11011,12 @@ snapshots:
       '@types/unist': 3.0.3
       vfile-message: 4.0.4
 
-  vite-tsconfig-paths@7.0.0-alpha.3(supports-color@10.2.2)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)):
+  vite-tsconfig-paths@7.0.0-rc.3(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)):
     dependencies:
-      debug: 4.4.3(supports-color@10.2.2)
       get-tsconfig: 5.0.0-beta.6
+      obug: 3.0.0
       oxc-resolver: 11.24.2
       vite: 8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
-    transitivePeerDependencies:
-      - supports-color
 
   vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1):
     dependencies:
