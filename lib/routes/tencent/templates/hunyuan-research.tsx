@@ -57,12 +57,11 @@ interface Chart {
     };
 }
 
-function restoreCharts(content: string) {
-    const pattern = /^```echarts[ \t]*\n([\s\S]*?)^```[ \t]*$/gm;
-    const charts = Array.from(content.matchAll(pattern), ([block, source]) => {
+function renderChart(source: string) {
+    try {
         const { baseOption } = JSON5.parse<Chart>(source);
         const rows = baseOption.series.flatMap((series) => series.data);
-        const html = renderToString(
+        return renderToString(
             <table>
                 <thead>
                     <tr>
@@ -82,14 +81,49 @@ function restoreCharts(content: string) {
                 </tbody>
             </table>
         );
-        return [block, html] as const;
-    });
-    const replacements = new Map(charts);
-    return content.replaceAll(pattern, (block) => replacements.get(block)!);
+    } catch {
+        return '';
+    }
 }
 
 // The plugin's runtime supports markdown-it 15; its DefinitelyTyped signature still targets 14.
 const markdown = MarkdownIt({ html: true, linkify: true }).use(footnote as never);
+
+function normalizeFootnoteLabel(source: string, start: number, end: number) {
+    if (!source.startsWith('[^', start)) {
+        return source;
+    }
+    const label = /^\[\^([^\]\n]+)\]/.exec(source.slice(start, end))?.[1];
+    if (!label || !/\s/.test(label)) {
+        return source;
+    }
+    // Keep the label width so markdown-it's source offsets stay valid.
+    return source.slice(0, start + 2) + label.replaceAll(/\s/g, '-') + source.slice(start + 2 + label.length);
+}
+
+const blockFootnoteRuler = markdown.block.ruler;
+const { fn: footnoteDefinition, alt: footnoteDefinitionAlt } = blockFootnoteRuler.__rules__[blockFootnoteRuler.__find__('footnote_def')];
+blockFootnoteRuler.at(
+    'footnote_def',
+    (state, start, end, silent) => {
+        const source = state.src;
+        state.src = normalizeFootnoteLabel(source, state.bMarks[start] + state.tShift[start], state.eMarks[start]);
+        const parsed = footnoteDefinition(state, start, end, silent);
+        state.src = source;
+        return parsed;
+    },
+    { alt: footnoteDefinitionAlt }
+);
+
+const inlineFootnoteRuler = markdown.inline.ruler;
+const { fn: footnoteReference } = inlineFootnoteRuler.__rules__[inlineFootnoteRuler.__find__('footnote_ref')];
+inlineFootnoteRuler.at('footnote_ref', (state, silent) => {
+    const source = state.src;
+    state.src = normalizeFootnoteLabel(source, state.pos, state.posMax);
+    const parsed = footnoteReference(state, silent);
+    state.src = source;
+    return parsed;
+});
 
 function safeUrl(value?: string) {
     if (!value) {
@@ -272,13 +306,14 @@ function mathRule(state: StateInline, silent: boolean) {
     if (end === -1) {
         return false;
     }
-    if (delimiter === '$' && (/\s/.test(state.src.charAt(end - 1)) || /\d/.test(state.src.charAt(end + 1)))) {
+    const content = state.src.slice(start + delimiter.length, end);
+    if (delimiter === '$' && (/\s$/.test(content) || /\d/.test(state.src.charAt(end + 1)) || /^\d+(?:[.,]\d+)*[，。；：！？、]/.test(content))) {
         return false;
     }
     if (!silent) {
         state.push('hunyuan_math', '', 0);
         const token = state.tokens.at(-1)!;
-        token.content = state.src.slice(start + delimiter.length, end);
+        token.content = content;
         token.markup = delimiter;
     }
     state.pos = end + delimiter.length;
@@ -320,6 +355,8 @@ markdown.block.ruler.before('fence', 'hunyuan_card', blockRule, { alt: ['paragra
 markdown.block.ruler.before('fence', 'hunyuan_alignment', alignmentRule, { alt: ['paragraph'] });
 markdown.inline.ruler.before('escape', 'hunyuan_math', mathRule);
 markdown.inline.ruler.before('emphasis', 'hunyuan_emphasis', emphasisRule);
+const renderFence = markdown.renderer.rules.fence;
+markdown.renderer.rules.fence = (tokens, index, options, env, renderer) => (tokens[index].info.trim() === 'echarts' ? renderChart(tokens[index].content) : renderFence(tokens, index, options, env, renderer));
 markdown.renderer.rules.hunyuan_card = (tokens, index) => renderToString(renderCard(tokens[index].info, tokens[index].content));
 markdown.renderer.rules.hunyuan_math = (tokens, index) => temml.renderToString(tokens[index].content, { displayMode: tokens[index].markup === '$$', throwOnError: false });
 markdown.renderer.rules.hunyuan_emphasis = (tokens, index, options, env) => renderToString(<strong>{raw(markdown.renderer.renderInline(tokens[index].children!, options, env))}</strong>);
@@ -357,8 +394,7 @@ const mathTags = [
 ];
 
 export function renderDescription(content: string, summary?: string) {
-    const normalized = content.replaceAll(/^@@@\nspace[ \t]+height[ \t]*=[ \t]*\d+[ \t]*\n@@@/gm, '').replaceAll(/\[\^([^\]\n]+)\]/g, (_, label: string) => `[^${label.replaceAll(/\s+/g, '-')}]`);
-    const body = restoreCharts(normalized);
+    const body = content.replaceAll(/^@@@\nspace[ \t]+height[ \t]*=[ \t]*\d+[ \t]*\n@@@/gm, '');
     const html = renderToString(
         <>
             <Text text={summary} />
