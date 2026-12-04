@@ -317,10 +317,7 @@ function isInlineMath(content: string, nextChar: string) {
         return false;
     }
     const stripped = content.replaceAll(/\\(?:text|mathrm|mathbf|mathit|mathsf|mathtt|operatorname)\{[^{}]*\}/g, '');
-    if (/[\p{Script=Han}，；：！？、]/u.test(stripped) || /。(?!$)/.test(stripped)) {
-        return false;
-    }
-    return !/^\d+(?:[.,]\d+)*(?:\/[a-z]{2,}|[,;:]\s*[a-z]{2,})/i.test(stripped);
+    return !/[\p{Script=Han}，；：！？、]/u.test(stripped) && !/。(?!$)/.test(stripped);
 }
 
 function mathRule(state: StateInline, silent: boolean) {
