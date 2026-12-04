@@ -269,7 +269,15 @@ const cardRenderers = new Map<string, (card: Card) => Child>([
 ]);
 
 function renderCard(name: string, card: Card | string) {
-    return cardRenderers.get(name)?.(typeof card === 'string' ? parse(card) : card);
+    const renderer = cardRenderers.get(name);
+    if (!renderer) {
+        return null;
+    }
+    try {
+        return renderer(typeof card === 'string' ? parse(card) : card);
+    } catch {
+        return null;
+    }
 }
 
 function blockRule(state: StateBlock, start: number, end: number, silent: boolean) {
@@ -286,7 +294,8 @@ function blockRule(state: StateBlock, start: number, end: number, silent: boolea
         next++;
     }
     if (next === end) {
-        throw new Error(`Unclosed Hunyuan article component: ${match[1]}`);
+        state.line = end;
+        return true;
     }
     state.push('hunyuan_card', '', 0);
     const token = state.tokens.at(-1)!;
@@ -296,18 +305,44 @@ function blockRule(state: StateBlock, start: number, end: number, silent: boolea
     return true;
 }
 
+function findMathEnd(source: string, delimiter: string, from: number) {
+    let index = source.indexOf(delimiter, from);
+    while (index !== -1) {
+        let backslashes = 0;
+        while (index - backslashes - 1 >= from && source[index - backslashes - 1] === '\\') {
+            backslashes++;
+        }
+        if (backslashes % 2 === 0) {
+            return index;
+        }
+        index = source.indexOf(delimiter, index + delimiter.length);
+    }
+    return -1;
+}
+
+function isInlineMath(content: string, nextChar: string) {
+    if (!content || /^[ \t]/.test(content) || /\s$/.test(content) || /[\d$]/.test(nextChar)) {
+        return false;
+    }
+    const stripped = content.replaceAll(/\\(?:text|mathrm|mathbf|mathit|mathsf|mathtt|operatorname)\{[^{}]*\}/g, '');
+    if (/[\p{Script=Han}，；：！？、]/u.test(stripped) || /。(?!$)/.test(stripped)) {
+        return false;
+    }
+    return !/^\d+(?:[.,]\d+)*(?:\/[a-z]{2,}|[,;:]\s*[a-z]{2,})/i.test(stripped);
+}
+
 function mathRule(state: StateInline, silent: boolean) {
     const start = state.pos;
     if (state.src[start] !== '$') {
         return false;
     }
     const delimiter = state.src.startsWith('$$', start) ? '$$' : '$';
-    const end = state.src.indexOf(delimiter, start + delimiter.length);
+    const end = findMathEnd(state.src, delimiter, start + delimiter.length);
     if (end === -1) {
         return false;
     }
     const content = state.src.slice(start + delimiter.length, end);
-    if (delimiter === '$' && (/\s$/.test(content) || /\d/.test(state.src.charAt(end + 1)) || /^\d+(?:[.,]\d+)*[，。；：！？、]/.test(content))) {
+    if (delimiter === '$' && !isInlineMath(content, state.src.charAt(end + 1))) {
         return false;
     }
     if (!silent) {
