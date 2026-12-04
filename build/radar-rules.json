@@ -14016,20 +14016,6 @@
       }
     ]
   },
-  "bjx.com.cn": {
-    "_name": "北极星电力网",
-    "huanbao": [
-      {
-        "title": "环保要闻",
-        "docs": "https://docs.rsshub.app/routes/bjx",
-        "source": [
-          "/yw",
-          "/"
-        ],
-        "target": "/bjx/huanbao"
-      }
-    ]
-  },
   "blizzard.cn": {
     "_name": "Blizzard",
     "ow": [
@@ -53763,6 +53749,20 @@
           "/column/:column"
         ],
         "target": "/bjnews/column/:column"
+      }
+    ]
+  },
+  "bjx.com.cn": {
+    "_name": "北极星电力网",
+    "huanbao": [
+      {
+        "title": "环保要闻",
+        "docs": "https://docs.rsshub.app/routes/bjx",
+        "source": [
+          "/yw",
+          "/"
+        ],
+        "target": "/bjx/huanbao"
       }
     ]
   },

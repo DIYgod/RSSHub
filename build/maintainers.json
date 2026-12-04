@@ -2936,15 +2936,6 @@
   "/bjwxdxh/:type?": [
     "Misaka13514"
   ],
-  "/bjx/fd/:type": [
-    "hualiong"
-  ],
-  "/bjx/huanbao": [
-    "zsimple"
-  ],
-  "/bjx/gf/:type": [
-    "Sxuet"
-  ],
   "/blizzard/news-cn/:category?": [
     "zhangpeng2k"
   ],
@@ -10216,6 +10207,15 @@
   ],
   "/bjnews/column/:column": [
     "dzx-dzx"
+  ],
+  "/bjx/fd/:type": [
+    "hualiong"
+  ],
+  "/bjx/huanbao": [
+    "zsimple"
+  ],
+  "/bjx/gf/:type": [
+    "Sxuet"
   ],
   "/bloomberg/authors/:id/:slug/:source?": [
     "josh",
