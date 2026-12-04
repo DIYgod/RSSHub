@@ -47,7 +47,7 @@ const handler = async (ctx) => {
 
                 const $$ = load(detailResponse);
 
-                const title = $$('div.news_dtitle h2').text();
+                const title = $$('div.news_dtitle h2').text() || item.title;
                 const description = renderDescription({
                     description: $$('div.edit_con_original').html() ?? undefined,
                 });
@@ -56,7 +56,7 @@ const handler = async (ctx) => {
                 return {
                     title,
                     description,
-                    pubDate: parseDate($$('span.posttime').text()),
+                    pubDate: parseDate($$('span.posttime').text()) ?? item.pubDate,
                     author: $$('span.author').text().split(/：/).pop(),
                     content: { text: $$('div.edit_con_original').text() },
                     image,

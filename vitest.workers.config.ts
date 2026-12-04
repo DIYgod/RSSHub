@@ -56,8 +56,8 @@ export default defineConfig({
     plugins: [
         cloudflareTest({
             miniflare: {
-                compatibilityDate: '2026-09-01',
-                compatibilityFlags: ['global_fetch_strictly_public', 'temporal'],
+                compatibilityDate: '2026-12-01',
+                compatibilityFlags: ['global_fetch_strictly_public'],
                 kvNamespaces: ['CACHE'],
                 modulesRules: [{ type: 'CompiledWasm', include: ['**/*.wasm'] }],
             },

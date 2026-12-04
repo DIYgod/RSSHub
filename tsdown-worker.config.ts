@@ -102,7 +102,6 @@ export default defineConfig({
         'process.env.NODE_ENV': JSON.stringify('production'),
         'process.env.VERCEL_ENV': JSON.stringify(''),
         'import.meta.dirname': JSON.stringify('/worker'),
-        'import.meta.url': JSON.stringify('file:///worker/index.mjs'),
         // CommonJS compatibility
         __dirname: JSON.stringify('/bundle'),
         __filename: JSON.stringify('/worker/index.mjs'),
@@ -110,7 +109,6 @@ export default defineConfig({
     plugins: [vendorModulesPlugin(), workerAliasPlugin()],
     alias: {
         // External dependencies that need Worker-compatible replacements
-        'node:module': path.resolve('./lib/shims/node-module.ts'),
         'dotenv/config': path.resolve('./lib/shims/dotenv-config.ts'),
         '@sentry/node': path.resolve('./lib/shims/sentry-node.ts'),
         '@honeybadger-io/js': path.resolve('./lib/shims/honeybadger.ts'),

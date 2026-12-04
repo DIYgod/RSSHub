@@ -3,9 +3,9 @@
 # Keep it in sync with cloudflare.config.ts.
 name = "rsshub"
 main = "dist-worker/worker.mjs"
-compatibility_date = "2026-09-01"
-# No nodejs_compat needed, read https://developers.cloudflare.com/workers/runtime-apis/nodejs/#get-started
-compatibility_flags = ["global_fetch_strictly_public", "temporal"]
+compatibility_date = "2026-12-01"
+# No nodejs_compat, new_module_registry, temporal needed, read https://developers.cloudflare.com/workers/runtime-apis/nodejs/#get-started
+compatibility_flags = ["global_fetch_strictly_public"]
 
 # Upload each chunk of dist-worker as its own module instead of bundling them into one script, so
 # that the Worker does not compile every route at startup. tsdown already bundles all dependencies.
