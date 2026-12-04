@@ -76,6 +76,34 @@ it('keeps news and blog articles with their bodies and applies the requested ord
     expect(await feed('limit=1')).toMatchObject([expectedBlog]);
 });
 
+it('loads GameKee article bodies from a protocol-relative CDN address', async () => {
+    const cdn = '//api-cdn.gamekee.com/wiki2.0/pro/50388/content/999001.json?v=1';
+    let cdnUrl = '';
+    let cdnReferer = '';
+    server.use(
+        http.get('https://www.gamekee.com/v1/index/newsList', () => HttpResponse.json({ code: 0, data: [{ id: 999001, title: 'CDN', created_at: 1_764_800_000 }] })),
+        http.get('https://www.gamekee.com/v1/content/detail/999001', () =>
+            HttpResponse.json({
+                code: 0,
+                data: { editor_type: 1, content: '', content_json: '', content_cdn: cdn, user: { username: 'gk' }, updated_at: 1_764_800_000 },
+            })
+        ),
+        http.get('https://api-cdn.gamekee.com/wiki2.0/pro/50388/content/999001.json', ({ request }) => {
+            cdnUrl = request.url;
+            cdnReferer = request.headers.get('referer') ?? '';
+            if (cdnReferer !== 'https://www.gamekee.com/') {
+                return new HttpResponse(null, { status: 567 });
+            }
+            return HttpResponse.json({ content: [{ type: 'paragraph', children: [{ text: 'CDN body' }] }] });
+        })
+    );
+    const response = await app.request('/gamekee/news?limit=1');
+    expect(response.status).toBe(200);
+    expect(cdnUrl).toBe(`https:${cdn}`);
+    expect(cdnReferer).toBe('https://www.gamekee.com/');
+    expect((await parser.parseString(await response.text())).items).toMatchObject([{ title: 'CDN', content: '<p>CDN body</p>' }]);
+});
+
 const redirectStatuses = new Set([301, 302, 303, 307, 308]);
 
 const requestRoute = async (path: string, hop = 0): Promise<Response> => {
