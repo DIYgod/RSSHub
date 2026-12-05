@@ -2,6 +2,7 @@ import Fanfou from 'fanfou-sdk';
 
 import { config } from '@/config';
 import logger from '@/utils/logger';
+import { parseDateStrict } from '@/utils/time';
 
 let authPromise: Promise<Fanfou> | undefined;
 
@@ -36,3 +37,6 @@ export const getFanfou = () => {
     authPromise ??= authenticateClient();
     return authPromise;
 };
+
+// Fanfou returns `created_at` in the Twitter layout, e.g. `Wed Nov 09 07:15:21 +0000 2011`
+export const parseCreatedAt = (createdAt: string) => parseDateStrict(createdAt, 'ddd MMM DD HH:mm:ss ZZ YYYY');

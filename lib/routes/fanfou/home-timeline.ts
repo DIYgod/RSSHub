@@ -5,7 +5,7 @@ import { config } from '@/config';
 import ConfigNotFoundError from '@/errors/types/config-not-found';
 import type { Route } from '@/types';
 
-import { getFanfou } from './utils';
+import { getFanfou, parseCreatedAt } from './utils';
 
 export const route: Route = {
     path: '/home_timeline',
@@ -41,7 +41,7 @@ async function handler() {
             title: getPlainText(getEntities(item.text)),
             author: item.user.name,
             description: item.text + imgHTML,
-            pubDate: item.createdAt,
+            pubDate: parseCreatedAt(item.createdAt),
             link: `http://fanfou.com/statuses/${item.id}`,
         };
     });
