@@ -36,8 +36,8 @@ async function handler(ctx) {
     // phone for shunfeng :)
     const { number, id, phone } = ctx.req.param();
 
-    // I am doing these to avoid invaild request.
-    // First, check if code is vaild
+    // I am doing these to avoid invalid request.
+    // First, check if code is valid
     const { status, message, company } = await utils.checkCode(number, id, phone);
 
     let data;

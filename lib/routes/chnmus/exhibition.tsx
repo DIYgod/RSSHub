@@ -56,7 +56,7 @@ export const route: Route = {
 
         const items = await Promise.all(
             list.map((item) => {
-                // use seperate cache key for special path
+                // use separate cache key for special path
                 const cacheKey = isSpecial ? `${item.itemLink}-special` : item.itemLink;
 
                 return cache.tryGet(cacheKey, async (): Promise<Partial<DataItem>> => {

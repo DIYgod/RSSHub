@@ -162,7 +162,7 @@ async function handler(ctx) {
             }
             // some rss readers disallow http content.
             // 部分 RSS 阅读器要求内容必须使用https传输
-            // bilibili short video does support https request, but https request may timeout ocassionally.
+            // bilibili short video does support https request, but https request may timeout occasionally.
             // to maximize content availability, here add two source tags.
             // bilibili的API中返回的视频地址采用http，然而经验证，短视频地址支持https访问，但偶尔会返回超时错误(可能是网络原因)。
             // 因此保险起见加入两个source标签
