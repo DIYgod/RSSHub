@@ -24154,6 +24154,19 @@
       }
     ]
   },
+  "gq.com.tw": {
+    "_name": "GQ",
+    "www": [
+      {
+        "title": "台灣",
+        "docs": "https://docs.rsshub.app/routes/gq",
+        "source": [
+          "/:category/:subcategory"
+        ],
+        "target": "/gq/tw/:category/:subcategory?"
+      }
+    ]
+  },
   "grainoil.com.cn": {
     "_name": "国家粮油信息中心",
     "load": [

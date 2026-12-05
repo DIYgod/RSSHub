@@ -4791,6 +4791,9 @@
   "/gq/news": [
     "IvanWng97"
   ],
+  "/gq/tw/:category/:subcategory?": [
+    "johan456789"
+  ],
   "/grainoil/:category/:id": [
     "nczitzk"
   ],

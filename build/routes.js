@@ -66576,6 +66576,42 @@ export default {
         ],
         "location": "news.ts",
         "module": () => import('@/routes/gq/news.ts')
+      },
+      "/tw/:category/:subcategory?": {
+        "path": "/tw/:category/:subcategory?",
+        "categories": [
+          "new-media"
+        ],
+        "view": 0,
+        "example": "/gq/tw/life/outdoor",
+        "parameters": {
+          "category": "Category, e.g., life",
+          "subcategory": "Subcategory, e.g., outdoor"
+        },
+        "features": {
+          "requireConfig": false,
+          "requirePuppeteer": true,
+          "antiCrawler": true,
+          "supportRadar": true,
+          "supportBT": false,
+          "supportPodcast": false,
+          "supportScihub": false
+        },
+        "radar": [
+          {
+            "source": [
+              "www.gq.com.tw/:category/:subcategory?"
+            ],
+            "target": "/tw/:category/:subcategory?"
+          }
+        ],
+        "name": "台灣",
+        "maintainers": [
+          "johan456789"
+        ],
+        "description": "GQ 台灣 最新內容，可選擇類別與子類別",
+        "location": "tw/tw.ts",
+        "module": () => import('@/routes/gq/tw/tw.ts')
       }
     },
     "apiRoutes": {},

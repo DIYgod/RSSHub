@@ -1575,6 +1575,7 @@ export type RoutePath =
   | `/gov/zj/zfcg/:code?`
   | `/govopendata/xinwenlianbo`
   | `/gq/news`
+  | `/gq/tw/:category/:subcategory?`
   | `/grainoil/:category/:id`
   | `/grand-challenge/challenges`
   | `/grand-challenge/user/:id`
