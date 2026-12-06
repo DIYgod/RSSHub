@@ -104,6 +104,25 @@ it('loads GameKee article bodies from a protocol-relative CDN address', async ()
     expect((await parser.parseString(await response.text())).items).toMatchObject([{ title: 'CDN', content: '<p>CDN body</p>' }]);
 });
 
+it('builds nhentai feeds from the v2 API', async () => {
+    server.use(
+        http.get('https://nhentai.net/api/v2/cdn', () => HttpResponse.json({ image_servers: ['https://i1.nhentai.net'] })),
+        http.get('https://nhentai.net/api/v2/tags/language/chinese', () => HttpResponse.json({ id: 29963 })),
+        http.get('https://nhentai.net/api/v2/galleries/tagged', ({ request }) =>
+            HttpResponse.json({ result: new URL(request.url).searchParams.get('tag_id') === '29963' ? [{ id: 999001, english_title: 'Gallery', thumbnail: 'galleries/9/thumb.webp' }] : [] })
+        ),
+        http.get('https://nhentai.net/api/v2/galleries/999001', () => HttpResponse.json({ title: { english: 'Gallery', japanese: 'ギャラリー' }, upload_date: 1_764_800_000, pages: [{ path: 'galleries/9/1.webp' }] }))
+    );
+    const feed = async (path: string) => {
+        const response = await app.request(path);
+        expect(response.status).toBe(200);
+        return (await parser.parseString(await response.text())).items;
+    };
+    const link = 'https://nhentai.net/g/999001/';
+    expect(await feed('/nhentai/index/language/chinese')).toMatchObject([{ title: 'Gallery', link, content: expect.stringContaining('<img src="https://i1.nhentai.net/galleries/9/1.webp"') }]);
+    expect(await feed('/nhentai/index/language/chinese/detail')).toMatchObject([{ title: 'ギャラリー', link, content: expect.stringContaining('<img src="https://i1.nhentai.net/galleries/9/1.webp"') }]);
+});
+
 const redirectStatuses = new Set([301, 302, 303, 307, 308]);
 
 const requestRoute = async (path: string, hop = 0): Promise<Response> => {
