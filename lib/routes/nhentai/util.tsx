@@ -1,14 +1,12 @@
-import { load } from 'cheerio';
 import { renderToString } from 'hono/jsx/dom/server';
 
 import { config } from '@/config';
 import ConfigNotFoundError from '@/errors/types/config-not-found';
 import ofetch from '@/utils/ofetch';
-import { getPlaywrightPage } from '@/utils/playwright';
 import { parseDate } from '@/utils/time';
-import { isOnSite } from '@/utils/valid-host';
 
 const baseUrl = 'https://nhentai.net';
+const apiUrl = `${baseUrl}/api/v2`;
 
 const getCookie = async (username, password, cache) => {
     const loginUrl = 'https://nhentai.net/login/';
@@ -73,37 +71,14 @@ const getCookie = async (username, password, cache) => {
     return userTokenCookie;
 };
 
-const fetchPage = async (url: string): Promise<string> => {
-    const { page, destroy } = await getPlaywrightPage(url, {
-        onBeforeLoad: async (page) => {
-            const allowedTypes = new Set(['document']);
-            await page.route('**/*', (route) => {
-                const request = route.request();
-                return allowedTypes.has(request.resourceType()) ? route.continue() : route.abort();
-            });
-        },
-    });
-    const content = await page.content();
-    await destroy();
-    return content;
+const getSimple = async (path: string) => {
+    const { result } = await ofetch(`${apiUrl}${path}`);
+    return result.map((gallery) => parseSimpleDetail(gallery));
 };
 
-const getSimple = async (url) => {
-    const data = await fetchPage(url);
-    const $ = load(data);
+const getTagId = async (key: string, slug: string) => (await ofetch(`${apiUrl}/tags/${key}/${encodeURIComponent(slug)}`)).id;
 
-    return $('.gallery a.cover')
-        .toArray()
-        .map((ele) => parseSimpleDetail($(ele)));
-};
-
-const getDetails = (cache, simples, limit) =>
-    Promise.all(
-        simples.slice(0, limit).map((simple) =>
-            // only follow links on the site itself
-            isOnSite(simple.link, 'nhentai.net') ? cache.tryGet(simple.link, () => getDetail(simple)) : simple
-        )
-    );
+const getDetails = (cache, simples, limit) => Promise.all(simples.slice(0, limit).map((simple) => cache.tryGet(simple.link, () => getDetail(simple))));
 
 const getTorrents = async (cache, simples, limit) => {
     if (!config.nhentai || !config.nhentai.username || !config.nhentai.password) {
@@ -124,20 +99,11 @@ const getTorrentWithCookie = (cache, simples, cookie, limit) =>
             .map((simple) => cache.tryGet(simple.link + 'download', () => getTorrent(simple, cookie)))
     );
 
-const parseSimpleDetail = ($ele) => {
-    const link = new URL($ele.attr('href'), baseUrl).href;
-    const thumb = $ele.children('img');
-    const thumbSrc = thumb.attr('src');
-    const highResoThumbSrc = thumbSrc
-        .replace('thumb', '1')
-        .replace(/t(\d+)\.nhentai\.net/, 'i$1.nhentai.net')
-        .replace(/\.(jpg|png|gif|webp)\.webp$/, '.$1');
-    return {
-        title: $ele.children('.caption').text(),
-        link,
-        description: `<img src="${highResoThumbSrc}">`,
-    };
-};
+const parseSimpleDetail = (gallery) => ({
+    title: gallery.english_title,
+    link: `${baseUrl}/g/${gallery.id}/`,
+    description: `<img src="https://t.nhentai.net/${gallery.thumbnail}">`,
+});
 
 const getTorrent = async (simple, cookie) => {
     const { link } = simple;
@@ -152,22 +118,13 @@ const getTorrent = async (simple, cookie) => {
 };
 
 const getDetail = async (simple) => {
-    const { link } = simple;
-    const data = await fetchPage(link);
-    const $ = load(data);
-
-    const galleryImgs = $('.gallerythumb img')
-        .toArray()
-        .map((ele) => new URL($(ele).attr('src')!, baseUrl).href)
-        .map((src) => src.replace(/(.+)(\d)t\.(.+)/, (_, p1, p2, p3) => `${p1}${p2}.${p3}`)) // thumb to high-quality
-        .map((src) => src.replace(/t(\d+)\.nhentai\.net/, 'i$1.nhentai.net'))
-        .map((src) => src.replace(/\.(jpg|png|gif)\.webp$/, '.$1')) // 移除重複的.webp後綴
-        .map((src) => src.replace(/\.webp\.webp$/, '.webp')); // 處理.webp.webp的情況
+    const gallery = await ofetch(`${apiUrl}/galleries/${simple.link.split('/').at(-2)}`);
+    const galleryImgs = gallery.pages.map((page) => `https://i.nhentai.net/${page.path}`);
 
     return {
         ...simple,
-        title: $('div#info > h2').text() || $('div#info > h1').text(),
-        pubDate: parseDate($('time').attr('datetime')!),
+        title: gallery.title.japanese || gallery.title.english,
+        pubDate: parseDate(gallery.upload_date * 1000),
         description: renderDescription(galleryImgs.length, galleryImgs),
     };
 };
@@ -186,4 +143,4 @@ const renderDescription = (length: number, images: string[]): string =>
         </>
     );
 
-export { getDetails, getSimple, getTorrents };
+export { getDetails, getSimple, getTagId, getTorrents };

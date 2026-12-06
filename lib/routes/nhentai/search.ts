@@ -12,7 +12,7 @@ export const route: Route = {
         mode: 'mode, `simple` to only show cover, `detail` to show all pages, `torrent` to include Magnet URI, need login, refer to [Route-specific Configurations](https://docs.rsshub.app/deploy/config#route-specific-configurations), default to `simple`',
     },
     features: {
-        requirePuppeteer: true,
+        requirePuppeteer: false,
         antiCrawler: true,
         supportBT: true,
         nsfw: true,
@@ -32,7 +32,7 @@ async function handler(ctx) {
 
     const url = `https://nhentai.net/search/?q=${keyword}`;
 
-    const simples = await getSimple(url);
+    const simples = await getSimple(`/search?query=${keyword}`);
 
     const limit = getRouteLimit(ctx, 5);
     let items = simples;
