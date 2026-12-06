@@ -2,7 +2,7 @@ import type { Route } from '@/types';
 import cache from '@/utils/cache';
 import { getRouteLimit } from '@/utils/route-limit';
 
-import { getDetails, getSimple, getTorrents } from './util';
+import { getDetails, getTorrents, searchGalleries } from './util';
 
 export const route: Route = {
     path: '/search/:keyword/:mode?',
@@ -32,7 +32,7 @@ async function handler(ctx) {
 
     const url = `https://nhentai.net/search/?q=${keyword}`;
 
-    const simples = await getSimple(`/search?query=${keyword}`);
+    const simples = await searchGalleries(keyword);
 
     const limit = getRouteLimit(ctx, 5);
     let items = simples;

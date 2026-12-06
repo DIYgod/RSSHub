@@ -3,7 +3,7 @@ import type { Route } from '@/types';
 import cache from '@/utils/cache';
 import { getRouteLimit } from '@/utils/route-limit';
 
-import { getDetails, getSimple, getTagId, getTorrents } from './util';
+import { getDetails, getTagGalleries, getTorrents } from './util';
 
 const supportedKeys = new Set(['parody', 'character', 'tag', 'artist', 'group', 'language', 'category']);
 
@@ -42,7 +42,7 @@ async function handler(ctx) {
     const slug = keyword.toLowerCase().replace(' ', '-');
     const url = `https://nhentai.net/${key}/${slug}/`;
 
-    const simples = await getSimple(`/galleries/tagged?tag_id=${await getTagId(key, slug)}`);
+    const simples = await getTagGalleries(key, slug);
 
     const limit = getRouteLimit(ctx, 5);
     let items = simples;

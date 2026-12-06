@@ -2,11 +2,28 @@ import { renderToString } from 'hono/jsx/dom/server';
 
 import { config } from '@/config';
 import ConfigNotFoundError from '@/errors/types/config-not-found';
+import cache from '@/utils/cache';
 import ofetch from '@/utils/ofetch';
 import { parseDate } from '@/utils/time';
+import { isOnSite } from '@/utils/valid-host';
 
 const baseUrl = 'https://nhentai.net';
-const apiUrl = `${baseUrl}/api/v2`;
+// The website's pages sit behind an interactive Cloudflare challenge that a headless browser cannot pass; the public API does not.
+const apiBaseUrl = `${baseUrl}/api/v2`;
+// The API asks clients to identify themselves with a descriptive User-Agent.
+const apiOptions = { headers: { 'User-Agent': config.trueUA } };
+
+interface GalleryListItem {
+    id: number;
+    english_title: string;
+    thumbnail: string;
+}
+
+interface GalleryDetail {
+    title: { english: string; japanese?: string | null };
+    upload_date: number;
+    pages: Array<{ path: string }>;
+}
 
 const getCookie = async (username, password, cache) => {
     const loginUrl = 'https://nhentai.net/login/';
@@ -71,14 +88,31 @@ const getCookie = async (username, password, cache) => {
     return userTokenCookie;
 };
 
-const getSimple = async (path: string) => {
-    const { result } = await ofetch(`${apiUrl}${path}`);
-    return result.map((gallery) => parseSimpleDetail(gallery));
+const getImageServer = async () => {
+    const { image_servers } = await cache.tryGet('nhentai:cdn', () => ofetch<{ image_servers: string[] }>(`${apiBaseUrl}/cdn`, apiOptions));
+    return image_servers[0];
 };
 
-const getTagId = async (key: string, slug: string) => (await ofetch(`${apiUrl}/tags/${key}/${encodeURIComponent(slug)}`)).id;
+const getGalleries = async (path: string) => {
+    const [{ result }, imageServer] = await Promise.all([ofetch<{ result: GalleryListItem[] }>(`${apiBaseUrl}${path}`, apiOptions), getImageServer()]);
+    return result.map((gallery) => parseSimpleDetail(gallery, imageServer));
+};
 
-const getDetails = (cache, simples, limit) => Promise.all(simples.slice(0, limit).map((simple) => cache.tryGet(simple.link, () => getDetail(simple))));
+const getTagGalleries = async (key: string, slug: string) => {
+    const tag = await ofetch<{ id: number }>(`${apiBaseUrl}/tags/${key}/${encodeURIComponent(slug)}`, apiOptions);
+    return getGalleries(`/galleries/tagged?tag_id=${tag.id}`);
+};
+
+// the keyword is passed as is, so `+` still stands for a space like in the website's search URL
+const searchGalleries = (query: string) => getGalleries(`/search?query=${query}`);
+
+const getDetails = (cache, simples, limit) =>
+    Promise.all(
+        simples.slice(0, limit).map((simple) =>
+            // only follow links on the site itself
+            isOnSite(simple.link, 'nhentai.net') ? cache.tryGet(simple.link, () => getDetail(simple)) : simple
+        )
+    );
 
 const getTorrents = async (cache, simples, limit) => {
     if (!config.nhentai || !config.nhentai.username || !config.nhentai.password) {
@@ -99,11 +133,15 @@ const getTorrentWithCookie = (cache, simples, cookie, limit) =>
             .map((simple) => cache.tryGet(simple.link + 'download', () => getTorrent(simple, cookie)))
     );
 
-const parseSimpleDetail = (gallery) => ({
-    title: gallery.english_title,
-    link: `${baseUrl}/g/${gallery.id}/`,
-    description: `<img src="https://t.nhentai.net/${gallery.thumbnail}">`,
-});
+const parseSimpleDetail = (gallery: GalleryListItem, imageServer: string) => {
+    // the first page in full size instead of the small thumbnail
+    const highResoThumbPath = gallery.thumbnail.replace('thumb', '1').replace(/\.(jpg|png|gif|webp)\.webp$/, '.$1');
+    return {
+        title: gallery.english_title,
+        link: `${baseUrl}/g/${gallery.id}/`,
+        description: `<img src="${imageServer}/${highResoThumbPath}">`,
+    };
+};
 
 const getTorrent = async (simple, cookie) => {
     const { link } = simple;
@@ -118,13 +156,14 @@ const getTorrent = async (simple, cookie) => {
 };
 
 const getDetail = async (simple) => {
-    const gallery = await ofetch(`${apiUrl}/galleries/${simple.link.split('/').at(-2)}`);
-    const galleryImgs = gallery.pages.map((page) => `https://i.nhentai.net/${page.path}`);
+    const id = simple.link.match(/\/g\/(\d+)\//)![1];
+    const [gallery, imageServer] = await Promise.all([ofetch<GalleryDetail>(`${apiBaseUrl}/galleries/${id}`, apiOptions), getImageServer()]);
+    const galleryImgs = gallery.pages.map((page) => `${imageServer}/${page.path}`);
 
     return {
         ...simple,
         title: gallery.title.japanese || gallery.title.english,
-        pubDate: parseDate(gallery.upload_date * 1000),
+        pubDate: parseDate(gallery.upload_date, 'X'),
         description: renderDescription(galleryImgs.length, galleryImgs),
     };
 };
@@ -143,4 +182,4 @@ const renderDescription = (length: number, images: string[]): string =>
         </>
     );
 
-export { getDetails, getSimple, getTagId, getTorrents };
+export { getDetails, getTagGalleries, getTorrents, searchGalleries };
