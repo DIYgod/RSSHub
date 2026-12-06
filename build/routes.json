@@ -17839,6 +17839,77 @@
     ],
     "lang": "en"
   },
+  "nhentai": {
+    "routes": {
+      "/index/:key/:keyword/:mode?": {
+        "path": "/index/:key/:keyword/:mode?",
+        "example": "/nhentai/index/language/chinese",
+        "parameters": {
+          "key": "Filter term, can be: `parody`, `character`, `tag`, `artist`, `group`, `language` or `category`",
+          "keyword": "Filter value",
+          "mode": "mode, `simple` to only show cover, `detail` to show all pages, `torrent` to include Magnet URI, need login, refer to [Route-specific Configurations](https://docs.rsshub.app/deploy/config#route-specific-configurations), default to `simple`"
+        },
+        "features": {
+          "requirePuppeteer": false,
+          "antiCrawler": true,
+          "supportBT": true,
+          "nsfw": true
+        },
+        "radar": [
+          {
+            "source": [
+              "nhentai.net/:key/:keyword"
+            ],
+            "target": "/index/:key/:keyword"
+          }
+        ],
+        "name": "Filter",
+        "maintainers": [
+          "MegrezZhu",
+          "hoilc",
+          "pseudoyu"
+        ],
+        "location": "index.ts",
+        "module": "() => import('@/routes/nhentai/index.ts')"
+      },
+      "/search/:keyword/:mode?": {
+        "path": "/search/:keyword/:mode?",
+        "example": "/nhentai/search/language%3Ajapanese+-scat+-yaoi+-guro+-\"mosaic+censorship\"",
+        "parameters": {
+          "keyword": "Keywords for search. You can copy the content after `q=` after searching on the original website, or you can enter it directly. See the [official website](https://nhentai.net/info/) for details",
+          "mode": "mode, `simple` to only show cover, `detail` to show all pages, `torrent` to include Magnet URI, need login, refer to [Route-specific Configurations](https://docs.rsshub.app/deploy/config#route-specific-configurations), default to `simple`"
+        },
+        "features": {
+          "requirePuppeteer": false,
+          "antiCrawler": true,
+          "supportBT": true,
+          "nsfw": true
+        },
+        "radar": [
+          {
+            "source": [
+              "nhentai.net/search/"
+            ]
+          }
+        ],
+        "name": "Advanced Search",
+        "maintainers": [
+          "MegrezZhu",
+          "hoilc",
+          "pseudoyu"
+        ],
+        "location": "search.ts",
+        "module": "() => import('@/routes/nhentai/search.ts')"
+      }
+    },
+    "apiRoutes": {},
+    "name": "nhentai",
+    "url": "nhentai.net",
+    "categories": [
+      "anime"
+    ],
+    "lang": "en"
+  },
   "odaily": {
     "routes": {
       "/newsflash": {
@@ -162499,77 +162570,6 @@
       "university"
     ],
     "lang": "zh-CN"
-  },
-  "nhentai": {
-    "routes": {
-      "/index/:key/:keyword/:mode?": {
-        "path": "/index/:key/:keyword/:mode?",
-        "example": "/nhentai/index/language/chinese",
-        "parameters": {
-          "key": "Filter term, can be: `parody`, `character`, `tag`, `artist`, `group`, `language` or `category`",
-          "keyword": "Filter value",
-          "mode": "mode, `simple` to only show cover, `detail` to show all pages, `torrent` to include Magnet URI, need login, refer to [Route-specific Configurations](https://docs.rsshub.app/deploy/config#route-specific-configurations), default to `simple`"
-        },
-        "features": {
-          "requirePuppeteer": true,
-          "antiCrawler": true,
-          "supportBT": true,
-          "nsfw": true
-        },
-        "radar": [
-          {
-            "source": [
-              "nhentai.net/:key/:keyword"
-            ],
-            "target": "/index/:key/:keyword"
-          }
-        ],
-        "name": "Filter",
-        "maintainers": [
-          "MegrezZhu",
-          "hoilc",
-          "pseudoyu"
-        ],
-        "location": "index.ts",
-        "module": "() => import('@/routes/nhentai/index.ts')"
-      },
-      "/search/:keyword/:mode?": {
-        "path": "/search/:keyword/:mode?",
-        "example": "/nhentai/search/language%3Ajapanese+-scat+-yaoi+-guro+-\"mosaic+censorship\"",
-        "parameters": {
-          "keyword": "Keywords for search. You can copy the content after `q=` after searching on the original website, or you can enter it directly. See the [official website](https://nhentai.net/info/) for details",
-          "mode": "mode, `simple` to only show cover, `detail` to show all pages, `torrent` to include Magnet URI, need login, refer to [Route-specific Configurations](https://docs.rsshub.app/deploy/config#route-specific-configurations), default to `simple`"
-        },
-        "features": {
-          "requirePuppeteer": true,
-          "antiCrawler": true,
-          "supportBT": true,
-          "nsfw": true
-        },
-        "radar": [
-          {
-            "source": [
-              "nhentai.net/search/"
-            ]
-          }
-        ],
-        "name": "Advanced Search",
-        "maintainers": [
-          "MegrezZhu",
-          "hoilc",
-          "pseudoyu"
-        ],
-        "location": "search.ts",
-        "module": "() => import('@/routes/nhentai/search.ts')"
-      }
-    },
-    "apiRoutes": {},
-    "name": "nhentai",
-    "url": "nhentai.net",
-    "categories": [
-      "anime"
-    ],
-    "lang": "en"
   },
   "nintendo": {
     "routes": {

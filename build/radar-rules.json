@@ -4652,6 +4652,27 @@
       }
     ]
   },
+  "nhentai.net": {
+    "_name": "nhentai",
+    ".": [
+      {
+        "title": "Filter",
+        "docs": "https://docs.rsshub.app/routes/nhentai",
+        "source": [
+          "/:key/:keyword"
+        ],
+        "target": "/nhentai/index/:key/:keyword"
+      },
+      {
+        "title": "Advanced Search",
+        "docs": "https://docs.rsshub.app/routes/nhentai",
+        "source": [
+          "/search/"
+        ],
+        "target": "/nhentai/search/:keyword/:mode?"
+      }
+    ]
+  },
   "odaily.news": {
     "_name": "Odaily 星球日报",
     "www": [
@@ -60782,27 +60803,6 @@
           "/papers"
         ],
         "target": "/nber/new"
-      }
-    ]
-  },
-  "nhentai.net": {
-    "_name": "nhentai",
-    ".": [
-      {
-        "title": "Filter",
-        "docs": "https://docs.rsshub.app/routes/nhentai",
-        "source": [
-          "/:key/:keyword"
-        ],
-        "target": "/nhentai/index/:key/:keyword"
-      },
-      {
-        "title": "Advanced Search",
-        "docs": "https://docs.rsshub.app/routes/nhentai",
-        "source": [
-          "/search/"
-        ],
-        "target": "/nhentai/search/:keyword/:mode?"
       }
     ]
   },

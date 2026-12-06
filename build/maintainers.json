@@ -1489,6 +1489,16 @@
   "/newslaundry/subscriber-only": [
     "Rjnishant530"
   ],
+  "/nhentai/index/:key/:keyword/:mode?": [
+    "MegrezZhu",
+    "hoilc",
+    "pseudoyu"
+  ],
+  "/nhentai/search/:keyword/:mode?": [
+    "MegrezZhu",
+    "hoilc",
+    "pseudoyu"
+  ],
   "/odaily/newsflash": [
     "nczitzk"
   ],
@@ -11925,16 +11935,6 @@
   ],
   "/nciae/xsxx": [
     "SunShinenny"
-  ],
-  "/nhentai/index/:key/:keyword/:mode?": [
-    "MegrezZhu",
-    "hoilc",
-    "pseudoyu"
-  ],
-  "/nhentai/search/:keyword/:mode?": [
-    "MegrezZhu",
-    "hoilc",
-    "pseudoyu"
   ],
   "/nintendo/eshop/jp": [
     "HFO4"
