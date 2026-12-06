@@ -3,7 +3,7 @@ import type { Route } from '@/types';
 import cache from '@/utils/cache';
 import { getRouteLimit } from '@/utils/route-limit';
 
-import { getDetails, getSimple, getTorrents } from './util';
+import { getDetails, getTagGalleries, getTorrents } from './util';
 
 const supportedKeys = new Set(['parody', 'character', 'tag', 'artist', 'group', 'language', 'category']);
 
@@ -16,7 +16,7 @@ export const route: Route = {
         mode: 'mode, `simple` to only show cover, `detail` to show all pages, `torrent` to include Magnet URI, need login, refer to [Route-specific Configurations](https://docs.rsshub.app/deploy/config#route-specific-configurations), default to `simple`',
     },
     features: {
-        requirePuppeteer: true,
+        requirePuppeteer: false,
         antiCrawler: true,
         supportBT: true,
         nsfw: true,
@@ -39,9 +39,10 @@ async function handler(ctx) {
         throw new InvalidParameterError('Unsupported key');
     }
 
-    const url = `https://nhentai.net/${key}/${keyword.toLowerCase().replace(' ', '-')}/`;
+    const slug = keyword.toLowerCase().replace(' ', '-');
+    const url = `https://nhentai.net/${key}/${slug}/`;
 
-    const simples = await getSimple(url);
+    const simples = await getTagGalleries(key, slug);
 
     const limit = getRouteLimit(ctx, 5);
     let items = simples;
