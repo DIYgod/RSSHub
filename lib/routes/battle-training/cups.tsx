@@ -37,8 +37,8 @@ async function handler() {
         title: 'battle.training Cups',
         link: `${site}/cup`,
         item: cups.map((cup) => {
-            const opens = cup.starts_at == null ? undefined : parseDate(cup.starts_at, 'x');
-            const closes = cup.ends_at == null ? undefined : parseDate(cup.ends_at, 'x');
+            const opens = typeof cup.starts_at === 'number' ? parseDate(cup.starts_at, 'x') : undefined;
+            const closes = typeof cup.ends_at === 'number' ? parseDate(cup.ends_at, 'x') : undefined;
             const prize = cup.prize;
 
             return {
