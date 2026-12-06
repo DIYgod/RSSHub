@@ -48,7 +48,6 @@ async function handler() {
                 description: renderToString(
                     <>
                         <p>Status {cup.status}</p>
-                        {opens && <p>Opens {formatDate(opens, timeFormat)}</p>}
                         {closes && <p>Closes {formatDate(closes, timeFormat)}</p>}
                         {prize && (
                             <p>
