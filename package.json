@@ -35,7 +35,6 @@
         "build:lib": "npm run build:routes && tsdown --config ./tsdown-lib.config.ts",
         "build:playwright:worker": "tsx scripts/workflow/build-playwright-worker.ts",
         "build:routes": "cross-env NODE_ENV=dev tsx scripts/workflow/build-routes.ts",
-        "build:routes:worker": "cross-env NODE_ENV=dev WORKER_BUILD=true tsx scripts/workflow/build-routes.ts",
         "container-build": "tsdown --config ./tsdown-container.config.ts",
         "container-deploy": "npm run container-build && wrangler deploy --config wrangler-container.toml --containers-rollout=immediate",
         "dev": "cross-env NODE_ENV=dev NODE_OPTIONS='--max-http-header-size=32768' tsx watch --inspect --clear-screen=false lib/index.ts",
@@ -60,7 +59,7 @@
         "vitest:fullroutes": "cross-env NODE_ENV=test FULL_ROUTES_TEST=true vitest --reporter=json --reporter=default --outputFile=\"./assets/build/test-full-routes.json\" lib/app.test.ts",
         "vitest:watch": "cross-env NODE_ENV=test vitest --watch",
         "vitest:workerd": "cross-env NODE_ENV=test vitest run --config vitest.workers.config.ts",
-        "worker-build": "npm run build:playwright:worker && npm run build:routes:worker && tsdown --config ./tsdown-worker.config.ts",
+        "worker-build": "npm run build:playwright:worker && npm run build:routes && tsdown --config ./tsdown-worker.config.ts",
         "worker-deploy": "npm run worker-build && cf deploy",
         "worker-dev": "npm run worker-build && cf dev",
         "worker-test": "npm run build:routes && npm run worker-build && vitest run lib/worker.test.ts"

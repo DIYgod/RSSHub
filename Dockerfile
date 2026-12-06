@@ -71,7 +71,7 @@ WORKDIR /app
 RUN \
     set -ex && \
     pnpm build && \
-    rm -rf /app/lib && \
+    rm -rf /app/lib /app/assets/build && \
     cp /app/scripts/docker/minify-docker.js /minifier/ && \
     export PROJECT_ROOT=/app && \
     node /minifier/minify-docker.js && \
