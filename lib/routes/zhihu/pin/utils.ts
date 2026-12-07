@@ -3,19 +3,18 @@ import got from '@/utils/got';
 import logger from '@/utils/logger';
 import { parseDate } from '@/utils/time';
 
-// The moments endpoint omits cards attached to a pin, so enrich each item from its detail endpoint.
+// The moments endpoint omits cards attached to a pin, so only pin feed routes enrich items from the detail endpoint.
 const enrichTargetContent = async (target) => {
     if (!target?.id) {
         return target;
     }
 
     try {
-        const detail = await cache.tryGet(`zhihu:pin:detail:${target.id}`, async () => {
+        const content = await cache.tryGet(`zhihu:pin:detail-content:${target.id}`, async () => {
             const { data } = await got(`https://api.zhihu.com/pins/${target.id}`);
-            return data;
+            return data?.content;
         });
 
-        const content = detail?.content;
         return {
             ...target,
             content: Array.isArray(content) && content.length > 0 ? content : target.content,
@@ -63,16 +62,8 @@ const generateDescription = (target, description = '') => {
     return description;
 };
 
-export const generateData = async (data) => {
-    const enrichedData = await Promise.all(
-        data.map(async (item) => {
-            const target = item.target ?? item;
-            const enrichedTarget = await enrichTargetContent(target);
-            return item.target ? { ...item, target: enrichedTarget } : enrichedTarget;
-        })
-    );
-
-    return enrichedData.map((item) => {
+export const generateData = (data) =>
+    data.map((item) => {
         const target = item.target ?? item;
         const pubDate = parseDate(target.created, 'X');
         const updated = parseDate(target.updated, 'X');
@@ -96,4 +87,15 @@ export const generateData = async (data) => {
             link,
         };
     });
+
+export const generateDataWithDetails = async (data) => {
+    const enrichedData = await Promise.all(
+        data.map(async (item) => {
+            const target = item.target ?? item;
+            const enrichedTarget = await enrichTargetContent(target);
+            return item.target ? { ...item, target: enrichedTarget } : enrichedTarget;
+        })
+    );
+
+    return generateData(enrichedData);
 };
