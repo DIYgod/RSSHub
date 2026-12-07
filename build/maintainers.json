@@ -194,9 +194,6 @@
   "/dblp/:field": [
     "ytno1"
   ],
-  "/dianping/user/:id": [
-    "pseudoyu"
-  ],
   "/dingshao/share/:shortId": [
     "TonyRL"
   ],
@@ -562,6 +559,9 @@
   ],
   "/deltaio/blog": [
     "RengarLee"
+  ],
+  "/dianping/user/:id": [
+    "pseudoyu"
   ],
   "/dockerhub/build/:owner/:image/:tag?": [
     "HenryQW"

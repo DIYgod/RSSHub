@@ -2449,59 +2449,6 @@
     "url": "dblp.org",
     "lang": "en"
   },
-  "dianping": {
-    "routes": {
-      "/user/:id": {
-        "path": "/user/:id",
-        "categories": [
-          "shopping"
-        ],
-        "example": "/dianping/user/808259118",
-        "parameters": {
-          "id": "User id，打开网页端从 URL 中获取，在 `/member/:id` 中"
-        },
-        "features": {
-          "requireConfig": [
-            {
-              "name": "DIANPING_COOKIE",
-              "optional": false,
-              "description": "大众点评的 Cookie"
-            }
-          ],
-          "requirePuppeteer": false,
-          "antiCrawler": false,
-          "supportBT": false,
-          "supportPodcast": false,
-          "supportScihub": false
-        },
-        "radar": [
-          {
-            "source": [
-              "dianping.com/member/:id"
-            ],
-            "target": "/dianping/user/:id"
-          },
-          {
-            "source": [
-              "m.dianping.com/userprofile/:id"
-            ],
-            "target": "/dianping/user/:id"
-          }
-        ],
-        "name": "用户动态",
-        "maintainers": [
-          "pseudoyu"
-        ],
-        "description": "获取用户点评、签到、攻略等动态。",
-        "location": "user.ts",
-        "module": "() => import('@/routes/dianping/user.ts')"
-      }
-    },
-    "apiRoutes": {},
-    "name": "大众点评",
-    "url": "dianping.com",
-    "lang": "zh-CN"
-  },
   "dingshao": {
     "routes": {
       "/share/:shortId": {
@@ -6726,6 +6673,59 @@
     "name": "Delta Lake",
     "url": "delta.io",
     "lang": "en"
+  },
+  "dianping": {
+    "routes": {
+      "/user/:id": {
+        "path": "/user/:id",
+        "categories": [
+          "shopping"
+        ],
+        "example": "/dianping/user/808259118",
+        "parameters": {
+          "id": "User id，打开网页端从 URL 中获取，在 `/member/:id` 中"
+        },
+        "features": {
+          "requireConfig": [
+            {
+              "name": "DIANPING_COOKIE",
+              "optional": false,
+              "description": "大众点评的 Cookie"
+            }
+          ],
+          "requirePuppeteer": false,
+          "antiCrawler": false,
+          "supportBT": false,
+          "supportPodcast": false,
+          "supportScihub": false
+        },
+        "radar": [
+          {
+            "source": [
+              "dianping.com/member/:id"
+            ],
+            "target": "/dianping/user/:id"
+          },
+          {
+            "source": [
+              "m.dianping.com/userprofile/:id"
+            ],
+            "target": "/dianping/user/:id"
+          }
+        ],
+        "name": "用户动态",
+        "maintainers": [
+          "pseudoyu"
+        ],
+        "description": "获取用户点评、签到、攻略等动态。",
+        "location": "user.ts",
+        "module": "() => import('@/routes/dianping/user.ts')"
+      }
+    },
+    "apiRoutes": {},
+    "name": "大众点评",
+    "url": "dianping.com",
+    "lang": "zh-CN"
   },
   "dockerhub": {
     "routes": {
