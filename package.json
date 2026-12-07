@@ -157,8 +157,8 @@
         "@cloudflare/containers": "0.3.7",
         "@cloudflare/oxlint-config": "0.2.0",
         "@cloudflare/playwright": "1.4.0",
-        "@cloudflare/vitest-plugin": "1.10.2",
-        "@cloudflare/workers-types": "5.20261201.1",
+        "@cloudflare/vitest-plugin": "1.10.3",
+        "@cloudflare/workers-types": "5.20261202.1",
         "@j178/prek": "0.6.0",
         "@mswjs/interceptors": "0.45.14",
         "@oxlint/plugins": "1.96.0",
@@ -206,7 +206,7 @@
         "unrun": "0.3.1",
         "vite-tsconfig-paths": "7.0.0-rc.3",
         "vitest": "5.1.2",
-        "wrangler": "4.170.0"
+        "wrangler": "4.171.0"
     },
     "engines": {
         "node": "^26.13.0"
