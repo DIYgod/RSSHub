@@ -1,7 +1,7 @@
 import type { Route } from '@/types';
 import got from '@/utils/got';
 
-import { generateData } from './utils';
+import { generateDataWithDetails } from './utils';
 
 export const route: Route = {
     path: '/pin/daily',
@@ -34,6 +34,6 @@ async function handler() {
         title: '知乎想法-24小时新闻汇总',
         link: 'https://www.zhihu.com/pin/special/972884951192113152',
         description: '汇集每天的社会大事、行业资讯，让你用最简单的方式获得想法里的新闻',
-        item: generateData(data),
+        item: await generateDataWithDetails(data),
     };
 }

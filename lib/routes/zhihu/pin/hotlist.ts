@@ -1,7 +1,7 @@
 import type { Route } from '@/types';
 import got from '@/utils/got';
 
-import { generateData } from './utils';
+import { generateDataWithDetails } from './utils';
 
 export const route: Route = {
     path: '/pin/hotlist',
@@ -33,6 +33,6 @@ async function handler() {
         title: '知乎想法热榜',
         link: 'https://www.zhihu.com/',
         description: '整点更新',
-        item: generateData(data),
+        item: await generateDataWithDetails(data),
     };
 }
