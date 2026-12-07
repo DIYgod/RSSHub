@@ -15,7 +15,6 @@ import ofetch from '@/utils/ofetch';
 import { fallback, queryToBoolean } from '@/utils/readable-social';
 import { parseDate, parseDuration, toRFC822 } from '@/utils/time';
 
-import { getChannelPostGuid } from './channel-guid';
 import { expandTelegraph } from './telegraph';
 import { renderVideo } from './templates/video';
 import tglibchannel from './tglib/channel';
@@ -776,13 +775,11 @@ async function handler(ctx) {
                 }
                 description += inlineButtons + messageMedia;
 
-                const link = $item.find('.tgme_widget_message_date').attr('href');
                 return {
                     title: messageTitle,
                     description,
                     pubDate,
-                    link,
-                    guid: getChannelPostGuid(link),
+                    link: $item.find('.tgme_widget_message_date').attr('href'),
                     author: $item.find('.tgme_widget_message_from_author').text(),
 
                     enclosure_url: voiceUrl,

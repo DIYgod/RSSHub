@@ -11,7 +11,6 @@ import cache from '@/utils/cache';
 import { md5 } from '@/utils/hash';
 import { parseDate, toRFC822 } from '@/utils/time';
 
-import { getChannelPostGuid } from '../channel-guid';
 import { getClient, getDocument, getFilename, unwrapMedia } from './client';
 
 export function getGeoLink(geo: Api.GeoPoint) {
@@ -159,6 +158,8 @@ export default async function handler(ctx: Context) {
     const peer = new Api.InputPeerChannel(peerData);
 
     const entity = await client.getEntity(peer);
+    // The web preview uses the channel's primary username, including its original casing.
+    const primaryUsername = entity instanceof Api.Channel ? (entity.username ?? entity.usernames?.find((name) => name.active)?.username) : undefined;
 
     let attachments: string[] = [];
     let captions: string[] = [];
@@ -214,13 +215,12 @@ export default async function handler(ctx: Context) {
         const pubDate = parseDate(message.date * 1000)!;
         const title = titleText.split('\n', 1)[0] || toRFC822(pubDate);
         titleText = '';
-        const link = `https://t.me/s/${username}/${message.id}`;
         item.push({
             title,
             description,
             pubDate,
-            link,
-            guid: getChannelPostGuid(link),
+            link: `https://t.me/s/${username}/${message.id}`,
+            guid: primaryUsername ? `https://t.me/${primaryUsername}/${message.id}` : undefined,
             author: getDisplayName(message.sender ?? entity),
         });
     }
