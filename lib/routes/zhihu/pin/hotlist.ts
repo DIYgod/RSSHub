@@ -33,6 +33,6 @@ async function handler() {
         title: '知乎想法热榜',
         link: 'https://www.zhihu.com/',
         description: '整点更新',
-        item: generateData(data),
+        item: await generateData(data),
     };
 }
