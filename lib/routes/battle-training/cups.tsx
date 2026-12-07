@@ -25,7 +25,7 @@ export const route: Route = {
     categories: ['game'],
     maintainers: ['Bfat-6z'],
     description: 'Follow tournament dates, status, and advertised prize pools. Item dates are the official opening times.',
-    radar: [{ source: ['/cup', '/cup/:slug'], target: '/battle-training/cups' }],
+    radar: [{ source: ['battle.training/cup', 'battle.training/cup/:slug'], target: '/cups' }],
     handler,
 };
 
