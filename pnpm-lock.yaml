@@ -312,7 +312,7 @@ importers:
         version: 10.0.1
       http-cookie-agent:
         specifier: 8.0.0
-        version: 8.0.0(tough-cookie@6.1.0)(undici@8.14.0)
+        version: 8.0.0(tough-cookie@6.1.0)(undici@8.14.1)
       https-proxy-agent:
         specifier: 9.1.0
         version: 9.1.0(supports-color@10.2.2)
@@ -437,8 +437,8 @@ importers:
         specifier: 1.6.4
         version: 1.6.4
       undici:
-        specifier: 8.14.0
-        version: 8.14.0
+        specifier: 8.14.1
+        version: 8.14.1
       uuid:
         specifier: 14.0.3
         version: 14.0.3
@@ -577,7 +577,7 @@ importers:
         version: 3.0.9(@types/node@26.6.11)(@typescript/typescript6@6.0.2)(supports-color@10.2.2)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
       node-network-devtools:
         specifier: 1.0.30
-        version: 1.0.30(undici@8.14.0)
+        version: 1.0.30(undici@8.14.1)
       oxfmt:
         specifier: 0.81.0
         version: 0.81.0
@@ -5773,8 +5773,8 @@ packages:
     resolution: {integrity: sha512-mLyPQnHwUxaM/rideoK/+KL8DaAJLRl4aBCfmX444aCSLnIaomqPLtNRe2jdCYcsk5wZzXrDIQC8ZeYNRAYyIA==}
     engines: {node: '>=20.18.1'}
 
-  undici@8.14.0:
-    resolution: {integrity: sha512-MqM6wqORYo0jb1WFUwFKZTFWFz6VeBMPj9op5Hq+RvlrQjISQCyLEfx5+/iqOLWC/LL1HliJ5t0NP1BgYpXeVQ==}
+  undici@8.14.1:
+    resolution: {integrity: sha512-mZ8eZekRw1Cv94xAigmXNwZJqvLz8VSt4w61TYkf61twqjTMog818vNzOIbnnuUeyWE5VrKQHG3607WVwRHEGQ==}
     engines: {node: '>=22.19.0'}
 
   unenv@2.0.0-rc.24:
@@ -9132,12 +9132,12 @@ snapshots:
 
   http-cache-semantics@4.3.0: {}
 
-  http-cookie-agent@8.0.0(tough-cookie@6.1.0)(undici@8.14.0):
+  http-cookie-agent@8.0.0(tough-cookie@6.1.0)(undici@8.14.1):
     dependencies:
       agent-base: 9.0.0
       tough-cookie: 6.1.0
     optionalDependencies:
-      undici: 8.14.0
+      undici: 8.14.1
 
   http-proxy-agent@9.1.0(supports-color@10.2.2):
     dependencies:
@@ -9336,7 +9336,7 @@ snapshots:
       parse5-parser-stream: 8.1.1
       saxes: 6.0.0
       tough-cookie: 6.1.0
-      undici: 8.14.0
+      undici: 8.14.1
       w3c-xmlserializer: 6.0.0
       webidl-conversions: 8.0.1
       whatwg-mimetype: 5.0.0
@@ -9995,13 +9995,13 @@ snapshots:
     dependencies:
       write-file-atomic: 5.0.1
 
-  node-network-devtools@1.0.30(undici@8.14.0):
+  node-network-devtools@1.0.30(undici@8.14.1):
     dependencies:
       bufferutil: 4.2.0
       iconv-lite: 0.7.3
       inspector: 0.5.0
       open: 8.4.2
-      undici: 8.14.0
+      undici: 8.14.1
       ws: 8.23.0(bufferutil@4.2.0)
     transitivePeerDependencies:
       - utf-8-validate
@@ -10987,7 +10987,7 @@ snapshots:
 
   undici@7.30.2: {}
 
-  undici@8.14.0: {}
+  undici@8.14.1: {}
 
   unenv@2.0.0-rc.24:
     dependencies:
