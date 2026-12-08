@@ -8,11 +8,11 @@ import got from '@/utils/got';
 import logger from '@/utils/logger';
 import type { Page } from '@/utils/playwright';
 import { getPlaywrightPage } from '@/utils/playwright';
-import { parseDate, parseDuration } from '@/utils/time';
+import { parseDate } from '@/utils/time';
 
 import type { BilibiliWebDynamicResponse, Item2 } from './api-interface';
 import cache from './cache';
-import utils, { getVideoUrl } from './utils';
+import utils from './utils';
 
 export const route: Route = {
     path: '/user/video/:uid/:embed?',
@@ -394,16 +394,7 @@ async function handler(ctx: Context) {
                     link: item.created > utils.bvidTime && item.bvid ? `https://www.bilibili.com/video/${item.bvid}` : `https://www.bilibili.com/video/av${item.aid}`,
                     author: name,
                     comments: item.comment,
-                    attachments: item.bvid
-                        ? [
-                              {
-                                  url: getVideoUrl(item.bvid),
-                                  mime_type: 'text/html',
-                                  duration_in_seconds: parseDuration(item.length),
-                              },
-                              ...subtitles,
-                          ]
-                        : undefined,
+                    attachments: subtitles.length > 0 ? subtitles : undefined,
                 };
             })
         ),
