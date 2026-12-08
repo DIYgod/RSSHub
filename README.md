@@ -65,6 +65,10 @@ Deploy RSSHub with a single click on Hostinger – pre-configured and ready to r
 
 [![Deploy on Hostinger](https://assets.hostinger.com/vps/deploy.svg)](https://www.hostg.xyz/aff_c?offer_id=48&aff_id=244128&url_id=6824)
 
+Or let [CoreHost](https://corehost.io/p/rsshub?utm_source=github&utm_medium=readme) run RSSHub for you as a managed app, in Australia, the US and Poland.
+
+<a href="https://corehost.io/p/rsshub?utm_source=github&utm_medium=readme"><picture><source media="(prefers-color-scheme: dark)" srcset="https://api.corehost.io/public/v1/apps/rsshub/badge/price?theme=dark"><img alt="RSSHub on CoreHost: from US$1.50/mo" src="https://api.corehost.io/public/v1/apps/rsshub/badge/price?theme=light"></picture></a>
+
 Refer to [Deployment](https://docs.rsshub.app/deploy/)
 
 ## Special Thanks
