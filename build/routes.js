@@ -9978,6 +9978,37 @@ export default {
     "url": "bangumi.online",
     "lang": "ja"
   },
+  "battle-training": {
+    "routes": {
+      "/cups": {
+        "path": "/cups",
+        "name": "Cups",
+        "example": "/battle-training/cups",
+        "categories": [
+          "game"
+        ],
+        "maintainers": [
+          "Bfat-6z"
+        ],
+        "description": "Follow tournament dates, status, and advertised prize pools. Item dates are the official opening times.",
+        "radar": [
+          {
+            "source": [
+              "battle.training/cup",
+              "battle.training/cup/:slug"
+            ],
+            "target": "/cups"
+          }
+        ],
+        "location": "cups.tsx",
+        "module": () => import('@/routes/battle-training/cups.tsx')
+      }
+    },
+    "apiRoutes": {},
+    "name": "battle.training",
+    "url": "battle.training",
+    "lang": "en"
+  },
   "bc3ts": {
     "routes": {
       "/post/list/:sort?": {

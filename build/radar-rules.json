@@ -2581,6 +2581,20 @@
       }
     ]
   },
+  "battle.training": {
+    "_name": "battle.training",
+    ".": [
+      {
+        "title": "Cups",
+        "docs": "https://docs.rsshub.app/routes/battle-training",
+        "source": [
+          "/cup",
+          "/cup/:slug"
+        ],
+        "target": "/battle-training/cups"
+      }
+    ]
+  },
   "bc3ts.net": {
     "_name": "爆料公社",
     "web": [
