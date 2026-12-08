@@ -158,6 +158,8 @@ export default async function handler(ctx: Context) {
     const peer = new Api.InputPeerChannel(peerData);
 
     const entity = await client.getEntity(peer);
+    // The web preview uses the channel's primary username, including its original casing.
+    const primaryUsername = entity instanceof Api.Channel ? (entity.username ?? entity.usernames?.find((name) => name.active)?.username) : undefined;
 
     let attachments: string[] = [];
     let captions: string[] = [];
@@ -218,6 +220,7 @@ export default async function handler(ctx: Context) {
             description,
             pubDate,
             link: `https://t.me/s/${username}/${message.id}`,
+            guid: primaryUsername ? `https://t.me/${primaryUsername}/${message.id}` : undefined,
             author: getDisplayName(message.sender ?? entity),
         });
     }
