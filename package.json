@@ -199,7 +199,7 @@
         "remark-parse": "11.0.0",
         "rolldown": "1.4.0",
         "tsdown": "0.23.8",
-        "tsrs": "7.1.0-beta.tsrs9",
+        "tsrs": "7.1.0-rc.1",
         "typescript": "npm:@typescript/typescript6@6.0.2",
         "typescript-7": "npm:typescript@7.0.2",
         "unified": "11.0.5",
