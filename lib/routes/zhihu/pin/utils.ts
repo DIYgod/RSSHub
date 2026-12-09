@@ -1,3 +1,5 @@
+import pMap from 'p-map';
+
 import cache from '@/utils/cache';
 import got from '@/utils/got';
 import logger from '@/utils/logger';
@@ -88,13 +90,15 @@ export const generateData = (data) =>
         };
     });
 
-export const generateDataWithDetails = async (data) => {
-    const enrichedData = await Promise.all(
-        data.map(async (item) => {
+export const generateDataWithDetails = async <T extends { target?: object }>(data: T[]) => {
+    const enrichedData = await pMap(
+        data,
+        async (item) => {
             const target = item.target ?? item;
             const enrichedTarget = await enrichTargetContent(target);
             return item.target ? { ...item, target: enrichedTarget } : enrichedTarget;
-        })
+        },
+        { concurrency: 3 }
     );
 
     return generateData(enrichedData);
