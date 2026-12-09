@@ -56,7 +56,7 @@ async function handler(ctx) {
         .toArray()
         .map((item): DataItem => ({
             title: $(item).find('a.goodname').text(),
-            link: `${host}/${$(item).find('a.goodname').attr('href')}`,
+            link: `${host}/m/mdetail.php?id=${new URL($(item).find('a.goodname').attr('href')!, host).searchParams.get('id')!}`,
         }));
 
     const items = await mapWithConcurrency(list, detailConcurrency, async (item) => {
