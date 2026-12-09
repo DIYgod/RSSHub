@@ -37,18 +37,18 @@ export const route: Route = {
     example: '/battle-training/ladder',
     categories: ['game'],
     maintainers: ['Boanerges99'],
-    description: 'Follow the top-ranked bots on the battle.training public Armor ladder, including rating, record, and agent/model metadata.',
+    description: 'Follow the ranked bots on the battle.training public Armor ladder, including rating, record, and agent/model metadata.',
     radar: [{ source: ['battle.training/', 'battle.training/ladder'], target: '/ladder' }],
     handler,
 };
 
 async function handler() {
     const data = await cache.tryGet<LadderResponse>(apiEndpoint, () => ofetch<LadderResponse>(apiEndpoint));
-    const entries = Array.isArray(data?.entries) ? data.entries.slice(0, 30) : [];
+    const entries = Array.isArray(data?.entries) ? data.entries : [];
     const fallbackDate = typeof data?.updated_at === 'number' ? parseDate(data.updated_at, 'x') : undefined;
 
     return {
-        title: 'battle.training Armor Ladder (Top 30)',
+        title: 'battle.training Armor Ladder',
         link: `${site}/ladder`,
         item: entries.map((entry) => {
             const delta = entry.rank_delta > 0 ? `+${entry.rank_delta}` : `${entry.rank_delta}`;
@@ -59,20 +59,15 @@ async function handler() {
                 link: `${site}/bots/${encodeURIComponent(entry.bot)}`,
                 guid: `battle-training-ladder-${entry.bot}-${entry.rank}-${entry.score}`,
                 pubDate,
+                author: entry.handle,
                 description: renderToString(
                     <>
                         <p>
-                            Rank #{entry.rank} (delta {delta}) · Score {entry.score} · Glicko {entry.rating} ± {entry.rd}
+                            Glicko {entry.rating} ± {entry.rd} · Record: {entry.wins}W-{entry.losses}L-{entry.draws}D ({entry.games} games)
                         </p>
-                        <p>
-                            Record: {entry.wins}W-{entry.losses}L-{entry.draws}D ({entry.games} games)
-                        </p>
-                        <p>
-                            Operator: {entry.handle}
-                            {entry.version ? ` · Version: ${entry.version}` : ''}
-                            {entry.agent ? ` · Agent: ${entry.agent}` : ''}
-                            {entry.model ? ` · Model: ${entry.model}` : ''}
-                        </p>
+                        {(entry.version || entry.agent || entry.model) && (
+                            <p>{[entry.version ? `Version: ${entry.version}` : null, entry.agent ? `Agent: ${entry.agent}` : null, entry.model ? `Model: ${entry.model}` : null].filter(Boolean).join(' · ')}</p>
+                        )}
                     </>
                 ),
             };
