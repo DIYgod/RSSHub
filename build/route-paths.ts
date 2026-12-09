@@ -338,7 +338,6 @@ export type RoutePath =
   | `/barronschina/:id?`
   | `/baselang/blog/:category?`
   | `/bast/:path{.+}?`
-  | `/battle-training/cups`
   | `/bbc/:site?/:channel?`
   | `/bbc/learningenglish/:channel?`
   | `/bbc/sport/:sport`
