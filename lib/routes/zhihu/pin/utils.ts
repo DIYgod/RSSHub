@@ -1,3 +1,5 @@
+import pMap from 'p-map';
+
 import cache from '@/utils/cache';
 import got from '@/utils/got';
 import logger from '@/utils/logger';
@@ -88,33 +90,15 @@ export const generateData = (data) =>
         };
     });
 
-const detailConcurrency = 3;
-
-const mapWithConcurrency = async <T, R>(items: T[], mapper: (item: T) => Promise<R>, concurrency: number): Promise<R[]> => {
-    const results = Array.from<R>({ length: items.length });
-    let nextIndex = 0;
-    const runNext = async (): Promise<void> => {
-        const index = nextIndex++;
-        if (index >= items.length) {
-            return;
-        }
-        results[index] = await mapper(items[index]);
-        await runNext();
-    };
-
-    await Promise.all(Array.from({ length: Math.min(concurrency, items.length) }, () => runNext()));
-    return results;
-};
-
 export const generateDataWithDetails = async <T extends { target?: object }>(data: T[]) => {
-    const enrichedData = await mapWithConcurrency(
+    const enrichedData = await pMap(
         data,
         async (item) => {
             const target = item.target ?? item;
             const enrichedTarget = await enrichTargetContent(target);
             return item.target ? { ...item, target: enrichedTarget } : enrichedTarget;
         },
-        detailConcurrency
+        { concurrency: 3 }
     );
 
     return generateData(enrichedData);
