@@ -386,8 +386,8 @@ importers:
         specifier: 10.0.0
         version: 10.0.0
       rate-limiter-flexible:
-        specifier: 11.6.2
-        version: 11.6.2
+        specifier: 11.7.1
+        version: 11.7.1
       re2js:
         specifier: 2.10.0
         version: 2.10.0
@@ -5267,8 +5267,8 @@ packages:
   ramda@0.32.0:
     resolution: {integrity: sha512-GQWAHhxhxWBWA8oIBr1XahFVjQ9Fic6MK9ikijfd4TZHfE2+urfk+irVlR5VOn48uwMgM+loRRBJd6Yjsbc0zQ==}
 
-  rate-limiter-flexible@11.6.2:
-    resolution: {integrity: sha512-Ax2bdDUL65yyk82La3MtnCmJ9w743ImypLvS7y4MY6gUu3OQujEtbKy2Ekp9cGG/RV5OlhQ1eMhSMihvsWhSNw==}
+  rate-limiter-flexible@11.7.1:
+    resolution: {integrity: sha512-zp5+SxZD4ySSRsvwSslTlKzm1JWywbNxUc0pmMitJ8hwldf2Dasz64wU1juzhujLUNWODHLSnYzVVVSQBEVwTw==}
 
   re2js@2.10.0:
     resolution: {integrity: sha512-/P6FNnLbHjXJMRF1dPoZoVTyHvFcuVhbDpzml9DPMlbeErYlZ18GueAaG9GhYhAm/9AN7i7Y6crmDrLX0DeJ4Q==}
@@ -10432,7 +10432,7 @@ snapshots:
 
   ramda@0.32.0: {}
 
-  rate-limiter-flexible@11.6.2: {}
+  rate-limiter-flexible@11.7.1: {}
 
   re2js@2.10.0: {}
 
