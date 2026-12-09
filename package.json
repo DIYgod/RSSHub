@@ -124,7 +124,7 @@
         "patchright": "1.64.3",
         "postal-mime": "4.2.1",
         "query-string": "10.0.0",
-        "rate-limiter-flexible": "11.6.2",
+        "rate-limiter-flexible": "11.7.1",
         "re2js": "2.10.0",
         "rss-parser": "3.13.0",
         "sanitize-html": "2.18.2",
