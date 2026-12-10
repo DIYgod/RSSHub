@@ -4,16 +4,9 @@
     "outputDirectory": "src",
     "functions": {
         "src/server.mjs": {
-            "includeFiles": "node_modules/.pnpm/patchright-core@*/node_modules/patchright-core/**"
+            "includeFiles": "node_modules/.pnpm/{patchright-core@*/node_modules/patchright-core,header-generator@*/node_modules/header-generator/data_files}/**"
         }
     },
-    "rewrites": [
-        {
-            "source": "/favicon.ico",
-            "destination": "/favicon.png"
-        }
-    ],
-    "github": {
-        "silent": true
-    }
+    "rewrites": [{ "source": "/favicon.ico", "destination": "/favicon.png" }],
+    "github": { "silent": true }
 }
