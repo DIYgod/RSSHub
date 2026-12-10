@@ -187,7 +187,7 @@
         "fast-string-width": "3.0.2",
         "fs-extra": "11.4.1",
         "js-beautify": "2.0.3",
-        "knip": "6.52.0",
+        "knip": "6.53.0",
         "msw": "3.0.9",
         "node-network-devtools": "1.0.30",
         "oxfmt": "0.81.0",
