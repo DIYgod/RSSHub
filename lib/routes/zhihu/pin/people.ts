@@ -38,9 +38,7 @@ async function handler(ctx) {
         url: `https://api.zhihu.com/pins/${id}/moments?limit=10&offset=0`,
     });
 
-    const item = hasCompleteZhihuSession()
-        ? await withZhihuClient(pageUrl, (client) => generateDataWithDetails(data, client))
-        : await generateDataWithDetails(data);
+    const item = hasCompleteZhihuSession() ? await withZhihuClient(pageUrl, (client) => generateDataWithDetails(data, client)) : await generateDataWithDetails(data);
 
     return {
         title: `${data.length ? data[0].target.author.name : id}的知乎想法`,
