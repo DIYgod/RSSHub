@@ -24,6 +24,12 @@ const contentTypeMap = {
 } as const;
 
 const rootUrl = 'https://locals.com';
+const assetLookupConcurrency = 5;
+
+type AssetActionLookup = {
+    hasFeedPosts: boolean;
+    serverId?: string;
+};
 
 type ContentFilter = keyof typeof contentFilterMap;
 type ContentType = keyof typeof contentTypeMap;
@@ -153,7 +159,9 @@ function extractFeedActionId(asset: string) {
         return;
     }
 
-    const match = asset.match(new RegExp(`${symbol}=s\\(\\(\\)=>\\{\\},"([^"]+)","([^"]+)"\\)`));
+    // The server-function factory name is minified (currently `s`), so match any identifier.
+    const escapedSymbol = symbol.replaceAll('$', String.raw`\$`);
+    const match = new RegExp(String.raw`(?<![\w$])${escapedSymbol}=[A-Za-z_$][\w$]*\(\(\)=>\{\},"([^"]+)","([^"]+)"\)`).exec(asset);
     if (!match) {
         return;
     }
@@ -243,24 +251,75 @@ function fetchContentPage(community: string, session: string) {
     return cache.tryGet(`locals:content-page:${community}`, () => ofetch(`${rootUrl}/${encodeURIComponent(community)}/feed?mode=content`, { headers: getRequestHeaders(session) }));
 }
 
+function inspectAssetForFeedActionId(assetUrl: string, session: string) {
+    return cache.tryGet<AssetActionLookup>(`locals:asset-action:${assetUrl}`, async () => {
+        const assetContent = await ofetch(new URL(assetUrl, rootUrl).href, {
+            headers: getRequestHeaders(session),
+            responseType: 'text',
+        });
+        if (!assetContent.includes('getFeedPosts:')) {
+            return { hasFeedPosts: false };
+        }
+
+        const serverId = extractFeedActionId(assetContent);
+        return serverId ? { hasFeedPosts: true, serverId } : { hasFeedPosts: true };
+    });
+}
+
+async function findFeedActionId(assetUrls: string[], session: string): Promise<AssetActionLookup> {
+    let nextIndex = 0;
+    let found: AssetActionLookup | undefined;
+    let hasFeedPosts = false;
+
+    const runWorker = async (): Promise<void> => {
+        if (found || nextIndex >= assetUrls.length) {
+            return;
+        }
+
+        const assetUrl = assetUrls[nextIndex++];
+        const result = await inspectAssetForFeedActionId(assetUrl, session);
+        if (result.hasFeedPosts) {
+            hasFeedPosts = true;
+            if (result.serverId) {
+                found = result;
+                return;
+            }
+        }
+
+        return runWorker();
+    };
+
+    const workerCount = Math.min(assetLookupConcurrency, assetUrls.length);
+    await Promise.all(Array.from({ length: workerCount }, () => runWorker()));
+
+    return found ?? { hasFeedPosts };
+}
+
 function resolveActionIds(community: string, session: string) {
     return cache.tryGet(`locals:action-ids:${community}`, async () => {
         const html = await fetchContentPage(community, session);
-        const serverApiAsset = extractAssetUrls(html).find((assetUrl) => assetUrl.includes('/serverApi-'));
-        if (!serverApiAsset) {
-            throw new Error('Unable to locate the current Locals serverApi asset.');
+        const assetUrls = extractAssetUrls(html);
+        // Chunk names follow one of their bundled modules (was serverApi-<hash>.js, now e.g. ProfileAvatarGroup-<hash>.js).
+        // Check the historical chunk name first, then fall back to searching remaining assets by content.
+        const serverApiAssets = assetUrls.filter((assetUrl) => assetUrl.includes('/serverApi-'));
+        const fallbackAssets = assetUrls.filter((assetUrl) => !assetUrl.includes('/serverApi-'));
+        let hasFeedPosts = false;
+
+        if (serverApiAssets.length > 0) {
+            const fastPathResult = await findFeedActionId(serverApiAssets, session);
+            if (fastPathResult.serverId) {
+                return fastPathResult.serverId;
+            }
+            hasFeedPosts ||= fastPathResult.hasFeedPosts;
         }
 
-        const assetContent = await ofetch(new URL(serverApiAsset, rootUrl).href, {
-            headers: getRequestHeaders(session),
-        });
-        const serverId = extractFeedActionId(assetContent);
-
-        if (!serverId) {
-            throw new Error('Unable to discover the current Locals feed action id.');
+        const fallbackResult = await findFeedActionId(fallbackAssets, session);
+        if (fallbackResult.serverId) {
+            return fallbackResult.serverId;
         }
+        hasFeedPosts ||= fallbackResult.hasFeedPosts;
 
-        return serverId;
+        throw new Error(hasFeedPosts ? 'Unable to discover the current Locals feed action id.' : 'Unable to locate the Locals asset that defines getFeedPosts.');
     });
 }
 
