@@ -27,7 +27,7 @@ export const route: Route = {
     handler,
 };
 
-function handler(ctx) {
+async function handler(ctx) {
     const id = ctx.req.param('id');
     const pageUrl = `https://www.zhihu.com/people/${id}/pins`;
 
