@@ -12706,9 +12706,6 @@
   "/zhihu/pin/hotlist": [
     "xyqfer"
   ],
-  "/zhihu/people/pins/:id": [
-    "xyqfer"
-  ],
   "/zhihu/xhu/people/answers/:hexId": [
     "JimenezLi"
   ],
@@ -12750,6 +12747,9 @@
     "nczitzk",
     "pseudoyu",
     "DIYgod"
+  ],
+  "/zhihu/people/pins/:id": [
+    "xyqfer"
   ],
   "/zhihu/posts/:usertype/:id": [
     "whtsky",

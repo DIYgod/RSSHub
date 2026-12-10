@@ -63301,14 +63301,6 @@
     "_name": "知乎",
     "www": [
       {
-        "title": "用户想法",
-        "docs": "https://docs.rsshub.app/routes/zhihu",
-        "source": [
-          "/people/:id/pins"
-        ],
-        "target": "/zhihu/people/pins/:id"
-      },
-      {
         "title": "xhu - 收藏夹",
         "docs": "https://docs.rsshub.app/routes/zhihu",
         "source": [
@@ -63355,6 +63347,14 @@
           "/people/:id/answers"
         ],
         "target": "/zhihu/people/answers/:id"
+      },
+      {
+        "title": "用户想法",
+        "docs": "https://docs.rsshub.app/routes/zhihu",
+        "source": [
+          "/people/:id/pins"
+        ],
+        "target": "/zhihu/people/pins/:id"
       },
       {
         "title": "用户文章",
