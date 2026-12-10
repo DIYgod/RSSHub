@@ -5,16 +5,21 @@ import got from '@/utils/got';
 import logger from '@/utils/logger';
 import { parseDate } from '@/utils/time';
 
+import type { ZhihuClient } from '../utils';
+
 // The moments endpoint omits cards attached to a pin, so only pin feed routes enrich items from the detail endpoint.
-const enrichTargetContent = async (target) => {
+const enrichTargetContent = async (target, client?: ZhihuClient) => {
     if (!target?.id) {
         return target;
     }
 
     try {
-        const content = await cache.tryGet(`zhihu:pin:detail-content:${target.id}`, async () => {
-            const { data } = await got(`https://api.zhihu.com/pins/${target.id}`);
-            return data?.content;
+        const cacheKey = `zhihu:pin:detail-content:${client ? 'session' : 'guest'}:${target.id}`;
+        const content = await cache.tryGet(cacheKey, async () => {
+            const detail = client
+                ? await client.get<{ content?: any[] }>(`/api/v4/pins/${target.id}`)
+                : (await got(`https://api.zhihu.com/pins/${target.id}`)).data;
+            return detail?.content;
         });
 
         return {
@@ -90,12 +95,12 @@ export const generateData = (data) =>
         };
     });
 
-export const generateDataWithDetails = async <T extends { target?: object }>(data: T[]) => {
+export const generateDataWithDetails = async <T extends { target?: object }>(data: T[], client?: ZhihuClient) => {
     const enrichedData = await pMap(
         data,
         async (item) => {
             const target = item.target ?? item;
-            const enrichedTarget = await enrichTargetContent(target);
+            const enrichedTarget = await enrichTargetContent(target, client);
             return item.target ? { ...item, target: enrichedTarget } : enrichedTarget;
         },
         { concurrency: 3 }

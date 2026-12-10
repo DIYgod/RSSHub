@@ -1,6 +1,7 @@
 import type { Route } from '@/types';
 import got from '@/utils/got';
 
+import { hasCompleteZhihuSession, withZhihuClient } from '../utils';
 import { generateDataWithDetails } from './utils';
 
 export const route: Route = {
@@ -28,6 +29,7 @@ export const route: Route = {
 
 async function handler(ctx) {
     const id = ctx.req.param('id');
+    const pageUrl = `https://www.zhihu.com/people/${id}/pins`;
 
     const {
         data: { data },
@@ -36,10 +38,14 @@ async function handler(ctx) {
         url: `https://api.zhihu.com/pins/${id}/moments?limit=10&offset=0`,
     });
 
+    const item = hasCompleteZhihuSession()
+        ? await withZhihuClient(pageUrl, (client) => generateDataWithDetails(data, client))
+        : await generateDataWithDetails(data);
+
     return {
         title: `${data.length ? data[0].target.author.name : id}的知乎想法`,
-        link: `https://www.zhihu.com/people/${id}/pins`,
-        item: await generateDataWithDetails(data),
+        link: pageUrl,
+        item,
         allowEmpty: data.length === 0,
     };
 }
