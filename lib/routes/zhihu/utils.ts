@@ -64,6 +64,8 @@ const getCookieValueFrom = (cookieStr: string | undefined, key: string) =>
         .find((e) => e.startsWith(key + '='))
         ?.slice(key.length + 1) || '';
 
+export const hasCompleteZhihuSession = (cookies = config.zhihu.cookies || '') => Boolean(getCookieValueFrom(cookies, 'd_c0') && getCookieValueFrom(cookies, '__zse_ck'));
+
 export type ZhihuClient = {
     get<T = any>(apiPath: string): Promise<T>;
     getPage(): Promise<string>;

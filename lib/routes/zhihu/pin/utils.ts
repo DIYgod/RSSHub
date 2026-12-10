@@ -14,7 +14,8 @@ const enrichTargetContent = async (target, client?: ZhihuClient) => {
     }
 
     try {
-        const content = await cache.tryGet(`zhihu:pin:detail-content:${target.id}`, async () => {
+        const cacheKey = `zhihu:pin:detail-content:${client ? 'session' : 'guest'}:${target.id}`;
+        const content = await cache.tryGet(cacheKey, async () => {
             const detail = client
                 ? await client.get<{ content?: any[] }>(`/api/v4/pins/${target.id}`)
                 : (await got(`https://api.zhihu.com/pins/${target.id}`)).data;

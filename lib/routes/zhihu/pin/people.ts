@@ -1,6 +1,7 @@
 import type { Route } from '@/types';
+import got from '@/utils/got';
 
-import { withZhihuClient } from '../utils';
+import { hasCompleteZhihuSession, withZhihuClient } from '../utils';
 import { generateDataWithDetails } from './utils';
 
 export const route: Route = {
@@ -9,14 +10,8 @@ export const route: Route = {
     example: '/zhihu/people/pins/kan-dan-45',
     parameters: { id: '作者 id，可在用户主页 URL 中找到' },
     features: {
-        requireConfig: [
-            {
-                name: 'ZHIHU_COOKIES',
-                description: 'A complete d_c0 and __zse_ck cookie pair skips session initialization. Otherwise a Playwright browser session is required.',
-                optional: true,
-            },
-        ],
-        requirePuppeteer: true,
+        requireConfig: false,
+        requirePuppeteer: false,
         antiCrawler: true,
         supportBT: false,
         supportPodcast: false,
@@ -34,16 +29,23 @@ export const route: Route = {
 
 function handler(ctx) {
     const id = ctx.req.param('id');
+    const pageUrl = `https://www.zhihu.com/people/${id}/pins`;
 
-    return withZhihuClient(`https://www.zhihu.com/people/${id}/pins`, async (client) => {
-        const response = await client.get<{ data: any[] }>(`/api/v4/pins/${id}/moments?limit=10&offset=0`);
-        const data = response.data;
-
-        return {
-            title: `${data.length ? data[0].target.author.name : id}的知乎想法`,
-            link: `https://www.zhihu.com/people/${id}/pins`,
-            item: await generateDataWithDetails(data, client),
-            allowEmpty: data.length === 0,
-        };
+    const {
+        data: { data },
+    } = await got({
+        method: 'get',
+        url: `https://api.zhihu.com/pins/${id}/moments?limit=10&offset=0`,
     });
+
+    const item = hasCompleteZhihuSession()
+        ? await withZhihuClient(pageUrl, (client) => generateDataWithDetails(data, client))
+        : await generateDataWithDetails(data);
+
+    return {
+        title: `${data.length ? data[0].target.author.name : id}的知乎想法`,
+        link: pageUrl,
+        item,
+        allowEmpty: data.length === 0,
+    };
 }
