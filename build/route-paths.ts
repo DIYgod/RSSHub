@@ -208,6 +208,8 @@ export type RoutePath =
   | `/amazon/kindle/software-updates`
   | `/amd/newsroom/:category?/:language?`
   | `/amd/press-releases/:language?`
+  | `/amis-outlook/market-monitor`
+  | `/amis-outlook/market-news-summary`
   | `/amz123/kx`
   | `/android/pixel-update-bulletin`
   | `/android/platform-tools-releases`

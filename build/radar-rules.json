@@ -1495,6 +1495,27 @@
       }
     ]
   },
+  "amis-outlook.org": {
+    "_name": "Agricultural Market Information System (AMIS)",
+    "www": [
+      {
+        "title": "Market Monitor Archive",
+        "docs": "https://docs.rsshub.app/routes/amis-outlook",
+        "source": [
+          "/market-monitor"
+        ],
+        "target": "/amis-outlook/market-monitor"
+      },
+      {
+        "title": "Market News Summary",
+        "docs": "https://docs.rsshub.app/routes/amis-outlook",
+        "source": [
+          "/home"
+        ],
+        "target": "/amis-outlook/market-news-summary"
+      }
+    ]
+  },
   "amz123.com": {
     "_name": "Amz123",
     ".": [

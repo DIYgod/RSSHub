@@ -5872,6 +5872,56 @@ export default {
     "url": "alistapart.com",
     "lang": "en"
   },
+  "amis-outlook": {
+    "routes": {
+      "/market-monitor": {
+        "path": "/market-monitor",
+        "categories": [
+          "finance"
+        ],
+        "example": "/amis-outlook/market-monitor",
+        "radar": [
+          {
+            "source": [
+              "www.amis-outlook.org/market-monitor"
+            ]
+          }
+        ],
+        "name": "Market Monitor Archive",
+        "maintainers": [
+          "TonyRL"
+        ],
+        "url": "www.amis-outlook.org/market-monitor",
+        "location": "market-monitor.ts",
+        "module": () => import('@/routes/amis-outlook/market-monitor.ts')
+      },
+      "/market-news-summary": {
+        "path": "/market-news-summary",
+        "categories": [
+          "finance"
+        ],
+        "example": "/amis-outlook/market-news-summary",
+        "radar": [
+          {
+            "source": [
+              "www.amis-outlook.org/home"
+            ]
+          }
+        ],
+        "name": "Market News Summary",
+        "maintainers": [
+          "TonyRL"
+        ],
+        "url": "www.amis-outlook.org/home",
+        "location": "market-news-summary.ts",
+        "module": () => import('@/routes/amis-outlook/market-news-summary.ts')
+      }
+    },
+    "apiRoutes": {},
+    "name": "Agricultural Market Information System (AMIS)",
+    "url": "www.amis-outlook.org",
+    "lang": "en"
+  },
   "amz123": {
     "routes": {
       "/kx": {
