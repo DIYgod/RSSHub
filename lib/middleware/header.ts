@@ -1,9 +1,9 @@
 import { etag as etagCalculate } from 'etag';
 import type { MiddlewareHandler } from 'hono';
-import { routePath } from 'hono/route';
 
 import { config } from '@/config';
 import type { Data } from '@/types';
+import { getMatchedRoutePath } from '@/utils/helpers';
 
 type CommonResponseHeaders = {
     'Access-Control-Allow-Methods': string;
@@ -34,7 +34,7 @@ const middleware: MiddlewareHandler = async (ctx, next) => {
     ctx.header('Access-Control-Allow-Origin', config.allowOrigin || new URL(ctx.req.url).host);
 
     await next();
-    const rPath = routePath(ctx);
+    const rPath = getMatchedRoutePath(ctx);
 
     if (rPath !== '/*') {
         ctx.header('X-RSSHub-Route', rPath);

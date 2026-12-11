@@ -1,7 +1,7 @@
 import type { MiddlewareHandler } from 'hono';
-import { routePath } from 'hono/route';
 
 import { getDebugInfo, setDebugInfo } from '@/utils/debug-info';
+import { getMatchedRoutePath } from '@/utils/helpers';
 
 const middleware: MiddlewareHandler = async (ctx, next) => {
     {
@@ -20,7 +20,7 @@ const middleware: MiddlewareHandler = async (ctx, next) => {
 
     {
         const debug = getDebugInfo();
-        const rPath = routePath(ctx);
+        const rPath = getMatchedRoutePath(ctx);
         const hasMatchedRoute = rPath !== '/*';
         const routeCount = debug.routes[rPath];
         if (!routeCount && hasMatchedRoute) {

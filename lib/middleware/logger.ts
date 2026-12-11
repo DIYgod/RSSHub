@@ -1,4 +1,5 @@
 import type { MiddlewareHandler } from 'hono';
+import { routePath } from 'hono/route';
 
 import { getPath, time } from '@/utils/helpers';
 import logger from '@/utils/logger';
@@ -27,7 +28,7 @@ const colorStatus = (status: number) => {
 };
 
 const middleware: MiddlewareHandler = async (ctx, next) => {
-    const { method, raw, routePath } = ctx.req;
+    const { method, raw } = ctx.req;
     const path = getPath(raw);
 
     logger.info(`${LogPrefix.Incoming} ${method} ${path}`);
@@ -39,7 +40,7 @@ const middleware: MiddlewareHandler = async (ctx, next) => {
     const status = ctx.res.status;
 
     logger.info(`${LogPrefix.Outgoing} ${method} ${path} ${colorStatus(status)} ${time(start)}`);
-    requestMetric.success(performance.now() - start, { path: routePath, method, status });
+    requestMetric.success(performance.now() - start, { path: routePath(ctx), method, status });
 };
 
 export default middleware;

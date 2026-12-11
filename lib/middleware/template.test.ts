@@ -17,14 +17,18 @@ const createCtx = (query: Record<string, string | undefined>, data: any, extra: 
         ctx.set(key, value);
     }
 
-    return Object.assign(ctx, {
+    const mocks = {
         json: vi.fn((payload) => payload),
         html: vi.fn((payload) => payload),
         render: vi.fn((payload) => payload),
         body: vi.fn((payload) => payload),
         redirect: vi.fn((redirectUrl: string, status: number) => ({ url: redirectUrl, status })),
         header: vi.fn(),
-    });
+    };
+    for (const [key, value] of Object.entries(mocks)) {
+        Object.defineProperty(ctx, key, { value });
+    }
+    return ctx as typeof ctx & typeof mocks;
 };
 
 describe('template middleware', () => {

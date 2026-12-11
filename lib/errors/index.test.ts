@@ -92,7 +92,7 @@ describe('route throws an error', () => {
                     expect(value).toBe('12');
                     break;
                 case 'Hot Routes:':
-                    expect(value).toBe('9 /test/:id/:params?<br>');
+                    expect(value).toBe('10 /test/:id/:params?<br>');
                     break;
                 case 'Hot Paths:':
                     expect(value).toBe(
@@ -100,7 +100,7 @@ describe('route throws an error', () => {
                     );
                     break;
                 case 'Hot Error Routes:':
-                    expect(value).toBe('6 /test/:id/:params?<br>');
+                    expect(value).toBe('7 /test/:id/:params?<br>');
                     break;
                 case 'Hot Error Paths:':
                     expect(value).toBe('2 /test/error<br>1 /test/httperror<br>1 /test/slow4<br>1 /test/config-not-found-error<br>1 /test/invalid-parameter-error<br>1 /test/captcha-error<br>1 /thisDoesNotExist<br>');
