@@ -61949,6 +61949,36 @@ export default {
     "url": "fda.gov",
     "lang": "en"
   },
+  "feedtrade": {
+    "routes": {
+      "/weekly": {
+        "path": "/weekly",
+        "categories": [
+          "finance"
+        ],
+        "example": "/feedtrade/weekly",
+        "radar": [
+          {
+            "source": [
+              "www.feedtrade.com.cn/module/subscription/web/project/index"
+            ],
+            "target": "/weekly"
+          }
+        ],
+        "name": "饲料周报",
+        "maintainers": [
+          "TonyRL"
+        ],
+        "url": "www.feedtrade.com.cn/module/subscription/web/project/index?project_id=1",
+        "location": "weekly.ts",
+        "module": () => import('@/routes/feedtrade/weekly.ts')
+      }
+    },
+    "apiRoutes": {},
+    "name": "中国饲料行业信息网",
+    "url": "www.feedtrade.com.cn",
+    "lang": "zh-CN"
+  },
   "ff14": {
     "routes": {
       "/zh/:type?": {

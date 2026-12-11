@@ -4486,6 +4486,9 @@
   "/fda/cdrh/:titleOnly?": [
     "nczitzk"
   ],
+  "/feedtrade/weekly": [
+    "TonyRL"
+  ],
   "/ff14/zh/:type?": [
     "Kiotlin",
     "ZeroClad",

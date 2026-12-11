@@ -22587,6 +22587,19 @@
       }
     ]
   },
+  "feedtrade.com.cn": {
+    "_name": "中国饲料行业信息网",
+    "www": [
+      {
+        "title": "饲料周报",
+        "docs": "https://docs.rsshub.app/routes/feedtrade",
+        "source": [
+          "/module/subscription/web/project/index"
+        ],
+        "target": "/feedtrade/weekly"
+      }
+    ]
+  },
   "sdo.com": {
     "_name": "FINAL FANTASY XIV",
     "ff.web": [

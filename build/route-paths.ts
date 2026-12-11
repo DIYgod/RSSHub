@@ -1188,6 +1188,7 @@ export type RoutePath =
   | `/fcbayern/news/:language?`
   | `/fda/cdrh/:titleOnly?`
   | `/fediverse/timeline/:account`
+  | `/feedtrade/weekly`
   | `/feng/forum/:id/:type?`
   | `/ff14/global/:lang/:type?`
   | `/ff14/zh/:type?`
