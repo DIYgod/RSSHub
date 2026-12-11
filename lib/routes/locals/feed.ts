@@ -26,11 +26,6 @@ const contentTypeMap = {
 const rootUrl = 'https://locals.com';
 const assetLookupConcurrency = 5;
 
-type AssetActionLookup = {
-    hasFeedPosts: boolean;
-    serverId?: string;
-};
-
 type ContentFilter = keyof typeof contentFilterMap;
 type ContentType = keyof typeof contentTypeMap;
 
@@ -247,79 +242,46 @@ function extractCommunityInfo(html: string, community: string) {
     } satisfies LocalsCommunityInfo;
 }
 
-function fetchContentPage(community: string, session: string) {
-    return cache.tryGet(`locals:content-page:${community}`, () => ofetch(`${rootUrl}/${encodeURIComponent(community)}/feed?mode=content`, { headers: getRequestHeaders(session) }));
-}
+function inspectAssetForFeedActionId(assetUrl: string) {
+    return cache.tryGet(`locals:asset-action:${assetUrl}`, async () => {
+        const assetContent = await ofetch(new URL(assetUrl, rootUrl).href);
 
-function inspectAssetForFeedActionId(assetUrl: string, session: string) {
-    return cache.tryGet<AssetActionLookup>(`locals:asset-action:${assetUrl}`, async () => {
-        const assetContent = await ofetch(new URL(assetUrl, rootUrl).href, {
-            headers: getRequestHeaders(session),
-            responseType: 'text',
-        });
-        if (!assetContent.includes('getFeedPosts:')) {
-            return { hasFeedPosts: false };
-        }
-
-        const serverId = extractFeedActionId(assetContent);
-        return serverId ? { hasFeedPosts: true, serverId } : { hasFeedPosts: true };
+        return { serverId: extractFeedActionId(assetContent) };
     });
 }
 
-async function findFeedActionId(assetUrls: string[], session: string): Promise<AssetActionLookup> {
+async function findFeedActionId(assetUrls: string[]) {
     let nextIndex = 0;
-    let found: AssetActionLookup | undefined;
-    let hasFeedPosts = false;
+    let serverId: string | undefined;
 
     const runWorker = async (): Promise<void> => {
-        if (found || nextIndex >= assetUrls.length) {
+        if (serverId || nextIndex >= assetUrls.length) {
             return;
         }
 
-        const assetUrl = assetUrls[nextIndex++];
-        const result = await inspectAssetForFeedActionId(assetUrl, session);
-        if (result.hasFeedPosts) {
-            hasFeedPosts = true;
-            if (result.serverId) {
-                found = result;
-                return;
-            }
-        }
+        const lookup = await inspectAssetForFeedActionId(assetUrls[nextIndex++]);
+        serverId ??= lookup.serverId;
 
         return runWorker();
     };
 
-    const workerCount = Math.min(assetLookupConcurrency, assetUrls.length);
-    await Promise.all(Array.from({ length: workerCount }, () => runWorker()));
+    await Promise.all(Array.from({ length: assetLookupConcurrency }, () => runWorker()));
 
-    return found ?? { hasFeedPosts };
+    return serverId;
 }
 
-function resolveActionIds(community: string, session: string) {
-    return cache.tryGet(`locals:action-ids:${community}`, async () => {
-        const html = await fetchContentPage(community, session);
-        const assetUrls = extractAssetUrls(html);
+function fetchCommunityInfo(community: string, session: string) {
+    return cache.tryGet(`locals:community:${community}`, async () => {
+        const html = await ofetch(`${rootUrl}/${encodeURIComponent(community)}/feed?mode=content`, { headers: getRequestHeaders(session) });
+        const communityInfo = extractCommunityInfo(html, community);
         // Chunk names follow one of their bundled modules (was serverApi-<hash>.js, now e.g. ProfileAvatarGroup-<hash>.js).
-        // Check the historical chunk name first, then fall back to searching remaining assets by content.
-        const serverApiAssets = assetUrls.filter((assetUrl) => assetUrl.includes('/serverApi-'));
-        const fallbackAssets = assetUrls.filter((assetUrl) => !assetUrl.includes('/serverApi-'));
-        let hasFeedPosts = false;
+        const serverId = await findFeedActionId(extractAssetUrls(html));
 
-        if (serverApiAssets.length > 0) {
-            const fastPathResult = await findFeedActionId(serverApiAssets, session);
-            if (fastPathResult.serverId) {
-                return fastPathResult.serverId;
-            }
-            hasFeedPosts ||= fastPathResult.hasFeedPosts;
+        if (!serverId) {
+            throw new Error('Unable to discover the current Locals feed action id.');
         }
 
-        const fallbackResult = await findFeedActionId(fallbackAssets, session);
-        if (fallbackResult.serverId) {
-            return fallbackResult.serverId;
-        }
-        hasFeedPosts ||= fallbackResult.hasFeedPosts;
-
-        throw new Error(hasFeedPosts ? 'Unable to discover the current Locals feed action id.' : 'Unable to locate the Locals asset that defines getFeedPosts.');
+        return { ...communityInfo, serverId };
     });
 }
 
@@ -390,7 +352,7 @@ function parseOptions(option1: string | undefined, option2: string | undefined) 
 }
 
 async function requestServerFunction<T>(session: string, id: string, key: string, args: FeedRequestArgs) {
-    const response = await ofetch.raw(`${rootUrl}/_server`, {
+    const response = await ofetch(`${rootUrl}/_server`, {
         body: createRequestBody(args),
         headers: {
             'Content-Type': 'application/json',
@@ -399,21 +361,9 @@ async function requestServerFunction<T>(session: string, id: string, key: string
             'X-Server-Instance': key,
         },
         method: 'POST',
-        responseType: 'text',
     });
 
-    if (!response.ok) {
-        throw new Error(`Unable to access the Locals server function (${response.status}).`);
-    }
-
-    return parseUnknownResponse<T>(response._data!, key);
-}
-
-function fetchCommunityInfo(community: string, session: string) {
-    return cache.tryGet(`locals:community:${community}`, async () => {
-        const html = await fetchContentPage(community, session);
-        return extractCommunityInfo(html, community);
-    });
+    return parseUnknownResponse<T>(response, key);
 }
 
 async function fetchFeedData(communityId: number, community: string, session: string, serverId: string, filter: ContentFilter | undefined, contentType: string | undefined) {
@@ -422,44 +372,25 @@ async function fetchFeedData(communityId: number, community: string, session: st
 
     const responses = await Promise.all(
         filters.map((currentFilter) =>
-            cache.tryGet(`locals:data:${communityId}:${community}:${currentFilter}:${contentType ?? 'all'}`, () =>
-                requestServerFunction<LocalsResponse>(session, serverId, `server-fn:rsshub-${community}-${currentFilter}-${contentType ?? 'all'}`, {
+            cache.tryGet(`locals:data:${communityId}:${community}:${currentFilter}:${contentType ?? 'all'}`, async () => {
+                const response = await requestServerFunction<LocalsResponse>(session, serverId, `locals:${community}-${currentFilter}-${contentType ?? 'all'}`, {
                     communityId,
                     contentType,
                     filter: currentFilter,
                     order: 'recent',
                     page: 1,
                     pageSize: 20,
-                })
-            )
+                });
+                if (response.code !== 'OK') {
+                    throw new Error(`Locals returned \`${response.code}\`.`);
+                }
+
+                return response;
+            })
         )
     );
 
-    const items = new Map<string, DataItem>();
-
-    for (const response of responses) {
-        for (const post of response.data) {
-            const item = mapPostToItem(post);
-            if (!item?.link) {
-                continue;
-            }
-
-            if (!items.has(item.link)) {
-                items.set(item.link, item);
-                continue;
-            }
-
-            const existing = items.get(item.link);
-            if (!existing) {
-                continue;
-            }
-            existing.category = [...new Set([...[existing.category ?? []].flat(), ...[item.category ?? []].flat()])];
-            existing.description ||= item.description;
-            existing.itunes_item_image ||= item.itunes_item_image;
-        }
-    }
-
-    return items.values().toArray();
+    return responses.flatMap((response) => response.data.flatMap((post) => mapPostToItem(post) ?? []));
 }
 
 async function handler(ctx) {
@@ -470,9 +401,8 @@ async function handler(ctx) {
     }
 
     const { contentType, filter } = parseOptions(option1, option2);
-    const serverId = await resolveActionIds(community, config.locals.session);
     const communityInfo = await fetchCommunityInfo(community, config.locals.session);
-    const items = await fetchFeedData(communityInfo.id, community, config.locals.session, serverId, filter, contentType);
+    const items = await fetchFeedData(communityInfo.id, community, config.locals.session, communityInfo.serverId, filter, contentType);
 
     return {
         description: `Locals content feed for ${communityInfo.title}${filter ? ` (${filter})` : ''}${contentType ? ` (${contentType})` : ''}`,
