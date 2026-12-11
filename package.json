@@ -173,7 +173,7 @@
         "@types/mdast": "4.0.4",
         "@types/node": "26.6.11",
         "@types/sanitize-html": "2.16.2",
-        "@vercel/nft": "1.11.20",
+        "@vercel/nft": "1.11.22",
         "@vitest/coverage-v8": "5.1.2",
         "cf": "1.0.0-rc.7",
         "discord-api-types": "0.38.62",
