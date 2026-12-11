@@ -4065,6 +4065,8 @@ export type RoutePath =
   | `/zju/math/:type`
   | `/zju/physics/:type`
   | `/zju/sis/:type`
+  | `/zju/zjumaa/exhibition/:type`
+  | `/zju/zjumaa/notice`
   | `/zjut/:type?`
   | `/zjut/cs/:type`
   | `/zjut/da/:type`

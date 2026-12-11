@@ -135805,6 +135805,53 @@
         "url": "www.sis.zju.edu.cn",
         "location": "sis/index.ts",
         "module": "() => import('@/routes/zju/sis/index.ts')"
+      },
+      "/zjumaa/exhibition/:type": {
+        "path": "/zjumaa/exhibition/:type",
+        "categories": [
+          "travel"
+        ],
+        "example": "/zju/zjumaa/exhibition/dqzl",
+        "parameters": {
+          "type": "Exhibition type, supported values: dqzl（当前展览）、lszl（历史展览）、szzt（数字展厅）."
+        },
+        "radar": [
+          {
+            "source": [
+              "zjumaa.zju.edu.cn/:type/list.htm",
+              "zjumaa.zju.edu.cn/:type"
+            ],
+            "target": "/zjumaa/exhibition/:type"
+          }
+        ],
+        "name": "展览信息",
+        "maintainers": [
+          "magazian"
+        ],
+        "location": "zjumaa/exhibition.tsx",
+        "module": "() => import('@/routes/zju/zjumaa/exhibition.tsx')"
+      },
+      "/zjumaa/notice": {
+        "path": "/zjumaa/notice",
+        "categories": [
+          "travel"
+        ],
+        "example": "/zju/zjumaa/notice",
+        "radar": [
+          {
+            "source": [
+              "zjumaa.zju.edu.cn/71798/list.htm",
+              "zjumaa.zju.edu.cn/71798"
+            ],
+            "target": "/zjumaa/notice"
+          }
+        ],
+        "name": "通知公告",
+        "maintainers": [
+          "magazian"
+        ],
+        "location": "zjumaa/news.ts",
+        "module": "() => import('@/routes/zju/zjumaa/news.ts')"
       }
     },
     "apiRoutes": {},

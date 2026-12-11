@@ -9738,6 +9738,12 @@
   "/zju/sis/:type": [
     "Alex222222222222"
   ],
+  "/zju/zjumaa/exhibition/:type": [
+    "magazian"
+  ],
+  "/zju/zjumaa/notice": [
+    "magazian"
+  ],
   "/zjut/design/:type": [
     "yikZero"
   ],
