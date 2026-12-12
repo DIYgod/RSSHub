@@ -126,6 +126,23 @@ it('loads GamerSky lists without a GamerSky referer', async () => {
     expect(await items('/gamersky/user/1/detail')).toMatchObject([{ title: 'Post', link: 'https://club.gamersky.com/activity/1', content: '<p>Post body</p>' }]);
 });
 
+it('titles Xueqiu posts without a title after their text', async () => {
+    const post = { title: '', text: '<b>Post</b> text', description: '<b>Post</b> text', created_at: 1_764_800_000_000, target: '/1/2', user: { screen_name: 'User' } };
+    server.use(
+        http.get('https://www.xueqiu.com/', () => HttpResponse.html('')),
+        http.get('https://api.xueqiu.com/statuses/hots.json', () => HttpResponse.json([post])),
+        http.get('https://api.xueqiu.com/favorites.json', () => HttpResponse.json({ list: [post] })),
+        http.get('https://api.xueqiu.com/statuses/original/show.json', () => HttpResponse.json({ user: post.user }))
+    );
+    const items = async (path: string) => {
+        const response = await app.request(path);
+        expect(response.status).toBe(200);
+        return (await parser.parseString(await response.text())).items;
+    };
+    expect(await items('/xueqiu/hots')).toMatchObject([{ title: 'Post text', link: 'https://xueqiu.com/1/2' }]);
+    expect(await items('/xueqiu/favorite/1')).toMatchObject([{ title: 'Post text', link: 'https://xueqiu.com/1/2' }]);
+});
+
 it('builds nhentai feeds from the v2 API', async () => {
     server.use(
         http.get('https://nhentai.net/api/v2/cdn', () => HttpResponse.json({ image_servers: ['https://i1.nhentai.net'] })),
