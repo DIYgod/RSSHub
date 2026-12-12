@@ -22,18 +22,20 @@ interface WordPressPost {
     parsely: { meta: { author: Array<{ name: string }> } };
     _embedded: {
         'wp:term': WordPressTerm[][];
-        'wp:featuredmedia': Array<{ source_url: string; alt_text: string; caption: { rendered: string } }>;
+        'wp:featuredmedia'?: Array<{ source_url: string; alt_text: string; caption: { rendered: string } }>;
     };
 }
 
 function renderPost(post: WordPressPost) {
-    const image = post._embedded['wp:featuredmedia'][0];
+    const image = post._embedded['wp:featuredmedia']?.[0];
     return renderToString(
         <>
-            <figure>
-                <img src={image.source_url} alt={image.alt_text} />
-                {image.caption.rendered ? <figcaption>{raw(image.caption.rendered)}</figcaption> : null}
-            </figure>
+            {image ? (
+                <figure>
+                    <img src={image.source_url} alt={image.alt_text} />
+                    {image.caption.rendered ? <figcaption>{raw(image.caption.rendered)}</figcaption> : null}
+                </figure>
+            ) : null}
             {raw(post.content.rendered)}
         </>
     );
