@@ -55,13 +55,17 @@ export async function handler(ctx) {
                     .map((element) => $(element).html())
                     .join('');
 
+                // Some articles carry no structured data
+                const datePublished = response.match(/\\"datePublished\\":\\"([^\\"]+)\\"/)?.[1];
+                const dateModified = response.match(/\\"dateModified\\":\\"([^\\"]+)\\"/)?.[1];
+
                 // Return all properties at once
                 return {
                     ...item,
                     itunes_item_image,
                     category,
-                    pubDate: parseDate(response.match(/\\"datePublished\\":\\"([^\\"]+)\\"/)[1]),
-                    updated: parseDate(response.match(/\\"dateModified\\":\\"([^\\"]+)\\"/)[1]),
+                    pubDate: datePublished ? parseDate(datePublished) : undefined,
+                    updated: dateModified ? parseDate(dateModified) : undefined,
                     author,
                     description,
                 };
