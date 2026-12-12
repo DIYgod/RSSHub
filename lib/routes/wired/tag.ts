@@ -87,8 +87,8 @@ async function handler(ctx) {
                     })
                     .join('');
                 return {
-                    description: ($('div[class^=ContentHeaderDek]').prop('outerHTML') || '') + headerLeadAsset.prop('outerHTML') + content,
-                    tags: preloadedState.transformed.article.tagCloud.tags.map((t: { tag: string }) => t.tag),
+                    description: ($('div[class^=ContentHeaderDek]').prop('outerHTML') || '') + (headerLeadAsset.prop('outerHTML') || '') + content,
+                    tags: preloadedState.transformed[preloadedState.transformed.coreDataLayer.content.contentType].tagCloud.tags.map((t: { tag: string }) => t.tag),
                     pubDate: parseDate(preloadedState.transformed.coreDataLayer.content.publishDate),
                     updated: parseDate(preloadedState.transformed.coreDataLayer.content.modifiedDate),
                 };
