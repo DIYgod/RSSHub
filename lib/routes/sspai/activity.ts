@@ -93,7 +93,23 @@ async function handler(ctx) {
                 case 'chosen_comment':
                     item_title = `${item.author.nickname}在文章「${content_data.article_title}」下的${item.action}`;
                     item_desc = content_data.comment;
-                    item_url = content_data.comment;
+                    item_url = `https://sspai.com/post/${content_data.article_id}`;
+                    break;
+                case 'follow_special_column':
+                    item_title = `${item.author.nickname}${item.action}：${content_data.map((column) => column.title).join('、')}`;
+                    item_desc = content_data.map((column) => `<a href="https://sspai.com/column/${column.id}">${column.title}</a><br>${column.intro}`).join('<br>');
+                    item_url = `https://sspai.com/column/${content_data[0].id}`;
+                    break;
+                case 'community_release_topic':
+                case 'community_comment_topic':
+                case 'community_status_topic':
+                case 'community_reply_topic_comment':
+                case 'community_status_topic_comment':
+                case 'community_reply_topic_comment_reply':
+                case 'community_status_topic_comment_reply':
+                    item_title = `${item.author.nickname}${item.action}：${content_data.topic.title}`;
+                    item_desc = content_data.comment_reply?.body ?? content_data.comment?.body ?? content_data.status.title;
+                    item_url = `https://sspai.com/t/${content_data.topic.id_hash}`;
                     break;
                 default:
                     throw new Error(`Unknown action key: ${item.key}`);
