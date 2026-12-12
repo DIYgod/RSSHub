@@ -9378,9 +9378,6 @@
   "/xjtu/zs/:category{.+}?": [
     "nczitzk"
   ],
-  "/xmanhua/:uid": [
-    "Ye11"
-  ],
   "/xml/": [
     "AboutRSS"
   ],

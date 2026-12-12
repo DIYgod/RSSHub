@@ -3863,7 +3863,6 @@ export type RoutePath =
   | `/xjtu/yz/:category?`
   | `/xjtu/zs/:category{.+}?`
   | `/xkb/:channel`
-  | `/xmanhua/:uid`
   | `/xmind/mindmap/:lang?`
   | `/xml/`
   | `/xmnn/epaper/:id?`

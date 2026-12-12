@@ -51569,19 +51569,6 @@
       }
     ]
   },
-  "xmanhua.com": {
-    "_name": "X 漫画",
-    ".": [
-      {
-        "title": "最新动态",
-        "docs": "https://docs.rsshub.app/routes/xmanhua",
-        "source": [
-          "/:uid"
-        ],
-        "target": "/xmanhua/:uid"
-      }
-    ]
-  },
   "xml.com": {
     "_name": "XML.com",
     "www": [
