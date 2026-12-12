@@ -88,6 +88,29 @@ describe('Atom view', () => {
         expect(html).toContain('href="https://example.com/cover.png" type="image/png"');
     });
 
+    it('skips HTML attachments in enclosure links', () => {
+        const html = renderToString(
+            <Atom
+                data={{
+                    title: 'Attachments',
+                    item: [
+                        {
+                            title: 'Episode',
+                            link: 'https://example.com/episode',
+                            attachments: [
+                                { url: 'https://example.com/player.html', mime_type: 'text/html' },
+                                { url: 'https://example.com/audio.mp3', mime_type: 'audio/mpeg' },
+                            ],
+                        },
+                    ],
+                }}
+            />
+        );
+        expect(html.match(/rel="enclosure"/g)).toHaveLength(1);
+        expect(html).toContain('href="https://example.com/audio.mp3" type="audio/mpeg"');
+        expect(html).not.toContain('player.html');
+    });
+
     it('renders item links and ignores items without them', () => {
         const html = renderToString(
             <Atom
