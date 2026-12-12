@@ -56,7 +56,7 @@ async function handler(ctx) {
         author: item.actor.login,
         pubDate: parseDate(item.created_at),
         guid: item.id,
-        link: `https://gitee.com/${item.repo.full_name}`,
+        link: item.repo ? `https://gitee.com/${item.repo.full_name}` : `https://gitee.com/${username}`,
         type: item.type,
         repo: item.repo,
         payload: item.payload,
@@ -71,6 +71,10 @@ async function handler(ctx) {
                 break;
             case 'CreateEvent':
                 item.title = `${item.payload.ref_type} ${item.payload.ref} created in ${item.repo.full_name}`;
+                break;
+            case 'FollowEvent':
+                item.title = `followed ${item.payload.target.name}`;
+                item.link = item.payload.target.html_url;
                 break;
             case 'IssueCommentEvent':
                 item.title = item.payload.issue.title;
