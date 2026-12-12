@@ -16,7 +16,7 @@ export const route: Route = {
 
 如订阅 [院情总览 - 通知公告](https://dongke.yangtzeu.edu.cn/yqzl/tzgg.htm)，网址为 \`https://dongke.yangtzeu.edu.cn/yqzl/tzgg.htm\`，截取 \`/yqzl/tzgg\` 作为参数，此时路由为 [\`/yangtzeu/dongke/yqzl/tzgg\`](https://rsshub.app/yangtzeu/dongke/yqzl/tzgg)。
 
-若订阅子分类 [学生工作](https://dongke.yangtzeu.edu.cn/xsgz.htm)，网址为 \`https://dongke.yangtzeu.edu.cn/xsgz.htm\`。截取 \`https://dongke.yangtzeu.edu.cn\` 到末尾 \`.htm\` 的部分 \`/xsgz\` 作为参数，此时路由为 [\`/yangtzeu/dongke/xsgz\`](https://rsshub.app/yangtzeu/dongke/xsgz)。`,
+若订阅子分类 [学生工作](https://dongke.yangtzeu.edu.cn/xsgz/twxsh.htm)，网址为 \`https://dongke.yangtzeu.edu.cn/xsgz/twxsh.htm\`。截取 \`https://dongke.yangtzeu.edu.cn\` 到末尾 \`.htm\` 的部分 \`/xsgz/twxsh\` 作为参数，此时路由为 [\`/yangtzeu/dongke/xsgz/twxsh\`](https://rsshub.app/yangtzeu/dongke/xsgz/twxsh)。`,
     name: '动物科学学院',
     maintainers: ['nczitzk'],
     handler,
@@ -25,15 +25,15 @@ export const route: Route = {
 async function fetchDetails(link: string) {
     const { data: response } = await got(link);
     const content = load(response);
-    const pubDate = content('p.content-info')
+    const pubDate = content('.content-title-info')
         .text()
-        .match(/\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}/)?.[0];
+        .match(/\d{4}-\d{2}-\d{2}/)?.[0];
 
     return {
-        title: content('title').text(),
+        title: content('.content-title h2').text(),
         description: content('div.v_news_content').html(),
         category: content('meta[name="keywords"]').prop('content')?.split(','),
-        pubDate: pubDate ? parseDate(pubDate, 'YYYY-MM-DD HH:mm:ss', 8) : undefined,
+        pubDate: pubDate ? parseDate(pubDate, 'YYYY-MM-DD', 8) : undefined,
     };
 }
 
@@ -47,22 +47,22 @@ async function handler(ctx): Promise<Data> {
 
     const $ = load(response);
 
-    let items = $('ul.list-item li a')
+    let items = $('ul.currency-list li a')
         .slice(0, limit)
         .toArray()
         .map((item): DataItem => {
             const $item = $(item);
 
             return {
-                title: $item.attr('title') || $item.text(),
-                link: new URL($item.prop('href')!, rootUrl).href,
+                title: $item.find('p').text().trim(),
+                link: new URL($item.attr('href')!, currentUrl).href,
             };
         });
 
     items = await pMap(
         items,
         async (item) => {
-            const details = await cache.tryGet(`yangtzeu:dongke:article:v1:${item.link}`, () => fetchDetails(item.link!));
+            const details = await cache.tryGet(`yangtzeu:dongke:article:v2:${item.link}`, () => fetchDetails(item.link!));
             return {
                 title: details.title,
                 link: item.link,
@@ -79,7 +79,7 @@ async function handler(ctx): Promise<Data> {
         title: $('title').text(),
         link: currentUrl,
         language: 'zh-CN',
-        image: new URL($('#head-img a img').prop('src')!, rootUrl).href,
+        image: new URL($('#logo img').attr('src')!, currentUrl).href,
         author: '长江大学动物科学学院',
     };
 }
