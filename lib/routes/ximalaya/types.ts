@@ -45,7 +45,6 @@ interface Track {
     shares: number;
     status: number;
     videoCover: string;
-    intro: string;
     labelList: string[];
     isTrailer: number;
     desc?: string;
@@ -54,7 +53,10 @@ interface Track {
 export interface TrackInfoResponse {
     msg: string;
     ret: number;
-    data: {
+    album: {
+        isRecordDesc: boolean;
+    };
+    tracks: {
         list: Track[];
         pageId: number;
         pageSize: number;
@@ -72,6 +74,7 @@ export interface MobileTrack {
     play_path_64: string | null;
     play_path_32: string | null;
     play_path: string | null;
+    intro: string | null;
 }
 
 interface SubscriptInfo {
