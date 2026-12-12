@@ -119,6 +119,9 @@ interface LegacyTweet {
 const baseUrl = 'https://x.com';
 const SCRIPT = /<script\b[^>]*>([\s\S]*?)<\/script\b[^>]*>/gi;
 const STREAM_MESSAGE = /^\(\$R=>\$R\[\d+\]\.next\(/;
+// A query result that succeeded. x.com wrote its kind as "Result.Ok" until 2026-12-11 and as 0 since
+const OK_RESULT = /\{kind:(?:"Result\.Ok"|0),value:/;
+const isOkKind = (kind: SerovalValue) => kind === 'Result.Ok' || kind === 0;
 
 const parseJson = (text: string) => {
     try {
@@ -150,7 +153,7 @@ const readPageData = (html: string) => {
     const messages: SerovalValue[] = [];
     for (const [, script] of html.matchAll(SCRIPT)) {
         const start = STREAM_MESSAGE.exec(script);
-        if (!start || !script.includes('Result.Ok')) {
+        if (!start || !OK_RESULT.test(script)) {
             continue;
         }
         try {
@@ -168,7 +171,7 @@ const find = <T>(node: SerovalValue, pick: (object: PageNode) => T | undefined, 
         return;
     }
     if (!Array.isArray(node)) {
-        if (node.kind === 'Result.Ok' && typeof node.value === 'string') {
+        if (isOkKind(node.kind) && typeof node.value === 'string') {
             node.value = parseJson(node.value);
         }
         const picked = pick(node);
