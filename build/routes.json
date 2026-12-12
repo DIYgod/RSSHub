@@ -40983,7 +40983,7 @@
         "radar": [
           {
             "source": [
-              "blogread.cn/news/newest.php"
+              "blogread.cn/it/newest"
             ]
           }
         ],
@@ -40996,7 +40996,7 @@
       }
     },
     "apiRoutes": {},
-    "name": "技术头条",
+    "name": "IT博客技术大学习",
     "url": "blogread.cn",
     "lang": "zh-CN"
   },
@@ -91116,7 +91116,7 @@
         "radar": [
           {
             "source": [
-              "m.my-formosa.com.tw/"
+              "my-formosa.com.tw/"
             ]
           }
         ],
@@ -91124,7 +91124,7 @@
         "maintainers": [
           "dzx-dzx"
         ],
-        "url": "m.my-formosa.com.tw",
+        "url": "my-formosa.com.tw",
         "location": "index.ts",
         "module": "() => import('@/routes/my-formosa/index.ts')"
       }
