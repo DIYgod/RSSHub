@@ -2,6 +2,7 @@ import type { Context } from 'hono';
 import { raw } from 'hono/html';
 import { renderToString } from 'hono/jsx/dom/server';
 import pMap from 'p-map';
+import sanitizeHtml from 'sanitize-html';
 
 import { renderYoutube } from '@/routes/youtube/utils';
 import type { DataItem } from '@/types';
@@ -87,7 +88,7 @@ const getApi = async (path: string, lang: string, body: Record<string, number | 
 const parseList = (list, lang): DataItem[] =>
     list.map((item) => ({
         id: String(item.id),
-        title: item.translated_title || item.title,
+        title: item.translated_title || item.title || sanitizeHtml(item.translated_content || item.content, { allowedTags: [], allowedAttributes: {} }),
         description: item.translated_content || item.content,
         link: `${baseUrl}/${lang === 'en' ? '' : `${lang}/`}feed/${item.id}`,
         pubDate: parseDate(item.publish_time, 'x'),
