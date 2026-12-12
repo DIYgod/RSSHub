@@ -91422,6 +91422,42 @@
     ],
     "lang": "en"
   },
+  "nahs": {
+    "routes": {
+      "/jcyj/:category?": {
+        "path": "/jcyj/:category?",
+        "categories": [
+          "government"
+        ],
+        "example": "/nahs/jcyj/gdsc",
+        "parameters": {
+          "category": "分类，见下表，默认为各地信息和市场动态"
+        },
+        "radar": [
+          {
+            "source": [
+              "www.nahs.org.cn/jcyj/:category/"
+            ],
+            "target": "/jcyj/:category"
+          }
+        ],
+        "name": "监测预警",
+        "maintainers": [
+          "pseudoyu"
+        ],
+        "description": "| 各地信息和市场动态 | 价格行情 | 生产形势 | 工作信息 | 国际生产和贸易 |\n| ------------------ | -------- | -------- | -------- | -------------- |\n| gdsc               | jghq     | scxs     | jcgz     | gwsc           |",
+        "location": "jcyj.ts",
+        "module": "() => import('@/routes/nahs/jcyj.ts')"
+      }
+    },
+    "apiRoutes": {},
+    "name": "全国畜牧总站",
+    "url": "www.nahs.org.cn",
+    "categories": [
+      "government"
+    ],
+    "lang": "zh-CN"
+  },
   "namoc": {
     "routes": {
       "/zhanlan": {

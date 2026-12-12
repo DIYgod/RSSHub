@@ -36150,6 +36150,19 @@
       }
     ]
   },
+  "nahs.org.cn": {
+    "_name": "全国畜牧总站",
+    "www": [
+      {
+        "title": "监测预警",
+        "docs": "https://docs.rsshub.app/routes/nahs",
+        "source": [
+          "/jcyj/:category/"
+        ],
+        "target": "/nahs/jcyj/:category"
+      }
+    ]
+  },
   "namoc.cn": {
     "_name": "National Art Museum of China",
     "www": [
