@@ -127,5 +127,6 @@ async function handler(ctx) {
         title: 'Epic Games Store - Free Games',
         link: currentUrl,
         item: await Promise.all(items),
+        allowEmpty: true,
     };
 }
