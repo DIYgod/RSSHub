@@ -13668,6 +13668,35 @@
       }
     ]
   },
+  "baobua.net": {
+    "_name": "BaoBua",
+    ".": [
+      {
+        "title": "Category",
+        "docs": "https://docs.rsshub.app/routes/baobua",
+        "source": [
+          "/category/:category"
+        ],
+        "target": "/baobua/category/:category"
+      },
+      {
+        "title": "Latest",
+        "docs": "https://docs.rsshub.app/routes/baobua",
+        "source": [
+          "/"
+        ],
+        "target": "/baobua/"
+      },
+      {
+        "title": "Search",
+        "docs": "https://docs.rsshub.app/routes/baobua",
+        "source": [
+          "/search"
+        ],
+        "target": "/baobua/search/:keyword"
+      }
+    ]
+  },
   "baoyu.io": {
     "_name": "宝玉",
     ".": [

@@ -39721,6 +39721,112 @@ export default {
     "description": "",
     "lang": "zh-CN"
   },
+  "baobua": {
+    "routes": {
+      "/category/:category": {
+        "path": "/category/:category",
+        "categories": [
+          "picture"
+        ],
+        "example": "/baobua/category/network",
+        "parameters": {
+          "category": "Category"
+        },
+        "features": {
+          "requireConfig": false,
+          "requirePuppeteer": false,
+          "antiCrawler": false,
+          "supportBT": false,
+          "supportPodcast": false,
+          "supportScihub": false
+        },
+        "radar": [
+          {
+            "source": [
+              "baobua.net/category/:category"
+            ],
+            "target": "/category/:category"
+          }
+        ],
+        "name": "Category",
+        "maintainers": [
+          "AiraNadih"
+        ],
+        "url": "baobua.net/",
+        "location": "category.ts",
+        "module": () => import('@/routes/baobua/category.ts')
+      },
+      "/": {
+        "path": "/",
+        "categories": [
+          "picture"
+        ],
+        "example": "/baobua",
+        "parameters": {},
+        "features": {
+          "requireConfig": false,
+          "requirePuppeteer": false,
+          "antiCrawler": false,
+          "supportBT": false,
+          "supportPodcast": false,
+          "supportScihub": false
+        },
+        "radar": [
+          {
+            "source": [
+              "baobua.net/"
+            ],
+            "target": ""
+          }
+        ],
+        "name": "Latest",
+        "maintainers": [
+          "AiraNadih"
+        ],
+        "url": "baobua.net/",
+        "location": "latest.ts",
+        "module": () => import('@/routes/baobua/latest.ts')
+      },
+      "/search/:keyword": {
+        "path": "/search/:keyword",
+        "categories": [
+          "picture"
+        ],
+        "example": "/baobua/search/cos",
+        "parameters": {
+          "keyword": "Keyword"
+        },
+        "features": {
+          "requireConfig": false,
+          "requirePuppeteer": false,
+          "antiCrawler": false,
+          "supportBT": false,
+          "supportPodcast": false,
+          "supportScihub": false
+        },
+        "radar": [
+          {
+            "source": [
+              "baobua.net/search"
+            ],
+            "target": "/search/:keyword"
+          }
+        ],
+        "name": "Search",
+        "maintainers": [
+          "AiraNadih"
+        ],
+        "url": "baobua.net/",
+        "location": "search.ts",
+        "module": () => import('@/routes/baobua/search.ts')
+      }
+    },
+    "apiRoutes": {},
+    "name": "BaoBua",
+    "url": "baobua.net",
+    "description": "BaoBua.Net - Hot beauty girl pics, girls photos, free watch online hd photo sets",
+    "lang": "en"
+  },
   "baoyu": {
     "routes": {
       "/blog": {

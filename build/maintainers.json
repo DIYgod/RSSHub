@@ -2859,6 +2859,15 @@
   "/banyuetan/:id?": [
     "nczitzk"
   ],
+  "/baobua/category/:category": [
+    "AiraNadih"
+  ],
+  "/baobua/": [
+    "AiraNadih"
+  ],
+  "/baobua/search/:keyword": [
+    "AiraNadih"
+  ],
   "/baoyu/blog": [
     "liyaozhong",
     "Circloud"
