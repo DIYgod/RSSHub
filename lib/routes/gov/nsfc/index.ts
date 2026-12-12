@@ -57,6 +57,7 @@ const currentPaths = {
     '/publish/portal0/tab440': '/p1/3381/2821/jjyw11.html',
     '/publish/portal0/tab442': '/p1/3381/2822/tzsm1.html',
     '/publish/portal0/tab445': '/p1/3381/2823/bmdt.html',
+    '/publish/portal0/tab446': '/p1/3381/4121/2826/kpkx1.html',
     '/publish/portal0/tab448': '/p1/3381/2825/zzcg11.html',
     '/publish/portal0/tab471': '/p1/2871/2873/gjzrkxjjtl.html',
     '/publish/portal0/tab475': '/p1/2871/2874/gjzrkxjjgzzd.html',
