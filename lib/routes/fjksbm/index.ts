@@ -92,5 +92,6 @@ async function handler(ctx) {
         title: `${heading} - 福建考试报名网`,
         link: currentUrl,
         item: items,
+        allowEmpty: isNumber,
     };
 }
