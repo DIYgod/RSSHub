@@ -4,7 +4,7 @@ import ofetch from '@/utils/ofetch';
 import { getRouteLimit } from '@/utils/route-limit';
 
 import type { AuthorResponse, LiteratureResponse } from './types';
-import { baseUrl, parseLiterature } from './utils';
+import { baseUrl, literatureFields, parseLiterature } from './utils';
 
 export const route: Route = {
     path: '/authors/:id',
@@ -42,6 +42,7 @@ async function handler(ctx) {
             page: 1,
             search_type: 'hep-author-publication',
             author: authorInfo.metadata.facet_author_name,
+            fields: literatureFields,
         },
     });
 
