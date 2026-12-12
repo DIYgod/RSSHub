@@ -92,7 +92,11 @@ describe('cache', () => {
 
     it('redis', async () => {
         process.env.CACHE_TYPE = 'redis';
+        process.env.CACHE_CONTENT_EXPIRE = '60';
         const app = (await import('@/app')).default;
+        const redisClient = (await import('@/utils/cache')).default.clients.redisClient!;
+        // Take time off the entries instead of waiting, a slow machine can outlast a short expiry
+        const age = (seconds: number) => Promise.all(['test:test', 'test:refreshCache', 'test:noRefreshCache'].map(async (key) => redisClient.expire(key, (await redisClient.ttl(key)) - seconds)));
 
         await wait(500);
         const response1 = await app.request('/test/cache');
@@ -119,7 +123,8 @@ describe('cache', () => {
         expect(response3.headers).not.toHaveProperty('rsshub-cache-status');
         const parsed3 = await parser.parseString(await response3.text());
 
-        await wait(2 * 1000 + 100);
+        await wait(1 * 1000 + 100);
+        await age(60);
         const response4 = await app.request('/test/cache');
         const parsed4 = await parser.parseString(await response4.text());
 
@@ -130,17 +135,18 @@ describe('cache', () => {
 
         await app.request('/test/refreshCache');
         await wait(1 * 1000 + 100);
+        await age(40);
         const response5 = await app.request('/test/refreshCache');
         const parsed5 = await parser.parseString(await response5.text());
         await wait(1 * 1000 + 100);
+        await age(40);
         const response6 = await app.request('/test/refreshCache');
         const parsed6 = await parser.parseString(await response6.text());
 
         expect(parsed5.items[0].content).toBe('1 1');
         expect(parsed6.items[0].content).toBe('1 0');
 
-        const cache = (await import('@/utils/cache')).default;
-        await cache.clients.redisClient!.quit();
+        await redisClient.quit();
     }, 10000);
 
     it('redis with quit', async () => {
