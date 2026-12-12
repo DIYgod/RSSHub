@@ -332,9 +332,6 @@ export type RoutePath =
   | `/banshujiang/:category{.+}?`
   | `/banyuetan/:id?`
   | `/banyuetan/byt/:time?`
-  | `/baobua/`
-  | `/baobua/category/:category`
-  | `/baobua/search/:keyword`
   | `/baoyu/blog`
   | `/baozimh/comic/:name`
   | `/barronschina/:id?`
