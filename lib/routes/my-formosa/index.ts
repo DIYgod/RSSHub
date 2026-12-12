@@ -21,49 +21,57 @@ export const route: Route = {
     },
     radar: [
         {
-            source: ['m.my-formosa.com.tw/'],
+            source: ['my-formosa.com.tw/'],
         },
     ],
     name: '首頁',
     maintainers: ['dzx-dzx'],
     handler,
-    url: 'm.my-formosa.com.tw',
+    url: 'my-formosa.com.tw',
 };
 
 async function handler() {
-    const rootUrl = 'https://m.my-formosa.com.tw';
+    const rootUrl = 'https://my-formosa.com.tw';
 
-    const res = await ofetch(rootUrl);
+    // Other languages are redirected to /en, which labels the sections in English
+    const res = await ofetch(rootUrl, { headers: { 'Accept-Language': 'zh-TW' } });
     const $ = load(res);
 
+    const links = new Set(
+        $('a[href^="/article/"]')
+            .toArray()
+            .map((item) => new URL($(item).attr('href')!, rootUrl).href)
+    );
+
     const items = await pMap(
-        $('ul.local-list li .cont h1 a').toArray(),
-        (item) => {
-            const $item = $(item);
-
-            const title = $item.text();
-            const link = new URL($item.attr('href')!, rootUrl).href;
-
-            return cache.tryGet(link, async () => {
+        links,
+        (link) =>
+            cache.tryGet(link, async () => {
                 const res = await ofetch(link);
                 const $ = load(res);
 
-                const pubDate = $('.news_header .info')
-                    .text()
-                    .match(/\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}/)?.[0];
-                const media = $.html($('.news_header > img, .news_header > .media'));
-                const summary = $.html($('.product > h2'));
+                const article = $('article').first();
+                const pubDate = article.find('time').first().attr('datetime');
+                const media = $.html(article.find('h1 ~ div > img'));
+                const summary = $.html(article.find('h1 ~ blockquote'));
+                const content = article
+                    .find('.prose')
+                    .toArray()
+                    .map((element) => $(element).html())
+                    .join('');
 
                 return {
-                    title,
+                    title: article.find('h1').text(),
                     link,
-                    author: $('.cont h1 a').text(),
-                    category: [$('.story_header button').text()],
-                    pubDate: pubDate ? parseDate(pubDate, 8) : undefined,
-                    description: media + summary + ($('.body').html() ?? ''),
+                    author: article.find('a[href^="/author/"]').first().text(),
+                    category: article
+                        .find('a[href^="/category/"]')
+                        .toArray()
+                        .map((element) => $(element).text()),
+                    pubDate: pubDate ? parseDate(pubDate) : undefined,
+                    description: media + summary + content,
                 };
-            });
-        },
+            }),
         { concurrency: 6 }
     );
 
