@@ -57,19 +57,22 @@ async function handler(ctx) {
     });
     const userInfo = posts.result.aux.uinf[id];
 
-    const items = posts.result.data.list.map((post) => {
-        const postData = posts.result.aux.post[post.activity.pstid];
-        const title = postData.txt;
-        const description = renderToString(<GettrPostDescription post={postData} mediaHost={mediaHost} />);
-        return {
-            title: `${actionMap[post.action]} ${title}`,
-            description,
-            author: posts.result.aux.uinf[postData.uid].nickname,
-            pubDate: parseDate(post.cdate),
-            updated: parseDate(postData.udate),
-            link: `${baseUrl}/post/${post.activity.pstid}`,
-        };
-    });
+    // A shared post that was deleted stays in the list without its data
+    const items = posts.result.data.list
+        .filter((post) => posts.result.aux.post[post.activity.pstid])
+        .map((post) => {
+            const postData = posts.result.aux.post[post.activity.pstid];
+            const title = postData.txt;
+            const description = renderToString(<GettrPostDescription post={postData} mediaHost={mediaHost} />);
+            return {
+                title: `${actionMap[post.action]} ${title}`,
+                description,
+                author: posts.result.aux.uinf[postData.uid].nickname,
+                pubDate: parseDate(post.cdate),
+                updated: parseDate(postData.udate),
+                link: `${baseUrl}/post/${post.activity.pstid}`,
+            };
+        });
 
     return {
         title: `${userInfo.nickname} on Gettr`,
