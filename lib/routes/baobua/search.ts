@@ -22,14 +22,14 @@ export const route: Route = {
     },
     radar: [
         {
-            source: ['baobua.com/search'],
+            source: ['baobua.net/search'],
             target: '/search/:keyword',
         },
     ],
     name: 'Search',
     maintainers: ['AiraNadih'],
     handler,
-    url: 'baobua.com/',
+    url: 'baobua.net/',
 };
 
 async function handler(ctx) {
