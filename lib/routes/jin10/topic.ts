@@ -63,7 +63,7 @@ async function handler(ctx) {
 
                 return {
                     title: item.title,
-                    description: response.data.content,
+                    description: response.data?.content ?? item.introduction,
                     author: item.author.nick,
                     pubDate: parseDate(item.display_datetime, 8),
                     link: `https://xnews.jin10.com/details/${item.id}`,
