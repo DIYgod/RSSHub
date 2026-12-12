@@ -124,6 +124,28 @@ describe('RSS view', () => {
         expect(html).not.toContain('xmlns:dc');
     });
 
+    it('skips HTML attachments when choosing an enclosure', () => {
+        const html = renderToString(
+            <RSS
+                data={{
+                    title: 'Attachments',
+                    item: [
+                        {
+                            title: 'Post',
+                            attachments: [
+                                { url: 'https://example.com/player.html', mime_type: 'text/html' },
+                                { url: 'https://example.com/audio.mp3', mime_type: 'audio/mpeg' },
+                            ],
+                        },
+                    ],
+                }}
+            />
+        );
+        expect(html.match(/<enclosure /g)).toHaveLength(1);
+        expect(html).toContain('<enclosure url="https://example.com/audio.mp3" length="0" type="audio/mpeg"');
+        expect(html).not.toContain('player.html');
+    });
+
     it('emits a single enclosure when the thumbnail is also an attachment', () => {
         const html = renderToString(
             <RSS

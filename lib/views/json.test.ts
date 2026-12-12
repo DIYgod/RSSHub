@@ -73,4 +73,19 @@ describe('JSON view', () => {
         });
         expect(feed.items[0]._extra).toEqual({ foo: 'bar' });
     });
+
+    it('keeps HTML attachments', () => {
+        const jsonOutput = jsonView({
+            title: 'JSON Feed',
+            item: [
+                {
+                    title: 'Item',
+                    attachments: [{ url: 'https://example.com/player.html', mime_type: 'text/html' }],
+                },
+            ],
+        });
+
+        const feed = JSON.parse(jsonOutput);
+        expect(feed.items[0].attachments).toEqual([{ url: 'https://example.com/player.html', mime_type: 'text/html' }]);
+    });
 });

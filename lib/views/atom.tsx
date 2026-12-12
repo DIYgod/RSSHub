@@ -36,9 +36,11 @@ const RSS: FC<{ data: Data }> = ({ data }) => (
                 {item.links?.map((link) => (
                     <Link rel={link.rel} href={link.url} type={link.type} title={link.title} />
                 ))}
-                {getItemAttachments(item).map((attachment) => (
-                    <Link rel="enclosure" href={attachment.url} type={attachment.mime_type} length={attachment.size_in_bytes} title={attachment.title} />
-                ))}
+                {getItemAttachments(item)
+                    .filter((attachment) => attachment.mime_type !== 'text/html')
+                    .map((attachment) => (
+                        <Link rel="enclosure" href={attachment.url} type={attachment.mime_type} length={attachment.size_in_bytes} title={attachment.title} />
+                    ))}
                 <id>{item.guid || item.link || item.title}</id>
                 {item.pubDate && <published>{toISO(item.pubDate)}</published>}
                 <updated>{toISO(item.updated || item.pubDate)}</updated>
