@@ -158,6 +158,12 @@ describe('Worker Integration Tests', () => {
             expect(text).toContain('Twitter API is not configured');
             expect(text).not.toContain('is not a function');
         }, 30000);
+
+        it('should generate browser headers in routes', async () => {
+            // The route generates headers before its request, so a feed or an error about that request or its answer means they were made
+            const response = await worker.fetch('/toutiao/user/token/MS4wLjABAAAApOspM7AnWqplD9FIBGnhJRfUjFT_msD1KZMfNPBZa-c');
+            expect(await response.text()).toMatch(/www\.toutiao\.com|无法获取用户信息|暂未发表作品/);
+        }, 120000);
     });
 
     describe('Error Handling', () => {
