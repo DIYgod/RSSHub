@@ -3,6 +3,7 @@ import { load } from 'cheerio';
 import type { Element } from 'domhandler';
 import type { Context } from 'hono';
 import { renderToString } from 'hono/jsx/dom/server';
+import { FetchError } from 'ofetch';
 import pMap from 'p-map';
 
 import InvalidParameterError from '@/errors/types/invalid-parameter';
@@ -110,7 +111,16 @@ const handler = async (ctx: Context): Promise<Data> => {
             }
 
             return cache.tryGet(item.link, async (): Promise<DataItem> => {
-                const detailResponse = await ofetch(item.link!);
+                let detailResponse;
+                try {
+                    detailResponse = await ofetch(item.link!);
+                } catch (error) {
+                    // a removed game can stay in the list, keep the list item then
+                    if (error instanceof FetchError && error.status === 404) {
+                        return item;
+                    }
+                    throw error;
+                }
                 const $$: CheerioAPI = load(detailResponse);
 
                 $$('div.ind').remove();
