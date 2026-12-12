@@ -95,8 +95,11 @@ const getStores = (region) =>
         const { data: response } = await got(`https://${region}.news.yahoo.com/archive`);
         const $ = load(response);
         const script = $('script:contains("pageBenjiConfig")').text();
-        const rscText = script.match(/self\.__next_f\.push\(\[1,"\d:(.*)"\]\)/)?.[1];
-        const rscData = JSON.parse(JSON.parse(`"${rscText}"`));
+        const rscText = script.match(/self\.__next_f\.push\(\[1,(".*")\]\)/)?.[1] ?? '""';
+        const row = JSON.parse(rscText)
+            .split('\n')
+            .find((line) => line.includes('"breakingNews"'));
+        const rscData = row && JSON.parse(row.slice(row.indexOf(':') + 1));
         const stores = findStoresObject(rscData);
         if (!stores) {
             throw new Error(`Unable to locate stores data for region ${region}`);
