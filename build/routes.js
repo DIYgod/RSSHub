@@ -137482,7 +137482,7 @@ export default {
       "/:category{.+}?": {
         "path": "/:category{.+}?",
         "name": "分类",
-        "url": "www.hao6v.me",
+        "url": "www.hao6v.cc",
         "maintainers": [
           "nczitzk"
         ],
@@ -137618,7 +137618,7 @@ export default {
             ]
           }
         },
-        "description": "::: tip\n订阅 [最新电影](https://www.hao6v.me/dy/)，其源网址为 `https://www.hao6v.me/dy/`，请参考该 URL 指定部分构成参数，此时路由为 [`/6v123/dy`](https://rsshub.app/6v123/dy)。\n:::\n\n<details>\n  <summary>更多分类</summary>\n\n| 分类                                                 | ID                                                                |\n| ---------------------------------------------------- | ----------------------------------------------------------------- |\n| [最新电影](https://www.hao6v.me/dy/)                 | [dy](https://rsshub.app/6v123/dy)                                 |\n| [国语配音电影](https://www.hao6v.me/gydy/)           | [gydy](https://rsshub.app/6v123/gydy)                             |\n| [动漫新番](https://www.hao6v.me/zydy/)               | [zydy](https://rsshub.app/6v123/zydy)                             |\n| [经典高清](https://www.hao6v.me/gq/)                 | [gq](https://rsshub.app/6v123/gq)                                 |\n| [动画电影](https://www.hao6v.me/jddy/)               | [jddy](https://rsshub.app/6v123/jddy)                             |\n| [3D 电影](https://www.hao6v.me/3D/)                  | [3D](https://rsshub.app/6v123/3D)                                 |\n| [真人秀](https://www.hao6v.me/shoujidianyingmp4/)    | [shoujidianyingmp4](https://rsshub.app/6v123/shoujidianyingmp4)   |\n| [国剧](https://www.hao6v.me/dlz/)                    | [dlz](https://rsshub.app/6v123/dlz)                               |\n| [日韩剧](https://www.hao6v.me/rj/)                   | [rj](https://rsshub.app/6v123/rj)                                 |\n| [欧美剧](https://www.hao6v.me/mj/)                   | [mj](https://rsshub.app/6v123/mj)                                 |\n| [综艺节目](https://www.hao6v.me/zy/)                 | [zy](https://rsshub.app/6v123/zy)                                 |\n| [港台电影](https://www.hao6v.me/s/gangtaidianying/)  | [s/gangtaidianying](https://rsshub.app/6v123/s/gangtaidianying)   |\n| [日韩电影](https://www.hao6v.me/s/jingdiandianying/) | [s/jingdiandianying](https://rsshub.app/6v123/s/jingdiandianying) |\n| [喜剧](https://www.hao6v.me/s/xiju/)                 | [s/xiju](https://rsshub.app/6v123/s/xiju)                         |\n| [动作](https://www.hao6v.me/s/dongzuo/)              | [s/dongzuo](https://rsshub.app/6v123/s/dongzuo)                   |\n| [爱情](https://www.hao6v.me/s/aiqing/)               | [s/aiqing](https://rsshub.app/6v123/s/aiqing)                     |\n| [科幻](https://www.hao6v.me/s/kehuan/)               | [s/kehuan](https://rsshub.app/6v123/s/kehuan)                     |\n| [奇幻](https://www.hao6v.me/s/qihuan/)               | [s/qihuan](https://rsshub.app/6v123/s/qihuan)                     |\n| [神秘](https://www.hao6v.me/s/shenmi/)               | [s/shenmi](https://rsshub.app/6v123/s/shenmi)                     |\n| [幻想](https://www.hao6v.me/s/huanxiang/)            | [s/huanxiang](https://rsshub.app/6v123/s/huanxiang)               |\n| [恐怖](https://www.hao6v.me/s/kongbu/)               | [s/kongbu](https://rsshub.app/6v123/s/kongbu)                     |\n| [战争](https://www.hao6v.me/s/zhanzheng/)            | [s/zhanzheng](https://rsshub.app/6v123/s/zhanzheng)               |\n| [冒险](https://www.hao6v.me/s/maoxian/)              | [s/maoxian](https://rsshub.app/6v123/s/maoxian)                   |\n| [惊悚](https://www.hao6v.me/s/jingsong/)             | [s/jingsong](https://rsshub.app/6v123/s/jingsong)                 |\n| [剧情](https://www.hao6v.me/s/juqingpian/)           | [s/juqingpian](https://rsshub.app/6v123/s/juqingpian)             |\n| [传记](https://www.hao6v.me/s/zhuanji/)              | [s/zhuanji](https://rsshub.app/6v123/s/zhuanji)                   |\n| [历史](https://www.hao6v.me/s/lishi/)                | [s/lishi](https://rsshub.app/6v123/s/lishi)                       |\n| [纪录](https://www.hao6v.me/s/jilu/)                 | [s/jilu](https://rsshub.app/6v123/s/jilu)                         |\n| [印度电影](https://www.hao6v.me/s/yindudianying/)    | [s/yindudianying](https://rsshub.app/6v123/s/yindudianying)       |\n| [国产电影](https://www.hao6v.me/s/guochandianying/)  | [s/guochandianying](https://rsshub.app/6v123/s/guochandianying)   |\n| [欧洲电影](https://www.hao6v.me/s/xijudianying/)     | [s/xijudianying](https://rsshub.app/6v123/s/xijudianying)         |\n\n</details>",
+        "description": "::: tip\n订阅 [最新电影](https://www.hao6v.cc/dy/)，其源网址为 `https://www.hao6v.cc/dy/`，请参考该 URL 指定部分构成参数，此时路由为 [`/6v123/dy`](https://rsshub.app/6v123/dy)。\n:::\n\n<details>\n  <summary>更多分类</summary>\n\n| 分类                                                 | ID                                                                |\n| ---------------------------------------------------- | ----------------------------------------------------------------- |\n| [最新电影](https://www.hao6v.cc/dy/)                 | [dy](https://rsshub.app/6v123/dy)                                 |\n| [国语配音电影](https://www.hao6v.cc/gydy/)           | [gydy](https://rsshub.app/6v123/gydy)                             |\n| [动漫新番](https://www.hao6v.cc/zydy/)               | [zydy](https://rsshub.app/6v123/zydy)                             |\n| [经典高清](https://www.hao6v.cc/gq/)                 | [gq](https://rsshub.app/6v123/gq)                                 |\n| [动画电影](https://www.hao6v.cc/jddy/)               | [jddy](https://rsshub.app/6v123/jddy)                             |\n| [3D 电影](https://www.hao6v.cc/3D/)                  | [3D](https://rsshub.app/6v123/3D)                                 |\n| [真人秀](https://www.hao6v.cc/shoujidianyingmp4/)    | [shoujidianyingmp4](https://rsshub.app/6v123/shoujidianyingmp4)   |\n| [国剧](https://www.hao6v.cc/dlz/)                    | [dlz](https://rsshub.app/6v123/dlz)                               |\n| [日韩剧](https://www.hao6v.cc/rj/)                   | [rj](https://rsshub.app/6v123/rj)                                 |\n| [欧美剧](https://www.hao6v.cc/mj/)                   | [mj](https://rsshub.app/6v123/mj)                                 |\n| [综艺节目](https://www.hao6v.cc/zy/)                 | [zy](https://rsshub.app/6v123/zy)                                 |\n| [港台电影](https://www.hao6v.cc/s/gangtaidianying/)  | [s/gangtaidianying](https://rsshub.app/6v123/s/gangtaidianying)   |\n| [日韩电影](https://www.hao6v.cc/s/jingdiandianying/) | [s/jingdiandianying](https://rsshub.app/6v123/s/jingdiandianying) |\n| [喜剧](https://www.hao6v.cc/s/xiju/)                 | [s/xiju](https://rsshub.app/6v123/s/xiju)                         |\n| [动作](https://www.hao6v.cc/s/dongzuo/)              | [s/dongzuo](https://rsshub.app/6v123/s/dongzuo)                   |\n| [爱情](https://www.hao6v.cc/s/aiqing/)               | [s/aiqing](https://rsshub.app/6v123/s/aiqing)                     |\n| [科幻](https://www.hao6v.cc/s/kehuan/)               | [s/kehuan](https://rsshub.app/6v123/s/kehuan)                     |\n| [奇幻](https://www.hao6v.cc/s/qihuan/)               | [s/qihuan](https://rsshub.app/6v123/s/qihuan)                     |\n| [神秘](https://www.hao6v.cc/s/shenmi/)               | [s/shenmi](https://rsshub.app/6v123/s/shenmi)                     |\n| [幻想](https://www.hao6v.cc/s/huanxiang/)            | [s/huanxiang](https://rsshub.app/6v123/s/huanxiang)               |\n| [恐怖](https://www.hao6v.cc/s/kongbu/)               | [s/kongbu](https://rsshub.app/6v123/s/kongbu)                     |\n| [战争](https://www.hao6v.cc/s/zhanzheng/)            | [s/zhanzheng](https://rsshub.app/6v123/s/zhanzheng)               |\n| [冒险](https://www.hao6v.cc/s/maoxian/)              | [s/maoxian](https://rsshub.app/6v123/s/maoxian)                   |\n| [惊悚](https://www.hao6v.cc/s/jingsong/)             | [s/jingsong](https://rsshub.app/6v123/s/jingsong)                 |\n| [剧情](https://www.hao6v.cc/s/juqingpian/)           | [s/juqingpian](https://rsshub.app/6v123/s/juqingpian)             |\n| [传记](https://www.hao6v.cc/s/zhuanji/)              | [s/zhuanji](https://rsshub.app/6v123/s/zhuanji)                   |\n| [历史](https://www.hao6v.cc/s/lishi/)                | [s/lishi](https://rsshub.app/6v123/s/lishi)                       |\n| [纪录](https://www.hao6v.cc/s/jilu/)                 | [s/jilu](https://rsshub.app/6v123/s/jilu)                         |\n| [印度电影](https://www.hao6v.cc/s/yindudianying/)    | [s/yindudianying](https://rsshub.app/6v123/s/yindudianying)       |\n| [国产电影](https://www.hao6v.cc/s/guochandianying/)  | [s/guochandianying](https://rsshub.app/6v123/s/guochandianying)   |\n| [欧洲电影](https://www.hao6v.cc/s/xijudianying/)     | [s/xijudianying](https://rsshub.app/6v123/s/xijudianying)         |\n\n</details>",
         "categories": [
           "multimedia"
         ],
@@ -137634,224 +137634,224 @@ export default {
         "radar": [
           {
             "source": [
-              "www.hao6v.me/:category"
+              "www.hao6v.cc/:category"
             ],
             "target": "/:category"
           },
           {
             "title": "最新电影",
             "source": [
-              "www.hao6v.me/dy/"
+              "www.hao6v.cc/dy/"
             ],
             "target": "/dy"
           },
           {
             "title": "国语配音电影",
             "source": [
-              "www.hao6v.me/gydy/"
+              "www.hao6v.cc/gydy/"
             ],
             "target": "/gydy"
           },
           {
             "title": "动漫新番",
             "source": [
-              "www.hao6v.me/zydy/"
+              "www.hao6v.cc/zydy/"
             ],
             "target": "/zydy"
           },
           {
             "title": "经典高清",
             "source": [
-              "www.hao6v.me/gq/"
+              "www.hao6v.cc/gq/"
             ],
             "target": "/gq"
           },
           {
             "title": "动画电影",
             "source": [
-              "www.hao6v.me/jddy/"
+              "www.hao6v.cc/jddy/"
             ],
             "target": "/jddy"
           },
           {
             "title": "3D电影",
             "source": [
-              "www.hao6v.me/3D/"
+              "www.hao6v.cc/3D/"
             ],
             "target": "/3D"
           },
           {
             "title": "真人秀",
             "source": [
-              "www.hao6v.me/shoujidianyingmp4/"
+              "www.hao6v.cc/shoujidianyingmp4/"
             ],
             "target": "/shoujidianyingmp4"
           },
           {
             "title": "国剧",
             "source": [
-              "www.hao6v.me/dlz/"
+              "www.hao6v.cc/dlz/"
             ],
             "target": "/dlz"
           },
           {
             "title": "日韩剧",
             "source": [
-              "www.hao6v.me/rj/"
+              "www.hao6v.cc/rj/"
             ],
             "target": "/rj"
           },
           {
             "title": "欧美剧",
             "source": [
-              "www.hao6v.me/mj/"
+              "www.hao6v.cc/mj/"
             ],
             "target": "/mj"
           },
           {
             "title": "综艺节目",
             "source": [
-              "www.hao6v.me/zy/"
+              "www.hao6v.cc/zy/"
             ],
             "target": "/zy"
           },
           {
             "title": "港台电影",
             "source": [
-              "www.hao6v.me/s/gangtaidianying/"
+              "www.hao6v.cc/s/gangtaidianying/"
             ],
             "target": "/s/gangtaidianying"
           },
           {
             "title": "日韩电影",
             "source": [
-              "www.hao6v.me/s/jingdiandianying/"
+              "www.hao6v.cc/s/jingdiandianying/"
             ],
             "target": "/s/jingdiandianying"
           },
           {
             "title": "喜剧",
             "source": [
-              "www.hao6v.me/s/xiju/"
+              "www.hao6v.cc/s/xiju/"
             ],
             "target": "/s/xiju"
           },
           {
             "title": "动作",
             "source": [
-              "www.hao6v.me/s/dongzuo/"
+              "www.hao6v.cc/s/dongzuo/"
             ],
             "target": "/s/dongzuo"
           },
           {
             "title": "爱情",
             "source": [
-              "www.hao6v.me/s/aiqing/"
+              "www.hao6v.cc/s/aiqing/"
             ],
             "target": "/s/aiqing"
           },
           {
             "title": "科幻",
             "source": [
-              "www.hao6v.me/s/kehuan/"
+              "www.hao6v.cc/s/kehuan/"
             ],
             "target": "/s/kehuan"
           },
           {
             "title": "奇幻",
             "source": [
-              "www.hao6v.me/s/qihuan/"
+              "www.hao6v.cc/s/qihuan/"
             ],
             "target": "/s/qihuan"
           },
           {
             "title": "神秘",
             "source": [
-              "www.hao6v.me/s/shenmi/"
+              "www.hao6v.cc/s/shenmi/"
             ],
             "target": "/s/shenmi"
           },
           {
             "title": "幻想",
             "source": [
-              "www.hao6v.me/s/huanxiang/"
+              "www.hao6v.cc/s/huanxiang/"
             ],
             "target": "/s/huanxiang"
           },
           {
             "title": "恐怖",
             "source": [
-              "www.hao6v.me/s/kongbu/"
+              "www.hao6v.cc/s/kongbu/"
             ],
             "target": "/s/kongbu"
           },
           {
             "title": "战争",
             "source": [
-              "www.hao6v.me/s/zhanzheng/"
+              "www.hao6v.cc/s/zhanzheng/"
             ],
             "target": "/s/zhanzheng"
           },
           {
             "title": "冒险",
             "source": [
-              "www.hao6v.me/s/maoxian/"
+              "www.hao6v.cc/s/maoxian/"
             ],
             "target": "/s/maoxian"
           },
           {
             "title": "惊悚",
             "source": [
-              "www.hao6v.me/s/jingsong/"
+              "www.hao6v.cc/s/jingsong/"
             ],
             "target": "/s/jingsong"
           },
           {
             "title": "剧情",
             "source": [
-              "www.hao6v.me/s/juqingpian/"
+              "www.hao6v.cc/s/juqingpian/"
             ],
             "target": "/s/juqingpian"
           },
           {
             "title": "传记",
             "source": [
-              "www.hao6v.me/s/zhuanji/"
+              "www.hao6v.cc/s/zhuanji/"
             ],
             "target": "/s/zhuanji"
           },
           {
             "title": "历史",
             "source": [
-              "www.hao6v.me/s/lishi/"
+              "www.hao6v.cc/s/lishi/"
             ],
             "target": "/s/lishi"
           },
           {
             "title": "纪录",
             "source": [
-              "www.hao6v.me/s/jilu/"
+              "www.hao6v.cc/s/jilu/"
             ],
             "target": "/s/jilu"
           },
           {
             "title": "印度电影",
             "source": [
-              "www.hao6v.me/s/yindudianying/"
+              "www.hao6v.cc/s/yindudianying/"
             ],
             "target": "/s/yindudianying"
           },
           {
             "title": "国产电影",
             "source": [
-              "www.hao6v.me/s/guochandianying/"
+              "www.hao6v.cc/s/guochandianying/"
             ],
             "target": "/s/guochandianying"
           },
           {
             "title": "欧洲电影",
             "source": [
-              "www.hao6v.me/s/xijudianying/"
+              "www.hao6v.cc/s/xijudianying/"
             ],
             "target": "/s/xijudianying"
           }

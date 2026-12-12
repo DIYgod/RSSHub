@@ -24520,7 +24520,7 @@
         docs:"https://docs.rsshub.app/routes/4kup",
         source:[ "/tag/:tag" ],
         target:"/4kup/tag/:tag" } ] },
-  "hao6v.me":{ _name:"6v 电影",
+  "hao6v.cc":{ _name:"6v 电影",
     www:[ { title:"分类",
         docs:"https://docs.rsshub.app/routes/6v123",
         source:[ "/:category" ],
