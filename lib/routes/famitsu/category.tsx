@@ -84,6 +84,7 @@ function renderJSON(c) {
         case 'NEWS':
             return `<a href="${c.url}">${c.content}<br>${c.description}</a><br>`;
         case 'HTML':
+        case 'VIDEO':
             return c.content;
         case 'ANNOTATION':
         case 'CAPTION':
