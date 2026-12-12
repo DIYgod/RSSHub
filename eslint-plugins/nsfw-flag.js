@@ -70,6 +70,7 @@ const nsfwRoutes = [
     'uraaka-joshi',
     'wnacg',
     'xbookcn',
+    'xmanhua',
     'xsijishe',
     'yande',
     'zaimanhua',
