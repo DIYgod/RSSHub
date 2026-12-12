@@ -25,6 +25,9 @@ interface UserArticleList {
     total: number;
 }
 
+// db2, i and club drop connections whose referer is on gamersky.com, which is what the request rewriter sends by default.
+const headers = { referer: 'about:blank' };
+
 export const getArticleList = async (nodeId) => {
     const response = await ofetch<ArticleList>(
         `https://db2.gamersky.com/LabelJsonpAjax.aspx?${new URLSearchParams({
@@ -38,6 +41,7 @@ export const getArticleList = async (nodeId) => {
             }),
         })}`,
         {
+            headers,
             parseResponse: (txt) => JSON.parse(txt.match(/\((.+)\);/)?.[1] ?? '{}'),
         }
     );
@@ -104,6 +108,7 @@ export const getUserArticleList = async (userId: string) => {
             jsondata: JSON.stringify({ pageIndex: 1, pageSize: 20, userId }),
         })}`,
         {
+            headers,
             parseResponse: (txt) => JSON.parse(txt.slice(1, -2)),
         }
     );
@@ -133,7 +138,7 @@ export const parseUserArticleList = (body: string) => {
 
 export const getUserArticle = async (item: DataItem): Promise<DataItem> => {
     const detail = await cache.tryGet(`${item.link}#user-article-body`, async () => {
-        const response = await ofetch(item.link!);
+        const response = await ofetch(item.link!, { headers });
         const $ = load(response);
         return { description: $('.qzcmt-content-txt').html() };
     });

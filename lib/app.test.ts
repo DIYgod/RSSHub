@@ -104,6 +104,28 @@ it('loads GameKee article bodies from a protocol-relative CDN address', async ()
     expect((await parser.parseString(await response.text())).items).toMatchObject([{ title: 'CDN', content: '<p>CDN body</p>' }]);
 });
 
+it('loads GamerSky lists without a GamerSky referer', async () => {
+    const rejectOwnReferer = (body: string) => (({ request }) => (new URL(request.headers.get('referer')!).hostname.endsWith('gamersky.com') ? HttpResponse.error() : HttpResponse.text(body))) satisfies Parameters<typeof http.get>[1];
+    const article = 'https://www.gamersky.com/news/202612/1.shtml';
+    const list = JSON.stringify({ body: `<li><a class="tt" href="${article}">News</a><div class="time">2026-12-12 11:37</div></li>` });
+    const activity = JSON.stringify({
+        body: '<div class="cmt-list" data-time="2026-12-12 11:37"><a class="uname" href="https://i.gamersky.com/u/1/">User</a><div class="qzcmt-content-tit"><a href="https://club.gamersky.com/activity/1">Post</a></div></div>',
+    });
+    server.use(
+        http.get('https://db2.gamersky.com/LabelJsonpAjax.aspx', rejectOwnReferer(`(${list});`)),
+        http.get('https://i.gamersky.com/u/api/v2/GetUserContent', rejectOwnReferer(`(${activity});`)),
+        http.get('https://club.gamersky.com/activity/1', rejectOwnReferer('<div class="qzcmt-content-txt"><p>Post body</p></div>')),
+        http.get(article, () => HttpResponse.html('<div class="Mid2L_con"><p>News body</p></div>'))
+    );
+    const items = async (path: string) => {
+        const response = await app.request(path);
+        expect(response.status).toBe(200);
+        return (await parser.parseString(await response.text())).items;
+    };
+    expect(await items('/gamersky/news/pc')).toMatchObject([{ title: 'News', link: article, content: '<p>News body</p>' }]);
+    expect(await items('/gamersky/user/1/detail')).toMatchObject([{ title: 'Post', link: 'https://club.gamersky.com/activity/1', content: '<p>Post body</p>' }]);
+});
+
 it('builds nhentai feeds from the v2 API', async () => {
     server.use(
         http.get('https://nhentai.net/api/v2/cdn', () => HttpResponse.json({ image_servers: ['https://i1.nhentai.net'] })),
