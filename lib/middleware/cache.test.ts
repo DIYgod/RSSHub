@@ -14,6 +14,10 @@ process.env.CACHE_CONTENT_EXPIRE = '2';
 
 const parser = new Parser();
 
+// The first load of the whole app takes seconds, keep it out of the time limit of a single test
+await import('@/app');
+vi.resetModules();
+
 afterEach(() => {
     vi.resetModules();
 });

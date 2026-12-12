@@ -30,6 +30,10 @@ vi.mock('@/routes/telegram/tglib/client', async (importOriginal) => {
     };
 });
 
+// The first load of the whole app takes seconds, keep it out of the time limit of a single test
+await import('@/app');
+vi.resetModules();
+
 async function checkBlock(response) {
     expect(response.status).toBe(403);
     expect(await response.text()).toMatch(/Access denied\./);

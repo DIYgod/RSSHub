@@ -6,6 +6,10 @@ import type { Data } from '@/types';
 
 const parser = new Parser();
 
+// The first load of the whole app takes seconds, keep it out of the time limit of a single test
+await import('@/app');
+vi.resetModules();
+
 afterAll(() => {
     delete process.env.HOTLINK_TEMPLATE;
     delete process.env.HOTLINK_INCLUDE_PATHS;
