@@ -1,8 +1,6 @@
-import { load } from 'cheerio';
-
 import type { Route } from '@/types';
-import got from '@/utils/got';
-import { parseDate } from '@/utils/parse-date';
+import ofetch from '@/utils/ofetch';
+import { parseDate } from '@/utils/time';
 
 export const route: Route = {
     path: '/feeds',
@@ -22,7 +20,7 @@ export const route: Route = {
             source: ['www.foreverblog.cn/feeds.html'],
         },
     ],
-    name: '专题展示 - 文章',
+    name: '最新文章',
     maintainers: ['7Wate', 'a180285'],
     handler,
     url: 'www.foreverblog.cn/feeds.html',
@@ -31,26 +29,26 @@ export const route: Route = {
 async function handler() {
     const currentUrl = 'https://www.foreverblog.cn/feeds.html';
 
-    const response = await got(currentUrl);
+    const response = await ofetch(currentUrl, {
+        headers: {
+            accept: 'application/json',
+        },
+    });
 
-    const $ = load(response.data);
-    const items = $('article.feed-row')
-        .toArray()
-        .map((el) => {
-            const $item = $(el);
-            const $title = $item.find('.feed-row__article > a');
-            const date = $item.find('time').text();
-            return {
-                title: $title.text(),
-                link: $title.attr('href'),
-                author: $item.find('.feed-row__blog > a').text(),
-                pubDate: /^\d{4}-\d{2}-\d{2}$/.test(date) ? parseDate(`${date}T00:00:00Z`) : undefined,
-                category: $item.attr('data-category'),
-            };
-        });
+    const items = response.data.map((item) => ({
+        title: item.title,
+        link: item.url,
+        description: item.excerpt,
+        author: item.blog_name,
+        pubDate: parseDate(item.published_at),
+        category: item.category_labels,
+        image: item.thumbnail,
+    }));
 
     return {
-        title: '十年之约——专题展示',
+        title: '最新文章 | 十年之约',
+        description: '按发布时间查看十年之约成员博客的最新文章。',
+        image: 'https://www.foreverblog.cn/assets/images/site-v10/share-mark.jpg',
         link: currentUrl,
         item: items,
     };
