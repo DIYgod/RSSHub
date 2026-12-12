@@ -80,5 +80,6 @@ async function handler(ctx) {
         title: '金十数据',
         link: 'https://www.jin10.com/',
         item,
+        allowEmpty: Boolean(important),
     };
 }
