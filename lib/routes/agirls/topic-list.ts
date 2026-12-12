@@ -37,14 +37,14 @@ async function handler() {
 
     const $ = load(response);
 
-    const items = $('.ag-topic')
+    const items = $('.ag-topic, .ag-topichead')
         .toArray()
         .map((item) => {
             const $item = $(item);
             return {
-                title: $item.find('.ag-topic__link').text(),
-                description: $item.find('.ag-topic__summery').text(),
-                link: `${baseUrl}${$item.find('.ag-topic__link').attr('href')}`,
+                title: $item.find('.ag-topic__link, .ag-topichead__title a').text(),
+                description: $item.find('.ag-topic__summery, .ag-topichead__summary').text(),
+                link: `${baseUrl}${$item.find('.ag-topic__link, .ag-topichead__title a').attr('href')}`,
             };
         });
 
