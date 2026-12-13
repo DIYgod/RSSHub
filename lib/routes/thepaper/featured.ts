@@ -39,7 +39,7 @@ async function handler(ctx) {
     const $ = load(response);
     const nextData = $('#__NEXT_DATA__').text();
     const data = JSON.parse(nextData);
-    const list = [...data.props.pageProps.data.list, ...data.props.pageProps.topData.recommendImg];
+    const list = [...data.props.pageProps.data.list, ...data.props.pageProps.topData.recommendImg].filter((item, index, arr) => arr.findIndex((i) => i.contId === item.contId) === index);
 
     const items = await pMap(list, (item) => utils.ProcessItem(item, ctx), { concurrency: 3 });
     return {
