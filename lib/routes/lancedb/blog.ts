@@ -42,7 +42,8 @@ const handler = async (ctx: Context): Promise<Data> => {
                     .map((tag) => $(tag).text())
                     .filter(Boolean),
             };
-        });
+        })
+        .filter((item, index, arr) => arr.findIndex((i) => i.link === item.link) === index);
 
     return {
         title: `LanceDB Blog${category ? ` - ${category}` : ''}`,
