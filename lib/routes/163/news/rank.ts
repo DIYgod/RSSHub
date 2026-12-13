@@ -147,7 +147,8 @@ async function handler(ctx) {
                 link: $item.attr('href'),
                 title: '',
             };
-        });
+        })
+        .filter((item, index, arr) => arr.findIndex((i) => i.link === item.link) === index);
 
     const items = await Promise.all(
         list.map((item) =>
