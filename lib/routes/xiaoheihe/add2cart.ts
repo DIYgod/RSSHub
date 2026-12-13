@@ -2,6 +2,8 @@ import type { DataItem, Route } from '@/types';
 import got from '@/utils/got';
 import { parseDate } from '@/utils/time';
 
+import { calculate } from './util';
+
 export const route: Route = {
     path: '/add2cart/:platform',
     categories: ['game'],
@@ -13,7 +15,7 @@ export const route: Route = {
 };
 async function handler(ctx) {
     const platform = ctx.req.param('platform');
-    const response = await got(`https://api.xiaoheihe.cn/mall/add_to_cart/?platform=${platform}`);
+    const response = await got(calculate(`https://api.xiaoheihe.cn/mall/add_to_cart/?os_type=web&app=heybox&client_type=mobile&version=999.0.3&x_client_type=web&x_os_type=Mac&x_app=heybox&heybox_id=-1&platform=${platform}`));
     const data = response.data.result?.games;
     if (!Array.isArray(data)) {
         throw new TypeError('Xiaoheihe did not return a public free-game list. Please retry later or check whether the source is available.');
