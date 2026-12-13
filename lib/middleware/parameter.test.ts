@@ -683,13 +683,13 @@ describe('parameter middleware branches', () => {
         expect(result.item[1].link).toBe(`${config.scihub.host}https://example.com/paper`);
     });
 
-    it('throws on invalid brief value', async () => {
+    it.each(['10', '99', '-100', 'abc100', '100abc', '100.5', '1e100', '0x100'])('throws on invalid brief value %s', async (brief) => {
         const data = {
             link: 'https://example.com',
             item: [{ title: 'Item', description: 'Desc' }],
         };
 
-        await expect(runMiddleware(data, { brief: '10' })).rejects.toThrow('Invalid parameter brief');
+        await expect(runMiddleware(data, { brief })).rejects.toThrow('Invalid parameter brief');
     });
 
     it('does not repeat a long base url in any number of relative links', async () => {

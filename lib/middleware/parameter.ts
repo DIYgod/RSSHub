@@ -538,7 +538,7 @@ const middleware: MiddlewareHandler = async (ctx, next) => {
 
         // brief
         if (ctx.req.query('brief')) {
-            const num = /[1-9]\d{2,}/;
+            const num = /^\s*\+?0*[1-9]\d{2,}\s*$/;
             if (num.test(ctx.req.query('brief')!)) {
                 const brief: number = Number.parseInt(ctx.req.query('brief')!);
                 for (const item of data.item) {
