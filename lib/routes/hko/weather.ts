@@ -18,7 +18,9 @@ const handler = async () => {
 
     const $$ = load(description.text());
 
-    const items = $$('table tr')
+    const items = $$('table')
+        .first()
+        .find('tr')
         .toArray()
         .map((item) => {
             const $item = $(item);
