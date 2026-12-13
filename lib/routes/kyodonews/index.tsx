@@ -123,7 +123,7 @@ async function handler(ctx) {
 
                 const ldJson = JSON.parse($('script[type="application/ld+json"]').text() || '[]').find((obj) => obj['@type'] === 'NewsArticle');
                 article.author ||= ldJson?.author
-                    .map((author) => author?.name)
+                    ?.map((author) => author?.name)
                     .filter(Boolean)
                     .join(', ');
                 const pubDateMatch = ldJson && ldJson.datePublished;
