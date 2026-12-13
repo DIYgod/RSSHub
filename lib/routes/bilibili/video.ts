@@ -1,4 +1,5 @@
 import type { Context } from 'hono';
+import { FetchError } from 'ofetch';
 
 import { config } from '@/config';
 import InvalidParameterError from '@/errors/types/invalid-parameter';
@@ -86,6 +87,18 @@ const browserResponseTimeout = 20000;
 const browserCloseTimeout = 90000;
 
 const getErrorMessage = (cause: unknown) => (cause instanceof Error ? cause.message : String(cause));
+
+// A FetchError quotes the full request URL, signed query and all, so only its origin goes into the
+// message that clients see
+const getPublicErrorMessage = (cause: unknown) => {
+    const message = getErrorMessage(cause);
+    if (!(cause instanceof FetchError) || !cause.request) {
+        return message;
+    }
+
+    const url = typeof cause.request === 'string' ? cause.request : cause.request.url;
+    return URL.canParse(url) ? message.replaceAll(url, () => new URL(url).origin) : message;
+};
 
 const isVideoListApiResponse = (response: BrowserResponse) => {
     const request = response.request();
@@ -333,26 +346,38 @@ async function fetchVideoListFromBrowser(uid: string): Promise<VideoListData> {
     }
 }
 
+// When every source fails, the error names each one's reason: the browser mode error alone (often a
+// missing browser) hides that the APIs were turned away, for example with a 412.
 async function getVideoList(uid: string): Promise<VideoListData> {
+    const failures: string[] = [];
+
     try {
         return await fetchVideoListFromApi(uid);
     } catch (error) {
         logger.warn(`[bilibili/video] video list API failed, trying the dynamic feed: ${error}`);
+        failures.push(`video list API: ${getPublicErrorMessage(error)}`);
     }
 
     try {
         return await fetchVideoListFromDynamicFeed(uid);
     } catch (error) {
         logger.warn(`[bilibili/video] dynamic feed failed, trying the upload search: ${error}`);
+        failures.push(`dynamic feed: ${getPublicErrorMessage(error)}`);
     }
 
     try {
         return await fetchVideoListFromArchiveSearch(uid);
     } catch (error) {
         logger.warn(`[bilibili/video] upload search failed, falling back to browser mode: ${error}`);
+        failures.push(`upload search: ${getPublicErrorMessage(error)}`);
     }
 
-    return fetchVideoListFromBrowser(uid);
+    try {
+        return await fetchVideoListFromBrowser(uid);
+    } catch (error) {
+        failures.push(`browser mode: ${getPublicErrorMessage(error)}`);
+        throw new Error(`Failed to fetch the video list of user ${uid}; ${failures.join('; ')}`, { cause: error });
+    }
 }
 
 async function handler(ctx: Context) {
