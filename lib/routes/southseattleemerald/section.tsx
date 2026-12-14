@@ -11,11 +11,6 @@ import { parseDate } from '@/utils/time';
 const baseUrl = 'https://southseattleemerald.org';
 const imageBaseUrl = 'https://media.assettype.com';
 
-// `latest` is an alias for the site's "Latest Stories" collection
-const aliases: Record<string, string> = {
-    latest: 'latest-stories',
-};
-
 export const route: Route = {
     path: '/:section?',
     name: 'Section',
@@ -134,7 +129,8 @@ const renderStory = (story: any): DataItem => {
 
 async function handler(ctx: Context) {
     const section = ctx.req.param('section') ?? 'latest';
-    const slug = aliases[section] ?? section;
+    // `latest` is an alias for the site's "Latest Stories" collection
+    const slug = section === 'latest' ? 'latest-stories' : section;
     const limit = Number(ctx.req.query('limit')) || 20;
 
     let collection;
