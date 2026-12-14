@@ -1,4 +1,5 @@
 import { load } from 'cheerio';
+import { FetchError } from 'ofetch';
 import pMap from 'p-map';
 
 import type { DataItem } from '@/types';
@@ -74,7 +75,16 @@ export const parseArticleList = (response: string) => {
 
 const getArticle = async (item: DataItem): Promise<DataItem> => {
     const detail = await cache.tryGet(`${item.link}#article-body`, async () => {
-        const response = await ofetch(item.link!);
+        let response;
+        try {
+            response = await ofetch(item.link!);
+        } catch (error) {
+            // the label list keeps articles gamersky has taken down, which answer 404
+            if (error instanceof FetchError && error.statusCode === 404) {
+                return { description: null };
+            }
+            throw error;
+        }
         const $ = load(response);
         const content = $('.Mid2L_con, .MidLcon');
         content.find('.appGameBuyCardIframe, .GSAppButton, .Mid2L_down').remove();
