@@ -481,7 +481,7 @@ importers:
         version: 1.4.0
       '@cloudflare/vitest-plugin':
         specifier: 1.10.4
-        version: 1.10.4(@types/node@26.6.12)(bufferutil@4.2.0)(vitest@5.1.2)
+        version: 1.10.4(@types/node@26.6.12)(vitest@5.1.2)
       '@cloudflare/workers-types':
         specifier: 5.20261207.1
         version: 5.20261207.1
@@ -535,7 +535,7 @@ importers:
         version: 5.1.2(vitest@5.1.2)
       cf:
         specifier: 1.0.0-rc.9
-        version: 1.0.0-rc.9(@types/node@26.6.12)(bufferutil@4.2.0)
+        version: 1.0.0-rc.9(@types/node@26.6.12)
       discord-api-types:
         specifier: 0.38.62
         version: 0.38.62
@@ -575,9 +575,6 @@ importers:
       msw:
         specifier: 3.0.10
         version: 3.0.10(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(supports-color@10.2.2)(vite@8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
-      node-network-devtools:
-        specifier: 2.0.0
-        version: 2.0.0(undici@8.14.1)
       oxfmt:
         specifier: 0.82.0
         version: 0.82.0
@@ -625,7 +622,7 @@ importers:
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.2.0(@noble/hashes@2.4.0))(msw@3.0.10(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(supports-color@10.2.2)(vite@8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
       wrangler:
         specifier: 4.171.1
-        version: 4.171.1(@cloudflare/workers-types@5.20261207.1)(@types/node@26.6.12)(bufferutil@4.2.0)(vitest@5.1.2)
+        version: 4.171.1(@cloudflare/workers-types@5.20261207.1)(@types/node@26.6.12)(vitest@5.1.2)
 
 packages:
 
@@ -3549,10 +3546,6 @@ packages:
   buffer@6.0.3:
     resolution: {integrity: sha512-FTiCpNxtwiZZHEZbcbTIcZjERVICn9yq/pDFkTl95/AxzD1naBctN7YO68riM/gLSDY7sdrMby8hofADYuuqOA==}
 
-  bufferutil@4.2.0:
-    resolution: {integrity: sha512-gyy58jET9kst2IGyBKb96a4Y2bPGTHXGyCd0/1eqIV3hr1Sz3VxtA8n7bXh8fLIuE2K6Z0Upax5a5Msx+HU1IQ==}
-    engines: {node: '>=6.14.2'}
-
   builtin-modules@5.5.0:
     resolution: {integrity: sha512-2uhx+Lkzc2fnAcNEpzbJziSzwdv6cJjxxsi9oByBhSuy2wffAPzmazVDiWJk2xDKULFONl5gNOEOLOupQ8gsPg==}
     engines: {node: '>=18.20'}
@@ -3813,10 +3806,6 @@ packages:
   deepmerge-ts@8.0.2:
     resolution: {integrity: sha512-uqbvqLUMrc6p0MO+WBRtTxY55hmyh94WRwI5a++PZe54X+bfVh59FSN7uWCBCW1CCVjzjnrwzfI8zidE2obMMw==}
     engines: {node: '>=16.9.0'}
-
-  define-lazy-prop@2.0.0:
-    resolution: {integrity: sha512-Ds09qNh8yw3khSjiJjiUInaGX9xlqZDY7JVryGxdxV7NPeuqQfplOpQ66yJFZut3jLa5zOwkXw1g9EI2uKh4Og==}
-    engines: {node: '>=8'}
 
   defu@6.1.7:
     resolution: {integrity: sha512-7z22QmUWiQ/2d0KkdYmANbRUVABpZ9SNYyH5vx6PZ+nE5bcC0l7uFvEfHlyld/HcGBFTL536ClDt3DEcSlEJAQ==}
@@ -4497,11 +4486,6 @@ packages:
   is-decimal@2.0.1:
     resolution: {integrity: sha512-AAB9hiomQs5DXWcRB1rqsxGUstbRroFOPPVAomNk/3XHR5JyEZChOyTWe2oayKnsSsr/kcGqF+z6yuH6HHpN0A==}
 
-  is-docker@2.2.1:
-    resolution: {integrity: sha512-F+i2BKsFrH66iaUFc0woD8sLy8getkwTwtOBjvs56Cx4CgJDeKQeqfz8wAYiSb8JOprWhHH5p77PbmYCvvUuXQ==}
-    engines: {node: '>=8'}
-    hasBin: true
-
   is-docker@3.0.0:
     resolution: {integrity: sha512-eljcgEDlEns/7AXFosB5K/2nCM4P7FQPkGc/DWLy5rmFEWvZayGrik1d9/QIY5nJ4f9YsVvBkA6kJpHn9rISdQ==}
     engines: {node: ^12.20.0 || ^14.13.1 || >=16.0.0}
@@ -4551,10 +4535,6 @@ packages:
 
   is-typedarray@1.0.0:
     resolution: {integrity: sha512-cyA56iCMHAh5CdzjJIa4aohJyeO1YbwLi3Jc35MmRU6poroFjIGZzUzupGiRPOjgHg9TLu43xbpwXk523fMxKA==}
-
-  is-wsl@2.2.0:
-    resolution: {integrity: sha512-fKzAra0rGJUUBwGBgNkHZuToZcn+TtXHpeCgmkMJMMYx1sQDYaCSyjJBSCa2nH1DGm7s3n1oBnohoVTBaN7Lww==}
-    engines: {node: '>=8'}
 
   is-wsl@3.1.1:
     resolution: {integrity: sha512-e6rvdUCiQCAuumZslxRJWR/Doq4VpPR82kqclvcS0efgt430SlGIk05vdCN58+VrzgtIcfNODjozVielycD4Sw==}
@@ -5092,13 +5072,6 @@ packages:
     resolution: {integrity: sha512-GCwtK33iwVXboZWYcqQHu3aRvXEBwmPkAMRBLeaX86ufhqslyUkLGsi4aW3INEfdQYpUB5M9qtYf3eHvAk2VBg==}
     engines: {node: '>=0.12'}
 
-  node-network-devtools@2.0.0:
-    resolution: {integrity: sha512-0WiPZn2u4UItx3tRz9s9PikA7tfV4l5pOJEYRy3+MF+WBuSdO2MHxQJClj8BQ+itvEp9v/KPpUNAJTHXvvKiTQ==}
-    engines: {node: '>=18.18'}
-    hasBin: true
-    peerDependencies:
-      undici: ^6
-
   node-releases@2.0.65:
     resolution: {integrity: sha512-PfvofsGQ+MiOQIPkX9fU8ELUWmy5zL74CdQaph/ismKszfFkfwXaw0cGiwbwym2hT9k5+mdyl8O5WQ1MD8EHmA==}
     engines: {node: '>=18'}
@@ -5154,10 +5127,6 @@ packages:
 
   onetime@6.0.0:
     resolution: {integrity: sha512-1FlR+gjXK7X+AsAHso35MnyN5KqGwJRi/31ft6x0M194ht7S+rWAvd7PHss9xSKMzE0asv1pyIHaJYq+BbacAQ==}
-    engines: {node: '>=12'}
-
-  open@8.4.2:
-    resolution: {integrity: sha512-7x81NCL719oNbsq/3mh+hVrAWmFuEYUqrq/Iw3kUzH8ReypT9QQ0BLoJS7/G9k6N81XjW4qHWtjWwe/9eLy1EQ==}
     engines: {node: '>=12'}
 
   openapi-fetch@0.11.3:
@@ -6459,9 +6428,9 @@ snapshots:
 
   '@cloudflare/playwright@1.4.0': {}
 
-  '@cloudflare/runtime-types@0.2.0(@types/node@26.6.12)(bufferutil@4.2.0)':
+  '@cloudflare/runtime-types@0.2.0(@types/node@26.6.12)':
     dependencies:
-      miniflare: 5.20261203.0-beta(@types/node@26.6.12)(bufferutil@4.2.0)
+      miniflare: 5.20261203.0-beta(@types/node@26.6.12)
       workerd: 1.20261203.1
     transitivePeerDependencies:
       - '@types/node'
@@ -6475,11 +6444,11 @@ snapshots:
     optionalDependencies:
       workerd: 1.20261203.1
 
-  '@cloudflare/vitest-plugin@1.10.4(@types/node@26.6.12)(bufferutil@4.2.0)(vitest@5.1.2)':
+  '@cloudflare/vitest-plugin@1.10.4(@types/node@26.6.12)(vitest@5.1.2)':
     dependencies:
       cjs-module-lexer: 1.2.3
       esbuild: 0.28.2
-      miniflare: 5.20261203.0-beta(@types/node@26.6.12)(bufferutil@4.2.0)
+      miniflare: 5.20261203.0-beta(@types/node@26.6.12)
       vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.2.0(@noble/hashes@2.4.0))(msw@3.0.10(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(supports-color@10.2.2)(vite@8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
       zod: 4.6.6
     transitivePeerDependencies:
@@ -8417,10 +8386,6 @@ snapshots:
       base64-js: 1.5.1
       ieee754: 1.2.1
 
-  bufferutil@4.2.0:
-    dependencies:
-      node-gyp-build: 4.8.4
-
   builtin-modules@5.5.0: {}
 
   byte-counter@0.1.0: {}
@@ -8462,12 +8427,12 @@ snapshots:
 
   ccount@2.0.1: {}
 
-  cf@1.0.0-rc.9(@types/node@26.6.12)(bufferutil@4.2.0):
+  cf@1.0.0-rc.9(@types/node@26.6.12):
     dependencies:
       '@cloudflare/build-output-utils': 1.0.0-rc.9
       '@cloudflare/config': 1.0.0-rc.8
-      '@cloudflare/runtime-types': 0.2.0(@types/node@26.6.12)(bufferutil@4.2.0)
-      miniflare: 5.20261203.0-beta(@types/node@26.6.12)(bufferutil@4.2.0)
+      '@cloudflare/runtime-types': 0.2.0(@types/node@26.6.12)
+      miniflare: 5.20261203.0-beta(@types/node@26.6.12)
     transitivePeerDependencies:
       - '@types/node'
       - bufferutil
@@ -8689,8 +8654,6 @@ snapshots:
   deep-is@0.1.4: {}
 
   deepmerge-ts@8.0.2: {}
-
-  define-lazy-prop@2.0.0: {}
 
   defu@6.1.7: {}
 
@@ -9490,8 +9453,6 @@ snapshots:
 
   is-decimal@2.0.1: {}
 
-  is-docker@2.2.1: {}
-
   is-docker@3.0.0: {}
 
   is-extglob@2.1.1: {}
@@ -9521,10 +9482,6 @@ snapshots:
   is-stream@4.0.1: {}
 
   is-typedarray@1.0.0: {}
-
-  is-wsl@2.2.0:
-    dependencies:
-      is-docker: 2.2.1
 
   is-wsl@3.1.1:
     dependencies:
@@ -10130,13 +10087,13 @@ snapshots:
 
   mimic-response@4.0.0: {}
 
-  miniflare@5.20261203.0-beta(@types/node@26.6.12)(bufferutil@4.2.0):
+  miniflare@5.20261203.0-beta(@types/node@26.6.12):
     dependencies:
       '@cspotcode/source-map-support': 0.8.1
       sharp: 0.35.5(@types/node@26.6.12)
       undici: 7.30.2
       workerd: 1.20261203.1
-      ws: 8.23.1(bufferutil@4.2.0)
+      ws: 8.23.1
       youch: 4.1.0-beta.10
     transitivePeerDependencies:
       - '@types/node'
@@ -10219,16 +10176,6 @@ snapshots:
     dependencies:
       write-file-atomic: 5.0.1
 
-  node-network-devtools@2.0.0(undici@8.14.1):
-    dependencies:
-      bufferutil: 4.2.0
-      iconv-lite: 0.7.3
-      open: 8.4.2
-      undici: 8.14.1
-      ws: 8.23.1(bufferutil@4.2.0)
-    transitivePeerDependencies:
-      - utf-8-validate
-
   node-releases@2.0.65: {}
 
   nopt@10.0.1:
@@ -10281,12 +10228,6 @@ snapshots:
   onetime@6.0.0:
     dependencies:
       mimic-fn: 4.0.0
-
-  open@8.4.2:
-    dependencies:
-      define-lazy-prop: 2.0.0
-      is-docker: 2.2.1
-      is-wsl: 2.2.0
 
   openapi-fetch@0.11.3:
     dependencies:
@@ -11465,7 +11406,7 @@ snapshots:
       '@cloudflare/workerd-linux-arm64': 1.20261203.1
       '@cloudflare/workerd-windows-64': 1.20261203.1
 
-  wrangler@4.171.1(@cloudflare/workers-types@5.20261207.1)(@types/node@26.6.12)(bufferutil@4.2.0)(vitest@5.1.2):
+  wrangler@4.171.1(@cloudflare/workers-types@5.20261207.1)(@types/node@26.6.12)(vitest@5.1.2):
     dependencies:
       '@cloudflare/kv-asset-handler': 0.5.1
       '@cloudflare/unenv-preset': 2.16.2(unenv@2.0.0-rc.24)(workerd@1.20261203.1)
@@ -11475,7 +11416,7 @@ snapshots:
       cloudflare: 5.2.0
       devtools-protocol: 0.0.1182435
       esbuild: 0.28.2
-      miniflare: 5.20261203.0-beta(@types/node@26.6.12)(bufferutil@4.2.0)
+      miniflare: 5.20261203.0-beta(@types/node@26.6.12)
       path-to-regexp: 6.3.0
       undici: 7.30.2
       unenv: 2.0.0-rc.24
@@ -11502,9 +11443,7 @@ snapshots:
       imurmurhash: 0.1.4
       signal-exit: 4.1.0
 
-  ws@8.23.1(bufferutil@4.2.0):
-    optionalDependencies:
-      bufferutil: 4.2.0
+  ws@8.23.1: {}
 
   wuzzy@0.1.8:
     dependencies:

@@ -4,8 +4,6 @@ import { route } from '@/routes/gov/zhengce/zhengceku';
 
 import buildData from './common-config';
 
-vi.mock('node-network-devtools', () => ({ register: vi.fn() }));
-
 afterEach(() => vi.unstubAllGlobals());
 
 it('extracts the policy library in workerd with page/item callbacks and dates', async () => {
