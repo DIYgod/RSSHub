@@ -189,7 +189,7 @@
         "js-beautify": "2.0.3",
         "knip": "6.55.0",
         "msw": "3.0.10",
-        "node-network-devtools": "1.0.30",
+        "node-network-devtools": "2.0.0",
         "oxfmt": "0.82.0",
         "oxlint": "1.97.0",
         "oxlint-plugin-eslint": "1.97.0",
