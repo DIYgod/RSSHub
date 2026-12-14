@@ -413,8 +413,8 @@ importers:
         specifier: 1.236.0
         version: 1.236.0
       temml:
-        specifier: 0.14.0
-        version: 0.14.0
+        specifier: 0.14.1
+        version: 0.14.1
       title:
         specifier: 4.0.1
         version: 4.0.1
@@ -5769,8 +5769,8 @@ packages:
     resolution: {integrity: sha512-Mb+7GqAiN4kZA3Dj7VeaNze9ObAKMzJaICd+VT8zi6JWnVIJs1Sc7Y10mJ98gr+BNLLR89d9jT478o9Nvgk3qw==}
     engines: {node: '>=18'}
 
-  temml@0.14.0:
-    resolution: {integrity: sha512-tz1LW/5IZpThK8c7ZpdTSH/n56eAj+ThirLieErtKxYC3EKCIiB4sKdRUehAgH+fQmvIKqMfP3gqTLBdLpy9zw==}
+  temml@0.14.1:
+    resolution: {integrity: sha512-g4mi74qfAvLPLxI6QRnIIxOVhy3q7cZPMrXFWyh0JOVM47yYWpz5zd7n+Sk+aPDEue/t9rvSnxSW7KKvYPJHRg==}
     engines: {node: '>=18.13.0'}
 
   text-hex@1.0.0:
@@ -11146,7 +11146,7 @@ snapshots:
       node-localstorage: 3.0.5
       socks: 2.8.11
 
-  temml@0.14.0: {}
+  temml@0.14.1: {}
 
   text-hex@1.0.0: {}
 
