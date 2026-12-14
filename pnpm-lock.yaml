@@ -597,8 +597,8 @@ importers:
         specifier: 11.0.0
         version: 11.0.0(supports-color@10.2.2)
       rolldown:
-        specifier: 1.4.0
-        version: 1.4.0
+        specifier: 1.5.0
+        version: 1.5.0
       tsdown:
         specifier: 0.23.10
         version: 0.23.10(@typescript/typescript6@6.0.2)(tsrs@7.1.0-rc.3)(tsx@4.23.15)
