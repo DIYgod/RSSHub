@@ -218,8 +218,8 @@ importers:
         specifier: 4.5.0
         version: 4.5.0
       '@googleapis/youtube':
-        specifier: 40.1.1
-        version: 40.1.1(supports-color@10.2.2)
+        specifier: 42.0.0
+        version: 42.0.0(supports-color@10.2.2)
       '@honeybadger-io/js':
         specifier: 6.17.4
         version: 6.17.4
@@ -1095,8 +1095,8 @@ packages:
       '@noble/hashes':
         optional: true
 
-  '@googleapis/youtube@40.1.1':
-    resolution: {integrity: sha512-c0pHNmTBqHbUdHpzOWfTexZNLAAZn5N9upRvD9InqZxo/5dxtHiQfDiFOtoVUOT86HmrBvw9gXuXHIUtE5N9wg==}
+  '@googleapis/youtube@42.0.0':
+    resolution: {integrity: sha512-8/cBadD5tFia66/C1RTZavWUKuAKhw/8mhEM2/wER9L8+ET5/5uzb8fDBag/WCaqePOxTm9i6TXcMtyn40zV/Q==}
     engines: {node: '>=22.0.0'}
 
   '@honeybadger-io/core@6.12.3':
@@ -6742,7 +6742,7 @@ snapshots:
     optionalDependencies:
       '@noble/hashes': 2.4.0
 
-  '@googleapis/youtube@40.1.1(supports-color@10.2.2)':
+  '@googleapis/youtube@42.0.0(supports-color@10.2.2)':
     dependencies:
       googleapis-common: 9.3.1(supports-color@10.2.2)
     transitivePeerDependencies:
