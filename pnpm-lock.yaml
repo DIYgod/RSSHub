@@ -383,8 +383,8 @@ importers:
         specifier: 4.2.1
         version: 4.2.1
       query-string:
-        specifier: 10.0.0
-        version: 10.0.0
+        specifier: 10.0.1
+        version: 10.0.1
       rate-limiter-flexible:
         specifier: 11.7.1
         version: 11.7.1
@@ -5435,8 +5435,8 @@ packages:
   quansync@1.0.0:
     resolution: {integrity: sha512-5xZacEEufv3HSTPQuchrvV6soaiACMFnq1H8wkVioctoH3TRha9Sz66lOxRwPK/qZj7HPiSveih9yAyh98gvqA==}
 
-  query-string@10.0.0:
-    resolution: {integrity: sha512-QYodx/Ywk8lCcOmsyupXVN91yWPAdjq0xVqE2FE2BHFYnma71C8txR8JCBptjzoUpkfAK7Qjua9VjYRTru4LYg==}
+  query-string@10.0.1:
+    resolution: {integrity: sha512-DomU7H6OZqUL42OM7JgUAqeO6Mti6RkjukP0i2Q0Zq9n34QQoNiL+Whpzm/s3GXfCBkuXTFlvzczWMvhbeSdpw==}
     engines: {node: '>=22'}
 
   query-string@9.5.1:
@@ -10746,7 +10746,7 @@ snapshots:
 
   quansync@1.0.0: {}
 
-  query-string@10.0.0:
+  query-string@10.0.1:
     dependencies:
       filter-obj: 6.1.0
       split-on-first: 4.0.0
