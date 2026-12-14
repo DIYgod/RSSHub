@@ -63,7 +63,6 @@ type ConfigEnvKeys =
     | 'ERROR_TRACKING_ROUTE_TIMEOUT'
     | 'SENTRY'
     | 'SENTRY_ROUTE_TIMEOUT'
-    | 'ENABLE_REMOTE_DEBUGGING'
     // Feed config
     | 'HOTLINK_TEMPLATE'
     | 'HOTLINK_INCLUDE_PATHS'
@@ -351,7 +350,6 @@ export type Config = {
         dsn?: string;
     };
     errorTrackingRouteTimeout: number;
-    enableRemoteDebugging?: boolean;
     // feed config
     hotlink: {
         template?: string;
@@ -909,7 +907,6 @@ const calculateValue = () => {
             dsn: envs.SENTRY,
         },
         errorTrackingRouteTimeout: toInt(envs.ERROR_TRACKING_ROUTE_TIMEOUT || envs.SENTRY_ROUTE_TIMEOUT, 30000),
-        enableRemoteDebugging: toBoolean(envs.ENABLE_REMOTE_DEBUGGING, false),
         // feed config
         hotlink: {
             template: envs.HOTLINK_TEMPLATE,

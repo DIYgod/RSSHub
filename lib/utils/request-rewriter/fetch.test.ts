@@ -5,103 +5,12 @@ import zlib from 'node:zlib';
 
 import { Hono } from 'hono';
 import { contextStorage } from 'hono/context-storage';
-import { getCurrentCell, setCurrentCell } from 'node-network-devtools';
 import undici from 'undici';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { config } from '@/config';
 
-import wrappedFetch, { registerCustomHeader } from './fetch';
-
-const getInitRequest = (): NonNullable<ReturnType<typeof getCurrentCell>>['request'] => ({
-    requestHeaders: {},
-    id: '',
-    loadCallFrames: () => {},
-    cookies: '',
-    requestData: '',
-    responseData: '',
-    responseHeaders: {},
-    responseInfo: {},
-});
-
-enum Env {
-    dev = 'dev',
-    production = 'production',
-    test = 'test',
-}
-
-describe('registerCustomHeader', () => {
-    let originalEnv: string;
-
-    beforeEach(() => {
-        originalEnv = process.env.NODE_ENV || Env.test;
-        process.env.ENABLE_REMOTE_DEBUGGING = 'true';
-    });
-
-    afterEach(() => {
-        process.env.NODE_ENV = originalEnv;
-    });
-
-    test('should register request with custom headers in dev environment', async () => {
-        process.env.NODE_ENV = Env.dev;
-
-        const headers = new Headers();
-        const headerText = 'authorization';
-        const headerValue = 'Bearer token';
-        headers.set(headerText, headerValue);
-
-        const req = getInitRequest();
-        setCurrentCell({
-            request: req,
-            pipes: [],
-            isAborted: false,
-        });
-
-        await registerCustomHeader(headers);
-
-        const cell = getCurrentCell();
-        expect(cell).toBeDefined();
-
-        let request = req;
-        if (cell) {
-            for (const { pipe } of cell.pipes) {
-                request = pipe(request);
-            }
-        }
-
-        expect(request.requestHeaders[headerText]).toEqual(headerValue);
-    });
-
-    test('should not register request in non-dev environment', async () => {
-        process.env.NODE_ENV = Env.production;
-
-        const headers = new Headers();
-        const headerText = 'content-type';
-        const headerValue = 'application/json';
-
-        headers.set(headerText, headerValue);
-        const req = getInitRequest();
-
-        setCurrentCell({
-            request: req,
-            pipes: [],
-            isAborted: false,
-        });
-        await registerCustomHeader(headers);
-
-        const cell = getCurrentCell();
-        expect(cell).toBeDefined();
-
-        let request = req;
-        if (cell) {
-            for (const { pipe } of cell.pipes) {
-                request = pipe(request);
-            }
-        }
-
-        expect(req.requestHeaders[headerText]).toBeUndefined();
-    });
-});
+import wrappedFetch from './fetch';
 
 describe('wrappedFetch', () => {
     test('throws when fetch fails', async () => {
