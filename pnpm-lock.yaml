@@ -225,10 +225,10 @@ importers:
         version: 6.17.4
       '@hono/node-server':
         specifier: 2.1.11
-        version: 2.1.11(hono@5.0.0)
+        version: 2.1.11(hono@5.0.1)
       '@hono/zod-openapi':
         specifier: 1.6.4
-        version: 1.6.4(hono@5.0.0)(zod@4.6.7)
+        version: 1.6.4(hono@5.0.1)(zod@4.6.7)
       '@jocmp/mercury-parser':
         specifier: 3.1.2
         version: 3.1.2(supports-color@10.2.2)
@@ -263,8 +263,8 @@ importers:
         specifier: 0.0.25
         version: 0.0.25
       '@scalar/hono-api-reference':
-        specifier: 0.12.30
-        version: 0.12.30(hono@5.0.0)
+        specifier: 0.12.31
+        version: 0.12.31(hono@5.0.1)
       '@sentry/node':
         specifier: 11.24.0
         version: 11.24.0
@@ -305,8 +305,8 @@ importers:
         specifier: 3.0.0
         version: 3.0.0
       hono:
-        specifier: 5.0.0
-        version: 5.0.0
+        specifier: 5.0.1
+        version: 5.0.1
       html-to-text:
         specifier: 10.0.1
         version: 10.0.1
@@ -2909,26 +2909,26 @@ packages:
   '@rss3/sdk@0.0.25':
     resolution: {integrity: sha512-jyXT4YTwefxxRZ0tt5xjbnw8e7zPg2OGdo/0xb+h/7qWnMNhLtWpc95DsYs/1C/I0rIyiDpZBhLI2DieQ9y+tw==}
 
-  '@scalar/client-side-rendering@0.4.29':
-    resolution: {integrity: sha512-qAwGjjYXdUrZ+pxI+7evZoW43T+ZhtC5+7kz9dzVOTqstXvLNTWGWbW9q+9AvF3OSrEBboPdrPkW/d4I21M+DQ==}
+  '@scalar/client-side-rendering@0.4.30':
+    resolution: {integrity: sha512-w0KpU9eXarwGqf6ltC0jWE36O4bty2m4POyFnhNpMKl/OmL6pXjbjEichLMJWOT+7eGEWWF8p1hz71U8ptvSwQ==}
     engines: {node: '>=22'}
 
   '@scalar/helpers@0.21.2':
     resolution: {integrity: sha512-chB1k4RMUNfZZozfn8tQpgX//s1yKd5rTqBAwdeiAvbqU71mhf6mAGG4o7EFMdy/Fs1/X2yoNF/7Zbc2014UHw==}
     engines: {node: '>=22'}
 
-  '@scalar/hono-api-reference@0.12.30':
-    resolution: {integrity: sha512-QqpDamAmDkbg3WFo8vqqdubOlVupXNPzlA7Jer3wjuRHw16gkt85dEY6hs7HDtZgO9+XZVCE7pdbSC8PWFbQMw==}
+  '@scalar/hono-api-reference@0.12.31':
+    resolution: {integrity: sha512-cvC2cjv5TCbohovF9XFY9Ls98+eGWWmSYqB5YMSBG2D/5nbEjip5sKakDkyBLirTffgB3O+ifDhbMIqQzAjDVA==}
     engines: {node: '>=22'}
     peerDependencies:
-      hono: ^4.12.5
+      hono: ^4.12.5 || ^5.0.0
 
-  '@scalar/schemas@0.23.0':
-    resolution: {integrity: sha512-sFu77YCAi7CcRcQWix2q1V2xDWfR8GWBi/Rgxbstru3Gm3niw7u6g4g06lpGtZqN3GEn40exBht0iAbFBAVdBQ==}
+  '@scalar/schemas@0.24.0':
+    resolution: {integrity: sha512-Zbin+0VYAaiXOzhTN7HujMMVIH4chm3SHQ/dcAR9V6on7Ai+NvSisFZgMbUVR3ha/P4SjgCpMqOskLBK4esTqg==}
     engines: {node: '>=22'}
 
-  '@scalar/types@0.35.0':
-    resolution: {integrity: sha512-1GM06JR70vA+31veU5bClLE4zZJt5/amHg8WG4wsBWRN+rL6M4UKT+2ERlRGvglNBjUUIe6gojGsHhENq5xBDQ==}
+  '@scalar/types@0.36.0':
+    resolution: {integrity: sha512-ATCLb3GCpJY7q4ygh4rYUCnS5waz21rafsevAEH96NQlABhTQRnYuZnFRYw8xx7PbcguZyFmNbjUPSM+sat+JA==}
     engines: {node: '>=22'}
 
   '@scalar/validation@0.6.9':
@@ -4382,8 +4382,8 @@ packages:
   hmacsha1@1.0.0:
     resolution: {integrity: sha512-4FP6J0oI8jqb6gLLl9tSwVdosWJ/AKSGJ+HwYf6Ixe4MUcEkst4uWzpVQrNOCin0fzTRQbXV8ePheU8WiiDYBw==}
 
-  hono@5.0.0:
-    resolution: {integrity: sha512-+EP4+PFiq78pifh+iQKBQFkavoP37i+ZAPaV1cVdU+fpBRe25Sp1M2pwZb01Ixt5d3GL5Hndtv9V9pGHgw7hxw==}
+  hono@5.0.1:
+    resolution: {integrity: sha512-siurwv4W+0FS3eK2HSrvq01HB3HPC4dQCKtjiKVArZfCFgZldKjAqjrSJwjGTFY3oDjOrholT29hcV/VzMiiWw==}
     engines: {node: '>=22.12.0'}
 
   hookable@6.1.2:
@@ -6764,21 +6764,21 @@ snapshots:
       '@types/aws-lambda': 8.10.164
       '@types/express': 5.0.6
 
-  '@hono/node-server@2.1.11(hono@5.0.0)':
+  '@hono/node-server@2.1.11(hono@5.0.1)':
     dependencies:
-      hono: 5.0.0
+      hono: 5.0.1
 
-  '@hono/zod-openapi@1.6.4(hono@5.0.0)(zod@4.6.7)':
+  '@hono/zod-openapi@1.6.4(hono@5.0.1)(zod@4.6.7)':
     dependencies:
       '@asteasolutions/zod-to-openapi': 9.1.0(zod@4.6.7)
-      '@hono/zod-validator': 0.9.1(hono@5.0.0)(zod@4.6.7)
-      hono: 5.0.0
+      '@hono/zod-validator': 0.9.1(hono@5.0.1)(zod@4.6.7)
+      hono: 5.0.1
       openapi3-ts: 4.6.2
       zod: 4.6.7
 
-  '@hono/zod-validator@0.9.1(hono@5.0.0)(zod@4.6.7)':
+  '@hono/zod-validator@0.9.1(hono@5.0.1)(zod@4.6.7)':
     dependencies:
-      hono: 5.0.0
+      hono: 5.0.1
       zod: 4.6.7
 
   '@humanfs/core@0.19.2':
@@ -7920,27 +7920,27 @@ snapshots:
       '@rss3/api-core': 0.0.25
       '@rss3/api-utils': 0.0.25
 
-  '@scalar/client-side-rendering@0.4.29':
+  '@scalar/client-side-rendering@0.4.30':
     dependencies:
       '@scalar/helpers': 0.21.2
-      '@scalar/schemas': 0.23.0
-      '@scalar/types': 0.35.0
+      '@scalar/schemas': 0.24.0
+      '@scalar/types': 0.36.0
       '@scalar/validation': 0.6.9
 
   '@scalar/helpers@0.21.2': {}
 
-  '@scalar/hono-api-reference@0.12.30(hono@5.0.0)':
+  '@scalar/hono-api-reference@0.12.31(hono@5.0.1)':
     dependencies:
-      '@scalar/client-side-rendering': 0.4.29
-      hono: 5.0.0
+      '@scalar/client-side-rendering': 0.4.30
+      hono: 5.0.1
 
-  '@scalar/schemas@0.23.0':
+  '@scalar/schemas@0.24.0':
     dependencies:
       '@scalar/helpers': 0.21.2
-      '@scalar/types': 0.35.0
+      '@scalar/types': 0.36.0
       '@scalar/validation': 0.6.9
 
-  '@scalar/types@0.35.0':
+  '@scalar/types@0.36.0':
     dependencies:
       '@scalar/helpers': 0.21.2
       nanoid: 6.0.2
@@ -9405,7 +9405,7 @@ snapshots:
 
   hmacsha1@1.0.0: {}
 
-  hono@5.0.0: {}
+  hono@5.0.1: {}
 
   hookable@6.1.2: {}
 
