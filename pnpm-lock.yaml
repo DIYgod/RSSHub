@@ -233,8 +233,8 @@ importers:
         specifier: 3.1.2
         version: 3.1.2(supports-color@10.2.2)
       '@notionhq/client':
-        specifier: 5.34.0
-        version: 5.34.0
+        specifier: 5.35.0
+        version: 5.35.0
       '@opentelemetry/api':
         specifier: 1.10.0
         version: 1.10.0
@@ -1551,8 +1551,8 @@ packages:
     resolution: {integrity: sha512-y3SvzjuY1ygnzWA4Krwx/WaJAsTMP11DN+e21A8Fa8PW1oDtVB5NSRW7LWurAiS2oKRkuCgcjTYMkBuBkcPCRg==}
     engines: {node: '>=12.4.0'}
 
-  '@notionhq/client@5.34.0':
-    resolution: {integrity: sha512-kNDZ6QAW13Lh0i44O5HKA4IqJR78zt/aQy/hf+8qlkPyeiHqVdEiLyxLbeyycCONZYH7swNxqDx8h7xwtToNaQ==}
+  '@notionhq/client@5.35.0':
+    resolution: {integrity: sha512-9Kna/zbrN6F3cL7+JNd22klVvnmZMFnQj2qN1MgWVs8cIwVDN04cU4lrbknsTevYMcBCotEQ1mK3xJYPIXdaDw==}
     engines: {node: '>=22'}
 
   '@octokit/auth-token@6.0.0':
@@ -7107,7 +7107,7 @@ snapshots:
 
   '@nolyfill/side-channel@1.0.44': {}
 
-  '@notionhq/client@5.34.0': {}
+  '@notionhq/client@5.35.0': {}
 
   '@octokit/auth-token@6.0.0': {}
 
