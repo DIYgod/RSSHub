@@ -121,7 +121,7 @@
         "oxc-parser": "0.162.0",
         "p-map": "7.1.2",
         "pac-proxy-agent": "9.1.1",
-        "patchright": "1.64.3",
+        "patchright": "1.65.2",
         "postal-mime": "4.2.1",
         "query-string": "10.0.1",
         "rate-limiter-flexible": "11.7.1",
