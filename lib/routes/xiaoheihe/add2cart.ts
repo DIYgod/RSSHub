@@ -21,11 +21,10 @@ async function handler(ctx) {
         throw new TypeError('Xiaoheihe did not return a public free-game list. Please retry later or check whether the source is available.');
     }
     const items: DataItem[] = data.map((item) => {
-        const title = `${item.type === 'dlc' ? '[DLC]' : ''}${item.name}${item.name_en ? '/' + item.name_en : ''}`;
+        const title = `${item.is_dlc ? '[DLC]' : ''}${item.name}${item.name_en ? '/' + item.name_en : ''}`;
         let description = `<img src="${item.image}"/> <br/>`;
-        description += item.type === 'dlc' ? '本体: ' + item.product_home_name + '<br/>' : '';
-        if (item.price) {
-            description += `原价: ${item.price.initial_amount}<br/>`;
+        if (item.price?.initial) {
+            description += `原价: ${item.price.initial}<br/>`;
         }
         if (item.score) {
             description += `评分: ${item.score}<br/>`;
