@@ -3254,6 +3254,7 @@ export type RoutePath =
   | `/south-plus/forum/:fid?`
   | `/southcn/nfapp/column/:column?`
   | `/southcn/nfapp/reporter/:reporter`
+  | `/southseattleemerald/:section?`
   | `/soweather/warn`
   | `/spankbang/new_videos`
   | `/speedrun/games`

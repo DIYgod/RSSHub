@@ -12111,6 +12111,80 @@ export default {
     "url": "snowpeak.com",
     "lang": "en"
   },
+  "southseattleemerald": {
+    "routes": {
+      "/:section?": {
+        "path": "/:section?",
+        "name": "Section",
+        "url": "southseattleemerald.org",
+        "example": "/southseattleemerald/latest",
+        "parameters": {
+          "section": {
+            "description": "Section slug as it appears in the section URL, e.g. `news` for `https://southseattleemerald.org/news`",
+            "default": "latest",
+            "options": [
+              {
+                "value": "latest",
+                "label": "Latest Stories"
+              },
+              {
+                "value": "news",
+                "label": "News"
+              },
+              {
+                "value": "community",
+                "label": "Community"
+              },
+              {
+                "value": "voices",
+                "label": "Voices"
+              },
+              {
+                "value": "arts-culture",
+                "label": "Arts & Culture"
+              }
+            ]
+          }
+        },
+        "categories": [
+          "new-media"
+        ],
+        "maintainers": [
+          "abirck"
+        ],
+        "features": {
+          "requireConfig": false,
+          "requirePuppeteer": false,
+          "antiCrawler": false,
+          "supportBT": false,
+          "supportPodcast": false,
+          "supportScihub": false
+        },
+        "radar": [
+          {
+            "source": [
+              "southseattleemerald.org/",
+              "southseattleemerald.org/collection/latest-stories"
+            ],
+            "target": "/latest"
+          },
+          {
+            "source": [
+              "southseattleemerald.org/:section"
+            ],
+            "target": "/:section"
+          }
+        ],
+        "location": "section.tsx",
+        "module": () => import('@/routes/southseattleemerald/section.tsx')
+      }
+    },
+    "apiRoutes": {},
+    "name": "South Seattle Emerald",
+    "url": "southseattleemerald.org",
+    "description": "Community-centered news from South Seattle and the South End.",
+    "lang": "en"
+  },
   "stackoverflow": {
     "routes": {
       "/": {

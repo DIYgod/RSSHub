@@ -3276,6 +3276,28 @@
       }
     ]
   },
+  "southseattleemerald.org": {
+    "_name": "South Seattle Emerald",
+    ".": [
+      {
+        "title": "Section",
+        "docs": "https://docs.rsshub.app/routes/southseattleemerald",
+        "source": [
+          "/",
+          "/collection/latest-stories"
+        ],
+        "target": "/southseattleemerald/latest"
+      },
+      {
+        "title": "Section",
+        "docs": "https://docs.rsshub.app/routes/southseattleemerald",
+        "source": [
+          "/:section"
+        ],
+        "target": "/southseattleemerald/:section"
+      }
+    ]
+  },
   "stackoverflow.blog": {
     "_name": "Stack Overflow Blog",
     ".": [
