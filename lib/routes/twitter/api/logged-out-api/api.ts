@@ -62,9 +62,15 @@ interface TweetContent {
     tweet_results?: { result?: Tweet };
 }
 
+/** x.com named the content of an item `content` until 2026-12-15 and `itemContent` since */
+interface ItemContent {
+    content?: TweetContent;
+    itemContent?: TweetContent;
+}
+
 interface Entry {
     entry_id?: string;
-    content?: { items?: Array<{ item?: { content?: TweetContent } }>; content?: TweetContent };
+    content?: ItemContent & { items?: Array<{ item?: ItemContent }> };
 }
 
 interface Instruction {
@@ -199,12 +205,14 @@ const unwrapTweet = (result: Tweet | undefined) => {
     return tweet?.__typename === 'Tweet' && tweet.rest_id ? tweet : undefined;
 };
 
+const getItemTweet = (item: ItemContent | undefined) => (item?.itemContent ?? item?.content)?.tweet_results?.result;
+
 /** The posts of entries: one for an item, several for a module such as a conversation thread */
 const getTweets = (entries: Entry[]) => {
     const tweets = new Map<string, Tweet>();
     for (const entry of entries) {
         const content = entry?.content;
-        const results = Array.isArray(content?.items) ? content.items.map((item) => item?.item?.content?.tweet_results?.result) : [content?.content?.tweet_results?.result];
+        const results = Array.isArray(content?.items) ? content.items.map((item) => getItemTweet(item?.item)) : [getItemTweet(content)];
         for (const result of results) {
             const tweet = unwrapTweet(result);
             if (tweet && !tweets.has(tweet.rest_id)) {
