@@ -4,6 +4,7 @@ import { renderToString } from 'hono/jsx/dom/server';
 import type { FetchError } from 'ofetch';
 
 import InvalidParameterError from '@/errors/types/invalid-parameter';
+import { renderYoutube } from '@/routes/youtube/utils';
 import type { DataItem, Route } from '@/types';
 import ofetch from '@/utils/ofetch';
 import { parseDate } from '@/utils/time';
@@ -52,11 +53,16 @@ export const route: Route = {
     handler,
 };
 
-const imageUrl = (key: string) => `${imageBaseUrl}/${key}?auto=format%2Ccompress&fit=max`;
+const imageUrl = (key: string) => `${imageBaseUrl}/${key}`;
 
 const flattenElements = (elements: any[] = []): any[] => elements.flatMap((element) => (element.type === 'composite' ? flattenElements(element['story-elements']) : [element]));
 
 const renderElement = (element: any) => {
+    // Donation appeals appended to every story
+    if (element.metadata?.['promotional-message']) {
+        return null;
+    }
+
     switch (element.type) {
         case 'text':
             if (element.subtype === 'cta') {
@@ -83,7 +89,13 @@ const renderElement = (element: any) => {
         case 'jsembed':
             return element['embed-js'] ? raw(Buffer.from(element['embed-js'], 'base64').toString()) : null;
         case 'youtube-video':
-            return element['embed-url'] ? <iframe src={element['embed-url']} width="560" height="315" frameborder="0" allowfullscreen></iframe> : null;
+            return element['embed-url'] ? raw(renderYoutube(true, new URL(element['embed-url']).pathname.split('/').pop())) : null;
+        case 'video':
+            return element.metadata?.['video-clip-url'] ? (
+                <video controls preload="metadata">
+                    <source src={element.metadata['video-clip-url']} type="video/mp4" />
+                </video>
+            ) : null;
         case 'file':
             return element.url ? (
                 <p>
