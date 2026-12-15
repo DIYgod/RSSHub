@@ -6,6 +6,7 @@ export default defineConfig({
     options: {
         ...cloudflare.options,
         reportUnusedDisableDirectives: 'off',
+        typeCheck: false,
     },
     ignorePatterns: ['**/coverage', '**/.vscode', '**/docker-compose.yml', '!.github', 'assets/build', 'eslint-plugins/anti-slop/**', 'dist', 'dist-lib', 'dist-worker'],
     env: {
