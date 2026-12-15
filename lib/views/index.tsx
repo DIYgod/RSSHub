@@ -9,7 +9,7 @@ import { Layout } from '@/views/layout';
 const startTime = performance.now();
 const getUptime = () => performance.now() - startTime;
 
-const Index: FC<{ debugQuery: string | undefined }> = ({ debugQuery }) => {
+const Index: FC<{ debugQuery: string | undefined; showPaths?: boolean }> = ({ debugQuery, showPaths = false }) => {
     const debug = getDebugInfo();
 
     const showDebug = !config.debugInfo || config.debugInfo === 'false' ? false : config.debugInfo === 'true' || config.debugInfo === debugQuery;
@@ -89,18 +89,23 @@ const Index: FC<{ debugQuery: string | undefined }> = ({ debugQuery }) => {
                         </>
                     )),
             },
-            {
-                name: 'Hot Paths',
-                value: Object.keys(debug.paths)
-                    .toSorted((a, b) => debug.paths[b] - debug.paths[a])
-                    .slice(0, 30)
-                    .map((path) => (
-                        <>
-                            {debug.paths[path]} {path}
-                            <br />
-                        </>
-                    )),
-            },
+            // full request paths can carry user-specific parameters, so only show them to trusted viewers
+            ...(showPaths
+                ? [
+                      {
+                          name: 'Hot Paths',
+                          value: Object.keys(debug.paths)
+                              .toSorted((a, b) => debug.paths[b] - debug.paths[a])
+                              .slice(0, 30)
+                              .map((path) => (
+                                  <>
+                                      {debug.paths[path]} {path}
+                                      <br />
+                                  </>
+                              )),
+                      },
+                  ]
+                : []),
             {
                 name: 'Hot Error Routes',
                 value: Object.keys(debug.errorRoutes)
@@ -113,18 +118,22 @@ const Index: FC<{ debugQuery: string | undefined }> = ({ debugQuery }) => {
                         </>
                     )),
             },
-            {
-                name: 'Hot Error Paths',
-                value: Object.keys(debug.errorPaths)
-                    .toSorted((a, b) => debug.errorPaths[b] - debug.errorPaths[a])
-                    .slice(0, 30)
-                    .map((path) => (
-                        <>
-                            {debug.errorPaths[path]} {path}
-                            <br />
-                        </>
-                    )),
-            },
+            ...(showPaths
+                ? [
+                      {
+                          name: 'Hot Error Paths',
+                          value: Object.keys(debug.errorPaths)
+                              .toSorted((a, b) => debug.errorPaths[b] - debug.errorPaths[a])
+                              .slice(0, 30)
+                              .map((path) => (
+                                  <>
+                                      {debug.errorPaths[path]} {path}
+                                      <br />
+                                  </>
+                              )),
+                      },
+                  ]
+                : []),
         ],
     };
 
