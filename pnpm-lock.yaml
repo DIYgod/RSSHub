@@ -377,8 +377,8 @@ importers:
         specifier: 9.1.1
         version: 9.1.1(supports-color@10.2.2)
       patchright:
-        specifier: 1.65.2
-        version: 1.65.2
+        specifier: 1.66.0
+        version: 1.66.0
       postal-mime:
         specifier: 4.2.1
         version: 4.2.1
@@ -5039,13 +5039,13 @@ packages:
   parseley@0.13.1:
     resolution: {integrity: sha512-uNBJZzmb60l6p6VWLTmevizNAGnE0xoSf1n0B4q3ntegDNzcS68NRCcBDZTcyXHxt2XhBChsCuqj4M+nChvE/A==}
 
-  patchright-core@1.65.2:
-    resolution: {integrity: sha512-HLP23ixH2hq5QMzW/P9qDDtng2Pd9WgA7gDuVec/uMhK20dwMsmiM8Pf4WejsfxI1bXpIBE4YDGQxd+w7+z5qA==}
+  patchright-core@1.66.0:
+    resolution: {integrity: sha512-S5JdQ9Z/zsYtmR46cbW0LbDcr5xj/Tw5T/opek4vDofhjPZ3mswRInej4vdqbwUr7nHGUpRpHlhquTKn7m1B8w==}
     engines: {node: '>=20'}
     hasBin: true
 
-  patchright@1.65.2:
-    resolution: {integrity: sha512-sAoxxlTYKKu1ClO1uZtkEw/ki7H+VE14j5o+HHWoZI1AxY325hfR4vVohw4Tdr65EOkuTl2IFB+dB8Bqq/SuhQ==}
+  patchright@1.66.0:
+    resolution: {integrity: sha512-weZiFTLbQFXkrmTYh8v6AT2nhyT665nntNgmmnUFiXyZs7dMmL2EZzJLWcz+VMmIClHh0HnQnHn7iB7xRTNaMg==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -10089,11 +10089,11 @@ snapshots:
       leac: 0.7.0
       peberminta: 0.10.0
 
-  patchright-core@1.65.2: {}
+  patchright-core@1.66.0: {}
 
-  patchright@1.65.2:
+  patchright@1.66.0:
     dependencies:
-      patchright-core: 1.65.2
+      patchright-core: 1.66.0
 
   path-exists@4.0.0: {}
 
