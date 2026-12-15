@@ -125,7 +125,7 @@
         "postal-mime": "4.2.1",
         "query-string": "10.0.1",
         "rate-limiter-flexible": "11.7.1",
-        "re2js": "2.10.0",
+        "re2js": "2.11.0",
         "rss-parser": "3.13.0",
         "sanitize-html": "2.18.2",
         "simplecc-wasm": "1.1.1",
