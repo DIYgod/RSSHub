@@ -1,12 +1,11 @@
 import { afterEach, expect, it, vi } from 'vitest';
 
-import { route } from '@/routes/gov/zhengce/zhengceku';
-
 import buildData from './common-config';
+import { parseDate } from './time';
 
 afterEach(() => vi.unstubAllGlobals());
 
-it('extracts the policy library in workerd with page/item callbacks and dates', async () => {
+it('extracts a list in workerd with page/item callbacks and dates', async () => {
     const fetchMock = vi.fn(() =>
         Promise.resolve(
             new Response(
@@ -16,10 +15,16 @@ it('extracts the policy library in workerd with page/item callbacks and dates', 
         )
     );
     vi.stubGlobal('fetch', fetchMock);
-    const data = await route.handler({ req: { param: () => 'bmwj' } } as never);
-    if (!data || data instanceof Response) {
-        throw new TypeError('expected the route to return feed data');
-    }
+    const data = await buildData({
+        url: 'https://example.test/',
+        title: ($) => `${$('.channel_tab > .noline > a').text()} - 政府文件库`,
+        item: {
+            item: '.news_box > .list > ul > li',
+            title: ($) => $('h4 > a').text(),
+            link: ($) => $('h4 > a').attr('href'),
+            pubDate: ($) => parseDate($('h4 > .date').text(), 0),
+        },
+    });
     expect(data.title).toBe('部门文件 - 政府文件库');
     expect(data.item).toEqual([{ title: '政策', link: '/policy', pubDate: Temporal.Instant.from('2025-01-01T00:00:00Z'), description: undefined, guid: undefined }]);
     expect(fetchMock).toHaveBeenCalledTimes(1);
