@@ -6,7 +6,7 @@ const generateRequestHeaders = () => {
     const now = Math.round(Temporal.Now.instant().epochMilliseconds / 1000);
     return {
         'X-Client-Platform': 'WechatMiniprogram',
-        'X-Client-DeviceId': md5(now.toString()),
+        'X-Client-DeviceId': md5(String(now)),
     };
 };
 

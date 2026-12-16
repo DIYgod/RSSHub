@@ -362,7 +362,7 @@ const generateNonce = () => {
  * @returns {string} signature - The calculated signature value.
  */
 const generateSignature = () => {
-    const timestamp = Math.round(Temporal.Now.instant().epochMilliseconds / 1000).toString();
+    const timestamp = String(Math.round(Temporal.Now.instant().epochMilliseconds / 1000));
 
     const appSecret = 'hUzaABtNfDE-6UiyaYhfsmjW-8dnoyVc';
     const nonce = generateNonce();

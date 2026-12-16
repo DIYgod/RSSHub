@@ -28,7 +28,7 @@ async function handler(ctx: Context) {
     const pageNum = 1;
     const vpnBool = Number.parseInt(webVpn) || 0;
 
-    const response = await ofetch(baseUrl + searchPath.concat('&keyvalue=', encodeURIComponent(keyVal), '&currpage=', pageNum.toString()));
+    const response = await ofetch(baseUrl + searchPath.concat('&keyvalue=', encodeURIComponent(keyVal), '&currpage=', String(pageNum)));
     const $ = load(response);
 
     const seenLinks = new Set<string>();
