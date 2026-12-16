@@ -18,22 +18,6 @@ const getForumInfo = (game, forum_type) => {
         title: `${forum?.title}榜`,
     };
 };
-const getCateInfo = (game, forum_type, cate_type) => {
-    forum_type ||= DATA_MAP[game]?.default_forum || 'tongren';
-    const forum = DATA_MAP[game]?.forums?.[forum_type];
-    const default_cate = forum?.default_cate;
-    if (!default_cate) {
-        return {
-            title: '',
-            cate_id: '0',
-        };
-    }
-    cate_type ||= default_cate;
-    return {
-        title: `${forum?.cates?.[cate_type]?.title}榜`,
-        cate_id: forum?.cates?.[cate_type]?.cate_id,
-    };
-};
 const getRankingTypeInfo = (game, ranking_type) => {
     ranking_type ||= DATA_MAP[game]?.default_ranking_type || 'daily';
     return {
@@ -42,24 +26,18 @@ const getRankingTypeInfo = (game, ranking_type) => {
     };
 };
 
-const getForumRadar = (game: string, forumType: string, forum: { forum_id: number; cates?: Record<string, { cate_id: number }> }) =>
+const getForumRadar = (game: string, forumType: string, forum: { forum_id: number }) =>
     Object.entries(RANKING_TYPE_MAP)
         .filter(([rankingType]) => game !== 'bh2' || rankingType !== 'daily')
-        .flatMap(([rankingType, ranking]) => {
-            const options = new URLSearchParams({ forumType, rankingType });
-            if (forum.cates) {
-                return Object.entries(forum.cates).map(([cateType, cate]) => ({
-                    source: [`miyoushe.com/${game}/imgRanking/${forum.forum_id}/${ranking.id}/${cate.cate_id}`],
-                    target: `/bbs/img-ranking/${game}/${options}&cateType=${cateType}`,
-                }));
-            }
-            return { source: [`miyoushe.com/${game}/imgRanking/${forum.forum_id}/${ranking.id}/:cateId`], target: `/bbs/img-ranking/${game}/${options}` };
-        });
+        .map(([rankingType, ranking]) => ({
+            source: [`miyoushe.com/${game}/imgRanking/${forum.forum_id}/${ranking.id}/:cateId`],
+            target: `/bbs/img-ranking/${game}/${new URLSearchParams({ forumType, rankingType })}`,
+        }));
 
 export const route: Route = {
     path: '/bbs/img-ranking/:game/:routeParams?',
     categories: ['game'],
-    example: '/mihoyo/bbs/img-ranking/ys/forumType=tongren&cateType=illustration&rankingType=daily',
+    example: '/mihoyo/bbs/img-ranking/ys/forumType=tongren&rankingType=daily',
     parameters: { game: '游戏缩写', routeParams: '额外参数；请参阅以下说明和表格' },
     features: {
         requireConfig: false,
@@ -73,12 +51,11 @@ export const route: Route = {
     name: '米游社 - 同人榜',
     maintainers: ['CaoMeiYouRen'],
     handler,
-    description: `| 键          | 含义                                  | 接受的值                                                             | 默认值       |
-| ----------- | ------------------------------------- | -------------------------------------------------------------------- | ------------ |
-| forumType   | 主榜类型（仅原神、大别野有 cos 主榜） | tongren/cos                                                          | tongren      |
-| cateType    | 子榜类型（仅崩坏三、原神有子榜）      | 崩坏三：illustration/comic/cos；原神：illustration/comic/qute/manual | illustration |
-| rankingType | 排行榜类型（崩坏二没有日榜）          | daily/weekly/monthly                                                 | daily        |
-| lastId      | 首屏游标                              | 省略或 0                                                             | 空           |
+    description: `| 键          | 含义                                  | 接受的值             | 默认值  |
+| ----------- | ------------------------------------- | -------------------- | ------- |
+| forumType   | 主榜类型（仅原神、大别野有 cos 主榜） | tongren/cos          | tongren |
+| rankingType | 排行榜类型（崩坏二没有日榜）          | daily/weekly/monthly | daily   |
+| lastId      | 首屏游标                              | 省略或 0             | 空      |
 
 游戏缩写
 
@@ -92,20 +69,6 @@ export const route: Route = {
 | ------- | ------ |
 | tongren | cos    |
 
-子榜类型
-
-崩坏三 子榜
-
-| 插画         | 漫画  | COS |
-| ------------ | ----- | --- |
-| illustration | comic | cos |
-
-原神 子榜
-
-| 插画         | 漫画  | Q 版 | 手工   |
-| ------------ | ----- | ---- | ------ |
-| illustration | comic | qute | manual |
-
 排行榜类型
 
 | 日榜  | 周榜   | 月榜    |
@@ -116,7 +79,7 @@ export const route: Route = {
 async function handler(ctx) {
     const game = ctx.req.param('game');
     const routeParams = Object.fromEntries(new URLSearchParams(ctx.req.param('routeParams')));
-    const { forumType: forum_type = 'tongren', cateType: cate_type, rankingType: ranking_type, lastId: last_id = '' } = routeParams;
+    const { forumType: forum_type = 'tongren', rankingType: ranking_type, lastId: last_id = '' } = routeParams;
     if (last_id && last_id !== '0') {
         throw new InvalidParameterError('Only the first page is supported; omit lastId or use 0.');
     }
@@ -128,18 +91,14 @@ async function handler(ctx) {
     if (!forum_id) {
         throw new InvalidParameterError(`Unknown ranking forum for ${game}.`);
     }
-    const { cate_id, title: cate_title } = getCateInfo(game, forum_type, cate_type);
     const { id: type, title: type_title } = getRankingTypeInfo(game, ranking_type);
-    if (cate_id === undefined) {
-        throw new InvalidParameterError(`Unknown ranking category for ${game}.`);
-    }
     if (!type || (game === 'bh2' && type === RANKING_TYPE_MAP.daily.id)) {
         throw new InvalidParameterError(`Unsupported ranking period for ${game}.`);
     }
     const query = new URLSearchParams({
         gids,
         forum_id,
-        cate_id,
+        cate_id: '0',
         type,
         page_size: String(getRouteLimit(ctx, 20)),
         last_id,
@@ -153,11 +112,11 @@ async function handler(ctx) {
     if (!list) {
         throw new Error('未获取到数据！');
     }
-    const title = `米游社-${game_title}-${forum_title}${cate_title ? `-${cate_title}` : ''}-${type_title}`;
+    const title = `米游社-${game_title}-${forum_title}-${type_title}`;
     const items = list.map((e) => post2item(e));
     const data = {
         title,
-        link: `https://www.miyoushe.com/${game}/imgRanking/${forum_id}/${type}/${cate_id}`,
+        link: `https://www.miyoushe.com/${game}/imgRanking/${forum_id}/${type}/0`,
         item: items,
     };
     return data;

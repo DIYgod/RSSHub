@@ -20,21 +20,6 @@ const DATA_MAP = {
             tongren: {
                 title: '同人',
                 forum_id: 4,
-                default_cate: 'illustration',
-                cates: {
-                    comic: {
-                        title: '漫画',
-                        cate_id: 3,
-                    },
-                    illustration: {
-                        title: '插画',
-                        cate_id: 4,
-                    },
-                    cos: {
-                        title: 'COS',
-                        cate_id: 17,
-                    },
-                },
             },
         },
     },
@@ -46,25 +31,6 @@ const DATA_MAP = {
             tongren: {
                 title: '同人',
                 forum_id: 29,
-                default_cate: 'illustration',
-                cates: {
-                    manual: {
-                        title: '手工',
-                        cate_id: 1,
-                    },
-                    qute: {
-                        title: 'Q版',
-                        cate_id: 2,
-                    },
-                    comic: {
-                        title: '漫画',
-                        cate_id: 3,
-                    },
-                    illustration: {
-                        title: '插画',
-                        cate_id: 4,
-                    },
-                },
             },
             cos: {
                 title: 'COS',
