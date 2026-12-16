@@ -35710,105 +35710,6 @@ export default {
     "description": "::: tip\n官方提供了混合的主页资讯 RSS: <https://api.anquanke.com/data/v1/rss>\n:::",
     "lang": "zh-CN"
   },
-  "anthropic": {
-    "routes": {
-      "/engineering": {
-        "path": "/engineering",
-        "categories": [
-          "programming"
-        ],
-        "example": "/anthropic/engineering",
-        "parameters": {},
-        "radar": [
-          {
-            "source": [
-              "www.anthropic.com/engineering",
-              "www.anthropic.com"
-            ]
-          }
-        ],
-        "name": "Engineering",
-        "maintainers": [
-          "TonyRL"
-        ],
-        "url": "www.anthropic.com/engineering",
-        "location": "engineering.ts",
-        "module": () => import('@/routes/anthropic/engineering.ts')
-      },
-      "/news": {
-        "path": "/news",
-        "categories": [
-          "programming"
-        ],
-        "example": "/anthropic/news",
-        "parameters": {},
-        "radar": [
-          {
-            "source": [
-              "www.anthropic.com/news",
-              "www.anthropic.com"
-            ]
-          }
-        ],
-        "name": "News",
-        "maintainers": [
-          "etShaw-zh",
-          "goestav"
-        ],
-        "url": "www.anthropic.com/news",
-        "location": "news.ts",
-        "module": () => import('@/routes/anthropic/news.ts')
-      },
-      "/red": {
-        "path": "/red",
-        "categories": [
-          "programming"
-        ],
-        "example": "/anthropic/red",
-        "radar": [
-          {
-            "source": [
-              "red.anthropic.com"
-            ]
-          }
-        ],
-        "name": "Frontier Red Team",
-        "maintainers": [
-          "shoeper"
-        ],
-        "url": "red.anthropic.com",
-        "location": "red.ts",
-        "module": () => import('@/routes/anthropic/red.ts')
-      },
-      "/research": {
-        "path": "/research",
-        "categories": [
-          "programming"
-        ],
-        "example": "/anthropic/research",
-        "parameters": {},
-        "radar": [
-          {
-            "source": [
-              "www.anthropic.com/research",
-              "www.anthropic.com"
-            ]
-          }
-        ],
-        "name": "Research",
-        "maintainers": [
-          "ttttmr"
-        ],
-        "url": "www.anthropic.com/research",
-        "location": "research.ts",
-        "module": () => import('@/routes/anthropic/research.ts')
-      }
-    },
-    "apiRoutes": {},
-    "name": "Anthropic",
-    "url": "anthropic.com",
-    "lang": "en"
-  },
   "anytxt": {
     "routes": {
       "/release-notes": {
@@ -138801,6 +138702,106 @@ export default {
     "apiRoutes": {},
     "name": "AMD",
     "url": "amd.com",
+    "lang": "en"
+  },
+  "anthropic": {
+    "routes": {
+      "/engineering": {
+        "path": "/engineering",
+        "categories": [
+          "programming"
+        ],
+        "example": "/anthropic/engineering",
+        "parameters": {},
+        "radar": [
+          {
+            "source": [
+              "www.anthropic.com/engineering",
+              "www.anthropic.com"
+            ]
+          }
+        ],
+        "name": "Engineering",
+        "maintainers": [
+          "TonyRL"
+        ],
+        "url": "www.anthropic.com/engineering",
+        "location": "engineering.ts",
+        "module": () => import('@/routes/anthropic/engineering.ts')
+      },
+      "/news": {
+        "path": "/news",
+        "categories": [
+          "programming"
+        ],
+        "example": "/anthropic/news",
+        "parameters": {},
+        "radar": [
+          {
+            "source": [
+              "www.anthropic.com/news",
+              "www.anthropic.com"
+            ]
+          }
+        ],
+        "name": "News",
+        "maintainers": [
+          "etShaw-zh",
+          "goestav"
+        ],
+        "url": "www.anthropic.com/news",
+        "location": "news.ts",
+        "module": () => import('@/routes/anthropic/news.ts')
+      },
+      "/red": {
+        "path": "/red",
+        "categories": [
+          "programming"
+        ],
+        "example": "/anthropic/red",
+        "radar": [
+          {
+            "source": [
+              "www.anthropic.com/research/team/frontier-red-team",
+              "red.anthropic.com"
+            ]
+          }
+        ],
+        "name": "Frontier Red Team",
+        "maintainers": [
+          "shoeper"
+        ],
+        "url": "www.anthropic.com/research/team/frontier-red-team",
+        "location": "red.ts",
+        "module": () => import('@/routes/anthropic/red.ts')
+      },
+      "/research": {
+        "path": "/research",
+        "categories": [
+          "programming"
+        ],
+        "example": "/anthropic/research",
+        "parameters": {},
+        "radar": [
+          {
+            "source": [
+              "www.anthropic.com/research",
+              "www.anthropic.com"
+            ]
+          }
+        ],
+        "name": "Research",
+        "maintainers": [
+          "ttttmr"
+        ],
+        "url": "www.anthropic.com/research",
+        "location": "research.ts",
+        "module": () => import('@/routes/anthropic/research.ts')
+      }
+    },
+    "apiRoutes": {},
+    "name": "Anthropic",
+    "url": "anthropic.com",
     "lang": "en"
   },
   "apnews": {

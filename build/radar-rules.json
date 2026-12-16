@@ -11965,48 +11965,6 @@
       }
     ]
   },
-  "anthropic.com": {
-    "_name": "Anthropic",
-    "www": [
-      {
-        "title": "Engineering",
-        "docs": "https://docs.rsshub.app/routes/anthropic",
-        "source": [
-          "/engineering",
-          "/"
-        ],
-        "target": "/anthropic/engineering"
-      },
-      {
-        "title": "News",
-        "docs": "https://docs.rsshub.app/routes/anthropic",
-        "source": [
-          "/news",
-          "/"
-        ],
-        "target": "/anthropic/news"
-      },
-      {
-        "title": "Research",
-        "docs": "https://docs.rsshub.app/routes/anthropic",
-        "source": [
-          "/research",
-          "/"
-        ],
-        "target": "/anthropic/research"
-      }
-    ],
-    "red": [
-      {
-        "title": "Frontier Red Team",
-        "docs": "https://docs.rsshub.app/routes/anthropic",
-        "source": [
-          "/"
-        ],
-        "target": "/anthropic/red"
-      }
-    ]
-  },
   "anytxt.net": {
     "_name": "Anytxt Searcher",
     ".": [
@@ -53357,6 +53315,47 @@
           "/news-events/press-releases/detail/:id/:slug"
         ],
         "target": "/amd/press-releases/en"
+      }
+    ]
+  },
+  "anthropic.com": {
+    "_name": "Anthropic",
+    "www": [
+      {
+        "title": "Engineering",
+        "docs": "https://docs.rsshub.app/routes/anthropic",
+        "source": [
+          "/engineering",
+          "/"
+        ],
+        "target": "/anthropic/engineering"
+      },
+      {
+        "title": "News",
+        "docs": "https://docs.rsshub.app/routes/anthropic",
+        "source": [
+          "/news",
+          "/"
+        ],
+        "target": "/anthropic/news"
+      },
+      {
+        "title": "Frontier Red Team",
+        "docs": "https://docs.rsshub.app/routes/anthropic",
+        "source": [
+          "/research/team/frontier-red-team",
+          "/"
+        ],
+        "target": "/anthropic/red"
+      },
+      {
+        "title": "Research",
+        "docs": "https://docs.rsshub.app/routes/anthropic",
+        "source": [
+          "/research",
+          "/"
+        ],
+        "target": "/anthropic/research"
       }
     ]
   },

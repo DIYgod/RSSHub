@@ -2662,19 +2662,6 @@
   "/anquanke/:category/:fulltext?": [
     "qwertyuiop6"
   ],
-  "/anthropic/engineering": [
-    "TonyRL"
-  ],
-  "/anthropic/news": [
-    "etShaw-zh",
-    "goestav"
-  ],
-  "/anthropic/red": [
-    "shoeper"
-  ],
-  "/anthropic/research": [
-    "ttttmr"
-  ],
   "/anytxt/release-notes": [
     "nczitzk"
   ],
@@ -9958,6 +9945,19 @@
   ],
   "/amd/press-releases/:language?": [
     "ljh12138164"
+  ],
+  "/anthropic/engineering": [
+    "TonyRL"
+  ],
+  "/anthropic/news": [
+    "etShaw-zh",
+    "goestav"
+  ],
+  "/anthropic/red": [
+    "shoeper"
+  ],
+  "/anthropic/research": [
+    "ttttmr"
   ],
   "/apnews/sitemap/:route": [
     "zoenglinghou",
