@@ -5,6 +5,7 @@ import pMap from 'p-map';
 import type { DataItem, Language, Route } from '@/types';
 import { ViewType } from '@/types';
 import { getRouteLimit } from '@/utils/route-limit';
+import { parseDate } from '@/utils/time';
 
 import { fetchArticle, fetchPage, removeDuplicateByKey } from './utils';
 
@@ -53,6 +54,7 @@ async function handler(ctx) {
         .map((e) => ({
             title: $(e).find('span.PagePromoContentIcons-text').text(),
             link: $(e).find('a').attr('href'),
+            pubDate: parseDate(Number($(e).closest('.PagePromo').attr('data-posted-date-timestamp'))),
         }))
         .filter((e) => e.link !== undefined);
 
