@@ -12,6 +12,7 @@ export const route: Route = {
     categories: ['reading'],
     example: '/sfacg/novel/chapter/672431',
     parameters: { id: '小说 id, 可在对应小说页 URL 中找到' },
+    description: '订阅源和各章节使用作品页上的作者署名，支持通过通用参数 `filter_author` 按笔名筛选。',
     features: {
         requireConfig: false,
         requirePuppeteer: false,
@@ -70,12 +71,14 @@ async function handler(ctx) {
 
     const { data: intro } = await got(`${baseUrl}/Novel/${id}/`);
     const $i = load(intro);
+    const author = $i('.author-name span').first().text().trim() || undefined;
 
     return {
         title: `SF轻小说 ${$('h1.story-title').text()}`,
         link: `${baseUrl}/Novel/${id}`,
+        author,
         description: $i('p.introduce').text(),
         image: $i('div.summary-pic img').attr('src')!.replace('http://', 'https://'),
-        item: items,
+        item: items.map((item) => ({ ...item, author })),
     };
 }
