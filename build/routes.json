@@ -172609,8 +172609,8 @@
           "nczitzk"
         ],
         "description": "::: tip\n更多热帖版面参见 [论坛](https://bbs.hupu.com)\n:::",
-        "location": "all.tsx",
-        "module": "() => import('@/routes/hupu/all.tsx')"
+        "location": "all.ts",
+        "module": "() => import('@/routes/hupu/all.ts')"
       },
       "/bbs/:id?/:order?": {
         "path": "/bbs/:id?/:order?",
