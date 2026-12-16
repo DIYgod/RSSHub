@@ -499,7 +499,7 @@ export default defineConfig({
         'unicorn-js/require-text-decoder-streaming': 'error',
         // "unicorn-js/single-line-block-comment-style": "error",
         // "unicorn/switch-case-braces": "error",
-        'unicorn-js/switch-case-break-position': 'error',
+        'unicorn/switch-case-break-position': 'error',
         'unicorn-js/template-indent': 'error',
         // "unicorn/text-encoding-identifier-case": "error",
         'unicorn/throw-new-error': 'error',
@@ -806,7 +806,7 @@ export default defineConfig({
 
         'unicorn/prefer-code-point': 'warn',
         'unicorn/prefer-global-this': 'off',
-        'unicorn-js/prefer-import-meta-properties': 'warn',
+        'unicorn/prefer-import-meta-properties': 'warn',
         'unicorn/prefer-module': 'off',
 
         'unicorn/prefer-number-properties': ['error', { checkInfinity: false, checkNaN: false }],
