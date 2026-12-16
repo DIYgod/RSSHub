@@ -21,7 +21,7 @@ interface Activity {
 interface ActivityDetail {
     content: string;
     picture?: string[];
-    styles: string;
+    styles?: string;
 }
 
 async function fetchActivityList(
@@ -75,7 +75,7 @@ async function formatActivity(item: Activity) {
     return {
         title: item.title,
         link,
-        category: detail.styles.split(','),
+        category: detail.styles?.split(','),
         description: [image(item.poster), time(item.showTime), address(item.cityName, item.siteName), performers(item.performers), price(item.price), detail.content, ...gallery.map((src) => image(src))].join(''),
     };
 }
