@@ -1,3 +1,4 @@
+import type { CheerioAPI } from 'cheerio';
 import { load } from 'cheerio';
 import sanitizeHtml from 'sanitize-html';
 
@@ -58,8 +59,6 @@ interface CollectedRelated {
     nodes: DomNode[];
 }
 
-type CheerioApi = ReturnType<typeof load>;
-
 /** Elements that may hold the "相关内容" block heading. */
 const relatedHeadingSelector = 'h1, h2, h3, h4, h5, h6, p, strong, b, span, div, dt, .message-heading, .title';
 
@@ -77,13 +76,13 @@ const relatedTitleSelectors = ['a.title', '.title', 'h1, h2, h3, h4, h5, h6', 'a
 
 const fallbackHeadingLabel = '相关内容：';
 
-const normalizeText = (value: string): string => value.replace(/\s+/g, ' ').trim();
+const normalizeText = (value: string): string => value.replaceAll(/\s+/g, ' ').trim();
 
-const stripTags = (value: string): string => value.replace(/<[^>]*>/g, ' ');
+const stripTags = (value: string): string => value.replaceAll(/<[^>]*>/g, ' ');
 
 const escapeHtml = (value: string): string => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 
-const toCheerio = (cheerio: CheerioApi, node: DomNode) => cheerio(node as never);
+const toCheerio = (cheerio: CheerioAPI, node: DomNode) => cheerio(node as never);
 
 const isElementNode = (node: DomNode): boolean => node.type === 'tag';
 
@@ -91,7 +90,7 @@ const isWhitespaceNode = (node: DomNode): boolean => node.type === 'text' && !no
 
 const isMeaningfulNode = (node: DomNode): boolean => (node.type === 'text' ? Boolean(node.data?.trim()) : isElementNode(node));
 
-const getTextContent = (node: DomNode): string => (node.type === 'text' ? (node.data ?? '') : (node.children ?? []).map(getTextContent).join(''));
+const getTextContent = (node: DomNode): string => (node.type === 'text' ? (node.data ?? '') : (node.children ?? []).map((child) => getTextContent(child)).join(''));
 
 /** Elements without any text (icons, spacers, ...) never belong to the article body. */
 const isTextlessNode = (node: DomNode): boolean => isElementNode(node) && normalizeText(getTextContent(node)) === '';
@@ -114,7 +113,7 @@ const resolveHref = (href?: string): string | undefined => {
 };
 
 /** Picks the visible title of a node, falling back to the `title` attribute of its anchor. */
-const pickTitleText = (cheerio: CheerioApi, node: DomNode, anchor: DomNode): string => {
+const pickTitleText = (cheerio: CheerioAPI, node: DomNode, anchor: DomNode): string => {
     const text = normalizeText(toCheerio(cheerio, node).text());
     if (text) {
         return text;
@@ -124,7 +123,7 @@ const pickTitleText = (cheerio: CheerioApi, node: DomNode, anchor: DomNode): str
 };
 
 /** Builds an entry from a link element, using its text or `title` attribute as the title. */
-const extractEntryFromAnchor = (cheerio: CheerioApi, anchor: DomNode): RelatedEntry | undefined => {
+const extractEntryFromAnchor = (cheerio: CheerioAPI, anchor: DomNode): RelatedEntry | undefined => {
     const href = resolveHref(toCheerio(cheerio, anchor).attr('href'));
     if (!href) {
         return undefined;
@@ -134,10 +133,12 @@ const extractEntryFromAnchor = (cheerio: CheerioApi, anchor: DomNode): RelatedEn
 };
 
 /** Builds an entry from a card-like scope (`article`, `li`, `div`, ...). */
-const extractEntryFromScope = (cheerio: CheerioApi, scope: DomNode): RelatedEntry | undefined => {
+const extractEntryFromScope = (cheerio: CheerioAPI, scope: DomNode): RelatedEntry | undefined => {
     const $scope = toCheerio(cheerio, scope);
     for (const selector of relatedTitleSelectors) {
-        for (const element of $scope.find(selector).toArray()) {
+        // `satisfies string` keeps this string-only argument distinct from an `Array#find`
+        // callback reference; Cheerio's `find` still receives the exact selector text.
+        for (const element of $scope.find(selector satisfies string).toArray()) {
             const node = element as unknown as DomNode;
             const $element = toCheerio(cheerio, node);
             const $closestAnchor = $element.closest('a[href]');
@@ -163,7 +164,8 @@ const extractEntryFromScope = (cheerio: CheerioApi, scope: DomNode): RelatedEntr
 /** Text that lives outside of any link inside a node (tells related lists from body paragraphs). */
 const getStrayText = (node: DomNode): string => {
     let stray = '';
-    for (const child of node.children ?? []) {
+    const children = node.children ?? [];
+    for (const child of children) {
         if (child.type === 'text') {
             stray += child.data ?? '';
         } else if (isElementNode(child) && child.name !== 'a') {
@@ -173,9 +175,9 @@ const getStrayText = (node: DomNode): string => {
     return normalizeText(stray);
 };
 
-const collectEntriesFromAnchors = (cheerio: CheerioApi, anchors: DomNode[]): RelatedEntry[] => anchors.map((anchor) => extractEntryFromAnchor(cheerio, anchor)).filter((entry): entry is RelatedEntry => Boolean(entry));
+const collectEntriesFromAnchors = (cheerio: CheerioAPI, anchors: DomNode[]): RelatedEntry[] => anchors.map((anchor) => extractEntryFromAnchor(cheerio, anchor)).filter((entry): entry is RelatedEntry => Boolean(entry));
 
-const collectFromList = (cheerio: CheerioApi, list: DomNode): RelatedEntry[] => {
+const collectFromList = (cheerio: CheerioAPI, list: DomNode): RelatedEntry[] => {
     const $list = toCheerio(cheerio, list);
     const items = $list.children('li').toArray() as unknown as DomNode[];
     if (items.length > 0) {
@@ -184,20 +186,17 @@ const collectFromList = (cheerio: CheerioApi, list: DomNode): RelatedEntry[] => 
     return collectEntriesFromAnchors(cheerio, $list.find('a[href]').toArray() as unknown as DomNode[]);
 };
 
-const collectFromParagraph = (cheerio: CheerioApi, node: DomNode): RelatedEntry[] | null => {
+const collectFromParagraph = (cheerio: CheerioAPI, node: DomNode): RelatedEntry[] | null => {
     const $node = toCheerio(cheerio, node);
     const anchors = $node.find('a[href]').toArray() as unknown as DomNode[];
-    if (anchors.length === 0) {
-        return null;
-    }
     // A paragraph holding text besides its links (e.g. "消息源：") is body content, not a related list.
-    if (getStrayText(node)) {
+    if (anchors.length === 0 || getStrayText(node)) {
         return null;
     }
     return collectEntriesFromAnchors(cheerio, anchors);
 };
 
-const collectFromContainer = (cheerio: CheerioApi, node: DomNode): RelatedEntry[] | null => {
+const collectFromContainer = (cheerio: CheerioAPI, node: DomNode): RelatedEntry[] | null => {
     const $node = toCheerio(cheerio, node);
     const articles = $node.find('article').toArray() as unknown as DomNode[];
     if (articles.length > 0) {
@@ -218,36 +217,32 @@ const collectFromContainer = (cheerio: CheerioApi, node: DomNode): RelatedEntry[
  * Returns the entries of a sibling node of the heading, or `null` when the node does not belong
  * to the related section (an empty array means "part of the section, but no usable entry").
  */
-const collectFromNode = (cheerio: CheerioApi, node: DomNode): RelatedEntry[] | null => {
+const collectFromNode = (cheerio: CheerioAPI, node: DomNode): RelatedEntry[] | null => {
     switch (node.name) {
         case 'article': {
             const entry = extractEntryFromScope(cheerio, node);
             return entry ? [entry] : [];
         }
         case 'ul':
-        case 'ol': {
+        case 'ol':
             return collectFromList(cheerio, node);
-        }
         case 'a': {
             const entry = extractEntryFromAnchor(cheerio, node);
             return entry ? [entry] : [];
         }
-        case 'p': {
+        case 'p':
             return collectFromParagraph(cheerio, node);
-        }
         case 'div':
         case 'section':
-        case 'aside': {
+        case 'aside':
             return collectFromContainer(cheerio, node);
-        }
-        default: {
+        default:
             return null;
-        }
     }
 };
 
 /** Walks the siblings right after the heading and collects every node of the related section. */
-const collectRelatedNodes = (cheerio: CheerioApi, headingBlock: DomNode): CollectedRelated => {
+const collectRelatedNodes = (cheerio: CheerioAPI, headingBlock: DomNode): CollectedRelated => {
     const entries: RelatedEntry[] = [];
     const nodes: DomNode[] = [];
     let current = headingBlock.next ?? undefined;
@@ -273,7 +268,7 @@ const collectRelatedNodes = (cheerio: CheerioApi, headingBlock: DomNode): Collec
 };
 
 /** Finds the element that carries the exact "相关内容" heading text. */
-const findRelatedHeading = (cheerio: CheerioApi): DomNode | undefined => {
+const findRelatedHeading = (cheerio: CheerioAPI): DomNode | undefined => {
     for (const element of cheerio(relatedHeadingSelector).toArray()) {
         const node = element as unknown as DomNode;
         if (relatedHeadingPattern.test(normalizeText(toCheerio(cheerio, node).text()))) {
@@ -333,12 +328,28 @@ const dedupeEntries = (entries: RelatedEntry[]): RelatedEntry[] => {
 };
 
 /**
+ * Returns `true` when every DOM node strictly between `from` and `to` is trivia (whitespace text or
+ * a comment). Any meaningful node, or an exhausted sibling chain, means the two nodes are not
+ * adjacent in the markup and the removal must be skipped.
+ */
+const onlyTriviaBetween = (from: DomNode, to: DomNode): boolean => {
+    let current = from.next ?? undefined;
+    while (current && current !== to) {
+        if (current.type !== 'comment' && !isWhitespaceNode(current)) {
+            return false;
+        }
+        current = current.next ?? undefined;
+    }
+    return current === to;
+};
+
+/**
  * Character range to drop from the original markup, including the whitespace glued to the section.
  * Returns `undefined` when the nodes are not contiguous in the source, so that unrelated markup is
  * never dropped by accident.
  */
-const getRemovalRange = (html: string, nodes: DomNode[]): { start: number; end: number } | undefined => {
-    const spans: { node: DomNode; start: number; end: number }[] = [];
+const getRemovalRange = (nodes: DomNode[]): { start: number; end: number } | undefined => {
+    const spans: Array<{ node: DomNode; start: number; end: number }> = [];
     for (const node of nodes) {
         const location = node.sourceCodeLocation;
         if (!location) {
@@ -346,18 +357,18 @@ const getRemovalRange = (html: string, nodes: DomNode[]): { start: number; end: 
         }
         spans.push({ node, start: location.startOffset, end: location.endOffset });
     }
-    if (spans.length === 0) {
+    spans.sort((left, right) => left.start - right.start);
+    const first = spans.at(0);
+    const last = spans.at(-1);
+    if (!first || !last) {
         return undefined;
     }
-    spans.sort((left, right) => left.start - right.start);
+    // Contiguity is decided from the parsed DOM rather than by scrubbing the source string.
     for (let index = 1; index < spans.length; index += 1) {
-        const gap = html.slice(spans[index - 1].end, spans[index].start).replace(/<!--[\s\S]*?-->/g, '');
-        if (gap.trim()) {
+        if (!onlyTriviaBetween(spans[index - 1].node, spans[index].node)) {
             return undefined;
         }
     }
-    const first = spans[0];
-    const last = spans[spans.length - 1];
     let start = first.start;
     let end = last.end;
     const previous = first.node.prev;
@@ -398,7 +409,7 @@ const cleanRelatedSection = (html: string): string => {
         return html;
     }
     const wrapper = findEmptyWrapper(headingBlock, nodes);
-    const range = getRemovalRange(html, wrapper ? [wrapper] : [headingBlock, ...nodes]);
+    const range = getRemovalRange(wrapper ? [wrapper] : [headingBlock, ...nodes]);
     if (!range) {
         return html;
     }
@@ -421,4 +432,4 @@ async function fetchNewsItems(apiUrl: string) {
     }));
 }
 
-export { cleanRelatedSection, fetchCategory, fetchNewsItems, fetchTag };
+export { fetchCategory, fetchNewsItems, fetchTag };
