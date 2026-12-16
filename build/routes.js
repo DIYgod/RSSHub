@@ -9611,7 +9611,7 @@ export default {
         "radar": [
           {
             "source": [
-              "v2rayshare.com/"
+              "v2rayshare.net/"
             ],
             "target": ""
           }
@@ -9621,14 +9621,14 @@ export default {
         "maintainers": [
           "77taibai"
         ],
-        "url": "v2rayshare.com/",
+        "url": "v2rayshare.net/",
         "location": "index.ts",
         "module": () => import('@/routes/v2rayshare/index.ts')
       }
     },
     "apiRoutes": {},
     "name": "V2rayShare",
-    "url": "v2rayshare.com",
+    "url": "v2rayshare.net",
     "lang": "zh-CN"
   },
   "weekendhk": {
@@ -12330,54 +12330,6 @@ export default {
       "forecast"
     ],
     "lang": "zh-CN"
-  },
-  "tvb": {
-    "routes": {
-      "/news/:category?/:language?": {
-        "path": "/news/:category?/:language?",
-        "categories": [
-          "traditional-media"
-        ],
-        "example": "/tvb/news",
-        "parameters": {
-          "category": "分类，见下表，默认为要聞",
-          "language": "语言，见下表"
-        },
-        "features": {
-          "requireConfig": false,
-          "requirePuppeteer": false,
-          "antiCrawler": false,
-          "supportBT": false,
-          "supportPodcast": false,
-          "supportScihub": false
-        },
-        "radar": [
-          {
-            "source": [
-              "news.tvb.com/"
-            ],
-            "target": "/news"
-          },
-          {
-            "source": [
-              "news.tvb.com/:language/:category"
-            ],
-            "target": "/news/:category/:language"
-          }
-        ],
-        "name": "新闻",
-        "maintainers": [
-          "nczitzk"
-        ],
-        "description": "分类\n\n| 要聞  | 快訊    | 港澳  | 兩岸         | 國際  | 財經    | 體育   | 法庭       | 天氣    |\n| ----- | ------- | ----- | ------------ | ----- | ------- | ------ | ---------- | ------- |\n| focus | instant | local | greaterchina | world | finance | sports | parliament | weather |\n\n语言\n\n| 繁 | 简 |\n| -- | -- |\n| tc | sc |",
-        "location": "news.tsx",
-        "module": () => import('@/routes/tvb/news.tsx')
-      }
-    },
-    "apiRoutes": {},
-    "name": "无线新闻",
-    "url": "tvb.com",
-    "lang": "zh-HK"
   },
   "uptimerobot": {
     "routes": {
@@ -20227,6 +20179,48 @@ export default {
       "multimedia"
     ],
     "lang": "en"
+  },
+  "tvb": {
+    "routes": {
+      "/news/:category?/:language?": {
+        "path": "/news/:category?/:language?",
+        "categories": [
+          "traditional-media"
+        ],
+        "example": "/tvb/news",
+        "parameters": {
+          "category": "分类，见下表，默认为要聞",
+          "language": "语言，见下表"
+        },
+        "features": {
+          "requireConfig": false,
+          "requirePuppeteer": false,
+          "antiCrawler": false,
+          "supportBT": false,
+          "supportPodcast": false,
+          "supportScihub": false
+        },
+        "radar": [
+          {
+            "source": [
+              "news.tvb.com/"
+            ],
+            "target": "/news"
+          }
+        ],
+        "name": "新闻",
+        "maintainers": [
+          "nczitzk"
+        ],
+        "description": "分类\n\n| 要聞  | 快訊    | 港聞  | 兩岸         | 國際  | 財經    | 體育   | 天氣    |\n| ----- | ------- | ----- | ------------ | ----- | ------- | ------ | ------- |\n| focus | instant | local | greaterchina | world | finance | sports | weather |\n\n语言\n\n| 繁 | 简 |\n| -- | -- |\n| tc | sc |",
+        "location": "news.tsx",
+        "module": () => import('@/routes/tvb/news.tsx')
+      }
+    },
+    "apiRoutes": {},
+    "name": "无线新闻",
+    "url": "tvb.com",
+    "lang": "zh-HK"
   },
   "tver": {
     "routes": {
@@ -156034,6 +156028,30 @@ export default {
   },
   "gov/zhengce": {
     "routes": {
+      "/zhengceku/:department": {
+        "path": "/zhengceku/:department",
+        "categories": [
+          "government"
+        ],
+        "example": "/gov/zhengce/zhengceku/bmwj",
+        "parameters": {
+          "department": "库名，`gwywj` 为国务院文件，`bmwj` 为国务院部门文件"
+        },
+        "features": {
+          "requireConfig": false,
+          "requirePuppeteer": false,
+          "antiCrawler": false,
+          "supportBT": false,
+          "supportPodcast": false,
+          "supportScihub": false
+        },
+        "name": "政策文件库",
+        "maintainers": [
+          "zxx-457"
+        ],
+        "location": "zhengceku.ts",
+        "module": () => import('@/routes/gov/zhengce/zhengceku.ts')
+      },
       "/govall/:advance?": {
         "path": "/govall/:advance?",
         "categories": [
@@ -156151,30 +156169,6 @@ export default {
         "url": "www.gov.cn/",
         "location": "wenjian.ts",
         "module": () => import('@/routes/gov/zhengce/wenjian.ts')
-      },
-      "/zhengceku/:department": {
-        "path": "/zhengceku/:department",
-        "categories": [
-          "government"
-        ],
-        "example": "/gov/zhengce/zhengceku/bmwj",
-        "parameters": {
-          "department": "库名"
-        },
-        "features": {
-          "requireConfig": false,
-          "requirePuppeteer": false,
-          "antiCrawler": false,
-          "supportBT": false,
-          "supportPodcast": false,
-          "supportScihub": false
-        },
-        "name": "政策文件库",
-        "maintainers": [
-          "zxx-457"
-        ],
-        "location": "zhengceku.ts",
-        "module": () => import('@/routes/gov/zhengce/zhengceku.ts')
       },
       "/zuixin": {
         "path": "/zuixin",

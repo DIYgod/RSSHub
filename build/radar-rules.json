@@ -2484,7 +2484,7 @@
       }
     ]
   },
-  "v2rayshare.com": {
+  "v2rayshare.net": {
     "_name": "V2rayShare",
     ".": [
       {
@@ -3339,27 +3339,6 @@
           "/gz/weatherAlarm/suddenWeather/"
         ],
         "target": "/tqyb/tfxtq"
-      }
-    ]
-  },
-  "tvb.com": {
-    "_name": "无线新闻",
-    "news": [
-      {
-        "title": "新闻",
-        "docs": "https://docs.rsshub.app/routes/tvb",
-        "source": [
-          "/"
-        ],
-        "target": "/tvb/news"
-      },
-      {
-        "title": "新闻",
-        "docs": "https://docs.rsshub.app/routes/tvb",
-        "source": [
-          "/:language/:category"
-        ],
-        "target": "/tvb/news/:category/:language"
       }
     ]
   },
@@ -5432,6 +5411,19 @@
           "/profile/:username"
         ],
         "target": "/trakt/collection/:username"
+      }
+    ]
+  },
+  "tvb.com": {
+    "_name": "无线新闻",
+    "news": [
+      {
+        "title": "新闻",
+        "docs": "https://docs.rsshub.app/routes/tvb",
+        "source": [
+          "/"
+        ],
+        "target": "/tvb/news"
       }
     ]
   },
