@@ -537,8 +537,8 @@ importers:
         specifier: 1.1.0
         version: 1.1.0(@types/node@26.6.12)
       discord-api-types:
-        specifier: 0.38.62
-        version: 0.38.62
+        specifier: 0.38.63
+        version: 0.38.63
       domhandler:
         specifier: 6.0.1
         version: 6.0.1
@@ -3632,8 +3632,8 @@ packages:
     resolution: {gitHosted: true, integrity: sha512-OG2C++3YYIzflFjA9irnexBs9eUS6KUOViAssV4oSo4W8HAl86TV+DoFYhdSXVaFd4z5htsM3zzs64WJybH4cQ==, tarball: https://codeload.github.com/postlight/difflib.js/tar.gz/32e8e38c7fcd935241b9baab71bb432fd9b166ed}
     version: 0.2.6
 
-  discord-api-types@0.38.62:
-    resolution: {integrity: sha512-HaBNBR5/IexJZg4Cvehcvf4jJ1d/0eXkPz0B+qeDTDcgG8t3UAqzRq2Ve9FaJbSbGPHliAAYMEwakSOB0fM79Q==}
+  discord-api-types@0.38.63:
+    resolution: {integrity: sha512-pF6Qq+htBYCFqIxUWdekF1at2kVVGJ5d1d6n3QkIdLyElofFUOsAsgmfdgs+W7qT5MqnQyLzJRgptJ5i3jDwHg==}
 
   dom-serializer@3.2.0:
     resolution: {integrity: sha512-qSwy2wBIDAEcElArdIvo2TIarfWJuyKrtmNFPQ43l3ADeEdvXxTcmjFKb+Xw+1ryolATMQLCsecVnypTnFeHKg==}
@@ -8311,7 +8311,7 @@ snapshots:
     dependencies:
       heap: 0.2.7
 
-  discord-api-types@0.38.62: {}
+  discord-api-types@0.38.63: {}
 
   dom-serializer@3.2.0:
     dependencies:
