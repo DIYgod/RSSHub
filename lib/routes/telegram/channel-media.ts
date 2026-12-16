@@ -72,7 +72,7 @@ async function* streamThumbnail(client: TelegramClient, doc: Api.Document) {
         if (size instanceof Api.PhotoCachedSize || size instanceof Api.PhotoStrippedSize) {
             yield ExpandInlineBytes(size.bytes);
         } else {
-            yield* streamDocument(client, doc, size && 'type' in size ? size.type : '');
+            yield* streamDocument(client, doc, size && 'type' in size ? size.type : '', undefined, size && bigInt(sortThumb(size) - 1));
         }
         return;
     }
@@ -80,40 +80,34 @@ async function* streamThumbnail(client: TelegramClient, doc: Api.Document) {
 }
 async function* streamDocument(client: TelegramClient, obj: Api.Document, thumbSize = '', offset?: bigInt.BigInteger, limit?: bigInt.BigInteger) {
     const requestSize = 512 * 1024; // MAX_CHUNK_SIZE
-    const start = offset ?? bigInt(0);
-    let skip = start.mod(requestSize).toJSNumber();
-    const alignedOffset = start.subtract(skip);
-    let remaining = limit ? limit.subtract(start).add(1).toJSNumber() : undefined;
+    const windowSize = 4 * requestSize;
+    const location = new Api.InputDocumentFileLocation({
+        id: obj.id,
+        accessHash: obj.accessHash,
+        fileReference: obj.fileReference,
+        thumbSize,
+    });
+    const start = offset?.toJSNumber() ?? 0;
+    const end = limit ? limit.toJSNumber() + 1 : obj.size.toJSNumber();
+    let position = start - (start % requestSize);
     // console.log('starting iterDownload');
-    const chunks = client.iterDownload(
-        new Api.InputDocumentFileLocation({
-            id: obj.id,
-            accessHash: obj.accessHash,
-            fileReference: obj.fileReference,
-            thumbSize,
-        }),
-        {
-            requestSize,
-            dcId: obj.dcId,
-            offset: alignedOffset,
-            limit: limit ? limit.subtract(alignedOffset).add(1).toJSNumber() : undefined,
+    while (position < end) {
+        // oxlint-disable-next-line no-await-in-loop -- teleproto shares one download budget between streams, so every window must complete even if its reader is paused
+        const chunks = await Array.fromAsync(
+            client.iterDownload(location, {
+                requestSize,
+                dcId: obj.dcId,
+                offset: position,
+                limit: Math.min(windowSize, end - position),
+            })
+        );
+        if (chunks.length === 0) {
+            break;
         }
-    );
-    for await (const chunk of chunks) {
-        if (skip >= chunk.length) {
-            skip -= chunk.length;
-            continue;
+        for (const chunk of chunks) {
+            yield chunk.subarray(Math.max(0, start - position), end - position);
+            position += chunk.length;
         }
-        const available = chunk.subarray(skip);
-        const content = remaining === undefined ? available : available.subarray(0, remaining);
-        yield content;
-        if (remaining !== undefined) {
-            remaining -= content.length;
-            if (remaining === 0) {
-                break;
-            }
-        }
-        skip = 0;
     }
 }
 function parseRange(range: string, length: bigInt.BigInteger) {
