@@ -6,6 +6,7 @@ import pMap from 'p-map';
 
 import type { DataItem } from '@/types';
 import cache from '@/utils/cache';
+import { generateHeaders } from '@/utils/header-generator';
 import ofetch from '@/utils/ofetch';
 import { parseDate } from '@/utils/time';
 
@@ -45,7 +46,9 @@ export const solveWafChallenge = (cs: string) => {
 };
 
 const getArticle = async (link) => {
-    let response = await ofetch(link);
+    // The challenge is bound to the user agent that received it
+    const headers = { 'user-agent': generateHeaders()['user-agent'] };
+    let response = await ofetch(link, { headers });
     let $ = load(response);
     if ($('script').text().includes('_wafchallengeid')) {
         const cs = $('script:contains("_wafchallengeid")')
@@ -55,6 +58,7 @@ const getArticle = async (link) => {
 
         response = await ofetch(link, {
             headers: {
+                ...headers,
                 cookie: `_wafchallengeid=${cookie};`,
             },
         });
