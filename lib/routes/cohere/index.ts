@@ -61,7 +61,7 @@ const renderDescription = (post: CohereBlogPost) => {
         const heroFile = assetFilename(heroUrl);
         const alreadyInBody = body.some((block) => {
             const url = block._type === 'image' ? block.url : block._type === 'embeddedVideo' ? block.posterUrl : undefined;
-            return Boolean(url && assetFilename(url) === heroFile);
+            return url && assetFilename(url) === heroFile;
         });
         if (!alreadyInBody) {
             hero = { url: heroUrl, alt: post.heroAlt };
@@ -93,7 +93,7 @@ const renderGhostDescription = (post: GhostPost) => {
             .toArray()
             .some((el) => {
                 const src = $(el).attr('src');
-                return Boolean(src && assetFilename(src) === featureFile);
+                return src && assetFilename(src) === featureFile;
             });
         if (!alreadyInBody) {
             const caption = post.feature_image_caption ? load(post.feature_image_caption, null, false).text().trim() : '';

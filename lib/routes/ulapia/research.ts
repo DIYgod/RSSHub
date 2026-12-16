@@ -40,7 +40,7 @@ async function handler(ctx: Context) {
             const response = await got.get(url);
             const $ = load(response.data);
             const items = $('div.row > div.col-md-6')
-                .filter((_, item) => !!$(item).find('img').attr('src'))
+                .filter((_, item) => ($(item).find('img').attr('src') ?? '') !== '')
                 .slice(0, getRouteLimit(ctx, 6))
                 .toArray()
                 .map((item) => {

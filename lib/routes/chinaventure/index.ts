@@ -59,7 +59,7 @@ async function handler(ctx) {
     const $ = load(response.data);
     const limit = getRouteLimit(ctx, 20);
     const list = $('a', '.common_newslist_pc')
-        .filter((_, element) => !!$(element).attr('href'))
+        .filter((_, element) => ($(element).attr('href') ?? '') !== '')
         .toArray()
         .map((item): DataItem => ({
             link: rootUrl + $(item).attr('href'),
