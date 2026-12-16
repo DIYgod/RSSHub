@@ -8,7 +8,7 @@ export const route: Route = {
     example: '/v2rayshare',
     radar: [
         {
-            source: ['v2rayshare.com/'],
+            source: ['v2rayshare.net/'],
             target: '',
         },
     ],
@@ -16,10 +16,10 @@ export const route: Route = {
     description: '获取来自 V2rayShare 的免费节点，可以通过链接复制或下载',
     maintainers: ['77taibai'],
     handler,
-    url: 'v2rayshare.com/',
+    url: 'v2rayshare.net/',
 };
 async function handler() {
-    const { data: response } = await got('https://v2rayshare.com/wp-json/wp/v2/posts/?per_page=10&_embed=author,wp:term');
+    const { data: response } = await got('https://v2rayshare.net/wp-json/wp/v2/posts/?per_page=10&_embed=author,wp:term');
     const items = response.map((item) => ({
         title: item.title.rendered,
         link: item.link,
@@ -30,7 +30,7 @@ async function handler() {
     }));
     return {
         title: 'V2rayShare',
-        link: 'https://v2rayshare.com/',
+        link: 'https://v2rayshare.net/',
         description: '免费节点分享网站',
         item: items,
     };
