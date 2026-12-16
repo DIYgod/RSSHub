@@ -88,7 +88,7 @@ async function handler(ctx) {
     }
     $('i.rj').remove();
     const language = 'zh' as const satisfies Language;
-    const query = id === 'latest' ? $('#newslist ul').first().find('li').not('li.addd').find('a').slice(0, limit) : $('a.soft-title').slice(0, limit);
+    const query = id === 'latest' ? $('#newslist ul').first().find('li a:not([rel~="sponsored"])').slice(0, limit) : $('a.soft-title').slice(0, limit);
     let items: Array<
         DataItem & {
             link: string;
