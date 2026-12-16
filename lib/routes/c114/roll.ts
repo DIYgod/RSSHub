@@ -5,7 +5,7 @@ import type { DataItem, Language, Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
 import { getRouteLimit } from '@/utils/route-limit';
-import { parseDate } from '@/utils/time';
+import { parseDate, parseRelativeDate } from '@/utils/time';
 
 const handler = async (ctx) => {
     const { original = 'false' } = ctx.req.param();
@@ -22,7 +22,7 @@ const handler = async (ctx) => {
 
     const language = $('html').prop('lang') as Language;
 
-    let items = $('div.new_list_c')
+    let items = $('div.roll-item')
         .slice(0, limit)
         .toArray()
         .map((item): DataItem => {
@@ -30,9 +30,9 @@ const handler = async (ctx) => {
 
             return {
                 title: $item.find('h6 a').text(),
-                pubDate: parseDate($item.find('div.new_list_time').text(), ['HH:mm', 'M/D'], 8),
+                pubDate: parseRelativeDate($item.find('div.roll-time').text()),
                 link: new URL($item.find('h6 a').prop('href')!, rootUrl).href,
-                author: $item.find('div.new_list_author').text().trim(),
+                author: $item.find('div.roll-author').text().trim(),
                 language,
             };
         });
@@ -65,7 +65,7 @@ const handler = async (ctx) => {
         )
     );
 
-    const image = new URL($('div.top2-1 a img').prop('src')!, rootUrl).href;
+    const image = new URL($('div.foot-1 img').prop('src')!, rootUrl).href;
 
     return {
         title: $('title').text(),
@@ -73,7 +73,6 @@ const handler = async (ctx) => {
         link: currentUrl,
         item: items,
         image,
-        author: $('p.top1-1-1 a').first().text(),
         language,
     };
 };
