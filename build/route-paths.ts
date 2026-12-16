@@ -3630,6 +3630,7 @@ export type RoutePath =
   | `/unipd/ilbolive/news`
   | `/uniqlo/new/:country/:category`
   | `/unit-image/films/:type?`
+  | `/unitree/news/:lang?`
   | `/unraid/community-apps`
   | `/unusualwhales/news`
   | `/upc/jsj/:type`

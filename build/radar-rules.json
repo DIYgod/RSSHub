@@ -5440,6 +5440,29 @@
       }
     ]
   },
+  "unitree.com": {
+    "_name": "Unitree Robotics",
+    "www": [
+      {
+        "title": "News (CN)",
+        "docs": "https://docs.rsshub.app/routes/unitree",
+        "source": [
+          "/cn/news",
+          "/cn/news/:id"
+        ],
+        "target": "/unitree/news/cn"
+      },
+      {
+        "title": "News (EN)",
+        "docs": "https://docs.rsshub.app/routes/unitree",
+        "source": [
+          "/news",
+          "/news/:id"
+        ],
+        "target": "/unitree/news/en"
+      }
+    ]
+  },
   "vcb-s.com": {
     "_name": "VCB-Studio",
     ".": [

@@ -1685,6 +1685,9 @@
   "/tver/series/:id": [
     "yuikisaito"
   ],
+  "/unitree/news/:lang?": [
+    "chaster987"
+  ],
   "/vcb-s/category/:cate": [
     "cxfksword"
   ],
