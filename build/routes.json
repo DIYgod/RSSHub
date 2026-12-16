@@ -24431,7 +24431,7 @@
         "categories": [
           "game"
         ],
-        "example": "/mihoyo/bbs/img-ranking/ys/forumType=tongren&cateType=illustration&rankingType=daily",
+        "example": "/mihoyo/bbs/img-ranking/ys/forumType=tongren&rankingType=daily",
         "parameters": {
           "game": "游戏缩写",
           "routeParams": "额外参数；请参阅以下说明和表格"
@@ -24459,129 +24459,39 @@
           },
           {
             "source": [
-              "miyoushe.com/bh3/imgRanking/4/1/3"
+              "miyoushe.com/bh3/imgRanking/4/1/:cateId"
             ],
-            "target": "/bbs/img-ranking/bh3/forumType=tongren&rankingType=daily&cateType=comic"
+            "target": "/bbs/img-ranking/bh3/forumType=tongren&rankingType=daily"
           },
           {
             "source": [
-              "miyoushe.com/bh3/imgRanking/4/1/4"
+              "miyoushe.com/bh3/imgRanking/4/2/:cateId"
             ],
-            "target": "/bbs/img-ranking/bh3/forumType=tongren&rankingType=daily&cateType=illustration"
+            "target": "/bbs/img-ranking/bh3/forumType=tongren&rankingType=weekly"
           },
           {
             "source": [
-              "miyoushe.com/bh3/imgRanking/4/1/17"
+              "miyoushe.com/bh3/imgRanking/4/3/:cateId"
             ],
-            "target": "/bbs/img-ranking/bh3/forumType=tongren&rankingType=daily&cateType=cos"
+            "target": "/bbs/img-ranking/bh3/forumType=tongren&rankingType=monthly"
           },
           {
             "source": [
-              "miyoushe.com/bh3/imgRanking/4/2/3"
+              "miyoushe.com/ys/imgRanking/29/1/:cateId"
             ],
-            "target": "/bbs/img-ranking/bh3/forumType=tongren&rankingType=weekly&cateType=comic"
+            "target": "/bbs/img-ranking/ys/forumType=tongren&rankingType=daily"
           },
           {
             "source": [
-              "miyoushe.com/bh3/imgRanking/4/2/4"
+              "miyoushe.com/ys/imgRanking/29/2/:cateId"
             ],
-            "target": "/bbs/img-ranking/bh3/forumType=tongren&rankingType=weekly&cateType=illustration"
+            "target": "/bbs/img-ranking/ys/forumType=tongren&rankingType=weekly"
           },
           {
             "source": [
-              "miyoushe.com/bh3/imgRanking/4/2/17"
+              "miyoushe.com/ys/imgRanking/29/3/:cateId"
             ],
-            "target": "/bbs/img-ranking/bh3/forumType=tongren&rankingType=weekly&cateType=cos"
-          },
-          {
-            "source": [
-              "miyoushe.com/bh3/imgRanking/4/3/3"
-            ],
-            "target": "/bbs/img-ranking/bh3/forumType=tongren&rankingType=monthly&cateType=comic"
-          },
-          {
-            "source": [
-              "miyoushe.com/bh3/imgRanking/4/3/4"
-            ],
-            "target": "/bbs/img-ranking/bh3/forumType=tongren&rankingType=monthly&cateType=illustration"
-          },
-          {
-            "source": [
-              "miyoushe.com/bh3/imgRanking/4/3/17"
-            ],
-            "target": "/bbs/img-ranking/bh3/forumType=tongren&rankingType=monthly&cateType=cos"
-          },
-          {
-            "source": [
-              "miyoushe.com/ys/imgRanking/29/1/1"
-            ],
-            "target": "/bbs/img-ranking/ys/forumType=tongren&rankingType=daily&cateType=manual"
-          },
-          {
-            "source": [
-              "miyoushe.com/ys/imgRanking/29/1/2"
-            ],
-            "target": "/bbs/img-ranking/ys/forumType=tongren&rankingType=daily&cateType=qute"
-          },
-          {
-            "source": [
-              "miyoushe.com/ys/imgRanking/29/1/3"
-            ],
-            "target": "/bbs/img-ranking/ys/forumType=tongren&rankingType=daily&cateType=comic"
-          },
-          {
-            "source": [
-              "miyoushe.com/ys/imgRanking/29/1/4"
-            ],
-            "target": "/bbs/img-ranking/ys/forumType=tongren&rankingType=daily&cateType=illustration"
-          },
-          {
-            "source": [
-              "miyoushe.com/ys/imgRanking/29/2/1"
-            ],
-            "target": "/bbs/img-ranking/ys/forumType=tongren&rankingType=weekly&cateType=manual"
-          },
-          {
-            "source": [
-              "miyoushe.com/ys/imgRanking/29/2/2"
-            ],
-            "target": "/bbs/img-ranking/ys/forumType=tongren&rankingType=weekly&cateType=qute"
-          },
-          {
-            "source": [
-              "miyoushe.com/ys/imgRanking/29/2/3"
-            ],
-            "target": "/bbs/img-ranking/ys/forumType=tongren&rankingType=weekly&cateType=comic"
-          },
-          {
-            "source": [
-              "miyoushe.com/ys/imgRanking/29/2/4"
-            ],
-            "target": "/bbs/img-ranking/ys/forumType=tongren&rankingType=weekly&cateType=illustration"
-          },
-          {
-            "source": [
-              "miyoushe.com/ys/imgRanking/29/3/1"
-            ],
-            "target": "/bbs/img-ranking/ys/forumType=tongren&rankingType=monthly&cateType=manual"
-          },
-          {
-            "source": [
-              "miyoushe.com/ys/imgRanking/29/3/2"
-            ],
-            "target": "/bbs/img-ranking/ys/forumType=tongren&rankingType=monthly&cateType=qute"
-          },
-          {
-            "source": [
-              "miyoushe.com/ys/imgRanking/29/3/3"
-            ],
-            "target": "/bbs/img-ranking/ys/forumType=tongren&rankingType=monthly&cateType=comic"
-          },
-          {
-            "source": [
-              "miyoushe.com/ys/imgRanking/29/3/4"
-            ],
-            "target": "/bbs/img-ranking/ys/forumType=tongren&rankingType=monthly&cateType=illustration"
+            "target": "/bbs/img-ranking/ys/forumType=tongren&rankingType=monthly"
           },
           {
             "source": [
@@ -24696,7 +24606,7 @@
         "maintainers": [
           "CaoMeiYouRen"
         ],
-        "description": "| 键          | 含义                                  | 接受的值                                                             | 默认值       |\n| ----------- | ------------------------------------- | -------------------------------------------------------------------- | ------------ |\n| forumType   | 主榜类型（仅原神、大别野有 cos 主榜） | tongren/cos                                                          | tongren      |\n| cateType    | 子榜类型（仅崩坏三、原神有子榜）      | 崩坏三：illustration/comic/cos；原神：illustration/comic/qute/manual | illustration |\n| rankingType | 排行榜类型（崩坏二没有日榜）          | daily/weekly/monthly                                                 | daily        |\n| lastId      | 首屏游标                              | 省略或 0                                                             | 空           |\n\n游戏缩写\n\n| 崩坏三 | 原神 | 崩坏二 | 未定事件簿 | 星穹铁道 | 大别野 | 绝区零 |\n| ------ | ---- | ------ | ---------- | -------- | ------ | ------ |\n| bh3    | ys   | bh2    | wd         | sr       | dby    | zzz    |\n\n主榜类型\n\n| 同人榜  | COS 榜 |\n| ------- | ------ |\n| tongren | cos    |\n\n子榜类型\n\n崩坏三 子榜\n\n| 插画         | 漫画  | COS |\n| ------------ | ----- | --- |\n| illustration | comic | cos |\n\n原神 子榜\n\n| 插画         | 漫画  | Q 版 | 手工   |\n| ------------ | ----- | ---- | ------ |\n| illustration | comic | qute | manual |\n\n排行榜类型\n\n| 日榜  | 周榜   | 月榜    |\n| ----- | ------ | ------- |\n| daily | weekly | monthly |",
+        "description": "| 键          | 含义                                  | 接受的值             | 默认值  |\n| ----------- | ------------------------------------- | -------------------- | ------- |\n| forumType   | 主榜类型（仅原神、大别野有 cos 主榜） | tongren/cos          | tongren |\n| rankingType | 排行榜类型（崩坏二没有日榜）          | daily/weekly/monthly | daily   |\n| lastId      | 首屏游标                              | 省略或 0             | 空      |\n\n游戏缩写\n\n| 崩坏三 | 原神 | 崩坏二 | 未定事件簿 | 星穹铁道 | 大别野 | 绝区零 |\n| ------ | ---- | ------ | ---------- | -------- | ------ | ------ |\n| bh3    | ys   | bh2    | wd         | sr       | dby    | zzz    |\n\n主榜类型\n\n| 同人榜  | COS 榜 |\n| ------- | ------ |\n| tongren | cos    |\n\n排行榜类型\n\n| 日榜  | 周榜   | 月榜    |\n| ----- | ------ | ------- |\n| daily | weekly | monthly |",
         "location": "bbs/img-ranking.ts",
         "module": "() => import('@/routes/mihoyo/bbs/img-ranking.ts')"
       },
@@ -152036,7 +151946,7 @@
         ],
         "example": "/gov/mof/bond",
         "parameters": {
-          "category": "专题，见下表，默认为国债管理工作动态"
+          "category": "栏目，见下表，默认为工作动态"
         },
         "features": {
           "requireConfig": false,
@@ -152046,11 +151956,11 @@
           "supportPodcast": false,
           "supportScihub": false
         },
-        "name": "专题",
+        "name": "债务管理司",
         "maintainers": [
           "la3rence"
         ],
-        "description": "#### 政府债券管理\n\n| 国债管理工作动态 | 记账式国债 (含特别国债) 发行 | 储蓄国债发行 | 地方政府债券管理      |\n| ---------------- | ---------------------------- | ------------ | --------------------- |\n| gzfxgzdt         | gzfxzjs                      | gzfxdzs      | difangzhengfuzhaiquan |",
+        "description": "| 工作动态 | 政策规章 | 业务公告 | 统计数据 |\n| -------- | -------- | -------- | -------- |\n| gzdt     | zcgz     | ywgg     | tjsj     |",
         "location": "bond.ts",
         "module": "() => import('@/routes/gov/mof/bond.ts')"
       },
