@@ -160,16 +160,22 @@ jobs:
             pull-requests: write
         steps:
             - name: Anti Slop
+              id: anti-slop
               uses: peakoss/anti-slop@5de8894f2b5a196bd261fd7a4cdd275218c0284e # v0.4.0
               with:
                   close-pr: true
                   exempt-label: exempt
-                  failure-add-pr-labels: spam
                   failure-pr-message: |
                       Thanks for the contribution. This PR was automatically closed because it matched multiple low-quality/spam [signals](https://github.com/peakoss/anti-slop).
                   lock-pr: false
                   max-changed-lines: 1000
                   max-description-length: 2000
+            - name: Label failed PR as spam
+              if: ${{ steps.anti-slop.outputs.result == 'failed' }}
+              run: gh pr edit ${{ github.event.pull_request.number }} --add-label spam
+              env:
+                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+                  GH_REPO: ${{ github.repository }}
             - if: ${{ !cancelled() && github.event.pull_request.head.repo.full_name != github.repository && !github.event.pull_request.maintainer_can_modify }}
               run: |
                   gh pr close ${{ github.event.pull_request.number }} --comment "Thanks for the contribution. This PR was automatically closed because it matched multiple low-quality/spam [signals](https://github.com/peakoss/anti-slop)."
