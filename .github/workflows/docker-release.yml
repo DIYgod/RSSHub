@@ -35,12 +35,18 @@ jobs:
               # Reduce memory pressure
               # PERCENT=100 is safe: https://fedoraproject.org/wiki/Changes/Scale_ZRAM_to_full_memory_size
               run: |
-                  sudo apt-get update -yq
-                  sudo apt-get install -yq zram-tools
-                  # TODO: remove when runner is 26.0
-                  modinfo zram > /dev/null 2>&1 || sudo apt-get install -yq "linux-modules-extra-$(uname -r)"
-                  echo -e 'ALGO=zstd\nPERCENT=100' | sudo tee -a /etc/default/zramswap
-                  sudo systemctl restart zramswap
+                  sudo modprobe zram
+                  sudo swapoff /dev/zram0 2> /dev/null || true
+                  sudo udevadm settle
+                  echo 1 | sudo tee /sys/block/zram0/reset
+                  echo zstd | sudo tee /sys/block/zram0/comp_algorithm
+                  awk '/MemTotal/{print $2 "K"}' /proc/meminfo | sudo tee /sys/block/zram0/disksize
+                  sudo mkswap /dev/zram0
+                  sudo swapon -p 100 /dev/zram0
+                  if [ ! -e /swapfile ]; then
+                      sudo mkswap --size 3G --file /swapfile
+                      sudo swapon /swapfile
+                  fi
                   swapon
               background: true
 
