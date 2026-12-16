@@ -72,50 +72,72 @@ async function* streamThumbnail(client: TelegramClient, doc: Api.Document) {
         if (size instanceof Api.PhotoCachedSize || size instanceof Api.PhotoStrippedSize) {
             yield ExpandInlineBytes(size.bytes);
         } else {
-            yield* streamDocument(client, doc, size && 'type' in size ? size.type : '');
+            yield* streamDocument(client, doc, size && 'type' in size ? size.type : '', undefined, size && bigInt(sortThumb(size) - 1));
         }
         return;
     }
     throw new Error('no thumbnails available');
 }
+
+const REQUEST_SIZE = 512 * 1024; // MAX_CHUNK_SIZE
+const MAX_WINDOW_SIZE = 4 * REQUEST_SIZE;
+
 async function* streamDocument(client: TelegramClient, obj: Api.Document, thumbSize = '', offset?: bigInt.BigInteger, limit?: bigInt.BigInteger) {
-    const requestSize = 512 * 1024; // MAX_CHUNK_SIZE
-    const start = offset ?? bigInt(0);
-    let skip = start.mod(requestSize).toJSNumber();
-    const alignedOffset = start.subtract(skip);
-    let remaining = limit ? limit.subtract(start).add(1).toJSNumber() : undefined;
-    // console.log('starting iterDownload');
-    const chunks = client.iterDownload(
-        new Api.InputDocumentFileLocation({
-            id: obj.id,
-            accessHash: obj.accessHash,
-            fileReference: obj.fileReference,
-            thumbSize,
-        }),
-        {
-            requestSize,
+    const location = new Api.InputDocumentFileLocation({
+        id: obj.id,
+        accessHash: obj.accessHash,
+        fileReference: obj.fileReference,
+        thumbSize,
+    });
+    const start = offset?.toJSNumber() ?? 0;
+    const end = limit ? limit.toJSNumber() + 1 : obj.size.toJSNumber();
+    const abort = new AbortController();
+
+    // teleproto shares one download budget between streams, so every window must complete even if its reader is paused
+    const fetchWindow = (from: number, length: number) => {
+        const chunks = client.iterDownload(location, {
+            requestSize: REQUEST_SIZE,
             dcId: obj.dcId,
-            offset: alignedOffset,
-            limit: limit ? limit.subtract(alignedOffset).add(1).toJSNumber() : undefined,
+            offset: from,
+            limit: Math.min(length, end - from),
+            signal: abort.signal,
+        });
+        return Promise.allSettled([Array.fromAsync(chunks)]);
+    };
+
+    let position = start - (start % REQUEST_SIZE);
+    async function* fetchWindows() {
+        let from = position;
+        let length = REQUEST_SIZE;
+        let ahead = fetchWindow(from, length);
+        while (from + length < end) {
+            const current = ahead;
+            from += length;
+            length = Math.min(length * 2, MAX_WINDOW_SIZE);
+            ahead = fetchWindow(from, length);
+            yield current;
         }
-    );
-    for await (const chunk of chunks) {
-        if (skip >= chunk.length) {
-            skip -= chunk.length;
-            continue;
-        }
-        const available = chunk.subarray(skip);
-        const content = remaining === undefined ? available : available.subarray(0, remaining);
-        yield content;
-        if (remaining !== undefined) {
-            remaining -= content.length;
-            if (remaining === 0) {
-                break;
+        yield ahead;
+    }
+
+    try {
+        for await (const [result] of fetchWindows()) {
+            if (result.status === 'rejected') {
+                throw result.reason;
+            }
+            for (const chunk of result.value) {
+                const content = chunk.subarray(Math.max(0, start - position), end - position);
+                position += chunk.length;
+                if (content.length > 0) {
+                    yield content;
+                }
             }
         }
-        skip = 0;
+    } finally {
+        abort.abort();
     }
 }
+
 function parseRange(range: string, length: bigInt.BigInteger) {
     if (!range) {
         return [];
