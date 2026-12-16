@@ -48,7 +48,7 @@ function _uuid() {
     const n = randomHexStr(4);
     const o = randomHexStr(12);
     const i = Temporal.Now.instant().epochMilliseconds;
-    return e + '-' + t + '-' + r + '-' + n + '-' + o + padStringWithZeros((i % 100000).toString(), 5) + 'infoc';
+    return e + '-' + t + '-' + r + '-' + n + '-' + o + padStringWithZeros(String(i % 100000), 5) + 'infoc';
 }
 
 // P

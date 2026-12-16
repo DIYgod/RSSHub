@@ -47,7 +47,7 @@ async function handler(ctx) {
 
     const api = getApi(category);
     api.searchParams.set('include', 'media');
-    api.searchParams.set('page[limit]', limit.toString());
+    api.searchParams.set('page[limit]', String(limit));
     api.searchParams.set('sort', '-published-at');
     api.searchParams.set('filter[list-all]', '0');
     api.searchParams.set('filter[is-require-privilege]', '0');

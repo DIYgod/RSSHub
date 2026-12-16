@@ -45,7 +45,7 @@ export const route: Route = {
         const currentType = typeParam ? TYPE_MAP[typeParam] : undefined;
 
         const searchParams = {
-            [Math.random().toString()]: '',
+            [String(Math.random())]: '',
             category_id: '169',
             old_year: '1',
             order_datetimes: '1',

@@ -11,7 +11,7 @@ const processFloatTime = (time) => {
     const seconds = totalSeconds % 60;
     const minutes = ((totalSeconds - seconds) / 60) % 60;
     const hours = (totalSeconds - seconds - 60 * minutes) / 3600;
-    return `${hours}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    return `${hours}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 };
 
 export const route: Route = {

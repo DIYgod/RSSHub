@@ -115,7 +115,7 @@ async function handler(ctx) {
 
     const uuid = crypto.randomUUID();
     const headers = {
-        Cookie: `gk_suid=${Math.random().toString().slice(2, 10)}, gki=; originalReferrer=; bcp=${uuid}`,
+        Cookie: `gk_suid=${String(Math.random()).slice(2, 10)}, gki=; originalReferrer=; bcp=${uuid}`,
         'Sec-Fetch-Dest': 'empty',
         'Sec-Fetch-Mode': 'cors',
         'Sec-Fetch-Site': 'same-origin',

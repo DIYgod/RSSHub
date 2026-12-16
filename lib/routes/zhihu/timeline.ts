@@ -93,7 +93,7 @@ async function handler(ctx) {
         return (
             content
                 .map((e) => e.content)
-                .filter((e) => !!e)
+                .filter(Boolean)
                 // some content may not be wrapped in tag, it will cause error when parsing
                 .map((e) => `<div>${e}</div>`)
                 .join('')

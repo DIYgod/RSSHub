@@ -115,7 +115,7 @@ Parsing of \`routeParams\` parameter:
                     return null;
                 }
             })
-            .filter((i) => !!i);
+            .filter((i) => i !== null);
 
         const itemContentSelector = routeParams.get('itemContent');
         if (itemContentSelector) {

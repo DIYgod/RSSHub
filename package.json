@@ -182,7 +182,7 @@
         "eslint-plugin-n": "18.6.0",
         "eslint-plugin-regexp": "3.3.3",
         "eslint-plugin-simple-import-sort": "14.0.0",
-        "eslint-plugin-unicorn": "80.0.0",
+        "eslint-plugin-unicorn": "81.0.1",
         "eslint-plugin-yml": "3.10.1",
         "fast-string-width": "3.0.2",
         "fs-extra": "11.4.1",

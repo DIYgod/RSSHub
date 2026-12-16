@@ -27,7 +27,7 @@ const statusListParser = ($) => {
             return {
                 title: content,
                 link: modifiedLink(link),
-                description: [content, imgsStr].filter((s) => !!s).join('<br>'),
+                description: [content, imgsStr].filter(Boolean).join('<br>'),
                 pubDate: parseDate(timestamp, 'X'),
             };
         });

@@ -60,7 +60,7 @@ const DEFAULT_SEARCH_TYPE = 'today';
 
 async function handler(ctx) {
     const id = ctx.req.param('id');
-    const type = (Number.parseInt(ctx.req.param('type')) || -999).toString();
+    const type = String(Number.parseInt(ctx.req.param('type')) || -999);
     const isValidType = type !== '-999';
     const search = isValidType ? DEFAULT_SEARCH_TYPE : (ctx.req.param('search') ?? DEFAULT_SEARCH_TYPE);
 
