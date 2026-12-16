@@ -1,11 +1,10 @@
-import { config } from '@/config';
 import InvalidParameterError from '@/errors/types/invalid-parameter';
 import type { Route } from '@/types';
 import got from '@/utils/got';
 import { getRouteLimit } from '@/utils/route-limit';
 import { parseDate } from '@/utils/time';
 
-import { getWafTokenId, ProcessItem, rootUrl } from './utils';
+import { getWafHeaders, ProcessItem, rootUrl } from './utils';
 
 const categories = {
     24: {
@@ -71,14 +70,10 @@ async function handler(ctx) {
 
     const currentUrl = category === '24' ? rootUrl : `${rootUrl}/hot-list/catalog`;
 
-    const wafTokenId = await getWafTokenId();
     const response = await got({
         method: 'get',
         url: currentUrl,
-        headers: {
-            'User-Agent': config.ua,
-            ...(wafTokenId && { Cookie: `_waftokenid=${wafTokenId}` }),
-        },
+        headers: await getWafHeaders(),
     });
 
     const data = getProperty(JSON.parse(response.data.match(/window.initialState=(\{.*\})/)[1]), categories[category].key);

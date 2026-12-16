@@ -29,7 +29,7 @@ export const getInitialState = (html: string) => {
 
 export const ProcessItem = (item) =>
     cache.tryGet(item.link, async () => {
-        const detailResponse = await ofetch(item.link);
+        const detailResponse = await ofetch(item.link, { headers: await getWafHeaders() });
 
         const cipherTextList = detailResponse.match(/\{"state":"(.*)","isEncrypt":true\}/) ?? [];
 
@@ -50,7 +50,7 @@ export const ProcessItem = (item) =>
         return item;
     });
 
-export const getWafTokenId = () =>
+const getWafTokenId = () =>
     cache.tryGet(
         '36kr:_waftokenid',
         async () => {
@@ -89,3 +89,11 @@ export const getWafTokenId = () =>
         300, // server-provided value
         false
     );
+
+export const getWafHeaders = async () => {
+    const wafTokenId = await getWafTokenId();
+    return {
+        'User-Agent': config.ua,
+        ...(wafTokenId && { Cookie: `_waftokenid=${wafTokenId}` }),
+    };
+};
