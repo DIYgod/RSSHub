@@ -4,6 +4,7 @@ import { config } from '@/config';
 import { solveWafChallenge } from '@/routes/juejin/utils';
 import type { Route } from '@/types';
 import cache from '@/utils/cache';
+import { generateHeaders } from '@/utils/header-generator';
 import ofetch from '@/utils/ofetch';
 import { parseDate } from '@/utils/time';
 
@@ -47,13 +48,16 @@ const apiGetLiveRoom = async (handle: string): Promise<LiveRoomUserInfo | null> 
 };
 
 const htmlGetLiveRoom = async (link: string): Promise<LiveRoomUserInfo> => {
-    let response = await ofetch(link);
+    // The challenge is bound to the user agent that received it
+    const headers = { 'user-agent': generateHeaders()['user-agent'] };
+    let response = await ofetch(link, { headers });
     let $ = load(response);
 
     if ($('p#wci').hasClass('_wafchallengeid')) {
         const cookie = solveWafChallenge($('p#cs').attr('class')!);
         response = await ofetch(link, {
             headers: {
+                ...headers,
                 cookie: `_wafchallengeid=${cookie};`,
             },
         });
