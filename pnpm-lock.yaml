@@ -311,8 +311,8 @@ importers:
         specifier: 10.0.1
         version: 10.0.1
       http-cookie-agent:
-        specifier: 8.0.0
-        version: 8.0.0(tough-cookie@6.1.1)(undici@8.14.1)
+        specifier: 9.0.0
+        version: 9.0.0(tough-cookie@6.1.1)(undici@8.14.1)
       https-proxy-agent:
         specifier: 9.1.0
         version: 9.1.0(supports-color@10.2.2)
@@ -4159,8 +4159,8 @@ packages:
   http-cache-semantics@4.3.0:
     resolution: {integrity: sha512-M5t5LlJpS1UHMjvwRQVdFHvPISGeLAxNcrWuJkeGh0KxsqCHZ1O3NXZU/8x7cD0BDcGW8kapxMKTvwlqrNkHkA==}
 
-  http-cookie-agent@8.0.0:
-    resolution: {integrity: sha512-c5A2W4NXYRQR+ZOEA+nzLlWj0K7zXAG21UZaDKfZrFSlmmb1MMXBVDhQJNUNYkYJZwFi0ptlNu4r37tEM45tvg==}
+  http-cookie-agent@9.0.0:
+    resolution: {integrity: sha512-uZbXyZA4FEQrn1XMyCzUafQGIrM3S1vKZVL+7pKpsZxEkgexpLVnZPtBVGzMxVVOfikA55QsMaJpS6LO4R3XpA==}
     engines: {node: '>=22.0.0'}
     peerDependencies:
       tough-cookie: ^4.0.0 || ^5.0.0 || ^6.0.0
@@ -8957,7 +8957,7 @@ snapshots:
 
   http-cache-semantics@4.3.0: {}
 
-  http-cookie-agent@8.0.0(tough-cookie@6.1.1)(undici@8.14.1):
+  http-cookie-agent@9.0.0(tough-cookie@6.1.1)(undici@8.14.1):
     dependencies:
       agent-base: 9.0.0
       tough-cookie: 6.1.1
