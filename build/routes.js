@@ -103921,6 +103921,46 @@ export default {
     "url": "pingwest.com",
     "lang": "zh-CN"
   },
+  "pitchfork": {
+    "routes": {
+      "/": {
+        "path": "/",
+        "categories": [
+          "new-media"
+        ],
+        "example": "/pitchfork",
+        "parameters": {},
+        "features": {
+          "requireConfig": false,
+          "requirePuppeteer": false,
+          "antiCrawler": false,
+          "supportBT": false,
+          "supportPodcast": false,
+          "supportScihub": false
+        },
+        "radar": [
+          {
+            "source": [
+              "pitchfork.com"
+            ],
+            "target": "/"
+          }
+        ],
+        "name": "Latest",
+        "maintainers": [
+          "ashi-koki"
+        ],
+        "url": "pitchfork.com",
+        "description": "The latest Pitchfork articles, including news, album reviews, features, and lists, with the full article text and images.",
+        "location": "index.ts",
+        "module": () => import('@/routes/pitchfork/index.ts')
+      }
+    },
+    "apiRoutes": {},
+    "name": "Pitchfork",
+    "url": "pitchfork.com",
+    "lang": "en"
+  },
   "pixelstech": {
     "routes": {
       "/feed/:topic?": {

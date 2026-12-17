@@ -2774,6 +2774,7 @@ export type RoutePath =
   | `/pingwest/tag/:tag/:type/:option?`
   | `/pingwest/user/:uid/:type?/:option?`
   | `/pinterest/user/:username/:type?`
+  | `/pitchfork/`
   | `/pixabay/search/:q/:order?`
   | `/pixelstech/feed/:topic?`
   | `/pixiv/novel/series/:id`

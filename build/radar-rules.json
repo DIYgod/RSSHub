@@ -41460,6 +41460,19 @@
       }
     ]
   },
+  "pitchfork.com": {
+    "_name": "Pitchfork",
+    ".": [
+      {
+        "title": "Latest",
+        "docs": "https://docs.rsshub.app/routes/pitchfork",
+        "source": [
+          "/"
+        ],
+        "target": "/pitchfork/"
+      }
+    ]
+  },
   "pixelstech.net": {
     "_name": "PixelsTech",
     "www": [
