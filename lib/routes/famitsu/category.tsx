@@ -62,6 +62,8 @@ function render(data: { bannerImage?: string; content?: string }) {
     return renderToString(<FamitsuDescription bannerImage={data.bannerImage} content={data.content} />);
 }
 
+const getArticleUrl = ({ id, publishedAt }) => `${baseUrl}/article/${publishedAt.slice(0, 7).replace('-', '')}/${id}`;
+
 function renderJSON(c) {
     if (Array.isArray(c.content)) {
         return c.content.map((con) => con.type && renderJSON(con)).join('');
@@ -82,7 +84,7 @@ function renderJSON(c) {
         case 'IMAGE':
             return `<img src="${c.path}">`;
         case 'NEWS':
-            return `<a href="${c.url}">${c.content}<br>${c.description}</a><br>`;
+            return `<a href="${c.url ?? getArticleUrl(c)}">${c.content}<br>${c.description}</a><br>`;
         case 'HTML':
         case 'VIDEO':
             return c.content;
