@@ -29,6 +29,13 @@ RSSHub pairs especially well with <a href="https://folo.is/">Folo</a>, an AI RSS
 <a href="https://www.rapidproxy.io/?ref=rsshub">RapidProxy</a> offers reliable residential proxies for scraping and global data access, with 90M+ IPs across 200+ countries. Traffic never expires, starting at just $0.55/GB. <a href="https://www.rapidproxy.io/?ref=rsshub">try free now</a>
 </td>
 </tr>
+<tr>
+<td align="center" valign="top" colspan="2">
+<a href="https://www.thordata.com/?ls=RSSHub&lk=RSSHub"><img src="https://docs.rsshub.app/img/sponsors/thordata.png" alt="Thordata" width="419"></a>
+<br>
+<a href="https://www.thordata.com/?ls=RSSHub&lk=RSSHub">Thordata</a> offers residential proxies for self-hosted RSSHub instances and a Web Scraping API for custom data collection. <a href="https://www.thordata.com/?ls=RSSHub&lk=RSSHub">Get 10% off select residential proxy starter plans</a> with code <code>RSSHUB10</code>.
+</td>
+</tr>
 </table>
 
 ## Introduction
