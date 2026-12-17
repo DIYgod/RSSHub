@@ -41,7 +41,7 @@ const pickSrcset = (srcset?: string) => {
     return srcset
         .split(',')
         .map((part) => part.trim().split(/\s+/))
-        .toSorted((a, b) => Number(b[1] ?? '0') - Number(a[1] ?? '0'))[0]?.[0];
+        .toSorted((a, b) => Number((b[1] ?? '0').replace(/[a-z]+$/i, '')) - Number((a[1] ?? '0').replace(/[a-z]+$/i, '')))[0]?.[0];
 };
 
 const extractArticle = (html: string, link: string) => {
@@ -51,7 +51,7 @@ const extractArticle = (html: string, link: string) => {
 
     $content
         .find(
-            'script, style, noscript, iframe, svg, button, form, input, native-ad, [data-testid="ProductEmbedWrapper"], [data-testid="ReviewEmbedWrapper"], [data-testid="ContentCardEmbedWrapper"], [data-testid="IframeEmbed"], [data-testid="PaywallInlineBarrierWrapper"], [class*="consumer-marketing-unit"], [class*="AdWrapper"], .ad, .ad__slot'
+            'script, style, noscript, iframe, svg, button, form, input, native-ad, [data-testid="ProductEmbedWrapper"], [data-testid="ReviewEmbedWrapper"], [data-testid="ContentCardEmbedWrapper"], [data-testid="IframeEmbed"], [data-testid="PaywallInlineBarrierWrapper"], [data-testid="ListenerScore"], [class*="consumer-marketing-unit"], [class*="AdWrapper"], .ad, .ad__slot'
         )
         .remove();
 
