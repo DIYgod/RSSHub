@@ -36,7 +36,7 @@ async function handler(ctx: Context) {
                 title: $item.find('a').text(),
                 link: new URL($item.find('a').attr('href')!, 'https://blog.wenxuecity.com').href,
                 author,
-                pubDate: parseDate($item.find('span.atc_tm.BLK_txtc').text()),
+                pubDate: parseDate($item.find('span.atc_tm.BLK_txtc').text(), undefined, 'America/Los_Angeles'),
             };
         });
     const out = await pMap(

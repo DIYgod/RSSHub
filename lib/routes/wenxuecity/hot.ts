@@ -44,7 +44,7 @@ async function handler(ctx: Context) {
                 const content = load(result);
                 return {
                     description: content('#msgbodyContent').html(),
-                    pubDate: parseDate(content('span.date').text()),
+                    pubDate: parseDate(content('span.date').text(), undefined, 'America/Los_Angeles'),
                 };
             });
             return { ...item, description: detail.description, pubDate: detail.pubDate };

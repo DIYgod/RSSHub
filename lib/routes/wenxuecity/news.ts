@@ -42,7 +42,7 @@ async function handler() {
                 return {
                     description: content('#articleContent').html(),
                     author: content('[itemprop=author]').text(),
-                    pubDate: parseDate(content('time[itemprop="datePublished"]').text(), 8),
+                    pubDate: parseDate(content('time[itemprop="datePublished"]').text(), undefined, 'America/Los_Angeles'),
                 };
             });
             return { ...item, description: detail.description, author: detail.author, pubDate: detail.pubDate };
