@@ -51,7 +51,7 @@ async function handler(ctx) {
     const items: DataItem[] = hotlist.map((item) => ({
         title: item.title,
         description: utils.renderUGCDescription(embed, item.pic, `${item.description} - ${item.tag}`, item.id, undefined, item.bvid),
-        pubDate: parseDate(item.pubdate),
+        pubDate: parseDate(item.pubdate, 8),
         link: item.pubdate > utils.bvidTime && item.bvid ? `https://www.bilibili.com/video/${item.bvid}` : `https://www.bilibili.com/video/av${item.id}`,
         author: item.author,
     }));
