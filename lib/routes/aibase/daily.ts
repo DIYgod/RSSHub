@@ -52,7 +52,7 @@ export const route: Route = {
                         title: item.title,
                         link: articleUrl,
                         description,
-                        pubDate: parseDate(item.addtime),
+                        pubDate: parseDate(item.addtime, 8),
                         author: 'AI Base',
                     };
                 });
