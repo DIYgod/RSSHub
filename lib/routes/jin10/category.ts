@@ -3,9 +3,8 @@ import type { Route } from '@/types';
 import { ViewType } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/time';
 
-import { renderDescription } from './templates/description';
+import { extractFlashData, hasFlashContent, parseFlashItem } from './utils';
 
 export const route: Route = {
     path: '/category/:id',
@@ -182,30 +181,13 @@ async function handler(ctx) {
                     classify: `[${id}]`,
                 },
             });
-            return response.data.filter((item) => item.type !== 1 && (item.data.content || item.data.vip_title));
+            return extractFlashData(response).filter((item) => hasFlashContent(item));
         },
         config.cache.routeExpire,
         false
     );
 
-    const item = data.map((item) => {
-        const titleMatch = item.data.content.match(/^【(.*?)】/);
-        let title;
-        let content = item.data.content;
-        if (titleMatch) {
-            title = titleMatch[1];
-            content = content.replace(titleMatch[0], '');
-        } else {
-            title = item.data.vip_title || item.data.content;
-        }
-
-        return {
-            title,
-            description: renderDescription(content, item.data.pic),
-            pubDate: parseDate(item.time, 8),
-            guid: `jin10:category:${item.id}`,
-        };
-    });
+    const item = data.map((item) => parseFlashItem(item, 'jin10:category'));
 
     return {
         title: '金十数据',
