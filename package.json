@@ -187,7 +187,7 @@
         "fast-string-width": "3.0.2",
         "fs-extra": "11.4.1",
         "js-beautify": "2.0.3",
-        "knip": "6.55.0",
+        "knip": "6.56.0",
         "msw": "3.0.10",
         "oxfmt": "0.82.0",
         "oxlint": "1.97.0",
