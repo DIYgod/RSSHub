@@ -1823,6 +1823,7 @@ export type RoutePath =
   | `/icity/imuseum/:city/:type?`
   | `/icourse163/newest`
   | `/idaily/:language?`
+  | `/idaily/today/:language?`
   | `/idolmaster/news/:routeParams?`
   | `/idolypride/news`
   | `/idownloadblog/`

@@ -5321,6 +5321,10 @@
     "zphw",
     "nczitzk"
   ],
+  "/idaily/today/:language?": [
+    "zphw",
+    "nczitzk"
+  ],
   "/idolmaster/news/:routeParams?": [
     "keocheung"
   ],

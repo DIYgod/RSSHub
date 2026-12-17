@@ -28054,6 +28054,14 @@
           "/"
         ],
         "target": "/idaily/"
+      },
+      {
+        "title": "每日环球视野",
+        "docs": "https://docs.rsshub.app/routes/idaily",
+        "source": [
+          "/"
+        ],
+        "target": "/idaily/"
       }
     ]
   },

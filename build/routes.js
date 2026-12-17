@@ -74286,7 +74286,36 @@ export default {
   "idaily": {
     "routes": {
       "/:language?": {
-        "path": "/:language?",
+        "path": [
+          "/:language?",
+          "/today/:language?"
+        ],
+        "name": "每日环球视野",
+        "example": "/idaily",
+        "maintainers": [
+          "zphw",
+          "nczitzk"
+        ],
+        "parameters": {
+          "language": "语言，见下表，默认为简体中文"
+        },
+        "radar": [
+          {
+            "source": [
+              "idai.ly/"
+            ],
+            "target": "/"
+          }
+        ],
+        "description": "| 简体中文 | 繁体中文 |\n| -------- | -------- |\n| zh-hans  | zh-hant  |",
+        "location": "index.tsx",
+        "module": () => import('@/routes/idaily/index.tsx')
+      },
+      "/today/:language?": {
+        "path": [
+          "/:language?",
+          "/today/:language?"
+        ],
         "name": "每日环球视野",
         "example": "/idaily",
         "maintainers": [
