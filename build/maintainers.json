@@ -1984,16 +1984,6 @@
   "/kuaidi100/company": [
     "NeverBehave"
   ],
-  "/landiannews/category/:slug": [
-    "cscnk52"
-  ],
-  "/landiannews/": [
-    "nczitzk",
-    "cscnk52"
-  ],
-  "/landiannews/tag/:slug": [
-    "cscnk52"
-  ],
   "/mangadex/mdlist/:id/:lang?": [
     "chrisis58"
   ],
@@ -11717,6 +11707,16 @@
   ],
   "/kleinanzeigen/search/:routeParams": [
     "LunyaaDev"
+  ],
+  "/landiannews/category/:slug": [
+    "cscnk52"
+  ],
+  "/landiannews/": [
+    "nczitzk",
+    "cscnk52"
+  ],
+  "/landiannews/tag/:slug": [
+    "cscnk52"
   ],
   "/last.fm/top/:country?": [
     "hoilc"

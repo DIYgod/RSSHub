@@ -23630,139 +23630,6 @@ export default {
     "url": "kuaidi100.com",
     "lang": "zh-CN"
   },
-  "landiannews": {
-    "routes": {
-      "/category/:slug": {
-        "path": "/category/:slug",
-        "name": "分类",
-        "url": "www.landiannews.com",
-        "maintainers": [
-          "cscnk52"
-        ],
-        "example": "/landiannews/category/sells",
-        "parameters": {
-          "slug": "分类名称"
-        },
-        "categories": [
-          "new-media"
-        ],
-        "features": {
-          "requireConfig": false,
-          "requirePuppeteer": false,
-          "antiCrawler": false,
-          "supportRadar": true,
-          "supportBT": false,
-          "supportPodcast": false,
-          "supportScihub": false
-        },
-        "radar": [
-          {
-            "source": [
-              "www.landiannews.com/:slug"
-            ],
-            "target": "/category/:slug"
-          },
-          {
-            "source": [
-              "www.landian.news/:slug"
-            ],
-            "target": "/category/:slug"
-          }
-        ],
-        "view": 0,
-        "location": "category.ts",
-        "module": () => import('@/routes/landiannews/category.ts')
-      },
-      "/": {
-        "path": "/",
-        "name": "首页",
-        "url": "www.landiannews.com",
-        "maintainers": [
-          "nczitzk",
-          "cscnk52"
-        ],
-        "example": "/landiannews",
-        "categories": [
-          "new-media"
-        ],
-        "features": {
-          "requireConfig": false,
-          "requirePuppeteer": false,
-          "antiCrawler": false,
-          "supportRadar": true,
-          "supportBT": false,
-          "supportPodcast": false,
-          "supportScihub": false
-        },
-        "radar": [
-          {
-            "source": [
-              "www.landiannews.com"
-            ],
-            "target": "/"
-          },
-          {
-            "source": [
-              "www.landian.news"
-            ],
-            "target": "/"
-          }
-        ],
-        "view": 0,
-        "location": "index.ts",
-        "module": () => import('@/routes/landiannews/index.ts')
-      },
-      "/tag/:slug": {
-        "path": "/tag/:slug",
-        "name": "标签",
-        "url": "www.landiannews.com",
-        "maintainers": [
-          "cscnk52"
-        ],
-        "example": "/landiannews/tag/linux-kernel",
-        "parameters": {
-          "slug": "标签名称"
-        },
-        "categories": [
-          "new-media"
-        ],
-        "features": {
-          "requireConfig": false,
-          "requirePuppeteer": false,
-          "antiCrawler": false,
-          "supportRadar": true,
-          "supportBT": false,
-          "supportPodcast": false,
-          "supportScihub": false
-        },
-        "radar": [
-          {
-            "source": [
-              "www.landiannews.com/archives/tag/:slug"
-            ],
-            "target": "/tag/:slug"
-          },
-          {
-            "source": [
-              "www.landian.news/archives/tag/:slug"
-            ],
-            "target": "/tag/:slug"
-          }
-        ],
-        "view": 0,
-        "location": "tag.ts",
-        "module": () => import('@/routes/landiannews/tag.ts')
-      }
-    },
-    "apiRoutes": {},
-    "name": "蓝点网",
-    "url": "landiannews.com",
-    "categories": [
-      "new-media"
-    ],
-    "description": "",
-    "lang": "zh-CN"
-  },
   "mangadex": {
     "routes": {
       "/mdlist/:id/:lang?": {
@@ -160494,6 +160361,139 @@ export default {
       "shopping"
     ],
     "description": "Kleinanzeigen is a german marketplace for selling and buying locally, similar to Facebook Marketplace."
+  },
+  "landiannews": {
+    "routes": {
+      "/category/:slug": {
+        "path": "/category/:slug",
+        "name": "分类",
+        "url": "www.landiannews.com",
+        "maintainers": [
+          "cscnk52"
+        ],
+        "example": "/landiannews/category/sells",
+        "parameters": {
+          "slug": "分类名称"
+        },
+        "categories": [
+          "new-media"
+        ],
+        "features": {
+          "requireConfig": false,
+          "requirePuppeteer": false,
+          "antiCrawler": false,
+          "supportRadar": true,
+          "supportBT": false,
+          "supportPodcast": false,
+          "supportScihub": false
+        },
+        "radar": [
+          {
+            "source": [
+              "www.landiannews.com/:slug"
+            ],
+            "target": "/category/:slug"
+          },
+          {
+            "source": [
+              "www.landian.news/:slug"
+            ],
+            "target": "/category/:slug"
+          }
+        ],
+        "view": 0,
+        "location": "category.ts",
+        "module": () => import('@/routes/landiannews/category.ts')
+      },
+      "/": {
+        "path": "/",
+        "name": "首页",
+        "url": "www.landiannews.com",
+        "maintainers": [
+          "nczitzk",
+          "cscnk52"
+        ],
+        "example": "/landiannews",
+        "categories": [
+          "new-media"
+        ],
+        "features": {
+          "requireConfig": false,
+          "requirePuppeteer": false,
+          "antiCrawler": false,
+          "supportRadar": true,
+          "supportBT": false,
+          "supportPodcast": false,
+          "supportScihub": false
+        },
+        "radar": [
+          {
+            "source": [
+              "www.landiannews.com"
+            ],
+            "target": "/"
+          },
+          {
+            "source": [
+              "www.landian.news"
+            ],
+            "target": "/"
+          }
+        ],
+        "view": 0,
+        "location": "index.ts",
+        "module": () => import('@/routes/landiannews/index.ts')
+      },
+      "/tag/:slug": {
+        "path": "/tag/:slug",
+        "name": "标签",
+        "url": "www.landiannews.com",
+        "maintainers": [
+          "cscnk52"
+        ],
+        "example": "/landiannews/tag/linux-kernel",
+        "parameters": {
+          "slug": "标签名称"
+        },
+        "categories": [
+          "new-media"
+        ],
+        "features": {
+          "requireConfig": false,
+          "requirePuppeteer": false,
+          "antiCrawler": false,
+          "supportRadar": true,
+          "supportBT": false,
+          "supportPodcast": false,
+          "supportScihub": false
+        },
+        "radar": [
+          {
+            "source": [
+              "www.landiannews.com/archives/tag/:slug"
+            ],
+            "target": "/tag/:slug"
+          },
+          {
+            "source": [
+              "www.landian.news/archives/tag/:slug"
+            ],
+            "target": "/tag/:slug"
+          }
+        ],
+        "view": 0,
+        "location": "tag.ts",
+        "module": () => import('@/routes/landiannews/tag.ts')
+      }
+    },
+    "apiRoutes": {},
+    "name": "蓝点网",
+    "url": "landiannews.com",
+    "categories": [
+      "new-media"
+    ],
+    "description": "",
+    "lang": "zh-CN"
   },
   "last.fm": {
     "routes": {

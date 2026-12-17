@@ -6272,64 +6272,6 @@
       }
     ]
   },
-  "landiannews.com": {
-    "_name": "蓝点网",
-    "www": [
-      {
-        "title": "分类",
-        "docs": "https://docs.rsshub.app/routes/landiannews",
-        "source": [
-          "/:slug"
-        ],
-        "target": "/landiannews/category/:slug"
-      },
-      {
-        "title": "首页",
-        "docs": "https://docs.rsshub.app/routes/landiannews",
-        "source": [
-          "/"
-        ],
-        "target": "/landiannews/"
-      },
-      {
-        "title": "标签",
-        "docs": "https://docs.rsshub.app/routes/landiannews",
-        "source": [
-          "/archives/tag/:slug"
-        ],
-        "target": "/landiannews/tag/:slug"
-      }
-    ]
-  },
-  "landian.news": {
-    "_name": "蓝点网",
-    "www": [
-      {
-        "title": "分类",
-        "docs": "https://docs.rsshub.app/routes/landiannews",
-        "source": [
-          "/:slug"
-        ],
-        "target": "/landiannews/category/:slug"
-      },
-      {
-        "title": "首页",
-        "docs": "https://docs.rsshub.app/routes/landiannews",
-        "source": [
-          "/"
-        ],
-        "target": "/landiannews/"
-      },
-      {
-        "title": "标签",
-        "docs": "https://docs.rsshub.app/routes/landiannews",
-        "source": [
-          "/archives/tag/:slug"
-        ],
-        "target": "/landiannews/tag/:slug"
-      }
-    ]
-  },
   "mangadex.org": {
     "_name": "MangaDex",
     ".": [
@@ -60077,6 +60019,64 @@
           "/posts/popular"
         ],
         "target": "/kemono/posts/popular"
+      }
+    ]
+  },
+  "landiannews.com": {
+    "_name": "蓝点网",
+    "www": [
+      {
+        "title": "分类",
+        "docs": "https://docs.rsshub.app/routes/landiannews",
+        "source": [
+          "/:slug"
+        ],
+        "target": "/landiannews/category/:slug"
+      },
+      {
+        "title": "首页",
+        "docs": "https://docs.rsshub.app/routes/landiannews",
+        "source": [
+          "/"
+        ],
+        "target": "/landiannews/"
+      },
+      {
+        "title": "标签",
+        "docs": "https://docs.rsshub.app/routes/landiannews",
+        "source": [
+          "/archives/tag/:slug"
+        ],
+        "target": "/landiannews/tag/:slug"
+      }
+    ]
+  },
+  "landian.news": {
+    "_name": "蓝点网",
+    "www": [
+      {
+        "title": "分类",
+        "docs": "https://docs.rsshub.app/routes/landiannews",
+        "source": [
+          "/:slug"
+        ],
+        "target": "/landiannews/category/:slug"
+      },
+      {
+        "title": "首页",
+        "docs": "https://docs.rsshub.app/routes/landiannews",
+        "source": [
+          "/"
+        ],
+        "target": "/landiannews/"
+      },
+      {
+        "title": "标签",
+        "docs": "https://docs.rsshub.app/routes/landiannews",
+        "source": [
+          "/archives/tag/:slug"
+        ],
+        "target": "/landiannews/tag/:slug"
       }
     ]
   },
