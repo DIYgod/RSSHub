@@ -123,7 +123,7 @@ async function handler(ctx) {
                             {diffstat.authorsWithCommits} authors made {diffstat.masterCommits} commits to {diffstat.defaultBranch} and {diffstat.totalCommits} commits across all branches.
                             {diffstat.filesChanged} files changed with {diffstat.additions} additions and {diffstat.deletions} deletions.
                         </p>
-                        <a href={new URL(diffstat.comparePathUrl, baseUrl).href}>Compare changes</a>
+                        {diffstat.comparePathUrl ? <a href={new URL(diffstat.comparePathUrl, baseUrl).href}>Compare changes</a> : null}
                         <ul>
                             {committers.map((committer) => (
                                 <li>
