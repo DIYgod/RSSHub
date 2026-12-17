@@ -59,6 +59,9 @@ async function handler(ctx) {
                 const pubDate = publishedAt ? parseDate(publishedAt) : undefined;
                 postMetaElement.remove();
                 const article = $('.article-body');
+                article.find('img[data-src]').each((_, img) => {
+                    $(img).attr('src', $(img).attr('data-src'));
+                });
                 const introduction = article
                     .children('header')
                     .children('blockquote, figure, video, iframe, div:has(video), div:has(iframe)')
