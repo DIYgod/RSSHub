@@ -4381,37 +4381,6 @@
       }
     ]
   },
-  "jin10.com": {
-    "_name": "金十数据",
-    ".": [
-      {
-        "title": "分类快讯",
-        "docs": "https://docs.rsshub.app/routes/jin10",
-        "source": [
-          "/"
-        ],
-        "target": "/jin10/category/:id"
-      },
-      {
-        "title": "市场快讯",
-        "docs": "https://docs.rsshub.app/routes/jin10",
-        "source": [
-          "/"
-        ],
-        "target": "/jin10/:important?"
-      }
-    ],
-    "xnews": [
-      {
-        "title": "主题文章",
-        "docs": "https://docs.rsshub.app/routes/jin10",
-        "source": [
-          "/topic/:id"
-        ],
-        "target": "/jin10/topic/:id"
-      }
-    ]
-  },
   "jingzhengu.com": {
     "_name": "精真估",
     "www": [
@@ -59808,6 +59777,37 @@
           "/topics/:id"
         ],
         "target": "/jike/topic/text/:id"
+      }
+    ]
+  },
+  "jin10.com": {
+    "_name": "金十数据",
+    "xnews": [
+      {
+        "title": "主题文章",
+        "docs": "https://docs.rsshub.app/routes/jin10",
+        "source": [
+          "/topic/:id"
+        ],
+        "target": "/jin10/topic/:id"
+      }
+    ],
+    ".": [
+      {
+        "title": "分类快讯",
+        "docs": "https://docs.rsshub.app/routes/jin10",
+        "source": [
+          "/"
+        ],
+        "target": "/jin10/category/:id"
+      },
+      {
+        "title": "市场快讯",
+        "docs": "https://docs.rsshub.app/routes/jin10",
+        "source": [
+          "/"
+        ],
+        "target": "/jin10/:important?"
       }
     ]
   },
