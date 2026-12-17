@@ -43,7 +43,7 @@ async function handler(ctx) {
             title: item.title,
             description: renderEshopJpDescription(item),
             link: `https://ec.nintendo.com/JP/ja/titles/${item.id}`,
-            pubDate: parseDate(item.pdate),
+            pubDate: parseDate(item.pdate, 9),
         })),
     };
 }
