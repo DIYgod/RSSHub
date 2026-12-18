@@ -1139,6 +1139,7 @@ export type RoutePath =
   | `/etherscan/transactions/:address`
   | `/etoland/:bo_table`
   | `/eurogamer/:category?`
+  | `/europa/ercc/maps`
   | `/europapress/:category?`
   | `/europechinese/latest`
   | `/eventbrite/:region/:eventType?/:includePromoted?`
