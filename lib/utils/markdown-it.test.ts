@@ -98,23 +98,6 @@ describe('markdown-it', () => {
         expect(md.render('|a|b|\n|-|-|\n|c|')).toBe(Original().render('|a|b|\n|-|-|\n|c|'));
     });
 
-    it.each([
-        ['links', '[a] '],
-        ['images', '![a] '],
-    ])('does not let the uses of a reference copy more than the text is long: %s', (_, use) => {
-        for (const [length, uses] of [
-            [256, 64],
-            [30000, 7500],
-        ]) {
-            const url = 'http://x/' + 'b'.repeat(length);
-            const text = `[a]: ${url} "${'c'.repeat(length)}"\n\n` + use.repeat(uses);
-            const html = md.render(text);
-            const limit = Math.max(text.length, 16384);
-            expect(html.split(url).length - 1).toBe(Math.floor(limit / (url.length + length)));
-            expect(html).toContain(use.repeat(uses - Math.floor(limit / (url.length + length))).trim() + '</p>');
-        }
-    });
-
     it('limits the lines that the quotes of a text look ahead over', () => {
         for (const n of [2000, 25000]) {
             const { lines } = lookAhead(quotes(n));

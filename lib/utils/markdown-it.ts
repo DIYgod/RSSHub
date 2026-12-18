@@ -5,10 +5,6 @@ import MarkdownIt from 'markdown-it';
 // each takes three tokens and 1 KB of heap.
 const MAX_TABLE_CELLS = 65536;
 
-// What the uses of link references may copy in a text that is shorter than this. A feed renders many texts, and with this
-// a short one grows 32 times at most, about as much as one that is full of written table cells.
-const MIN_REFERENCE_SIZE = 16384;
-
 /**
  * A body row may leave cells out, and markdown-it adds them: 1.8 KB (148 columns, 442 rows of `|`) give 65416 cells,
  * which take 196000 tokens, 62 MB of heap and 2.4 MB of HTML. The next table does the same.
@@ -40,31 +36,6 @@ const limitTableCells = (md: Markdown) => {
         },
         { alt }
     );
-};
-
-/**
- * Every use of a link reference copies the URL and the title of its definition, so `n` characters render to `n * n / 16`:
- * 40 KB (a URL of 20000 characters, used 5000 times as `[a]`) become 100 MB.
- *
- * As in cmark, all uses together may copy as much as the text is long. After that a reference is not found any more and
- * stays as it was written.
- */
-const limitReferences = (md: Markdown) => {
-    md.core.ruler.after('block', 'reference_limit', (state) => {
-        if (!state.env.references) {
-            return;
-        }
-        let sizeLeft = Math.max(state.src.length, MIN_REFERENCE_SIZE);
-        state.env.references = new Proxy(state.env.references, {
-            get: (references, label: string) => {
-                const reference = references[label];
-                if (reference) {
-                    sizeLeft -= reference.href.length + reference.title.length;
-                }
-                return sizeLeft < 0 ? undefined : reference;
-            },
-        });
-    });
 };
 
 // How many lines all quotes of a text may look ahead over, per line of the text, and at least.
@@ -136,7 +107,6 @@ const limitBlockquoteLines = (md: Markdown) => {
 const markdownIt = (...args: Parameters<typeof MarkdownIt>) =>
     MarkdownIt(...args)
         .use(limitTableCells)
-        .use(limitReferences)
         .use(limitBlockquoteLines);
 
 export default markdownIt;
