@@ -102,7 +102,7 @@
         "http-cookie-agent": "9.0.0",
         "https-proxy-agent": "9.1.0",
         "iconv-lite": "0.7.3",
-        "imapflow": "2.12.4",
+        "imapflow": "2.15.0",
         "ioredis": "6.1.1",
         "ip-regex": "5.0.0",
         "jsdom": "31.3.0",
