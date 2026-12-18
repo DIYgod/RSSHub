@@ -60,9 +60,18 @@ jobs:
                   - name: Build worker
                     run: pnpm worker-build
             - name: Test all and generate coverage
-              run: pnpm run vitest:coverage --reporter=github-actions
+              id: suite
+              run: pnpm run vitest:coverage --reporter=github-actions --reporter=json --outputFile.json=vitest-results.json
               env:
                   REDIS_URL: redis://localhost:${{ job.services.redis.ports['6379'] }}/
+            - name: Summarize Vitest failures on Node ${{ matrix.node-version }}
+              if: ${{ !cancelled() && steps.suite.outcome == 'failure' && hashFiles('vitest-results.json') != '' }}
+              continue-on-error: true
+              uses: Mattbusel/throng/actions/test-summary@5fc62f88f474d9072680c1f35a4ecf9566f3611a
+              with:
+                  report: vitest-results.json
+                  comment: 'false'
+                  token: ''
             - name: Test worker runtime (workerd)
               run: pnpm run vitest:workerd
             - parallel:
