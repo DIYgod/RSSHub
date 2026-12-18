@@ -90,7 +90,7 @@ jobs:
               env:
                   GH_TOKEN: ${{ github.token }}
                   PR_NUMBER: ${{ steps.source-run-info.outputs.number || inputs.pr_number }}
-                  CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: 0
+                  CLAUDE_CODE_DISABLE_REFUSAL_FALLBACK: 1
               with:
                   claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
                   github_token: ${{ secrets.GITHUB_TOKEN }}
@@ -104,8 +104,11 @@ jobs:
                           "Bash(base64:*)"
                           "Bash(cat:*)"
                           "Bash(echo:*)"
-                          "Bash(gh api:*)"
-                          "Bash(gh auth:*)"
+                          "Bash(gh api repos/${{ github.event.workflow_run.head_repository.full_name || github.repository }}/contents/*)"
+                          "Bash(gh api repos/${{ github.repository }}/actions/*)"
+                          "Bash(gh api repos/${{ github.repository }}/issues/${{ steps.source-run-info.outputs.number || inputs.pr_number }}/comments*)"
+                          "Bash(gh api repos/${{ github.repository }}/issues/comments/*)"
+                          "Bash(gh api repos/${{ github.repository }}/pulls/${{ steps.source-run-info.outputs.number || inputs.pr_number }}/files*)"
                           "Bash(gh pr comment:*)"
                           "Bash(gh pr diff:*)"
                           "Bash(gh pr view:*)"
@@ -123,7 +126,10 @@ jobs:
                           "Bash(tail:*)"
                           "Bash(wc:*)"
                           ${{ github.event_name == 'workflow_dispatch' && '"WebFetch" "WebSearch"' || '"WebFetch(domain:docs.rsshub.app)"' }}
-                      ${{ github.event_name != 'workflow_dispatch' && '--disallowedTools "WebSearch"' || '' }}
+                      --disallowedTools
+                          "Bash(gh api *--hostname*)"
+                          "Bash(gh api *DELETE*)"
+                          ${{ github.event_name != 'workflow_dispatch' && '"WebSearch"' || '' }}
                   prompt: |
                       A pull request has been created or updated in this repository.
 
@@ -163,10 +169,11 @@ jobs:
                           gh pr view ${{ steps.source-run-info.outputs.number || inputs.pr_number }} --repo ${{ github.repository }} --json comments \
                             --jq '.comments[] | select(.body | startswith("<!-- pr-auto-review -->")) | {id: .id, body: .body}'
                       - Update an existing marker comment (use the numeric id from the URL, not the node id):
-                          gh api "repos/${{ github.repository }}/issues/comments/<comment_id>" -X PATCH -f body="<!-- pr-auto-review -->
+                          gh api repos/${{ github.repository }}/issues/comments/<comment_id> -X PATCH -f body="<!-- pr-auto-review -->
                           ## Auto Review
                           ..."
                       - Prefer --body-file - with a heredoc when the body contains quotes or many lines.
+                      - Do not quote the gh api path. For query parameters use -X GET -f key=value instead of ?key=value.
 
                       Suggested comment format:
                       <!-- pr-auto-review -->
