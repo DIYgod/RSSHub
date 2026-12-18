@@ -136987,6 +136987,7 @@ export default {
         "parameters": {
           "id": "小说 id, 可在对应小说页 URL 中找到"
         },
+        "description": "订阅源和各章节使用作品页上的作者署名，支持通过通用参数 `filter_author` 按笔名筛选。",
         "features": {
           "requireConfig": false,
           "requirePuppeteer": false,
