@@ -5,6 +5,7 @@ import ofetch from '@/utils/ofetch';
 
 import { TWITTER_USER_CACHE_EXPIRE } from '../../utils';
 import type { ApiParams } from '../web-api/utils';
+import guestApi from './guest';
 import type { SerovalValue } from './seroval';
 import { readSeroval } from './seroval';
 
@@ -15,6 +16,9 @@ import { readSeroval } from './seroval';
  * reposts or replies. A post page (x.com/i/status/<id>) has the post and some of its replies. The pages carry the
  * GraphQL responses of x.com as seroval stream messages, which are read without evaluating them, and the posts in them
  * are converted to the legacy shape that ProcessFeed reads.
+ *
+ * Since 2026-12-18 x.com renders these pages in the browser (`"isSsrDisabled":true`), so they carry no posts. Then the
+ * posts are read through the GraphQL API with a guest token, as x.com's own client does (see ./guest.ts).
  */
 
 interface User {
@@ -344,20 +348,23 @@ const getUser = (id: string) =>
         `twitter:logged-out:user:${id}`,
         async () => {
             const { user } = await getProfilePage(id);
-            if (!user) {
-                throw new Error(`x.com shows logged-out visitors no posts of ${id} to read the profile from`);
-            }
-            return user;
+            // A page without posts has no profile either; ask the GraphQL API as a guest
+            return user ?? (await guestApi.getUser(id));
         },
         TWITTER_USER_CACHE_EXPIRE
     );
 
 const getUserTweets = async (id: string) => {
     const { tweets } = await getProfilePage(id);
-    if (!tweets) {
+    if (tweets) {
+        return tweets;
+    }
+    // The page carries no timeline; ask the GraphQL API as a guest
+    const userId = id.startsWith('+') ? id.slice(1) : (await getUser(id)).id_str;
+    if (!userId) {
         throw new Error(`x.com shows logged-out visitors no timeline of ${id}; the account may be protected, suspended or unavailable`);
     }
-    return tweets;
+    return guestApi.getUserTweets(userId);
 };
 
 const getUserTweet = async (_id: string, params?: ApiParams) => {
@@ -366,6 +373,10 @@ const getUserTweet = async (_id: string, params?: ApiParams) => {
         throw new Error(`Invalid post ID: ${status}`);
     }
     const tweets = await cache.tryGet(`twitter:logged-out:status:${status}`, async () => parseStatusPage(await fetchPage(`/i/status/${status}`), status), config.cache.routeExpire, false);
+    if (tweets.length === 0) {
+        // The page carries no posts; ask the GraphQL API as a guest, which links replies to their posts itself
+        return guestApi.getTweet(status);
+    }
     // Replies point to the posts they answer, for includeReplyContext
     const tweetsById = new Map(tweets.map((tweet) => [tweet.id_str, tweet]));
     for (const tweet of tweets) {
