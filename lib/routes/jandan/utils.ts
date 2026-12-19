@@ -101,7 +101,11 @@ export const handleCommentSection = async (rootUrl: string, category: string): P
         throw new Error('没有获取到内容，可能需要更新解析规则');
     }
 
-    const items = commentsData.data.list.map((comment): DataItem => {
+    // Page 0 is the newest page, which only holds the comments posted since it was opened
+    const { current_page: currentPage, list } = commentsData.data;
+    const previous = currentPage > 1 ? await ofetch(`${rootUrl}/api/comment/post/${section.postId}?order=desc&page=${currentPage - 1}`, { headers: apiHeaders(rootUrl) }) : undefined;
+
+    const items = [...list, ...(previous?.data?.list ?? [])].map((comment): DataItem => {
         const content = comment.content.replaceAll(/img src="(.*?)"/g, (match, src) => match.replace(src, () => src.replace(/^https?:\/\/(\w+)\.moyu\.im/, 'https://$1.sinaimg.cn')));
 
         return {
