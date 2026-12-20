@@ -10,6 +10,7 @@ export const namespace: Namespace = {
 
 - 普通视频：若 \`f.video.weibocdn.com\` 返回 403，请检查阅读器是否省略了 \`Referer\`。微博可能要求请求来自微博页面。自建实例可参考[多媒体处理](https://docs.rsshub.app/zh/guide/parameters#多媒体处理)，通过 \`multimedia_hotlink_template\` 将视频请求转发给能设置微博 \`Referer\` 的代理。
 - Live Photo：若 \`.mov\` 文件能下载但无法在阅读器中播放，请检查浏览器是否支持该视频格式，或用本地播放器打开。
+
 :::
 
 ::: warning
