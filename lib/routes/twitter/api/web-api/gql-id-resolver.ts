@@ -9,6 +9,7 @@ const CACHE_KEY = 'twitter:gql-query-ids';
 export const fallbackIds = {
     UserTweets: 'eoJ5zbv51Z_KVl81v9PmLQ',
     UserByScreenName: 'Gb-d6r0vxPOADdG62OEBpQ',
+    UserOriginalsTimeline: 'keNl-IeO-93-eEGwf92lug',
     HomeTimeline: '3b9_7tltt0hJRef-xm_3sw',
     HomeLatestTimeline: 'm1G65W9TS1-g-AllrKKYDQ',
     UserTweetsAndReplies: 'wc5DRl4VaW5lSqJ8YbftZQ',
