@@ -20,7 +20,7 @@ const GUEST_TOKEN_KEY = 'twitter:logged-out:guest-token';
 // x.com lets a guest token live for a few hours; renew it well before that
 const GUEST_TOKEN_EXPIRE = 60 * 60;
 
-type GqlOperation = 'UserByScreenName' | 'UserTweets' | 'TweetDetail';
+type GqlOperation = 'UserByScreenName' | 'UserOriginalsTimeline' | 'UserTweets' | 'TweetDetail';
 
 const activateGuestToken = async () => {
     const response = await ofetch<{ guest_token?: string }>(`${apiBaseUrl}/1.1/guest/activate.json`, {
@@ -107,26 +107,40 @@ const getUser = async (id: string) => {
     };
 };
 
-/** The latest original posts of an account, without replies, as the web API returns them */
+/** Posts in a user timeline response, without replies */
+const readTimeline = (data: any, userId: string) => {
+    const result = data?.user?.result;
+    const timeline = result?.timeline?.timeline || result?.timeline?.timeline_v2 || result?.timeline_v2?.timeline;
+    const entries = getEntries(timeline?.instructions);
+    if (!entries) {
+        throw new Error(`x.com shows guests no timeline of ${userId}; the account may be protected, suspended or unavailable`);
+    }
+    return gatherLegacyFromData(entries, ['profile-conversation-'], userId).filter((tweet) => !tweet.in_reply_to_status_id_str);
+};
+
+/**
+ * The latest original posts of an account, without replies.
+ *
+ * For guests, UserTweets returns older popular posts instead of the latest ones, so read UserOriginalsTimeline, which
+ * x.com's web client uses for logged-out visitors: it has the latest five or so posts and no pinned post. Fall back to
+ * UserTweets when it has none.
+ */
 const getUserTweets = (userId: string) =>
     cache.tryGet(
         `twitter:logged-out:guest:tweets:${userId}`,
         async () => {
-            const data = await guestGql('UserTweets', {
+            const variables = {
                 userId,
                 count: 20,
                 includePromotedContent: true,
                 withQuickPromoteEligibilityTweetFields: true,
                 withVoice: true,
-                withV2Timeline: true,
-            });
-            const result = data?.user?.result;
-            const timeline = result?.timeline?.timeline || result?.timeline?.timeline_v2 || result?.timeline_v2?.timeline;
-            const entries = getEntries(timeline?.instructions);
-            if (!entries) {
-                throw new Error(`x.com shows guests no timeline of ${userId}; the account may be protected, suspended or unavailable`);
+            };
+            const tweets = readTimeline(await guestGql('UserOriginalsTimeline', variables), userId);
+            if (tweets.length > 0) {
+                return tweets;
             }
-            return gatherLegacyFromData(entries, ['profile-conversation-'], userId).filter((tweet) => !tweet.in_reply_to_status_id_str);
+            return readTimeline(await guestGql('UserTweets', { ...variables, withV2Timeline: true }), userId);
         },
         config.cache.routeExpire,
         false

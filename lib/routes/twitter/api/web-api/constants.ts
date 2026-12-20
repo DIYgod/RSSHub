@@ -81,6 +81,7 @@ const gqlFeatures = {
     UserByScreenName: gqlFeatureUser,
     UserByRestId: gqlFeatureUser,
     UserTweets: gqlFeatureFeed,
+    UserOriginalsTimeline: gqlFeatureFeed,
     UserTweetsAndReplies: gqlFeatureFeed,
     UserMedia: gqlFeatureFeed,
     SearchTimeline: gqlFeatureFeed,
