@@ -1,10 +1,11 @@
+import CaptchaError from '@/errors/types/captcha';
 import type { Data, Route } from '@/types';
 import { getPlaywrightPage } from '@/utils/playwright';
 
-async function getUserInfo(response: { json: () => Promise<any> }): Promise<{ name?: string } | undefined> {
+async function getUserInfo(response: { json: () => Promise<any> }): Promise<{ name?: string; requiresCaptcha: boolean } | undefined> {
     try {
         const result = await response.json();
-        return result.data.userInfo;
+        return { name: result.data?.userInfo?.name, requiresCaptcha: result.result === 400002 };
     } catch {
         // Optional user-info responses must not replace the main profile response.
         return;
@@ -37,7 +38,7 @@ The profile page of the user, which contains the user's information, videos, and
 
 async function handler(ctx) {
     const { principalId } = ctx.req.param();
-    const userInfoRequests: Array<Promise<{ name?: string } | undefined>> = [];
+    const userInfoRequests: Array<ReturnType<typeof getUserInfo>> = [];
     // The default browser closes 30s after launch, before the 30s wait below can time out, so own its lifetime
     const { page, destroy } = await getPlaywrightPage('https://www.kuaishou.com', { noGoto: true, closeTimeout: 0 });
     try {
@@ -56,6 +57,9 @@ async function handler(ctx) {
         ]);
         const resData = (await response.json()).data;
         const userInfo = (await Promise.all(userInfoRequests)).at(-1);
+        if (userInfo?.requiresCaptcha && resData?.list?.length === 0) {
+            throw new CaptchaError('快手要求完成验证码验证，暂时无法获取作品，请稍后再试');
+        }
 
         const data: Data = {
             title: userInfo?.name ?? `${principalId}的作品 - 快手`,
