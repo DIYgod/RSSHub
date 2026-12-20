@@ -46,7 +46,7 @@ export async function handler(ctx) {
 
             return {
                 title: $item.text(),
-                link: `${rootUrl}${$item.attr('href')}`,
+                link: new URL($item.attr('href')!, rootUrl).href,
             };
         });
 
