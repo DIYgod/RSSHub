@@ -1,6 +1,7 @@
 import type { CheerioAPI } from 'cheerio';
 import { load } from 'cheerio';
 
+import CaptchaError from '@/errors/types/captcha';
 import type { Route } from '@/types';
 import cacheGeneral from '@/utils/cache';
 import got from '@/utils/got';
@@ -63,20 +64,20 @@ async function handler(ctx) {
             })
             .filter((entry) => entry !== undefined)
             .map(async ({ item, link }) => {
-                const data = await cacheGeneral.tryGet<string>(
-                    link,
-                    async () =>
-                        (
-                            await got({
-                                method: 'get',
-                                url: link,
-                                headers: {
-                                    Referer: `https://space.bilibili.com/${uid}/article`,
-                                    Cookie: cookie,
-                                },
-                            })
-                        ).data
-                );
+                const data = await cacheGeneral.tryGet<string>(link, async () => {
+                    const { data: page } = await got({
+                        method: 'get',
+                        url: link,
+                        headers: {
+                            Referer: `https://space.bilibili.com/${uid}/article`,
+                            Cookie: cookie,
+                        },
+                    });
+                    if (page.includes('window._riskdata_')) {
+                        throw new CaptchaError('遇到源站风控校验，请稍后再试');
+                    }
+                    return page;
+                });
 
                 const $ = load(data);
                 const description = $('.opus-module-content').html();
