@@ -138,6 +138,14 @@ describe('parseDateRange', () => {
                 endDate: '2025-01-31',
             });
         });
+
+        it('should calculate the end date from a duration in Chinese numerals', () => {
+            expect(parseDateRange('2025年1月1日开放，展期两天')).toEqual({ startDate: '2025-01-01', endDate: '2025-01-03' });
+            expect(parseDateRange('2025年1月1日开放，展期十五天')).toEqual({ startDate: '2025-01-01', endDate: '2025-01-16' });
+            expect(parseDateRange('2025年1月1日开放，展期三十天')).toEqual({ startDate: '2025-01-01', endDate: '2025-01-31' });
+            // "seven or eight days" is not an exact count
+            expect(parseDateRange('2025年1月1日开放，展期七八天')).toEqual({ startDate: '2025-01-01', endDate: undefined });
+        });
     });
 
     // --------------------------------------------------------

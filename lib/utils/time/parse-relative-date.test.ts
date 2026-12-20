@@ -67,6 +67,22 @@ describe('parseRelativeDate', () => {
             expect(p('1小時30分鐘前')).toBe(NOW_TIMESTAMP - 1 * hour - 30 * minute);
         });
 
+        it('handles Chinese numerals above ten', () => {
+            expect(p('十分钟前')).toBe(NOW_TIMESTAMP - 10 * minute);
+            expect(p('十二小时前')).toBe(NOW_TIMESTAMP - 12 * hour);
+            expect(p('二十分钟前')).toBe(NOW_TIMESTAMP - 20 * minute);
+            expect(p('二十五分钟后')).toBe(NOW_TIMESTAMP + 25 * minute);
+            expect(p('两小时三十分钟前')).toBe(NOW_TIMESTAMP - 2 * hour - 30 * minute);
+            expect(p('几十分钟前')).toBe(NOW_TIMESTAMP - 30 * minute);
+            expect(p('十几分钟前')).toBe(NOW_TIMESTAMP - 13 * minute);
+            expect(p('昨天二十点十五分')).toBe(YESTERDAY_START + 20 * hour + 15 * minute);
+        });
+
+        it('does not join a weekday with the hour after it', () => {
+            expect(p('周一十点')).toBe(PREVIOUS_MONDAY + 10 * hour);
+            expect(p('星期三十二点')).toBe(PREVIOUS_WEDNESDAY + 12 * hour);
+        });
+
         it('handles half an hour (半小时)', () => {
             expect(p('半小时前')).toBe(NOW_TIMESTAMP - 30 * minute);
             expect(p('半個小時前')).toBe(NOW_TIMESTAMP - 30 * minute);

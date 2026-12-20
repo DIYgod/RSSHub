@@ -1,3 +1,4 @@
+import { replaceChineseNumbers } from './chinese-number';
 import type { TimeZone } from './fields';
 import { fieldsToInstant, now } from './fields';
 import { MAX_DATE_LENGTH, parseDate } from './parse-date';
@@ -52,20 +53,6 @@ const UNIT_PATTERNS: UnitPattern[] = [
     { unit: 'minutes', regExp: /(?<!\d)(\d+)\s*(?:分[鐘钟]?|m(?:in(?:ute)?)?s?(?![a-z]))/i },
     { unit: 'seconds', regExp: /(?<!\d)(\d+)\s*(?:秒[鐘钟]?|s(?:ec(?:ond)?)?s?)/i },
 ];
-
-const CN_NUM_MAP = new Map([
-    ['一', '1'],
-    ['二', '2'],
-    ['两', '2'],
-    ['三', '3'],
-    ['四', '4'],
-    ['五', '5'],
-    ['六', '6'],
-    ['七', '7'],
-    ['八', '8'],
-    ['九', '9'],
-    ['十', '10'],
-]);
 
 /**
  * Calculates the offset to the most recent occurrence of a specific weekday.
@@ -148,7 +135,7 @@ const normalize = (date: string): string => {
     str = str.replace(/^半[个個]?小[时時]/, '30分钟');
 
     // 5. Chinese numerals
-    str = str.replaceAll(/[一二两三四五六七八九十]/g, (match) => CN_NUM_MAP.get(match) ?? match);
+    str = replaceChineseNumbers(str);
 
     // 6. Remove commas
     str = str.replaceAll(',', '');

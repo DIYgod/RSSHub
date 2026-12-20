@@ -1,3 +1,5 @@
+import { CN_NUMBER_PATTERN, replaceChineseNumbers } from './chinese-number';
+
 /** The parsed result of a date range string, with each date in 'YYYY-MM-DD' format. */
 export interface DateRange {
     /** The start date, or undefined if not found or not applicable. */
@@ -49,20 +51,7 @@ const toDateString = (year: number | string, month: number | string, day: number
 /** Converts an English month name, abbreviated or full, to its number (1 to 12). */
 const toMonthNumber = (name: string): number => EN_MONTHS_SHORT.indexOf(name.slice(0, 3)) + 1;
 
-/** Maps common Chinese number characters to their numeric values. */
-const CN_NUM_MAP = new Map([
-    ['一', 1],
-    ['二', 2],
-    ['两', 2],
-    ['三', 3],
-    ['四', 4],
-    ['五', 5],
-    ['六', 6],
-    ['七', 7],
-    ['八', 8],
-    ['九', 9],
-    ['十', 10],
-]);
+const REGEX_CN_DAYS = new RegExp(`展期[约大概共]*(\\d+|${CN_NUMBER_PATTERN})个?[天日](?!期)`);
 
 /**
  * Tries to extract an **exact day count** from a duration suffix in the input text.
@@ -70,7 +59,7 @@ const CN_NUM_MAP = new Map([
  * Only day-precise durations are returned. Week, month, and year durations are considered approximate in exhibition contexts and are intentionally ignored.
  *
  * Recognised patterns:
- * - Chinese days:  `展期90天`, `展期两天`
+ * - Chinese days:  `展期90天`, `展期两天`, `展期十五天`
  * - English days:  `for 90 days`, `lasting 30 days`, `runs for 14 days`
  *
  * @param text  The sanitised date range string to scan.
@@ -78,10 +67,9 @@ const CN_NUM_MAP = new Map([
  */
 const parseExactDays = (text: string): number | undefined => {
     // Chinese days: 展期[约/大概/共] N [个]? [天|日]
-    const cnMatch = /展期[约大概共]*(\d+|[一二三四五六七八九十两]+)个?[天日](?!期)/.exec(text);
+    const cnMatch = REGEX_CN_DAYS.exec(text);
     if (cnMatch) {
-        const rawNum = cnMatch[1];
-        const value = /^\d+$/.test(rawNum) ? Number(rawNum) : (CN_NUM_MAP.get(rawNum) ?? 0);
+        const value = Number(replaceChineseNumbers(cnMatch[1]));
         if (value > 0) {
             return value;
         }
