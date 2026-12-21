@@ -8958,6 +8958,19 @@
       }
     ]
   },
+  "bjqtm.com": {
+    "_name": "Baoji Bronze Ware Museum",
+    "www": [
+      {
+        "title": "陈列展览",
+        "docs": "https://docs.rsshub.app/routes/bjqtm",
+        "source": [
+          "/category/clzl/:type"
+        ],
+        "target": "/bjqtm/exhibition/:type"
+      }
+    ]
+  },
   "bjsk.org.cn": {
     "_name": "北京社科网",
     "keti": [

@@ -430,6 +430,7 @@ export type RoutePath =
   | `/bjnews/cat/:cat`
   | `/bjnews/column/:column`
   | `/bjp/apod`
+  | `/bjqtm/exhibition/:type`
   | `/bjsk/:path?`
   | `/bjsk/keti/:id?`
   | `/bjtu/gs/:type?`

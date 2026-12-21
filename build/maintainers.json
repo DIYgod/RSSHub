@@ -1353,6 +1353,9 @@
   "/bjp/apod": [
     "HenryQW"
   ],
+  "/bjqtm/exhibition/:type": [
+    "magazian"
+  ],
   "/bjsk/:path?": [
     "TonyRL"
   ],

@@ -21232,6 +21232,40 @@
     "url": "www.bjp.org.cn",
     "lang": "zh-CN"
   },
+  "bjqtm": {
+    "routes": {
+      "/exhibition/:type": {
+        "path": "/exhibition/:type",
+        "categories": [
+          "travel"
+        ],
+        "example": "/bjqtm/exhibition/lszl",
+        "parameters": {
+          "type": "Exhibition type, supported values: jbcl（基本陈列）、ztzl（专题展览）、lszl（临时展览）、jlwz（交流外展）、szzt（数字展厅）、wszt（网上展厅）."
+        },
+        "radar": [
+          {
+            "source": [
+              "www.bjqtm.com/category/clzl/:type"
+            ],
+            "target": "/exhibition/:type"
+          }
+        ],
+        "name": "陈列展览",
+        "maintainers": [
+          "magazian"
+        ],
+        "location": "exhibition.tsx",
+        "module": "() => import('@/routes/bjqtm/exhibition.tsx')"
+      }
+    },
+    "apiRoutes": {},
+    "name": "Baoji Bronze Ware Museum",
+    "url": "www.bjqtm.com",
+    "zh": {
+      "name": "宝鸡青铜器博物院"
+    }
+  },
   "bjsk": {
     "routes": {
       "/:path?": {
