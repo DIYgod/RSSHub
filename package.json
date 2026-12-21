@@ -176,7 +176,7 @@
         "@vercel/nft": "1.11.23",
         "@vitest/coverage-v8": "5.1.2",
         "cf": "1.1.0",
-        "discord-api-types": "0.38.63",
+        "discord-api-types": "0.38.64",
         "domhandler": "6.0.1",
         "eslint": "10.17.0",
         "eslint-plugin-n": "18.6.0",
