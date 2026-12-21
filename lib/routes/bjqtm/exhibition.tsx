@@ -25,6 +25,38 @@ const typeMap = {
 
 type ExhibitionType = keyof typeof typeMap;
 
+const renderDescription = (imgUrl?: string, content?: string) =>
+    renderToString(
+        <div>
+            {imgUrl && !content?.includes(imgUrl) ? <img src={imgUrl} /> : null}
+            {content ? raw(content) : null}
+        </div>
+    );
+
+const fetchDetail = async (link: string, imgUrl?: string) => {
+    try {
+        return await cache.tryGet(link, async () => {
+            const detailHtml = await ofetch(link);
+            const $ = load(detailHtml);
+            const $content = $('.wp-block-post-content');
+            $content.find('noscript, script, style').remove();
+            $content.find('[data-src]').each((_, el) => {
+                const $el = $(el);
+                $el.attr('src', $el.attr('data-src'));
+                $el.removeAttr('data-src');
+            });
+
+            return {
+                pubDate: $('meta[property="article:published_time"]').attr('content'),
+                description: renderDescription(imgUrl, $content.html() ?? undefined),
+            };
+        });
+    } catch {
+        // Some detail pages redirect to a 404, keep the item without pubDate
+        return null;
+    }
+};
+
 export const route: Route = {
     path: '/exhibition/:type',
     categories: ['travel'],
@@ -66,43 +98,13 @@ export const route: Route = {
         const items: DataItem[] = await pMap(
             rawItems,
             async ({ title, link, imgUrl }): Promise<DataItem> => {
-                const renderDescription = (content?: string) =>
-                    renderToString(
-                        <div>
-                            {imgUrl && !content?.includes(imgUrl) ? <img src={imgUrl} /> : null}
-                            {content ? raw(content) : null}
-                        </div>
-                    );
-
-                let detail: { pubDate?: string; description: string } = { description: renderDescription() };
-                if (new URL(link).hostname === 'www.bjqtm.com') {
-                    try {
-                        detail = await cache.tryGet(link, async () => {
-                            const detailHtml = await ofetch(link);
-                            const $detail = load(detailHtml);
-                            const $content = $detail('.wp-block-post-content');
-                            $content.find('noscript, script, style').remove();
-                            $content.find('[data-src]').each((_, el) => {
-                                const $el = $detail(el);
-                                $el.attr('src', $el.attr('data-src'));
-                                $el.removeAttr('data-src');
-                            });
-
-                            return {
-                                pubDate: $detail('meta[property="article:published_time"]').attr('content'),
-                                description: renderDescription($content.html() ?? undefined),
-                            };
-                        });
-                    } catch {
-                        // Some detail pages redirect to a 404, keep the item without pubDate
-                    }
-                }
+                const detail = new URL(link).hostname === 'www.bjqtm.com' ? await fetchDetail(link, imgUrl) : null;
 
                 return {
                     title,
                     link,
-                    pubDate: detail.pubDate ? parseDate(detail.pubDate) : undefined,
-                    description: detail.description,
+                    pubDate: detail?.pubDate ? parseDate(detail.pubDate) : undefined,
+                    description: detail?.description ?? renderDescription(imgUrl),
                 };
             },
             { concurrency: 5 }
