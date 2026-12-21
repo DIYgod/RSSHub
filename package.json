@@ -196,7 +196,7 @@
         "remark-gfm": "4.0.1",
         "remark-pangu": "2.2.0",
         "remark-parse": "11.0.0",
-        "rolldown": "1.5.0",
+        "rolldown": "1.5.1",
         "tsdown": "0.23.10",
         "tsrs": "7.1.0",
         "typescript": "7.1.2",
