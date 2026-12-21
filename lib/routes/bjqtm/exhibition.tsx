@@ -1,5 +1,6 @@
 import { load } from 'cheerio';
 import type { Context } from 'hono';
+import { raw } from 'hono/html';
 import { renderToString } from 'hono/jsx/dom/server';
 import pMap from 'p-map';
 
@@ -65,43 +66,43 @@ export const route: Route = {
         const items: DataItem[] = await pMap(
             rawItems,
             async ({ title, link, imgUrl }): Promise<DataItem> => {
-                const publishedTime =
-                    new URL(link).hostname === 'www.bjqtm.com'
-                        ? await cache.tryGet(link, async () => {
-                              const detailHtml = await ofetch(link);
-                              return load(detailHtml)('meta[property="article:published_time"]').attr('content') ?? '';
-                          })
-                        : '';
+                const renderDescription = (content?: string) =>
+                    renderToString(
+                        <div>
+                            {imgUrl && !content?.includes(imgUrl) ? <img src={imgUrl} /> : null}
+                            {content ? raw(content) : null}
+                        </div>
+                    );
 
-                const pubDate = publishedTime ? parseDate(publishedTime) : undefined;
+                let detail: { pubDate?: string; description: string } = { description: renderDescription() };
+                if (new URL(link).hostname === 'www.bjqtm.com') {
+                    try {
+                        detail = await cache.tryGet(link, async () => {
+                            const detailHtml = await ofetch(link);
+                            const $detail = load(detailHtml);
+                            const $content = $detail('.wp-block-post-content');
+                            $content.find('noscript, script, style').remove();
+                            $content.find('[data-src]').each((_, el) => {
+                                const $el = $detail(el);
+                                $el.attr('src', $el.attr('data-src'));
+                                $el.removeAttr('data-src');
+                            });
 
-                const description = renderToString(
-                    <div>
-                        <img src={imgUrl} />
-                        <br />
-                        <p>
-                            <b>地点：</b>
-                            {'参考详情'}
-                        </p>
-                        <p>
-                            <b>开展：</b>
-                            {'未定/常设'}
-                        </p>
-                        <p>
-                            <b>闭展：</b>
-                            {'未定/常设'}
-                        </p>
-                    </div>
-                );
+                            return {
+                                pubDate: $detail('meta[property="article:published_time"]').attr('content'),
+                                description: renderDescription($content.html() ?? undefined),
+                            };
+                        });
+                    } catch {
+                        // Some detail pages redirect to a 404, keep the item without pubDate
+                    }
+                }
 
                 return {
                     title,
                     link,
-                    pubDate,
-                    description,
-                    _extra: {
-                        museumName,
-                    },
+                    pubDate: detail.pubDate ? parseDate(detail.pubDate) : undefined,
+                    description: detail.description,
                 };
             },
             { concurrency: 5 }
