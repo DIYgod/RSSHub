@@ -3723,6 +3723,19 @@
       }
     ]
   },
+  "agenceurope.eu": {
+    "_name": "Agence Europe",
+    ".": [
+      {
+        "title": "Europe Daily Bulletin",
+        "docs": "https://docs.rsshub.app/routes/agenceurope",
+        "source": [
+          "/:lang/bulletin/recent/page/:page"
+        ],
+        "target": "/agenceurope/bulletin/:lang"
+      }
+    ]
+  },
   "aotter.net": {
     "_name": "电獭少女",
     "agirls": [

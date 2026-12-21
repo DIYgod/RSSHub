@@ -138,6 +138,7 @@ export type RoutePath =
   | `/afr/navigation/:path{.+}`
   | `/agefans/detail/:id`
   | `/agefans/update`
+  | `/agenceurope/bulletin/:lang?`
   | `/agirls/:category?`
   | `/agirls/topic_list`
   | `/agirls/topic/:topic`

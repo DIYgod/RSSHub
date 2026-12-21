@@ -429,6 +429,9 @@
   "/agefans/update": [
     "nczitzk"
   ],
+  "/agenceurope/bulletin/:lang?": [
+    "pseudoyu"
+  ],
   "/agirls/topic_list": [
     "TonyRL"
   ],
