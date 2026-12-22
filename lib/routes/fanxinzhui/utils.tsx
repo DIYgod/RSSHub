@@ -2,7 +2,7 @@ import { renderToString } from 'hono/jsx/dom/server';
 
 export const ROOT_URL = 'https://www.fanxinzhui.com';
 
-export interface ApiDownloadWay {
+interface ApiDownloadWay {
     id: number;
     code: string;
     name: string;
@@ -10,7 +10,7 @@ export interface ApiDownloadWay {
     is_enabled: boolean;
 }
 
-export interface ApiDownload {
+interface ApiDownload {
     id: number;
     item_id: number;
     way_id: number;
@@ -19,7 +19,7 @@ export interface ApiDownload {
     way?: ApiDownloadWay;
 }
 
-export interface ApiPosterThumbs {
+interface ApiPosterThumbs {
     original?: string;
     b?: string;
     m?: string;
@@ -65,7 +65,7 @@ export interface ApiEpisodeItem {
 /**
  * Resource type resolved from a download link
  */
-export interface ResolvedLinkType {
+interface ResolvedLinkType {
     /** Display name of the resource type (magnet, ed2k, a specific cloud drive, or the generic cloud drive fallback) */
     label: string;
     /** Link protocol category */
@@ -88,9 +88,9 @@ export interface DownloadLinkEntity {
 
 /**
  * Identify the resource type and cloud drive name from the link protocol and hostname.
- * Always inspect the actual URL instead of trusting the API way code, since some cloud drive links are labeled as magnet.
+ * Only allow magnet, ed2k, http, and https schemes, and inspect the actual URL instead of trusting the API way code.
  */
-export function resolveDownloadLink(href: string): ResolvedLinkType {
+function resolveDownloadLink(href: string): ResolvedLinkType | null {
     const lowerHref = href.toLowerCase();
 
     if (lowerHref.startsWith('magnet:?')) {
@@ -102,7 +102,12 @@ export function resolveDownloadLink(href: string): ResolvedLinkType {
     }
 
     try {
-        const hostname = new URL(href).hostname.toLowerCase();
+        const url = new URL(href);
+        if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+            return null;
+        }
+
+        const hostname = url.hostname.toLowerCase();
 
         if (hostname === 'baidu.com' || hostname.endsWith('.baidu.com')) {
             return { label: '百度网盘', type: 'pan' };
@@ -113,15 +118,15 @@ export function resolveDownloadLink(href: string): ResolvedLinkType {
         if (hostname === 'weiyun.com' || hostname.endsWith('.weiyun.com')) {
             return { label: '腾讯微云', type: 'pan' };
         }
-    } catch {
-        // Links that are not valid URLs fall back to the generic cloud drive type
-    }
 
-    return { label: '网盘', type: 'pan' };
+        return { label: '网盘', type: 'pan' };
+    } catch {
+        return null;
+    }
 }
 
 /**
- * Filter out closed, disabled, empty, or javascript: download records and resolve each valid link
+ * Filter out closed, disabled, empty, or unsafe download records and resolve each valid link
  */
 export function parseEpisodeDownloads(downloads: ApiDownload[] | undefined, closeResource?: boolean): DownloadLinkEntity[] {
     if (closeResource || !downloads?.length) {
@@ -136,11 +141,15 @@ export function parseEpisodeDownloads(downloads: ApiDownload[] | undefined, clos
         }
 
         const href = download.address?.trim() || '';
-        if (!href || href.toLowerCase().startsWith('javascript:')) {
+        if (!href) {
             continue;
         }
 
         const resolved = resolveDownloadLink(href);
+        if (!resolved) {
+            continue;
+        }
+
         entities.push({
             label: resolved.label,
             href,
