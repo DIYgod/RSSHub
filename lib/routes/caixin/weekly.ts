@@ -6,6 +6,8 @@ import got from '@/utils/got';
 import { getRouteLimit } from '@/utils/route-limit';
 import { parseDate } from '@/utils/time';
 
+import { getFulltext } from './utils-fulltext';
+
 export const route: Route = {
     path: '/weekly',
     categories: ['traditional-media'],
@@ -68,12 +70,28 @@ async function handler(ctx) {
         )
     );
 
+    const articles = await Promise.all(
+        items.flatMap((item) => {
+            const $ = load(item.description ?? '');
+
+            return $('a[article-data-id]')
+                .toArray()
+                .map(async (el) => {
+                    const title = $(el).text();
+                    const link = $(el).attr('href')!;
+                    const description = await cache.tryGet(`caixin:weekly:${link}`, () => getFulltext(link), 7 * 24 * 3600);
+
+                    return { ...item, title, link, description };
+                });
+        })
+    );
+
     return {
         title: $('head title')
             .text()
             .replace(/_财新周刊频道_财新网$/, '')
             .trim(),
         link,
-        item: items,
+        item: [...items, ...articles],
     };
 }
