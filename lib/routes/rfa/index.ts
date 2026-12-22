@@ -84,7 +84,7 @@ async function handler(ctx: Context) {
 
     const response = await ofetch(link);
     const $ = load(response);
-    const contentCache = JSON.parse(response.match(/Fusion\.contentCache=(\{.*?\});Fusion\.layout/)?.[1] ?? '{}');
+    const contentCache = JSON.parse(response.match(/Fusion\.contentCache=(\{.*?\});Fusion\.layout/s)?.[1] ?? '{}');
 
     const list = new Map<string, any>(
         Object.values<any>(contentCache['content-api-collections'] ?? {})
@@ -111,7 +111,7 @@ async function handler(ctx: Context) {
         async (item) => {
             const details = await cache.tryGet(`rfa:article:v3:${item.link}`, async () => {
                 const response = await ofetch(item.link);
-                const globalContent = JSON.parse(response.match(/Fusion\.globalContent=(\{.*?\});Fusion\.globalContentConfig/)?.[1] ?? '{}');
+                const globalContent = JSON.parse(response.match(/Fusion\.globalContent=(\{.*?\});Fusion\.globalContentConfig/s)?.[1] ?? '{}');
                 const description = globalContent.content_elements
                     ? [globalContent.promo_items?.basic, ...globalContent.content_elements]
                           .filter(Boolean)
