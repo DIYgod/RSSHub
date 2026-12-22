@@ -29,11 +29,12 @@ async function handler() {
     const response: { data: { data: { getLatestHeadlines: { items: Headline[] } } } } = await got({
         method: 'get',
         url: currentUrl,
-        searchParams: {
+        // the API answers 406 when the colons and commas in the query are not percent-encoded
+        searchParams: new URLSearchParams({
             operationName: 'GetLatestHeadlinesStream',
             variables: '{}',
             extensions: '{"persistedQuery":{"version":1,"sha256Hash":"287aed8784a3f55ad444bb6b550ebdafb40b0da60c7800081e7343d889975fe8"}}',
-        },
+        }),
         headers: {
             'content-type': 'application/json',
         },
