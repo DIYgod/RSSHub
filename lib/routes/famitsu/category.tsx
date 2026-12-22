@@ -129,7 +129,7 @@ async function handler(ctx) {
     });
 
     const list = data.pageProps.categoryArticleDataForPc
-        .filter((item) => !item.advertiserName)
+        .filter((item) => item.publishedAt)
         .map((item): DataItem & { link: string; pubDate?: Temporal.Instant; publicationDate: string | undefined; articleId: string } => {
             const publicationDate = item.publishedAt?.slice(0, 7).replace('-', '');
             return {
