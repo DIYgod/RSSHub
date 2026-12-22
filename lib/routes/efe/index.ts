@@ -2,12 +2,12 @@ import { load } from 'cheerio';
 
 import InvalidParameterError from '@/errors/types/invalid-parameter';
 import type { Route } from '@/types';
-import cache from '@/utils/cache';
 import ofetch from '@/utils/ofetch';
 import { getRouteLimit } from '@/utils/route-limit';
 import { parseDate } from '@/utils/time';
 
 const rootUrl = 'https://efe.com';
+const apiUrl = 'https://public-api.wordpress.com/rest/v1.1/sites/efe.com/posts/';
 
 const categories = {
     mundo: 'Mundo',
@@ -52,48 +52,54 @@ export const route: Route = {
 };
 
 interface Post {
-    link: string;
-    title: { rendered: string };
-    content: { rendered: string };
-    date_gmt: string;
-    modified_gmt: string;
-    jetpack_featured_media_url?: string;
-    _embedded: {
-        author: Array<{ name: string }>;
-        'wp:term': Array<Array<{ name: string }>>;
-    };
+    URL: string;
+    title: string;
+    content: string;
+    date: string;
+    modified?: string;
+    featured_image?: string;
+    author?: { name?: string };
+    categories?: Record<string, { name: string; slug?: string }>;
+    tags?: Record<string, { name: string }>;
+}
+
+interface PostsResponse {
+    found: number;
+    posts: Post[];
 }
 
 async function handler(ctx) {
     const category = ctx.req.param('category') || 'mundo';
     const pageUrl = `${rootUrl}/${category}/`;
-    const categoryInfo = await cache.tryGet(`efe:category:${category}`, async () => {
-        const result = await ofetch<Array<{ id: number; name: string }>>(`${rootUrl}/wp-json/wp/v2/categories`, { query: { slug: category } });
-        if (!result[0]) {
-            throw new InvalidParameterError(`Unknown EFE category: ${category}. Use a category slug from efe.com.`);
-        }
-        return result[0];
+    const { posts } = await ofetch<PostsResponse>(apiUrl, {
+        query: {
+            category,
+            number: Math.min(getRouteLimit(ctx, 20), 100),
+            fields: 'ID,title,URL,content,date,modified,author,featured_image,categories,tags',
+        },
     });
-    const posts = await ofetch<Post[]>(`${rootUrl}/wp-json/wp/v2/posts`, {
-        query: { categories: categoryInfo.id, per_page: Math.min(getRouteLimit(ctx, 20), 100), _embed: 'author,wp:term,wp:featuredmedia' },
-    });
+    if (!posts?.length) {
+        throw new InvalidParameterError(`Unknown EFE category: ${category}. Use a category slug from efe.com.`);
+    }
     const items = posts.map((post) => {
-        const $ = load(post.content.rendered);
-        $('.auto-banner, style').remove();
+        const $ = load(post.content);
+        $('.auto-banner, script, style').remove();
         return {
-            title: load(post.title.rendered).text(),
-            link: post.link,
+            title: load(post.title).text(),
+            link: post.URL,
             description: $('body').html(),
-            pubDate: parseDate(`${post.date_gmt}Z`),
-            updated: parseDate(`${post.modified_gmt}Z`),
-            author: post._embedded.author[0].name,
-            category: post._embedded['wp:term'].flat().map((term) => term.name),
-            image: post.jetpack_featured_media_url,
+            pubDate: parseDate(post.date),
+            updated: post.modified ? parseDate(post.modified) : undefined,
+            author: post.author?.name,
+            category: [...Object.values(post.categories ?? {}), ...Object.values(post.tags ?? {})].map((term) => term.name),
+            image: post.featured_image,
         };
     });
 
+    const categoryName = categories[category] || Object.values(posts[0].categories ?? {}).find((term) => term.slug === category)?.name || category;
+
     return {
-        title: `EFE Noticias - ${categories[category] || categoryInfo.name}`,
+        title: `EFE Noticias - ${categoryName}`,
         link: pageUrl,
         language: 'es' as const,
         item: items,
