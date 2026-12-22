@@ -197,7 +197,7 @@
         "remark-pangu": "2.2.0",
         "remark-parse": "11.0.0",
         "rolldown": "1.5.1",
-        "tsdown": "0.23.10",
+        "tsdown": "0.23.11",
         "tsrs": "7.1.0",
         "typescript": "7.1.2",
         "unified": "11.0.5",
