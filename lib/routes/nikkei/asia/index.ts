@@ -1,6 +1,7 @@
 import { load } from 'cheerio';
 import pMap from 'p-map';
 
+import { config } from '@/config';
 import type { Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
@@ -29,13 +30,14 @@ async function handler() {
     const response: { data: { data: { getLatestHeadlines: { items: Headline[] } } } } = await got({
         method: 'get',
         url: currentUrl,
-        // the API answers 406 when the colons and commas in the query are not percent-encoded
-        searchParams: new URLSearchParams({
+        searchParams: {
             operationName: 'GetLatestHeadlinesStream',
             variables: '{}',
             extensions: '{"persistedQuery":{"version":1,"sha256Hash":"287aed8784a3f55ad444bb6b550ebdafb40b0da60c7800081e7343d889975fe8"}}',
-        }),
+        },
         headers: {
+            // the API answers 406 to browser user agents
+            'user-agent': config.trueUA,
             'content-type': 'application/json',
         },
     });
