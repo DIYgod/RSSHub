@@ -1,0 +1,242 @@
+{
+    "data": {
+        "feed": {
+            "edges": [
+                {
+                    "node": {
+                        "id": "2SHV6LZTGFOC5GBDSNDC7XWRHY",
+                        "canonicalUrl": "/business/lufthansa-jets-told-carry-extra-fuel-into-frankfurt-supplies-tighten-bild-2026-10-15/",
+                        "title": "Lufthansa jets told to carry extra fuel into Frankfurt as supplies tighten, Bild reports",
+                        "description": "Lufthansa is asking pilots flying to Frankfurt to load extra jet fuel at other ​airports as supplies tighten at Germany's largest ‌air hub,Bild reported on Thursday, citing internal instructions it said were sent to Lufthansa pilots.",
+                        "section": "/business",
+                        "displayTime": "2026-10-15T06:29:59.604Z",
+                        "isSaved": false,
+                        "category": "Business",
+                        "sectionCategory": "Business",
+                        "__typename": "Article"
+                    },
+                    "__typename": "SearchResultHitsEdge"
+                },
+                {
+                    "node": {
+                        "id": "AETK6U25FNOPBBVKIKXE66GGP4",
+                        "canonicalUrl": "/world/asia-pacific/seventeen-students-one-teacher-killed-school-roof-collapse-pakistan-2026-10-15/",
+                        "title": "Seventeen students, one teacher killed in school roof collapse in Pakistan",
+                        "description": "At least 17 students, all ​of them below ‌the age of 13, and one teacher were ​killed in ​a school roof collapse ⁠in Pakistan's Peshawar ​city, a local ​hospital spokesperson said on Thursday.",
+                        "section": "/world/asia-pacific",
+                        "displayTime": "2026-10-15T06:10:04.451Z",
+                        "isSaved": false,
+                        "category": "Asia Pacific",
+                        "sectionCategory": "Asia Pacific",
+                        "__typename": "Article"
+                    },
+                    "__typename": "SearchResultHitsEdge"
+                },
+                {
+                    "node": {
+                        "id": "IAFX7QCGCNI6FOCEPBHHNP3AAY",
+                        "canonicalUrl": "/world/uk/uk-economy-beats-forecasts-grow-by-01-august-2026-10-15/",
+                        "title": "UK economy beats forecasts again to grow 0.1% in August",
+                        "description": "Britain's economy grew unexpectedly in August, official data showed on ​Thursday, extending a run of resilient data that ‌will encourage finance minister John Healey as he prepares his budget against a tough financial backdrop.",
+                        "section": "/world/uk",
+                        "displayTime": "2026-10-15T06:06:00.036Z",
+                        "isSaved": false,
+                        "category": "United Kingdom",
+                        "sectionCategory": "United Kingdom",
+                        "__typename": "Article"
+                    },
+                    "__typename": "SearchResultHitsEdge"
+                },
+                {
+                    "node": {
+                        "id": "JALWR77V5NP6DID5YWW3TOYSBQ",
+                        "canonicalUrl": "/world/zelenskiy-says-ukraine-will-resume-strikes-russian-refineries-ft-reports-2026-10-15/",
+                        "title": "Zelenskiy says Ukraine will resume strikes on Russian refineries, FT reports",
+                        "description": "Ukraine will resume strikes on Russian refineries, Ukrainian President Volodymyr Zelenskiy told the Financial Times in an interview ​published on Thursday.",
+                        "section": "/world",
+                        "displayTime": "2026-10-15T06:03:18.035Z",
+                        "isSaved": false,
+                        "category": "World",
+                        "sectionCategory": "World",
+                        "__typename": "Article"
+                    },
+                    "__typename": "SearchResultHitsEdge"
+                },
+                {
+                    "node": {
+                        "id": "I3CGOIJZ7ZMDHK6ABNHJOMCH4I",
+                        "canonicalUrl": "/world/asia-pacific/germanys-klingbeil-says-support-ukraine-comes-with-reform-expectations-2026-10-15/",
+                        "title": "Germany's Klingbeil says support for Ukraine comes with reform expectations",
+                        "description": "German Finance Minister Lars Klingbeil said ​on Thursday his country's support for Ukraine ‌was clear but came with expectations for political reforms.",
+                        "section": "/world/asia-pacific",
+                        "displayTime": "2026-10-15T05:53:42.867Z",
+                        "isSaved": false,
+                        "category": "Asia Pacific",
+                        "sectionCategory": "Asia Pacific",
+                        "__typename": "Article"
+                    },
+                    "__typename": "SearchResultHitsEdge"
+                },
+                {
+                    "node": {
+                        "id": "BZF6Z6HVSBMO3JMPXOTVXWMMPA",
+                        "canonicalUrl": "/business/environment/indonesia-blames-peatland-degradation-raging-fires-vows-restoration-2026-10-15/",
+                        "title": "Indonesia blames peatland degradation for raging fires, vows restoration",
+                        "description": "Indonesia has blamed peatland degradation by past food estates for its worst wildfire season in 11 years, and will work to restore its peat ecosystem, a senior official said on Thursday as thick haze ​continued to blanket its cities and drift into neighbouring countries.",
+                        "section": "/business/environment",
+                        "displayTime": "2026-10-15T05:51:48.907Z",
+                        "isSaved": false,
+                        "category": "Environment",
+                        "sectionCategory": "Environment",
+                        "__typename": "Article"
+                    },
+                    "__typename": "SearchResultHitsEdge"
+                },
+                {
+                    "node": {
+                        "id": "P3JE2QIBFVLFLLTMKLH7O7O7LY",
+                        "canonicalUrl": "/world/china/pernod-ricard-first-quarter-sales-fall-less-than-expected-cautious-optimism-2026-10-15/",
+                        "title": "Pernod Ricard first quarter sales fall less-than-expected, cautious optimism on China",
+                        "description": "Pernod Ricard on Thursday reported a smaller-than- expected 0.9% drop in sales for the first quarter of ​its 2027 fiscal year, impacted by weak demand and ‌de-stocking in China and the United States although demand in India was strong.",
+                        "section": "/world/china",
+                        "displayTime": "2026-10-15T05:35:37.433Z",
+                        "isSaved": false,
+                        "category": "China",
+                        "sectionCategory": "China",
+                        "__typename": "Article"
+                    },
+                    "__typename": "SearchResultHitsEdge"
+                },
+                {
+                    "node": {
+                        "id": "SVLD6WVFCBLRNK5DDKCBZ2UGZY",
+                        "canonicalUrl": "/world/asia-pacific/tsmc-q3-profit-jumps-69-record-beating-expectations-2026-10-15/",
+                        "title": "TSMC Q3 profit jumps 69% to record, beating expectations",
+                        "description": "TSMC, the world's largest contract ​chipmaker, posted a ‌69% jump in third-quarter net profit on ​Thursday, beating market ​forecasts and hitting a ⁠record, thanks to ​soaring global demand ​for its AI processors.",
+                        "section": "/world/asia-pacific",
+                        "displayTime": "2026-10-15T05:35:18.75Z",
+                        "isSaved": false,
+                        "category": "Asia Pacific",
+                        "sectionCategory": "Asia Pacific",
+                        "__typename": "Article"
+                    },
+                    "__typename": "SearchResultHitsEdge"
+                },
+                {
+                    "node": {
+                        "id": "O5VOX2GPABMNXNE4VWISDNUNWY",
+                        "canonicalUrl": "/business/media-telecom/global-markets-cds-ai-urgent-2026-10-15/",
+                        "title": "Cost of AI default insurance spikes as data centre confidence wobbles",
+                        "description": "The cost of insuring against US tech defaults has hit record levels ​in the latest sign of credit stress buildingin ‌the AI trade, especially for data centres dependent on future revenue.",
+                        "section": "/business/media-telecom",
+                        "displayTime": "2026-10-15T05:18:36.746Z",
+                        "isSaved": false,
+                        "category": "Media & Telecom",
+                        "sectionCategory": "Media & Telecom",
+                        "__typename": "Article"
+                    },
+                    "__typename": "SearchResultHitsEdge"
+                },
+                {
+                    "node": {
+                        "id": "HPLS7T7FPVPKHOWR6XTBGHXM2E",
+                        "canonicalUrl": "/technology/tomtom-announces-reorganization-affecting-200-roles-targets-21-million-savings-2026-10-15/",
+                        "title": "TomTom to cut 200 jobs in reorganisation, targets €21 million in savings",
+                        "description": "Dutch digital ‌mapping specialist TomTom NV said on Thursday it would cut 200 jobs globally as part of a reorganisation expected ​to generate annualised savings of about €21 million ($23.6 ​million).",
+                        "section": "/technology",
+                        "displayTime": "2026-10-15T05:13:37.935Z",
+                        "isSaved": false,
+                        "category": "Technology",
+                        "sectionCategory": "Technology",
+                        "__typename": "Article"
+                    },
+                    "__typename": "SearchResultHitsEdge"
+                },
+                {
+                    "node": {
+                        "id": "IZVPJONVANPWJBZ7ZJFPMMH2BE",
+                        "canonicalUrl": "/world/asia-pacific/taiwan-president-calls-micron-workers-negotiate-sincerely-ahead-possible-strike-2026-10-15/",
+                        "title": "Taiwan president calls for Micron, workers to negotiate 'sincerely' ahead of possible strike",
+                        "description": "Taiwanese President Lai Ching-te called on Thursday for US memory chipmaker Micron Technology and its workers ‌to negotiate \"sincerely\" ahead of a possible strike by the company's union in Taiwan.",
+                        "section": "/world/asia-pacific",
+                        "displayTime": "2026-10-15T05:11:21.047Z",
+                        "isSaved": false,
+                        "category": "Asia Pacific",
+                        "sectionCategory": "Asia Pacific",
+                        "__typename": "Article"
+                    },
+                    "__typename": "SearchResultHitsEdge"
+                },
+                {
+                    "node": {
+                        "id": "HCZNN2GVE5INZM2NSKZK26M4DE",
+                        "canonicalUrl": "/business/figma-cfo-says-design-platform-willing-put-margins-line-boost-ai-demand-2026-10-15/",
+                        "title": "Figma CFO says design platform willing to put margins on the line to boost AI demand",
+                        "description": "Figma's CFO said on Thursday it was uncertain if the design software firm would return ​to peak gross margin levels as it ramps up AI spending, but said ‌the investments will help draw users and better compete with sophisticated tools from labs such as OpenAIand Anthropic.",
+                        "section": "/business",
+                        "displayTime": "2026-10-15T05:09:00.084Z",
+                        "isSaved": false,
+                        "category": "Business",
+                        "sectionCategory": "Business",
+                        "__typename": "Article"
+                    },
+                    "__typename": "SearchResultHitsEdge"
+                },
+                {
+                    "node": {
+                        "id": "JFMY3BIRN5IZDHQW5QY6T2EBZI",
+                        "canonicalUrl": "/business/ericssons-third-quarter-core-profit-falls-less-than-expected-2026-10-15/",
+                        "title": "Ericsson braces for component cost hit after third-quarter profit beat",
+                        "description": "Telecom gear maker ​Ericsson on Thursday reported a smaller-than-expected ‌drop in third-quarter core profit as efficiency measures helped offset higher component costs, but warned that ​such costs would affect margins next ​year.",
+                        "section": "/business",
+                        "displayTime": "2026-10-15T05:08:20.659Z",
+                        "isSaved": false,
+                        "category": "Business",
+                        "sectionCategory": "Business",
+                        "__typename": "Article"
+                    },
+                    "__typename": "SearchResultHitsEdge"
+                },
+                {
+                    "node": {
+                        "id": "YDNWOPDHPRMFVJEOPTS7UE35RE",
+                        "canonicalUrl": "/business/retail-consumer/this-chinese-export-boom-really-has-legs-wings-2026-10-15/",
+                        "title": "This Chinese export boom really has legs – and wings",
+                        "description": "Overproduction at home is pushing cheap Chinese protein onto global supermarket shelves, undercutting established producers.",
+                        "section": "/business/retail-consumer",
+                        "displayTime": "2026-10-15T05:02:55.645Z",
+                        "isSaved": false,
+                        "category": "Retail & Consumer",
+                        "sectionCategory": "Retail & Consumer",
+                        "__typename": "Article"
+                    },
+                    "__typename": "SearchResultHitsEdge"
+                },
+                {
+                    "node": {
+                        "id": "3QXEOZXGXJJ7PGMMHF3CPH3BGM",
+                        "canonicalUrl": "/world/china/bessent-calls-world-bank-reforms-including-upstream-oil-gas-financing-2026-10-15/",
+                        "title": "Bessent calls for World Bank reforms, including upstream oil and gas financing",
+                        "description": "US Treasury Secretary Scott Bessent issued a long list of demands for the World Bank in line with Trump administration interests, including ending ​the bank's prohibition on financing upstream oil and gas projects, putting ‌resources into deep-sea criticalminerals mining and reforming its procurement policies.",
+                        "section": "/world/china",
+                        "displayTime": "2026-10-15T05:01:03.582Z",
+                        "isSaved": false,
+                        "category": "China",
+                        "sectionCategory": "China",
+                        "__typename": "Article"
+                    },
+                    "__typename": "SearchResultHitsEdge"
+                }
+            ],
+            "metadata": {
+                "totalCount": 454441,
+                "__typename": "SearchMetadata"
+            },
+            "pageInfo": {
+                "endCursor": "WzE3OTIwNDA0NjM1ODIsIjNRWEVPWlhHWEpKN1BHTU1IRjNDUEgzQkdNIl0=",
+                "__typename": "PageInfo"
+            },
+            "__typename": "SearchResultHitsConnection"
+        }
+    }
+}
