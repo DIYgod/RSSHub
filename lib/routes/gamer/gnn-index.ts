@@ -8,6 +8,7 @@ import cache from '@/utils/cache';
 import got from '@/utils/got';
 import { getRouteLimit } from '@/utils/route-limit';
 import { parseDate } from '@/utils/time';
+import wait from '@/utils/wait';
 
 export const route: Route = {
     path: '/gnn/:category?',
@@ -123,7 +124,8 @@ async function handler(ctx) {
         list,
         async (item) => {
             const details = await cache.tryGet(`${item.link}#article`, async () => {
-                const response = await got.get(item.link);
+                // the site answers 429 after about 50 requests in 10 seconds
+                const [response] = await Promise.all([got.get(item.link), wait(250)]);
                 let component: string;
                 const urlReg = /window\.lazySizesConfig/g;
 
@@ -168,7 +170,7 @@ async function handler(ctx) {
             });
             return { ...item, ...details };
         },
-        { concurrency: 5 }
+        { concurrency: 1 }
     );
 
     return {
