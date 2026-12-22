@@ -69,6 +69,10 @@ Deploy RSSHub with a single click on Hostinger – pre-configured and ready to r
 
 Refer to [Deployment](https://docs.rsshub.app/deploy/)
 
+### Dynamic cookie configuration
+
+Set `COOKIE_API_AUTH` to the base64-encoded `username:password` value for a Basic-authenticated cookie API. `GET /api/cookies` returns the current Netscape-format cookie jar and `PUT /api/cookies` replaces it. The jar is held in process memory and is applied to supported routes, including Xiaohongshu. Keep the endpoint behind HTTPS and use a dedicated credential.
+
 ## Special Thanks
 
 <div align="center">

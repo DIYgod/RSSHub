@@ -3,6 +3,7 @@ import { OpenAPIHono } from '@hono/zod-openapi';
 import { Scalar } from '@scalar/hono-api-reference';
 
 import { handler as categoryOneHandler, route as categoryOneRoute } from '@/api/category/one';
+import { handler as cookiesHandler, route as cookiesRoute, updateHandler as updateCookiesHandler, updateRoute as updateCookiesRoute } from '@/api/cookies';
 import { handler as followConfigHandler, route as followConfigRoute } from '@/api/follow/config';
 import { handler as namespaceAllHandler, route as namespaceAllRoute } from '@/api/namespace/all';
 import { handler as namespaceOneHandler, route as namespaceOneRoute, routeNested as namespaceOneNestedRoute } from '@/api/namespace/one';
@@ -18,6 +19,8 @@ app.openapi(namespaceOneNestedRoute, namespaceOneHandler);
 app.openapi(radarRulesAllRoute, radarRulesAllHandler);
 app.openapi(radarRulesOneRoute, radarRulesOneHandler);
 app.openapi(categoryOneRoute, categoryOneHandler);
+app.openapi(cookiesRoute, cookiesHandler);
+app.openapi(updateCookiesRoute, updateCookiesHandler);
 app.openapi(routeStatusRoute, routeStatusHandler);
 app.openapi(followConfigRoute, followConfigHandler);
 

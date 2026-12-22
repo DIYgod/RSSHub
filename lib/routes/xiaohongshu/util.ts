@@ -5,6 +5,7 @@ import { escapeText } from 'entities';
 import { config } from '@/config';
 import CaptchaError from '@/errors/types/captcha';
 import cache from '@/utils/cache';
+import { getCookieHeader } from '@/utils/cookie-store';
 import logger from '@/utils/logger';
 import ofetch from '@/utils/ofetch';
 import playwright, { getPlaywrightPage } from '@/utils/playwright';
@@ -34,7 +35,7 @@ const getHeaders = (cookie?: string) => ({
     'Sec-Fetch-User': '?1',
     'Upgrade-Insecure-Requests': '1',
     'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
-    ...(cookie && { Cookie: cookie }),
+    ...((cookie || getCookieHeader('www.xiaohongshu.com')) && { Cookie: cookie || getCookieHeader('www.xiaohongshu.com') }),
 });
 
 // Fetch HTML through proxy when configured
