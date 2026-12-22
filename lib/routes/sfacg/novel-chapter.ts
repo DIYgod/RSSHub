@@ -4,6 +4,7 @@ import pMap from 'p-map';
 import type { DataItem, Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
+import ofetch from '@/utils/ofetch';
 import { getRouteLimit } from '@/utils/route-limit';
 import { parseDate } from '@/utils/time';
 
@@ -50,12 +51,20 @@ async function handler(ctx) {
                 link: `${baseUrl}${$item.attr('href')}`,
             };
         });
+
+    // chapter pages answer 403 without the cookie set by their first redirect
+    const { headers } = await ofetch.raw(list.at(-1)!.link!, { redirect: 'manual' });
+    const cookie = headers
+        .getSetCookie()
+        .map((c) => c.split(';', 1)[0])
+        .join('; ');
+
     const items = await pMap(
         list,
         async (item) => ({
             ...item,
             ...(await cache.tryGet(`sfacg:chapter-v2:${item.link}`, async () => {
-                const { data: response } = await got(item.link);
+                const { data: response } = await got(item.link, { headers: { cookie } });
                 const $ = load(response);
 
                 item.description = $('div.article-content').html();
@@ -78,7 +87,7 @@ async function handler(ctx) {
         link: `${baseUrl}/Novel/${id}`,
         author,
         description: $i('p.introduce').text(),
-        image: $i('div.summary-pic img').attr('src')!.replace('http://', 'https://'),
+        image: $i('div.summary-pic img').attr('src')?.replace('http://', 'https://'),
         item: items.map((item) => ({ ...item, author })),
     };
 }
