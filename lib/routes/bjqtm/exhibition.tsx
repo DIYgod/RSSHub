@@ -105,6 +105,9 @@ export const route: Route = {
                     link,
                     pubDate: detail?.pubDate ? parseDate(detail.pubDate) : undefined,
                     description: detail?.description ?? renderDescription(imgUrl),
+                    _extra: {
+                        museumName,
+                    },
                 };
             },
             { concurrency: 5 }
