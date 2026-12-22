@@ -1,15 +1,18 @@
 import { load } from 'cheerio';
+import pMap from 'p-map';
 
+import type { DataItem } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
 import { parseDate } from '@/utils/time';
 
 const rootUrl = 'https://www.cnbeta.com.tw';
 
-const ProcessItems = (items, limit: number) =>
-    Promise.all(
-        items.slice(0, limit).map((item) =>
-            cache.tryGet(item.link, async () => {
+const ProcessItems = (items: DataItem[], limit: number) =>
+    pMap(
+        items.slice(0, limit),
+        (item) =>
+            cache.tryGet(item.link!, async () => {
                 const detailResponse = await got(item.link);
 
                 const content = load(detailResponse.data);
@@ -21,8 +24,9 @@ const ProcessItems = (items, limit: number) =>
                 item.pubDate ??= parseDate(content('.meta span').first().text(), 'YYYY年MM月DD日 HH:mm', 8);
 
                 return item;
-            })
-        )
+            }),
+        // the site answers 503 to parallel article requests
+        { concurrency: 1 }
     );
 
 export { ProcessItems, rootUrl };
