@@ -1,4 +1,3 @@
-import { load } from 'cheerio';
 import type { Context } from 'hono';
 import pMap from 'p-map';
 
@@ -30,19 +29,15 @@ const handler = async (ctx: Context): Promise<Data> => {
     const limit = getRouteLimit(ctx, 30);
     const baseUrl = 'https://www.oschina.net';
     const targetUrl = new URL(`event?tab=${category}`, baseUrl).href;
-    const response = await ofetch(new URL('action/ajax/get_more_event_list', baseUrl).href, {
-        method: 'post',
-        body: { tab: category },
+    const response = await ofetch<{ result: Array<{ id: number }> }>(`${apiBaseUrl}/oschinapi/event/index/${category}`, {
+        query: {
+            pageNum: 1,
+            pageSize: limit,
+        },
     });
-    const $ = load(response);
-    const list = $('div.event-item')
-        .slice(0, limit)
-        .toArray()
-        .map((element) => ({ link: /window\.open\(['"]([^'"]+)['"]/.exec($(element).attr('onclick')!)![1] }));
     const items: DataItem[] = await pMap(
-        list,
-        async (item) => {
-            const eventId = new URL(item.link).pathname.split('/', 3)[2];
+        response.result,
+        async ({ id: eventId }) => {
             const details = await cache.tryGet(`oschina:event:details:${eventId}`, async () => {
                 const response = await ofetch<EventResponse>(`${apiBaseUrl}/oschinapi/event/id`, { query: { id: eventId } });
                 const event = response.result;
@@ -52,11 +47,11 @@ const handler = async (ctx: Context): Promise<Data> => {
                     pubDate: parseDate(event.createTime, 8),
                     updated: parseDate(event.updateTime, 8),
                     image: event.imgUrl,
-                    category: [event.province + event.city],
+                    category: [event.province + event.city].filter(Boolean),
                     author: [{ name: event.userVo.name, url: event.userVo.spaceUrl, avatar: event.userVo.portraitUrl }],
                 };
             });
-            return { ...details, link: item.link };
+            return { ...details, link: `${baseUrl}/event/${eventId}` };
         },
         { concurrency: 3 }
     );
