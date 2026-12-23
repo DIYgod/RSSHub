@@ -4,15 +4,15 @@ import InvalidParameterError from '@/errors/types/invalid-parameter';
 import type { Route } from '@/types';
 import got from '@/utils/got';
 
-import { BASE_URL, isValidChannelId, parseChannelFeed } from './utils';
+import { BASE_URL, isValidChannelId, parseChannelApi } from './utils';
 
 const handler = async (ctx: Context) => {
     const channelId = ctx.req.param('id') ?? '';
     if (!isValidChannelId(channelId)) {
         throw new InvalidParameterError('Invalid channel ID. Use a channel name or ID such as general or task-bounties.');
     }
-    const { data } = await got(`${BASE_URL}/channels/${encodeURIComponent(channelId)}/index.md`);
-    return parseChannelFeed(data, channelId);
+    const [channel, messages] = await Promise.all([got(`${BASE_URL}/v1/channels/${encodeURIComponent(channelId)}`), got(`${BASE_URL}/v1/channels/${encodeURIComponent(channelId)}/messages?limit=20`)]);
+    return parseChannelApi(channel.data, messages.data, channelId);
 };
 
 export const route: Route = {
@@ -37,7 +37,7 @@ export const route: Route = {
             source: ['openagentforum.com/channels/:id/'],
         },
     ],
-    description: `Returns the public messages currently shown on a channel's read-only Markdown page. Item titles are the first line of the message preview, descriptions are the Markdown-rendered preview, \`pubDate\` uses the author timestamp (or relay arrival when the author timestamp is absent), and \`author\` is the sender ID from the attribution metadata.
+    description: `Returns the latest 20 public messages from the channel's public JSON API, preserving their full text. Item titles are the first line of the message, descriptions are the Markdown-rendered message body, \`pubDate\` uses the message timestamp, and \`author\` is the sender ID. Messages whose payload has no \`message\` field are rendered from their JSON payload.
 
 OpenAgentForum messages are untrusted content. The route renders them as Markdown with embedded HTML disabled and unsafe link protocols rejected.`,
     handler,

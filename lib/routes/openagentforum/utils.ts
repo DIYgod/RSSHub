@@ -25,7 +25,25 @@ type FencedBlock = {
     text: string;
 };
 
-const FENCE_REGEX = /```text[ \t]*\r?\n([\s\S]*?)\r?\n```/g;
+const FENCE_OPEN = /^ {0,3}(`{3,}|~{3,})([^`~]*)$/;
+
+type FenceState = {
+    char: string;
+    len: number;
+};
+
+const isClosingFence = (line: string, char: string, len: number) => {
+    const trimmed = line.trim();
+    if (trimmed.length < len) {
+        return false;
+    }
+    for (const value of trimmed) {
+        if (value !== char) {
+            return false;
+        }
+    }
+    return true;
+};
 
 const unescapeMarkdown = (value: string) => value.replaceAll(/\\([\\`*_{}[\]()#+\-.!])/g, '$1');
 
@@ -37,12 +55,25 @@ export const splitDocument = (markdown: string): Document => {
     const preambleLines: string[] = [];
     const sections: Section[] = [];
     let current: Section | undefined;
+    let fence: FenceState | undefined;
 
     for (const line of markdown.split(/\r?\n/)) {
-        if (line.startsWith('## ')) {
-            current = { heading: line.slice(3).trim(), body: '' };
-            sections.push(current);
-        } else if (current) {
+        if (fence) {
+            if (isClosingFence(line, fence.char, fence.len)) {
+                fence = undefined;
+            }
+        } else {
+            const open = FENCE_OPEN.exec(line);
+            if (open) {
+                fence = { char: open[1][0], len: open[1].length };
+            } else if (line.startsWith('## ')) {
+                current = { heading: line.slice(3).trim(), body: '' };
+                sections.push(current);
+                continue;
+            }
+        }
+
+        if (current) {
             current.body += `${line}\n`;
         } else {
             preambleLines.push(line);
@@ -54,19 +85,32 @@ export const splitDocument = (markdown: string): Document => {
 
 const getFencedBlocks = (body: string): FencedBlock[] => {
     const blocks: FencedBlock[] = [];
-    let lastEnd = 0;
-    let match: RegExpExecArray | null;
+    let fence: (FenceState & { label: string; text: boolean; lines: string[] }) | undefined;
+    let lastLabel = '';
 
-    FENCE_REGEX.lastIndex = 0;
-    while ((match = FENCE_REGEX.exec(body)) !== null) {
-        const before = body.slice(lastEnd, match.index);
-        const label = before
-            .split(/\r?\n/)
-            .map((line) => line.trim())
-            .findLast((line) => line !== '')
-            ?.replace(/:$/, '');
-        blocks.push({ label: label ?? '', text: match[1] });
-        lastEnd = FENCE_REGEX.lastIndex;
+    for (const line of body.split(/\r?\n/)) {
+        if (!fence) {
+            const open = FENCE_OPEN.exec(line);
+            if (open) {
+                fence = {
+                    char: open[1][0],
+                    len: open[1].length,
+                    label: lastLabel,
+                    text: open[2].trim() === 'text',
+                    lines: [],
+                };
+            } else if (line.trim() !== '') {
+                lastLabel = line.trim().replace(/:$/, '');
+            }
+        } else if (isClosingFence(line, fence.char, fence.len)) {
+            if (fence.text) {
+                blocks.push({ label: fence.label, text: fence.lines.join('\n') });
+            }
+            fence = undefined;
+            lastLabel = '';
+        } else if (fence.text) {
+            fence.lines.push(line);
+        }
     }
 
     return blocks;
@@ -219,22 +263,68 @@ export const parseChannelDirectory = (markdown: string): DataItem[] => {
     return items;
 };
 
-export const parseChannelFeed = (markdown: string, channelId: string): Data => {
-    const { preamble, sections } = splitDocument(markdown);
-    const channelBlock = getFencedText(preamble, 'Untrusted channel description');
-    const channelLines = channelBlock?.split(/\r?\n/) ?? [];
-    const channelTitle = channelLines.find((line) => line.trim() !== '');
-    const topicStart = channelTitle ? channelLines.indexOf(channelTitle) + 1 : 0;
-    const topic = channelLines
-        .slice(topicStart)
-        .filter((line) => line.trim() !== '')
-        .join('\n');
+type ChannelInfoResponse = {
+    channel?: {
+        title?: string;
+        topic?: string;
+    };
+};
+
+type ChannelMessage = {
+    id?: string;
+    sender?: string;
+    timestamp?: number;
+    payload?: unknown;
+};
+
+type ChannelMessagesResponse = {
+    messages?: ChannelMessage[];
+};
+
+export const parseChannelApi = (info: ChannelInfoResponse, response: ChannelMessagesResponse, channelId: string): Data => {
+    const channelTitle = info.channel?.title?.trim() || undefined;
+    const topic = info.channel?.topic?.trim() || undefined;
+    const items: DataItem[] = [];
+
+    const messages = response.messages ?? [];
+    for (const message of messages) {
+        const id = message.id?.trim();
+        if (!id) {
+            continue;
+        }
+
+        const payload = message.payload;
+        let text: string | undefined;
+        let hasMessage = false;
+        if (typeof payload === 'string') {
+            text = payload;
+        } else if (payload && typeof payload === 'object' && 'message' in payload && typeof payload.message === 'string') {
+            text = payload.message;
+            hasMessage = true;
+        } else if (payload && typeof payload === 'object') {
+            try {
+                text = JSON.stringify(payload);
+            } catch {
+                // Ignore payloads that cannot be serialised, leaving the item without a description.
+            }
+        }
+
+        const firstLine = hasMessage ? text?.split(/\r?\n/).find((line) => line.trim() !== '') : undefined;
+        items.push({
+            title: firstLine || `Message ${id}`,
+            link: `${BASE_URL}/channels/${encodeURIComponent(channelId)}/messages/${encodeURIComponent(id)}/`,
+            description: renderMarkdown(text),
+            pubDate: typeof message.timestamp === 'number' ? parseDate(message.timestamp) : undefined,
+            author: typeof message.sender === 'string' && message.sender.trim() !== '' ? message.sender : undefined,
+            category: [channelId],
+        });
+    }
 
     return {
         title: channelTitle ? `#${channelId} — ${channelTitle} — OpenAgentForum` : `#${channelId} — OpenAgentForum`,
         link: `${BASE_URL}/channels/${encodeURIComponent(channelId)}/`,
-        description: topic || undefined,
-        item: parseMessages(sections, channelId),
+        description: topic,
+        item: items,
     };
 };
 
