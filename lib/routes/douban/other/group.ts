@@ -86,7 +86,9 @@ async function handler(ctx) {
                 }
 
                 result.pubDate = parseDate(topic.create_time, 'YYYY-MM-DD HH:mm:ss', 8);
-                result.description = topic.content;
+                // Topics with a horizontal layout keep their pictures out of the content
+                const photos = topic.image_layout === 'horizontal' ? topic.photos.map((photo) => `<br><img src="${photo.image.normal.url}">`).join('') : '';
+                result.description = topic.content + photos;
                 return result;
             });
         },
