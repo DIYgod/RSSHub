@@ -1,5 +1,3 @@
-import { load } from 'cheerio';
-
 import type { Route } from '@/types';
 import got from '@/utils/got';
 
@@ -25,32 +23,18 @@ async function handler(ctx) {
     const id = ctx.req.param('id');
     const sort = ctx.req.param('sort') || 'time';
 
-    const response = await got({
-        method: 'get',
-        url: `https://movie.douban.com/celebrity/${id}/movies?sortby=${sort}`,
-    });
-
-    const data = response.data;
-
-    const $ = load(data);
-    const list = $('div.grid_view > ul li');
-
-    const person = $('#content > h1')
-        .text()
-        .replace(/的全部作品（\d+）/, '');
-    let itemPicUrl;
+    // The web page redirects to a verification page, the mobile API does not
+    const api = `https://m.douban.com/rexxar/api/v2/celebrity/${id}`;
+    const headers = { Referer: 'https://m.douban.com/' };
+    const [{ data: celebrity }, { data }] = await Promise.all([got(api, { headers }), got(`${api}/works?sort=${sort}&start=0&count=20`, { headers })]);
 
     return {
-        title: `豆瓣电影人 - ${person}`,
+        title: `豆瓣电影人 - ${celebrity.title}`,
         link: `https://movie.douban.com/celebrity/${id}/movies?sortby=${sort}`,
-        item: list.toArray().map((item) => {
-            const $item = $(item);
-            itemPicUrl = $item.find('img').attr('src');
-            return {
-                title: '《' + $item.find('h6 > a').text() + '》' + $item.find('h6 > span').text().replace('(', '（').replace(')', '）').replaceAll('[', '【').replaceAll(']', '】'),
-                description: `<img src="${itemPicUrl}"/><br/>主演：${$item.find('dl > dd').last().text()}<br/>评分：${$item.find('.star > span:nth-child(2)').text()}`,
-                link: $item.find('dt > a').attr('href'),
-            };
-        }),
+        item: data.works.map(({ roles, work }) => ({
+            title: `《${work.title}》（${work.year}）【${roles.join(' / ')}】`,
+            description: `<img src="${work.cover_url}"/><br/>主演：${work.actors.map((actor) => actor.name).join(' / ')}<br/>评分：${work.rating?.value || work.null_rating_reason}`,
+            link: work.url,
+        })),
     };
 }
