@@ -23,6 +23,10 @@ async function handler() {
             cache.tryGet(item.link!, async () => {
                 const response = await ofetch(item.link!);
                 const $ = load(response);
+                $('#single-content img[data-src]').each((_, element) => {
+                    const image = $(element);
+                    image.attr('src', image.attr('data-src')).removeAttr('data-src');
+                });
 
                 return {
                     title: item.title,
