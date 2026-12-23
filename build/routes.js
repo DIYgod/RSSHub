@@ -101102,7 +101102,7 @@ export default {
         "radar": [
           {
             "source": [
-              "matters.town/:uid"
+              "matters.icu/:uid"
             ],
             "target": "/author/:uid"
           }
@@ -101125,7 +101125,7 @@ export default {
         "radar": [
           {
             "source": [
-              "matters.town"
+              "matters.icu"
             ]
           }
         ],
@@ -101146,7 +101146,7 @@ export default {
         "radar": [
           {
             "source": [
-              "matters.town/tags/:tid"
+              "matters.icu/tags/:tid"
             ]
           }
         ],
@@ -101156,7 +101156,7 @@ export default {
     },
     "apiRoutes": {},
     "name": "Matters",
-    "url": "matters.town",
+    "url": "matters.icu",
     "categories": [
       "new-media"
     ],

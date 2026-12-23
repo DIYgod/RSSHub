@@ -18009,7 +18009,7 @@
         docs:"https://docs.rsshub.app/routes/mathpix",
         source:[ "/blog" ],
         target:"/mathpix/blog" } ] },
-  "matters.town":{ _name:"Matters",
+  "matters.icu":{ _name:"Matters",
     ".":[ { title:"Author",
         docs:"https://docs.rsshub.app/routes/matters",
         source:[ "/:uid" ],
