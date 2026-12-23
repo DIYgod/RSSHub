@@ -74,10 +74,11 @@ async function handler(ctx) {
         .toArray()
         .map((item) => {
             const $item = $(item);
+            const a = $item.find('span.newst a');
 
             return {
-                title: $item.find('div.news_title').text(),
-                link: new URL($item.find('div.news_title span.newst a').prop('href')!, rootUrl).href,
+                title: a.text(),
+                link: new URL(a.prop('href')!, rootUrl).href,
                 description: renderToString(
                     <>
                         {$item.find('a.newsimg img').prop('src') ? (
