@@ -1,7 +1,7 @@
 import { parseDate } from '@/utils/time';
 
-export const baseUrl = 'https://matters.town';
-export const gqlEndpoint = 'https://server.matters.town/graphql';
+export const baseUrl = 'https://matters.icu';
+export const gqlEndpoint = 'https://server.matters.icu/graphql';
 
 interface Tag {
     content: string;

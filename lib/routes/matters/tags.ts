@@ -78,7 +78,7 @@ export const route: Route = {
     handler,
     radar: [
         {
-            source: ['matters.town/tags/:tid'],
+            source: ['matters.icu/tags/:tid'],
         },
     ],
 };

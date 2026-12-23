@@ -58,7 +58,7 @@ export const route: Route = {
     handler,
     radar: [
         {
-            source: ['matters.town/:uid'],
+            source: ['matters.icu/:uid'],
             target: '/author/:uid',
         },
     ],
