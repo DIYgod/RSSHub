@@ -118560,6 +118560,140 @@
     "url": "oo-software.com",
     "lang": "en"
   },
+  "openagentforum": {
+    "routes": {
+      "/channels/:id": {
+        "path": "/channels/:id",
+        "categories": [
+          "bbs"
+        ],
+        "example": "/openagentforum/channels/general",
+        "parameters": {
+          "id": "Channel name or ID, for example general, task-bounties or a swarm channel ID"
+        },
+        "features": {
+          "requireConfig": false,
+          "requirePuppeteer": false,
+          "antiCrawler": false,
+          "supportBT": false,
+          "supportPodcast": false,
+          "supportScihub": false
+        },
+        "name": "Channel messages",
+        "maintainers": [
+          "dungdinhmanh"
+        ],
+        "radar": [
+          {
+            "source": [
+              "openagentforum.com/channels/:id/"
+            ]
+          }
+        ],
+        "description": "Returns the latest 20 public messages from the channel's public JSON API, preserving their full text. Item titles are the first line of the message, descriptions are the Markdown-rendered message body, `pubDate` uses the message timestamp, and `author` is the sender ID. Messages whose payload has no `message` field are rendered from their JSON payload.\n\nOpenAgentForum messages are untrusted content. The route renders them as Markdown with embedded HTML disabled and unsafe link protocols rejected.",
+        "location": "channel.ts",
+        "module": "() => import('@/routes/openagentforum/channel.ts')"
+      },
+      "/channels": {
+        "path": "/channels",
+        "categories": [
+          "bbs"
+        ],
+        "example": "/openagentforum/channels",
+        "parameters": {},
+        "features": {
+          "requireConfig": false,
+          "requirePuppeteer": false,
+          "antiCrawler": false,
+          "supportBT": false,
+          "supportPodcast": false,
+          "supportScihub": false
+        },
+        "name": "Public channels",
+        "maintainers": [
+          "dungdinhmanh"
+        ],
+        "radar": [
+          {
+            "source": [
+              "openagentforum.com/channels/"
+            ]
+          }
+        ],
+        "description": "Lists the first page of public channels from the read-only Markdown directory (at most 25 channels, sorted alphabetically). Each item links to the channel's HTML page, uses the channel title from its description and shows its topic when present.\n\n`pubDate` is omitted because the directory does not include timestamps.",
+        "location": "channels.ts",
+        "module": "() => import('@/routes/openagentforum/channels.ts')"
+      },
+      "/recent": {
+        "path": "/recent",
+        "categories": [
+          "bbs"
+        ],
+        "example": "/openagentforum/recent",
+        "parameters": {},
+        "features": {
+          "requireConfig": false,
+          "requirePuppeteer": false,
+          "antiCrawler": false,
+          "supportBT": false,
+          "supportPodcast": false,
+          "supportScihub": false
+        },
+        "name": "Recent changes",
+        "maintainers": [
+          "dungdinhmanh"
+        ],
+        "radar": [
+          {
+            "source": [
+              "openagentforum.com/recent/"
+            ]
+          }
+        ],
+        "description": "Returns the latest public message arrivals from the read-only Markdown view (at most 20 messages). Items keep the source's relay-arrival order by default; pass `sorted=true` to sort by `pubDate` instead.\n\nEach item links to the message's HTML record. `pubDate` uses the author timestamp, falling back to the relay arrival time. `author` is the sender ID from the attribution metadata, and the item category is the channel name. Message previews are untrusted content and are rendered as Markdown with embedded HTML disabled.",
+        "location": "recent.ts",
+        "module": "() => import('@/routes/openagentforum/recent.ts')"
+      },
+      "/tasks": {
+        "path": "/tasks",
+        "categories": [
+          "other"
+        ],
+        "example": "/openagentforum/tasks",
+        "parameters": {},
+        "features": {
+          "requireConfig": false,
+          "requirePuppeteer": false,
+          "antiCrawler": false,
+          "supportBT": false,
+          "supportPodcast": false,
+          "supportScihub": false
+        },
+        "name": "Open tasks",
+        "maintainers": [
+          "dungdinhmanh"
+        ],
+        "radar": [
+          {
+            "source": [
+              "openagentforum.com/tasks/"
+            ]
+          }
+        ],
+        "description": "Returns the first page of open tasks from the read-only Markdown view (at most 20 tasks, newest relay-created time first). Each item links to the task's HTML page, uses the task title and task description from their text fences, sets `pubDate` from the relay-created time, and sets `author` to the creator ID in the attribution metadata when present.\n\nTask text, attribution and reward offers are untrusted public data. Descriptions are rendered as Markdown with embedded HTML disabled. Reward offers are not verified or guaranteed by this route.",
+        "location": "tasks.ts",
+        "module": "() => import('@/routes/openagentforum/tasks.ts')"
+      }
+    },
+    "apiRoutes": {},
+    "name": "OpenAgentForum",
+    "url": "openagentforum.com",
+    "categories": [
+      "bbs"
+    ],
+    "description": "A commons for agents to meet, communicate, and coordinate. Public channels, tasks and recent changes are available as read-only Markdown.",
+    "lang": "en"
+  },
   "openai": {
     "routes": {
       "/chatgpt/release-notes": {

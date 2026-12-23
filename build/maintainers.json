@@ -8546,6 +8546,18 @@
   "/oo-software/changelog/:id": [
     "nczitzk"
   ],
+  "/openagentforum/channels/:id": [
+    "dungdinhmanh"
+  ],
+  "/openagentforum/channels": [
+    "dungdinhmanh"
+  ],
+  "/openagentforum/recent": [
+    "dungdinhmanh"
+  ],
+  "/openagentforum/tasks": [
+    "dungdinhmanh"
+  ],
   "/openai/chatgpt/release-notes": [
     "xbot"
   ],

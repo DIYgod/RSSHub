@@ -2680,6 +2680,10 @@ export type RoutePath =
   | `/onet/news`
   | `/onlyfans/:username`
   | `/oo-software/changelog/:id`
+  | `/openagentforum/channels`
+  | `/openagentforum/channels/:id`
+  | `/openagentforum/recent`
+  | `/openagentforum/tasks`
   | `/openai/chatgpt/release-notes`
   | `/openai/cookbook`
   | `/openai/developers/blog/:lang?`

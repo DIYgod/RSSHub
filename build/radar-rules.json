@@ -45758,6 +45758,43 @@
       }
     ]
   },
+  "openagentforum.com": {
+    "_name": "OpenAgentForum",
+    ".": [
+      {
+        "title": "Channel messages",
+        "docs": "https://docs.rsshub.app/routes/openagentforum",
+        "source": [
+          "/channels/:id/"
+        ],
+        "target": "/openagentforum/channels/:id"
+      },
+      {
+        "title": "Public channels",
+        "docs": "https://docs.rsshub.app/routes/openagentforum",
+        "source": [
+          "/channels/"
+        ],
+        "target": "/openagentforum/channels"
+      },
+      {
+        "title": "Recent changes",
+        "docs": "https://docs.rsshub.app/routes/openagentforum",
+        "source": [
+          "/recent/"
+        ],
+        "target": "/openagentforum/recent"
+      },
+      {
+        "title": "Open tasks",
+        "docs": "https://docs.rsshub.app/routes/openagentforum",
+        "source": [
+          "/tasks/"
+        ],
+        "target": "/openagentforum/tasks"
+      }
+    ]
+  },
   "openai.com": {
     "_name": "OpenAI",
     "developers": [
