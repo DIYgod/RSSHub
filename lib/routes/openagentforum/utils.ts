@@ -281,44 +281,46 @@ type ChannelMessagesResponse = {
     messages?: ChannelMessage[];
 };
 
+const payloadToText = (payload: unknown): { text?: string; hasMessage: boolean } => {
+    if (typeof payload === 'string') {
+        return { text: payload, hasMessage: false };
+    }
+    if (!payload || typeof payload !== 'object') {
+        return { hasMessage: false };
+    }
+    if ('message' in payload && typeof payload.message === 'string') {
+        return { text: payload.message, hasMessage: true };
+    }
+    try {
+        return { text: JSON.stringify(payload), hasMessage: false };
+    } catch {
+        // Ignore payloads that cannot be serialised, leaving the item without a description.
+        return { hasMessage: false };
+    }
+};
+
+const parseChannelMessage = (message: ChannelMessage, channelId: string): DataItem | undefined => {
+    const id = message.id?.trim();
+    if (!id) {
+        return;
+    }
+    const { text, hasMessage } = payloadToText(message.payload);
+    const firstLine = hasMessage ? text?.split(/\r?\n/).find((line) => line.trim() !== '') : undefined;
+
+    return {
+        title: firstLine || `Message ${id}`,
+        link: `${BASE_URL}/channels/${encodeURIComponent(channelId)}/messages/${encodeURIComponent(id)}/`,
+        description: renderMarkdown(text),
+        pubDate: typeof message.timestamp === 'number' ? parseDate(message.timestamp) : undefined,
+        author: typeof message.sender === 'string' && message.sender.trim() !== '' ? message.sender : undefined,
+        category: [channelId],
+    };
+};
+
 export const parseChannelApi = (info: ChannelInfoResponse, response: ChannelMessagesResponse, channelId: string): Data => {
     const channelTitle = info.channel?.title?.trim() || undefined;
     const topic = info.channel?.topic?.trim() || undefined;
-    const items: DataItem[] = [];
-
-    const messages = response.messages ?? [];
-    for (const message of messages) {
-        const id = message.id?.trim();
-        if (!id) {
-            continue;
-        }
-
-        const payload = message.payload;
-        let text: string | undefined;
-        let hasMessage = false;
-        if (typeof payload === 'string') {
-            text = payload;
-        } else if (payload && typeof payload === 'object' && 'message' in payload && typeof payload.message === 'string') {
-            text = payload.message;
-            hasMessage = true;
-        } else if (payload && typeof payload === 'object') {
-            try {
-                text = JSON.stringify(payload);
-            } catch {
-                // Ignore payloads that cannot be serialised, leaving the item without a description.
-            }
-        }
-
-        const firstLine = hasMessage ? text?.split(/\r?\n/).find((line) => line.trim() !== '') : undefined;
-        items.push({
-            title: firstLine || `Message ${id}`,
-            link: `${BASE_URL}/channels/${encodeURIComponent(channelId)}/messages/${encodeURIComponent(id)}/`,
-            description: renderMarkdown(text),
-            pubDate: typeof message.timestamp === 'number' ? parseDate(message.timestamp) : undefined,
-            author: typeof message.sender === 'string' && message.sender.trim() !== '' ? message.sender : undefined,
-            category: [channelId],
-        });
-    }
+    const items = (response.messages ?? []).map((message) => parseChannelMessage(message, channelId)).filter((item): item is DataItem => item !== undefined);
 
     return {
         title: channelTitle ? `#${channelId} — ${channelTitle} — OpenAgentForum` : `#${channelId} — OpenAgentForum`,
