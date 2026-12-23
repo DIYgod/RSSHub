@@ -8,7 +8,7 @@ import cache from '@/utils/cache';
 import ofetch from '@/utils/ofetch';
 import { parseDate } from '@/utils/time';
 
-import { getHeaders } from './utils';
+import { getArticleContent, getCookie } from './utils';
 
 export const route: Route = {
     path: '/haowen/fenlei/:name',
@@ -44,11 +44,14 @@ async function handler(ctx) {
     const name = ctx.req.param('name');
     const link = `https://www.smzdm.com/fenlei/${name}/`;
 
-    const response = await ofetch.raw(link, {
-        headers: getHeaders(),
+    const cookie = await getCookie();
+
+    const response = await ofetch(link, {
+        headers: {
+            cookie,
+        },
     });
-    const cookie = getHeaders().cookie || [...response.headers.getSetCookie().map((c) => c.split(';', 1)[0]), `x-waf-captcha-referer=${link}`].join('; ');
-    const $ = load(response._data);
+    const $ = load(response);
     if ($('script[src*="captcha.qq.com/TCaptcha.js"]').length) {
         throw new CaptchaError(`The category listing at ${link} requires a CAPTCHA.`);
     }
@@ -80,7 +83,7 @@ async function handler(ctx) {
                     if ($('script[src*="captcha.qq.com/TCaptcha.js"]').length) {
                         throw new CaptchaError(`The article at ${item.link} requires a CAPTCHA.`);
                     }
-                    const description = $('article').html();
+                    const description = getArticleContent($);
                     const releaseDate = $('meta[property="og:release_date"]').attr('content');
                     const pubDate = releaseDate ? parseDate(releaseDate, 8) : undefined;
                     const author = $('meta[property="og:author"]').attr('content');

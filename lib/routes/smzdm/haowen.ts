@@ -8,7 +8,7 @@ import cache from '@/utils/cache';
 import ofetch from '@/utils/ofetch';
 import { parseDate } from '@/utils/time';
 
-import { getHeaders } from './utils';
+import { getArticleContent, getCookie } from './utils';
 
 const units = {
     1: '今日热门',
@@ -50,16 +50,17 @@ async function handler(ctx) {
     const day = ctx.req.param('day') ?? '1';
     const link = `https://post.smzdm.com/hot_${day}/`;
 
-    const response = await ofetch.raw('https://post.smzdm.com/rank/json_more/', {
+    const cookie = await getCookie();
+
+    const response = await ofetch('https://post.smzdm.com/rank/json_more/', {
         query: { unit: day },
         headers: {
             accept: 'application/json, text/javascript, */*; q=0.01',
-            ...getHeaders(),
+            cookie,
         },
     });
-    const cookie = getHeaders().cookie || [...response.headers.getSetCookie().map((c) => c.split(';', 1)[0]), `x-waf-captcha-referer=${link}`].join('; ');
 
-    const list: DataItem[] = response._data.data.map((item) => ({
+    const list: DataItem[] = response.data.map((item) => ({
         title: item.title,
         link: item.article_url,
         description: item.content,
@@ -74,7 +75,8 @@ async function handler(ctx) {
         async (item) => {
             try {
                 const detail = await cache.tryGet(item.link ?? '', async () => {
-                    const response = await ofetch(item.link ?? '', {
+                    // A redirect from http to https drops the cookie.
+                    const response = await ofetch(item.link!.replace('http://', 'https://'), {
                         headers: {
                             cookie,
                         },
@@ -83,13 +85,8 @@ async function handler(ctx) {
                     if ($('script[src*="captcha.qq.com/TCaptcha.js"]').length) {
                         throw new CaptchaError(`The article at ${item.link} requires a CAPTCHA.`);
                     }
-                    const content = $('#articleId');
-                    content.find('.item-name').remove();
-                    content.find('.recommend-tab').remove();
-
+                    const description = getArticleContent($);
                     const releaseDate = $('meta[property="og:release_date"]').attr('content');
-
-                    const description = content.html();
                     const pubDate = releaseDate ? parseDate(releaseDate, 8) : undefined;
                     const author = $('meta[property="og:author"]').attr('content');
 
