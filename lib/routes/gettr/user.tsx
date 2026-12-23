@@ -62,7 +62,7 @@ async function handler(ctx) {
         .filter((post) => posts.result.aux.post[post.activity.pstid])
         .map((post) => {
             const postData = posts.result.aux.post[post.activity.pstid];
-            const title = postData.txt;
+            const title = postData.txt ?? postData.ttl ?? '';
             const description = renderToString(<GettrPostDescription post={postData} mediaHost={mediaHost} />);
             return {
                 title: `${actionMap[post.action]} ${title}`,
