@@ -74,15 +74,19 @@ async function handler(ctx) {
                 author: $1.find('a').eq(1).text(),
                 link: $1.find('.title a').attr('href'),
             };
-            return cache.tryGet(result.link!, async () => {
-                const detailResponse = await got({
-                    method: 'get',
-                    url: result.link,
+            const topicId = result.link!.match(/\/group\/topic\/(\d+)/)![1];
+            return cache.tryGet(`douban:group:topic:${topicId}`, async () => {
+                // The topic page on www.douban.com redirects to a verification page, so read the topic from the mobile API
+                const { data: topic } = await got(`https://m.douban.com/rexxar/api/v2/group/topic/${topicId}`, {
+                    headers: { Referer: 'https://m.douban.com/' },
                 });
-                const $ = load(detailResponse.data);
+                // Throw so that an empty body is never cached
+                if (!topic.content) {
+                    throw new Error(`The Douban API returned no content for group topic ${topicId}.`);
+                }
 
-                result.pubDate = parseDate($('.create-time').text(), 8);
-                result.description = $('.rich-content').html();
+                result.pubDate = parseDate(topic.create_time, 'YYYY-MM-DD HH:mm:ss', 8);
+                result.description = topic.content;
                 return result;
             });
         },
