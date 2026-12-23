@@ -4,6 +4,7 @@ import pMap from 'p-map';
 import type { DataItem } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
+import { replacePlayers } from '@/utils/sudy-cms';
 import { parseDate } from '@/utils/time';
 import { fetchArticle } from '@/utils/wechat-mp';
 
@@ -77,6 +78,7 @@ const ProcessFeed = (items: NuaItem[], artiContent: string) =>
                     const article = await cache.tryGet(`nua:article:${item.link}`, async () => {
                         const result = await collegeGot(item.link);
                         const $ = load(result.data);
+                        replacePlayers($);
                         return {
                             author:
                                 $('.arti_publisher')

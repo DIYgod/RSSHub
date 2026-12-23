@@ -4,6 +4,7 @@ import pMap from 'p-map';
 import type { Data, Route } from '@/types';
 import cache from '@/utils/cache';
 import ofetch from '@/utils/ofetch';
+import { replacePlayers } from '@/utils/sudy-cms';
 import { parseDate } from '@/utils/time';
 
 const rootUrl = 'https://www.qztc.edu.cn/sjxy/';
@@ -90,6 +91,7 @@ async function handler(ctx) {
                 }
                 const response = await ofetch(item.link);
                 const $ = load(response);
+                replacePlayers($);
                 return $('.wp_articlecontent').html();
             }),
         }),

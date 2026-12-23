@@ -5,6 +5,7 @@ import pMap from 'p-map';
 import type { DataItem, Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
+import { replacePlayers } from '@/utils/sudy-cms';
 import { parseDate } from '@/utils/time';
 
 export const route: Route = {
@@ -80,6 +81,7 @@ async function handler(ctx) {
                     throw error;
                 }
                 const $ = load(response.data);
+                replacePlayers($);
 
                 return { description: $('div.wp_articlecontent, #js_content').html() };
             })),

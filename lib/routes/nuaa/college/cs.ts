@@ -4,6 +4,7 @@ import pMap from 'p-map';
 import type { Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
+import { replacePlayers } from '@/utils/sudy-cms';
 import { parseDateStrict } from '@/utils/time';
 
 const host = 'https://cs.nuaa.edu.cn/';
@@ -86,6 +87,7 @@ async function handler(ctx) {
                     if (pageType === 'htm' || pageType === 'html') {
                         const response = await got(itemUrl);
                         const $ = load(response.data);
+                        replacePlayers($);
                         const metadata = $('.infoA > span')
                             .toArray()
                             .map((element) => $(element).text());

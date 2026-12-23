@@ -5,6 +5,7 @@ import InvalidParameterError from '@/errors/types/invalid-parameter';
 import type { DataItem, Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
+import { replacePlayers } from '@/utils/sudy-cms';
 import { parseDate } from '@/utils/time';
 import { finishArticleItem } from '@/utils/wechat-mp';
 
@@ -70,6 +71,7 @@ async function handler(ctx) {
             return cache.tryGet(item.link, async () => {
                 const detailResponse = await got(item.link);
                 const $ = load(detailResponse.data);
+                replacePlayers($);
                 item.description = $('.wp_articlecontent').html() ?? '该通知无法直接预览，请点击原文链接查看';
                 return item;
             });

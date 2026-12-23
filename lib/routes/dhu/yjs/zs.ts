@@ -6,6 +6,7 @@ import InvalidParameterError from '@/errors/types/invalid-parameter';
 import type { DataItem, Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
+import { replacePlayers } from '@/utils/sudy-cms';
 import { parseDate } from '@/utils/time';
 
 const baseUrl = 'https://yjszs.dhu.edu.cn';
@@ -64,6 +65,7 @@ async function handler(ctx: Context) {
             cache.tryGet(item.link, async () => {
                 const { data: response } = await got(item.link);
                 const $ = load(response);
+                replacePlayers($);
                 item.description = $('.wp_articlecontent').first().html();
                 return item;
             }),

@@ -4,6 +4,7 @@ import pMap from 'p-map';
 import type { Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
+import { replacePlayers } from '@/utils/sudy-cms';
 import { parseDate } from '@/utils/time';
 
 const siteUrl = 'https://xxgk.dhu.edu.cn';
@@ -54,6 +55,7 @@ async function handler() {
                 try {
                     const { data: response } = await got(item.link);
                     const $ = load(response);
+                    replacePlayers($);
                     description = $('.wp_articlecontent').html() ?? '';
                 } catch {
                     description = '';

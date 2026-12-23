@@ -3,6 +3,7 @@ import { load } from 'cheerio';
 import type { Data, DataItem, Route } from '@/types';
 import cache from '@/utils/cache';
 import ofetch from '@/utils/ofetch';
+import { replacePlayers } from '@/utils/sudy-cms';
 import { parseDate } from '@/utils/time';
 
 export const route: Route = {
@@ -38,6 +39,7 @@ async function handler(): Promise<Data> {
                 try {
                     const detail = await ofetch(item.link!);
                     const $ = load(detail);
+                    replacePlayers($);
 
                     item.description = $('.wp_articlecontent').html() ?? $('.v_news_content').html();
                 } catch {

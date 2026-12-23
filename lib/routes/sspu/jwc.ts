@@ -5,6 +5,7 @@ import type { DataItem, Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
 import { getRouteLimit } from '@/utils/route-limit';
+import { replacePlayers } from '@/utils/sudy-cms';
 import { parseDate } from '@/utils/time';
 
 export const route: Route = {
@@ -51,6 +52,7 @@ async function handler(ctx) {
             const details = await cache.tryGet(`sspu:jwc:detail:v2:${item.link}`, async () => {
                 const { data: response } = await got(item.link);
                 const $ = load(response);
+                replacePlayers($);
 
                 return {
                     description: $('.wp_articlecontent').html(),

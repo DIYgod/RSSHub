@@ -4,6 +4,7 @@ import type { Data, DataItem, Route } from '@/types';
 import cache from '@/utils/cache';
 import ofetch from '@/utils/ofetch';
 import { getRouteLimit } from '@/utils/route-limit';
+import { replacePlayers } from '@/utils/sudy-cms';
 import { compareDates, parseDate } from '@/utils/time';
 
 export const route: Route = {
@@ -47,6 +48,7 @@ async function handler(ctx): Promise<Data> {
             cache.tryGet(item.link!, async () => {
                 const detail = await ofetch(item.link!);
                 const $ = load(detail);
+                replacePlayers($);
 
                 item.description = $('.wp_articlecontent').html();
 
