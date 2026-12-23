@@ -82,18 +82,24 @@ async function handler(ctx) {
             const pubDateText = $item.find(pubDateSelector).text().trim();
             const match = pubDateText.match(/\b(\d{4}-\d{2}-\d{2})\b/);
             return {
-                title: $item.find('a').attr('title') || $item.find('h3').text() || $item.find('a').text(),
+                title: $item.find('a').attr('title') || $item.find('h3').text() || $item.find('.news_title').text() || $item.find('a').text(),
                 link: new URL($item.find('a').attr('href')!, host).href,
                 pubDate: match ? parseDate(match[0], 'YYYY-MM-DD', 8) : undefined,
             };
-        });
+        })
+        // Pagers and link lists use the same markup, only articles have a date.
+        .filter((item) => item.pubDate);
 
     const items = await pMap(
         list,
         async (item) => {
+            // Campus-only articles are .psp pages, which ask for a login or never respond.
+            if (item.link.endsWith('.psp')) {
+                return item;
+            }
             try {
                 const article = await cache.tryGet(`shiep:article-v4:${item.link}`, async () => {
-                    const response = await got(item.link);
+                    const response = await got(item.link, { redirect: 'manual' });
                     const $ = load(response.data);
                     const content = $(descriptionSelector).html();
                     return { description: content ? renderToString(<>{raw(content)}</>) : undefined };
