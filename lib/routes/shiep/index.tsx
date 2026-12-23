@@ -8,6 +8,7 @@ import InvalidParameterError from '@/errors/types/invalid-parameter';
 import type { DataItem, Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
+import { replacePlayers } from '@/utils/sudy-cms';
 import { parseDate } from '@/utils/time';
 
 import { config } from './config';
@@ -101,6 +102,7 @@ async function handler(ctx) {
                 const article = await cache.tryGet(`shiep:article-v4:${item.link}`, async () => {
                     const response = await got(item.link, { redirect: 'manual' });
                     const $ = load(response.data);
+                    replacePlayers($);
                     const content = $(descriptionSelector).html();
                     return { description: content ? renderToString(<>{raw(content)}</>) : undefined };
                 });
