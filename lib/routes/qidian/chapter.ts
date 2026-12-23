@@ -3,7 +3,7 @@ import { load } from 'cheerio';
 import type { Route } from '@/types';
 import { ViewType } from '@/types';
 import got from '@/utils/got';
-import { PRESETS } from '@/utils/header-generator';
+import { generateHeaders, PRESETS } from '@/utils/header-generator';
 import { parseDate } from '@/utils/time';
 
 export const route: Route = {
@@ -33,7 +33,9 @@ export const route: Route = {
 async function handler(ctx) {
     const id = ctx.req.param('id');
 
-    const response = await got(`https://m.qidian.com/book/${id}.html`, { headerGeneratorOptions: PRESETS.MODERN_IOS });
+    // Book pages answer desktop browsers with a captcha, and the Worker ignores headerGeneratorOptions
+    const headers = { 'user-agent': generateHeaders(PRESETS.MODERN_IOS)['user-agent'] };
+    const response = await got(`https://m.qidian.com/book/${id}.html`, { headers });
     const $ = load(response.data);
 
     const name = $('meta[property="og:title"]').attr('content');
@@ -41,7 +43,7 @@ async function handler(ctx) {
     const cover = $('.detail__header-cover__img').attr('src');
     const coverUrl = cover ? new URL(cover, 'https://m.qidian.com').href : undefined;
 
-    const { data: catalog } = await got(`https://m.qidian.com/book/${id}/catalog/`, { headerGeneratorOptions: PRESETS.MODERN_IOS });
+    const { data: catalog } = await got(`https://m.qidian.com/book/${id}/catalog/`, { headers });
     const $c = load(catalog);
     const { pageContext } = JSON.parse($c('#vite-plugin-ssr_pageContext').text());
 
