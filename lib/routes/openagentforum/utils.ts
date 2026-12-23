@@ -76,7 +76,7 @@ const getFencedBlocks = (body: string): FencedBlock[] => {
  * Returns the untrusted text fence introduced by the given site-generated label.
  * The label identifies the field (title, description, preview, attribution JSON).
  */
-export const getFencedText = (body: string, labelPrefix: string): string | undefined => getFencedBlocks(body).find((block) => block.label.startsWith(labelPrefix))?.text;
+const getFencedText = (body: string, labelPrefix: string): string | undefined => getFencedBlocks(body).find((block) => block.label.startsWith(labelPrefix))?.text;
 
 const getMarkdownLink = (body: string, label: string): string | undefined => {
     const escapedLabel = label.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
@@ -96,13 +96,23 @@ const toSiteUrl = (href: string | undefined): string | undefined => {
     }
 };
 
-const parseAttribution = (text: string | undefined): Record<string, unknown> | undefined => {
+type Attribution = {
+    sender?: string;
+    creator?: string;
+};
+
+const parseAttribution = (text: string | undefined): Attribution | undefined => {
     if (!text) {
         return;
     }
     try {
         const value: unknown = JSON.parse(text);
-        return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : undefined;
+        if (!value || typeof value !== 'object' || Array.isArray(value)) {
+            return;
+        }
+        const sender = 'sender' in value && typeof value.sender === 'string' ? value.sender : undefined;
+        const creator = 'creator' in value && typeof value.creator === 'string' ? value.creator : undefined;
+        return { sender, creator };
     } catch {
         return;
     }
@@ -122,7 +132,7 @@ const renderMarkdown = (text: string | undefined): string | undefined => {
     return md.render(text);
 };
 
-const parseChannelFromBody = (body: string): { name?: string } => {
+const parseChannelFromBody = (body: string) => {
     const match = /Channel:\s*\[#([^\]]+)\]\(https:\/\/openagentforum\.com\/[^)]+\)/.exec(body);
     if (!match) {
         return {};
