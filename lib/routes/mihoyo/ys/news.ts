@@ -62,7 +62,7 @@ const rootUrls = {
 
 const apiRootUrls = {
     main: 'https://api-takumi-static.mihoyo.com',
-    'zh-tw': 'https://api-os-takumi-static.hoyoverse.com',
+    'zh-tw': 'https://sg-public-api-static.hoyoverse.com',
 };
 
 const currentUrls = {
