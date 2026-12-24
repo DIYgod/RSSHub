@@ -97,7 +97,7 @@ export const route: Route = {
                   } satisfies DataItem)
         );
 
-        items = await Promise.all(items.filter((item) => item.link && !/subject/.test(item.link)).map((item) => getEntryDetails(item)));
+        items = await Promise.all(items.filter((item) => item.link && !/subject|^huputiyu:/.test(item.link)).map((item) => getEntryDetails(item)));
 
         return {
             title: `虎扑 - ${categories[category].title}`,
