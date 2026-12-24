@@ -30,27 +30,28 @@ export const route: Route = {
     name: '榜单与集合',
     maintainers: ['5upernova-heng', 'honue'],
     handler,
-    description: `| 榜单 / 集合        | 路由                       |
-| ------------------ | -------------------------- |
-| 实时热门书影音     | subject_real_time_hotest   |
-| 影院热映           | movie_showing              |
-| 实时热门电影       | movie_real_time_hotest     |
-| 实时热门电视       | tv_real_time_hotest        |
-| 一周口碑电影榜     | movie_weekly_best          |
-| 华语口碑剧集榜     | tv_chinese_best_weekly     |
-| 全球口碑剧集榜     | tv_global_best_weekly      |
-| 国内口碑综艺榜     | show_chinese_best_weekly   |
-| 国外口碑综艺榜     | show_global_best_weekly    |
-| 热播新剧国产剧     | tv_domestic                |
-| 热播新剧欧美剧     | tv_american                |
-| 热播新剧日剧       | tv_japanese                |
-| 热播新剧韩剧       | tv_korean                  |
-| 热播新剧动画       | tv_animation               |
-| 虚构类小说热门榜   | book_fiction_hot_weekly    |
-| 非虚构类小说热门榜 | book_nonfiction_hot_weekly |
-| 热门单曲榜         | music_single               |
-| 华语新碟榜         | music_chinese              |
-| ...                | ...                        |
+    description: `| 榜单 / 集合            | 路由                     |
+| ---------------------- | ------------------------ |
+| 实时热门书影音         | subject_real_time_hotest |
+| 影院热映               | movie_showing            |
+| 实时热门电影           | movie_real_time_hotest   |
+| 实时热门电视           | tv_real_time_hotest      |
+| 一周口碑电影榜         | movie_weekly_best        |
+| 华语口碑剧集榜         | tv_chinese_best_weekly   |
+| 全球口碑剧集榜         | tv_global_best_weekly    |
+| 国内口碑综艺榜         | show_chinese_best_weekly |
+| 国外口碑综艺榜         | show_global_best_weekly  |
+| 热播新剧国产剧         | tv_domestic              |
+| 热播新剧欧美剧         | tv_american              |
+| 热播新剧日剧           | tv_japanese              |
+| 热播新剧韩剧           | tv_korean                |
+| 热播新剧动画           | tv_animation             |
+| 最受关注的虚构类图书   | book_fiction             |
+| 最受关注的非虚构类图书 | book_nonfiction          |
+| 每月热门图书榜         | book_hot_monthly         |
+| 热门单曲榜             | music_single             |
+| 华语新碟榜             | music_chinese            |
+| ...                    | ...                      |
 
 | 额外参数 | 含义                   | 接受的值 | 默认值 |
 | -------- | ---------------------- | -------- | ------ |
@@ -63,7 +64,7 @@ export const route: Route = {
 >
 > 如何找到榜单对应的路由参数：
 > 在豆瓣手机 APP 中，对应地榜单页面右上角，点击分享链接。链接路径 \`subject_collection\` 后的路径就是路由参数 \`type\`。
-> 如：小说热门榜的分享链接为：\`https://m.douban.com/subject_collection/ECDIHUN4A\`，其对应本 RSS 路由的 \`type\` 为 \`ECDIHUN4A\`，对应的订阅链接路由：[\`/douban/list/ECDIHUN4A\`](https://rsshub.app/douban/list/ECDIHUN4A)`,
+> 如：豆瓣科幻小说 Top100 的分享链接为：\`https://m.douban.com/subject_collection/ECPU5ODVQ\`，其对应本 RSS 路由的 \`type\` 为 \`ECPU5ODVQ\`，对应的订阅链接路由：[\`/douban/list/ECPU5ODVQ\`](https://rsshub.app/douban/list/ECPU5ODVQ)`,
 };
 
 async function handler(ctx) {
@@ -88,7 +89,7 @@ async function handler(ctx) {
         })
         .map((item) => {
             const title = item.title;
-            const link = item.url;
+            const link = item.url || `https://movie.douban.com/subject/${item.id}/`; // Only the tv collections come without a url
             const description = renderListDescription({
                 ranking_value: item.ranking_value,
                 original_title: item.original_title,
