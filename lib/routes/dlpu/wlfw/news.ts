@@ -58,9 +58,11 @@ async function handler(ctx: Context) {
                 const response = await ofetch<string>(item.link);
                 const page = load(response);
                 const content = page('#content');
+                // expired articles are only shown after login
                 if (!content.length) {
-                    throw new Error('The official article page did not provide its main content.');
+                    return item;
                 }
+
                 page('#aeinfo br').replaceWith('\n');
                 const author = page('#aeinfo').text();
                 content.find('#aeinfo, #hits').remove();
