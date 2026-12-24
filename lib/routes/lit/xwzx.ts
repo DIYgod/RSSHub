@@ -75,7 +75,7 @@ async function handler(ctx: Context): Promise<Data> {
                 const $ = load(result);
                 const content = $('form[name="_newscontent_fromname"]');
 
-                item.title = content.find('h3').text();
+                item.title = content.find('h3').text() || item.title;
                 item.description = content.find('.v_news_content').html();
 
                 const time = content.text().match(/\d{4}年\d{1,2}月\d{1,2}日 \d{1,2}:\d{1,2}/);
