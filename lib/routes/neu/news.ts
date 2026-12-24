@@ -5,6 +5,7 @@ import type { DataItem, Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
 import { parseDate } from '@/utils/time';
+import { isOnSite } from '@/utils/valid-host';
 import { finishArticleItem, WeChatMpError } from '@/utils/wechat-mp';
 
 const baseUrl = 'https://neunews.neu.edu.cn';
@@ -32,23 +33,22 @@ export const route: Route = {
     name: '新闻网',
     maintainers: ['JeasonLau'],
     handler,
-    description: `| 种类名   | 参数 |
-| -------- | ---- |
-| 东大要闻 | ddyw |
-| 媒体东大 | mtdd |
-| 通知公告 | tzgg |
-| 新闻纵横 | xwzh |
-| 人才培养 | rcpy |
-| 学术科研 | xsky |
-| 英文新闻 | 217  |
-| 招生就业 | zsjy |
-| 考研出国 | kycg |
-| 校园文学 | xywx |
-| 校友风采 | xyfc |
-| 时事热点 | ssrd |
-| 教育前沿 | jyqy |
-| 文化体育 | whty |
-| 最新科技 | zxkj |`,
+    description: `| 种类名   | 参数     |
+| -------- | -------- |
+| 东大要闻 | ddyw     |
+| 媒体东大 | mtdd     |
+| 通知公告 | tzgg     |
+| 综合新闻 | zhxw     |
+| 人才培养 | rcpy     |
+| 一线动态 | yxdt     |
+| 讲述东大 | jsdd     |
+| 图说东大 | tsdd     |
+| 校园看点 | xykd     |
+| 融媒东大 | rmdd     |
+| 微视点   | wsd      |
+| Focus    | Focus    |
+| Media    | Media    |
+| Research | Research |`,
 };
 
 async function handler(ctx) {
@@ -85,15 +85,23 @@ async function handler(ctx) {
                 }
             }
 
+            if (!isOnSite(item.link, 'neu.edu.cn')) {
+                return item;
+            }
+
             const details = await cache.tryGet(`${item.link}:article-body`, async () => {
                 const result = await got(item.link);
                 const $ = load(result.data);
 
-                const author = $('.dtl_tit span')
-                    .first()
-                    .text()
-                    .replace(/^来源[:：]\s*/, '');
-                return { author, description: $('.article_content').html() };
+                const info = $('.dtl_tit').text();
+                const author = info.match(/来源[:：]\s*(\S+)/)?.[1];
+                const date = info.match(/更新日期[:：]\s*(\d{4}-\d{2}-\d{2})/)?.[1];
+                return {
+                    title: $('.dtl_tit h1').text() || item.title,
+                    author,
+                    pubDate: date ? parseDate(date, 8) : item.pubDate,
+                    description: $('.article_content').html(),
+                };
             });
             return { ...item, ...details };
         },
