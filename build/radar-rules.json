@@ -55093,6 +55093,30 @@
         "target": "/szse/disclosure/listed/notice"
       },
       {
+        "title": "创业板项目动态",
+        "docs": "https://docs.rsshub.app/routes/szse",
+        "source": [
+          "/listing/projectdynamic/ipo/index.html"
+        ],
+        "target": "/szse/projectdynamic/1"
+      },
+      {
+        "title": "创业板项目动态",
+        "docs": "https://docs.rsshub.app/routes/szse",
+        "source": [
+          "/listing/projectdynamic/refinance/index.html"
+        ],
+        "target": "/szse/projectdynamic/2"
+      },
+      {
+        "title": "创业板项目动态",
+        "docs": "https://docs.rsshub.app/routes/szse",
+        "source": [
+          "/listing/projectdynamic/reproperty/index.html"
+        ],
+        "target": "/szse/projectdynamic/3"
+      },
+      {
         "title": "本所业务规则",
         "docs": "https://docs.rsshub.app/routes/szse",
         "source": [
@@ -55383,19 +55407,6 @@
           "/"
         ],
         "target": "/szse/notice"
-      }
-    ],
-    "listing": [
-      {
-        "title": "创业板项目动态",
-        "docs": "https://docs.rsshub.app/routes/szse",
-        "source": [
-          "/projectdynamic/1/index.html",
-          "/projectdynamic/2/index.html",
-          "/projectdynamic/3/index.html",
-          "/"
-        ],
-        "target": "/szse/projectdynamic/:type?/:stage?/:status?"
       }
     ]
   },

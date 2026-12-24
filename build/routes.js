@@ -149340,18 +149340,28 @@ export default {
         "radar": [
           {
             "source": [
-              "listing.szse.cn/projectdynamic/1/index.html",
-              "listing.szse.cn/projectdynamic/2/index.html",
-              "listing.szse.cn/projectdynamic/3/index.html",
-              "listing.szse.cn/"
-            ]
+              "www.szse.cn/listing/projectdynamic/ipo/index.html"
+            ],
+            "target": "/projectdynamic/1"
+          },
+          {
+            "source": [
+              "www.szse.cn/listing/projectdynamic/refinance/index.html"
+            ],
+            "target": "/projectdynamic/2"
+          },
+          {
+            "source": [
+              "www.szse.cn/listing/projectdynamic/reproperty/index.html"
+            ],
+            "target": "/projectdynamic/3"
           }
         ],
         "name": "创业板项目动态",
         "maintainers": [
           "nczitzk"
         ],
-        "url": "listing.szse.cn/projectdynamic/1/index.html",
+        "url": "www.szse.cn/listing/projectdynamic/ipo/index.html",
         "description": "类型\n\n| IPO | 再融资 | 重大资产重组 |\n| --- | ------ | ------------ |\n| 1   | 2      | 3            |\n\n阶段\n\n| 全部 | 受理 | 问询 | 上市委会议 |\n| ---- | ---- | ---- | ---------- |\n| 0    | 10   | 20   | 30         |\n\n| 提交注册 | 注册结果 | 中止 | 终止 |\n| -------- | -------- | ---- | ---- |\n| 35       | 40       | 50   | 60   |\n\n状态\n\n| 全部 | 新受理 | 已问询 | 通过 | 未通过 |\n| ---- | ------ | ------ | ---- | ------ |\n| 0    | 20     | 30     | 45   | 44     |\n\n| 暂缓审议 | 复审通过 | 复审不通过 | 提交注册 |\n| -------- | -------- | ---------- | -------- |\n| 46       | 56       | 54         | 60       |\n\n| 注册生效 | 不予注册 | 补充审核 | 终止注册 |\n| -------- | -------- | -------- | -------- |\n| 70       | 74       | 78       | 76       |\n\n| 中止 | 审核不通过 | 撤回 |\n| ---- | ---------- | ---- |\n| 80   | 90         | 95   |",
         "location": "projectdynamic.tsx",
         "module": () => import('@/routes/szse/projectdynamic.tsx')
