@@ -58,7 +58,9 @@ const quoteEnd = (state: StateBlock, startLine: number, endLine: number) => {
         if (pos >= max) {
             break;
         }
-        if (state.src.codePointAt(pos) === 0x3e && state.sCount[line] >= state.blkIndent) {
+        // indented by four or more, a `>` is the text of a lazy continuation line
+        const indent = state.sCount[line] - state.blkIndent;
+        if (state.src.codePointAt(pos) === 0x3e && indent >= 0 && indent < 4) {
             lastLineEmpty = state.skipSpaces(pos + 1) >= max;
             continue;
         }
