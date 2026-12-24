@@ -45,32 +45,46 @@ async function handler(ctx) {
                     .filter((_, el) => el.nodeType === 3)
                     .text(),
                 link: new URL($item.find('a').attr('href')!, baseUrl).href,
-                pubDate: parseRelativeDate($item.find('small').first().text()),
+                // such as 昨天 12-23 08:00
+                pubDate: parseRelativeDate(
+                    $item
+                        .find('small')
+                        .first()
+                        .text()
+                        .trim()
+                        .replace(/( \d\d-\d\d)? \d\d:\d\d$/, '')
+                ),
             };
         });
 
     const items = await pMap(
         list,
-        (item) =>
-            cache.tryGet(item.link!, async () => {
-                const { data: response } = await got(item.link);
-                const $ = load(response);
+        async (item) => {
+            try {
+                return await cache.tryGet(item.link!, async () => {
+                    const { data: response } = await got(item.link);
+                    const $ = load(response);
 
-                const featureBox = $('.feature-box');
-                if (featureBox.length) {
-                    item.description = featureBox.find('p').first().text();
+                    const featureBox = $('.feature-box');
+                    if (featureBox.length) {
+                        item.description = featureBox.find('p').first().text();
+                        return item;
+                    }
+
+                    const article = $('.row article');
+                    article.find('#showHiddenText').remove();
+
+                    item.description = [$('.cover-image').prop('outerHTML'), $('.tab-container').html(), article.html()].join('');
+                    const releaseDate = $('.gamedb-release').text().replaceAll(/[()]/g, '');
+                    item.pubDate = releaseDate ? parseDate(releaseDate, 8) : item.pubDate;
+
                     return item;
-                }
-
-                const article = $('.row article');
-                article.find('#showHiddenText').remove();
-
-                item.description = [$('.cover-image').prop('outerHTML'), $('.tab-container').html(), article.html()].join('');
-                const releaseDate = $('.gamedb-release').text().replaceAll(/[()]/g, '');
-                item.pubDate = releaseDate ? parseDate(releaseDate, 8) : item.pubDate;
-
+                });
+            } catch {
+                // keep the list entry when its page has been removed
                 return item;
-            }),
+            }
+        },
         { concurrency: 3 }
     );
 
