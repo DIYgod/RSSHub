@@ -31,7 +31,7 @@ function extractCardsInfo(cards, mini: boolean): Card[] {
     });
 }
 
-export function processWithWp(cards, mini: boolean = false, _type: string = 'posts') {
+export function processWithWp(cards, mini: boolean = false) {
     return Promise.all(
         extractCardsInfo(cards, mini).map((card) =>
             cache.tryGet(card.link, async () => {
