@@ -53,7 +53,8 @@ const handler = async (ctx: Context): Promise<Data> => {
                 const detailResponse = await ofetch(item.link!);
                 const $$: CheerioAPI = load(detailResponse);
 
-                const title: string = $$('div.text_content_detail_title h1').text();
+                // some entries link to other government sites
+                const title: string = $$('div.text_content_detail_title h1').text() || item.title;
                 const description = $$('div.trs_editor_view').html();
                 const pubDateStr: string | undefined = $$('div.base_info_left span')
                     .toArray()
