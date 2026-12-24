@@ -115806,7 +115806,7 @@
         "categories": [
           "university"
         ],
-        "example": "/nwafu/lib",
+        "example": "/nwafu/jiaowu",
         "parameters": {
           "type": "默认为 `jiaowu`"
         },
@@ -115822,7 +115822,7 @@
         "maintainers": [
           "karinido"
         ],
-        "description": "通知类别\n\n| 图书馆 | 共青团团委 | 信工学院 | 后勤管理处 | 计划财务处 | 教务处 | 新闻网 | 信息化管理处 | 研究生院 | 农业科学院 | 机械与电子工程学院 | 学术活动 | 生命科学学院 |\n| ------ | ---------- | -------- | ---------- | ---------- | ------ | ------ | ------------ | -------- | ---------- | ------------------ | -------- | ------------ |\n| lib    | youth      | cie      | gs         | jcc        | jiaowu | news   | nic          | yjshy    | nxy        | cmee               | xshd     | sm           |",
+        "description": "通知类别\n\n| 共青团团委 | 信工学院 | 后勤管理处 | 计划财务处 | 教务处 | 新闻网 | 信息化管理处 | 研究生院 | 农学院 | 机械与电子工程学院 | 学术活动 | 生命科学学院 |\n| ---------- | -------- | ---------- | ---------- | ------ | ------ | ------------ | -------- | ------ | ------------------ | -------- | ------------ |\n| youth      | cie      | gs         | jcc        | jiaowu | news   | nic          | yjshy    | nxy    | cmee               | xshd     | sm           |",
         "location": "all.ts",
         "module": "() => import('@/routes/nwafu/all.ts')"
       }
