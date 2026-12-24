@@ -37,7 +37,7 @@ async function handler(ctx) {
     const category = ctx.req.param('category') ?? 'bkszs';
 
     const rootUrl = 'https://dky.sicau.edu.cn';
-    const currentUrl = `${rootUrl}/${category === 'bkszs' ? 'zsxx' : 'zsjy'}/${category}.htm`;
+    const currentUrl = `${rootUrl}/zsxx/${category}.htm`;
     const response = await got({
         method: 'get',
         url: currentUrl,
