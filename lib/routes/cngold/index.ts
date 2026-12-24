@@ -26,7 +26,7 @@ const handler = async (ctx) => {
 
     const language = $('html').prop('lang') as Language;
 
-    let items = $('ul.newsList li')
+    let items = $('ul.newsList li, ul.news_list li')
         .toArray()
         .map((item): DataItem & { link: string } => {
             const $item = $(item);
