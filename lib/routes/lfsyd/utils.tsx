@@ -81,7 +81,7 @@ const cleanHtml = (htmlString) => {
     $('.yingdi-video iframe').each((i, e) => {
         const bvid = $(e)
             .attr('src')!
-            .match(/bvid=(.*?)&/)![1];
+            .match(/bvid=(.*?)&/)?.[1];
         if (!bvid) {
             return;
         }
