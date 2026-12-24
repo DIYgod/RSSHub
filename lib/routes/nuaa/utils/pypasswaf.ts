@@ -14,6 +14,7 @@ export default async function getCookie(host) {
         await page.goto(host, {
             waitUntil: 'networkidle',
         });
+
         return await getCookies(page);
     } finally {
         await context.close();

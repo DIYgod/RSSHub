@@ -106,6 +106,7 @@ async function handler(ctx) {
                     image: content('meta[property="og:image"]').attr('content'),
                 };
             });
+
             return { ...item, ...detail };
         },
         { concurrency: 3 }

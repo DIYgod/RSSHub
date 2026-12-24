@@ -77,7 +77,9 @@ async function handler(ctx) {
             const detail = await cache.tryGet(`techpowerup:detail-fields:v1:${item.link}`, async (): Promise<Partial<DataItem>> => {
                 const response = await ofetch(item.link);
                 const $ = load(response);
+
                 fixImages($);
+
                 const detail: Partial<DataItem> = {};
                 await parseReviews($, detail);
                 return detail;

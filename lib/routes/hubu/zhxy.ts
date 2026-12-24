@@ -48,12 +48,17 @@ const handler = async (ctx) => {
             }
             const detail = await cache.tryGet(`hubu:content:${item.link}`, async () => {
                 const { data: detailResponse } = await got(item.link);
+
                 const $$ = load(detailResponse);
+
                 const title = $$('div.ar_title h1').text();
+
                 if (!title) {
                     return {};
                 }
+
                 const description = $$('div.v_news_content').html();
+
                 return {
                     title,
                     description,

@@ -60,6 +60,7 @@ async function handler() {
                 } catch {
                     description = '';
                 }
+
                 return { ...item, description };
             }),
         { concurrency: 3 }

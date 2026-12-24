@@ -18,10 +18,12 @@ export const route: Route = {
     handler,
     url: 'zrblog.net/',
 };
+
 async function handler() {
     const url = 'https://www.zrblog.net/';
     const response = await got({ method: 'get', url });
     const $ = load(response.data);
+
     const list = $('article.excerpt')
         .toArray()
         .map((e) => {
@@ -43,6 +45,7 @@ async function handler() {
                 category: [category],
             };
         });
+
     return {
         title: '赵容部落',
         link: url,

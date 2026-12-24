@@ -68,6 +68,7 @@ export const processPages = ({
                         dateString = $('.taitshj').text().slice(5, 15);
                     // No default
                 }
+
                 let description = $('.v_news_content').html()?.trim();
                 if (department === 'jwc') {
                     const attachment = $('#vsb_content').siblings('ul').html()?.trim();
@@ -77,6 +78,7 @@ export const processPages = ({
                 } else if (department === 'grs') {
                     description = appendArticleAttachments($, description);
                 }
+
                 return {
                     pubDate: dateString ? parseDate(dateString, 8) : undefined,
                     description,

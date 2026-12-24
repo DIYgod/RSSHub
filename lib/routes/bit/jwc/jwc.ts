@@ -41,6 +41,7 @@ async function handler() {
     });
 
     const $ = load(response.data);
+
     const list = $('.notice > ul > li').toArray();
 
     const result = await util.processFeed(list, cache);

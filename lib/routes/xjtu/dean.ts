@@ -8,21 +8,25 @@ import { parseDate } from '@/utils/time';
 
 const parseContent = (htmlString) => {
     const $ = load(htmlString);
+
     const info = $('.detail_main_content > h1')
         .contents()
         .filter((_, element) => element.nodeType === 3)
         .toArray()
         .map((element) => $(element).text().trim());
+
     const content = $('[id^="vsb_content"]');
     $('form > div > ul a').each((_, el) => {
         $(el).appendTo(content);
         $('<br>').appendTo(content);
     });
+
     return {
         author: info[0],
         description: content.html(),
     };
 };
+
 export const route: Route = {
     path: '/dean/:subpath{.+}',
     name: '教务处',
@@ -31,15 +35,19 @@ export const route: Route = {
     description: '打开一个类似 <https://dean.xjtu.edu.cn/jxxx/jxtz2.htm> 的网址，在 `.cn` 后的内容就是 subpath，此例中是 `jxxx/jxtz2`',
     handler,
 };
+
 async function handler(ctx) {
     const subpath = ctx.req.param('subpath');
+
     const url = `http://dean.xjtu.edu.cn/${subpath.replaceAll('.htm', '')}.htm`;
     const listResponse = await ofetch(url);
     const $ = load(listResponse);
+
     const subName = $('#ny-main > div.ny-tit > div > span')
         .toArray()
         .map((item) => $(item).text())
         .join(' - ');
+
     const list = $('#ny-main > div.ny.wp > ul > li')
         .toArray()
         .map((item: any) => {
@@ -61,6 +69,7 @@ async function handler(ctx) {
                 pubDate: parseDate($item.find('span').text(), 'YYYY-MM-DD', 8),
             };
         });
+
     const out = await pMap(
         list,
         async (item: DataItem) => {
@@ -76,6 +85,7 @@ async function handler(ctx) {
         },
         { concurrency: 3, stopOnError: false }
     );
+
     return {
         title: `西安交大教务处 - ${subName}`,
         link: url,

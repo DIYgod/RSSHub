@@ -67,6 +67,7 @@ function getItem($, element) {
 async function handler(): Promise<Data> {
     const response = await got.get(rootUrl);
     const $ = load(response.data);
+
     const items = new Map();
     for (const element of $('.newspicitems, .newslistitems, .eventsitem, .newsinfo, .studentitem')) {
         const item = getItem($, element);
@@ -74,7 +75,9 @@ async function handler(): Promise<Data> {
             items.set(item.link, item);
         }
     }
+
     const title = $('title').text();
+
     return {
         title,
         link: rootUrl,

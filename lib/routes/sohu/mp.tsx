@@ -155,6 +155,7 @@ async function handler(ctx) {
             .text()
             .match(/globalConst\s=\s(.*)/)?.[1] || '{}'
     );
+
     const blockData = await ofetch('https://odin.sohu.com/odin/api/blockdata', {
         method: 'POST',
         headers: {

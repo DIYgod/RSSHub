@@ -20,6 +20,7 @@ interface TableConfig {
         label: string;
     }>;
 }
+
 function parseCsv(value: string): Array<Record<string, string>> {
     const rows: string[][] = [];
     let row: string[] = [];
@@ -114,6 +115,7 @@ async function renderBlock(item): Promise<string> {
     }
     return format(item.type, item.content);
 }
+
 function format(type, content) {
     let block = '';
     if (content !== '') {
@@ -132,21 +134,28 @@ function format(type, content) {
                     )
                     .join('<br>');
                 break;
+
             case 'blockquote':
                 block = `<blockquote>${content}</blockquote>`;
+
                 break;
+
             case 'header-one':
                 block = `<h1>${content}</h1>`;
+
                 break;
+
             case 'header-two':
                 block = `<h2>${content}</h2>`;
                 break;
             case 'ordered-list-item':
                 block = `<ol>${content.map((item) => `<li>${item}</li>`).join('')}</ol>`;
                 break;
+
             case 'infobox': {
                 const box = content[0];
                 block = `<h2>${box.title}</h2>${box.body}`;
+
                 break;
             }
             case 'youtube': {
@@ -158,6 +167,7 @@ function format(type, content) {
             case 'quoteby': {
                 const quote = content[0];
                 block = `<blockquote>${quote.quote}</blockquote><p>${quote.quoteBy}</p>`;
+
                 break;
             }
             default:
@@ -186,6 +196,7 @@ async function fetch(slug: string): Promise<Pick<DataItem, 'author' | 'descripti
     const banner = imageSource ? renderImage({ image: bannerImage, description: bannerDescription, caption }) : '';
     const text = (await pMap(post.content.api_data, renderBlock, { concurrency: 1 })).filter(Boolean).join('<br>');
     const contents = [banner, brief, text].filter(Boolean).join('<br><br>');
+
     return {
         author: authors.length > 0 ? authors.join('，') : undefined,
         description: contents,

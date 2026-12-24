@@ -46,6 +46,7 @@ async function handler(ctx) {
     if (!['en-us', 'zh-cn'].includes(language)) {
         throw new InvalidParameterError('Invalid language. Use en-us or zh-cn.');
     }
+
     if (category && !['category-1', 'category-2', 'category-3'].includes(category)) {
         throw new InvalidParameterError('Invalid category. Use category-1, category-2, or category-3, or omit it for the latest news.');
     }

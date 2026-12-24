@@ -53,6 +53,7 @@ export const route: Route = {
 
 async function handler(ctx) {
     const { type = 'video', sort = 'date', rating = 'ecchi' } = ctx.req.param();
+
     if (!Object.hasOwn(typeMap, type) || !Object.hasOwn(sortMap, sort) || !Object.hasOwn(ratingMap, rating)) {
         throw new InvalidParameterError('Invalid ranking parameters. See the documented content types, sort options, and ratings.');
     }

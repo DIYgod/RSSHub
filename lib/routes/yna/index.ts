@@ -89,6 +89,7 @@ async function handler(ctx) {
         feed.items,
         async (item) => {
             const details = await cache.tryGet<Pick<DataItem, 'author' | 'description'>>(`yna:article:${item.link}`, () => fetchArticleDetails(item.link!));
+
             return {
                 title: item.title!,
                 link: item.link,

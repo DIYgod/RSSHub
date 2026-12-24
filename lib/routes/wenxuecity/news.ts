@@ -19,6 +19,7 @@ async function handler() {
     const currentUrl = `${rootUrl}/news/`;
     const response = await ofetch(currentUrl);
     const $ = load(response);
+
     const list = $('div.mainwrap div.block div.wrapper ul li a')
         .slice(0, 15)
         .toArray()
@@ -49,6 +50,7 @@ async function handler() {
         },
         { concurrency: 3 }
     );
+
     return {
         title: '焦点新闻 - 文学城',
         link: currentUrl,

@@ -19,10 +19,12 @@ function getCurrentEventsDatePath(date: Temporal.PlainDate): string {
     const day = date.day; // Not zero-padded
     return `Portal:Current_events/${year}_${month}_${day}`;
 }
+
 // The day's items sit between a {{Current events|...|top=yes}} and a
 // {{Current events|...|bottom=yes}} call. Neither call nests braces, so [^{}] is enough to bound them.
 const TOP_TEMPLATE = /\{\{\s*Current events\s*\|[^{}]*\btop\s*=\s*yes[^{}]*\}\}/i;
 const BOTTOM_TEMPLATE = /\{\{\s*Current events\s*\|[^{}]*\bbottom\s*=\s*yes[^{}]*\}\}/i;
+
 // Simple MediaWiki template parser for {{Current events}} template
 function parseCurrentEventsTemplate(wikitext: string): string | null {
     if (!wikitext) {
@@ -37,18 +39,24 @@ function parseCurrentEventsTemplate(wikitext: string): string | null {
     if (bottom) {
         content = content.slice(0, bottom.index);
     }
+
     content = content.trim();
+
     // Strip comments to detect empty content
     content = stripComments(content);
+
     // Check if content is empty or only contains empty bullets (e.g., "*", "**", with whitespace)
     if (/^\s*\*+\s*$/.test(content)) {
         return null;
     }
+
     return content;
 }
+
 function stripComments(html: string): string {
     return sanitizeHtml(html);
 }
+
 async function getRenderedWikiContent(pageName: string): Promise<string> {
     const { data } = await got('https://en.wikipedia.org/w/api.php', {
         searchParams: {
@@ -67,11 +75,14 @@ async function getRenderedWikiContent(pageName: string): Promise<string> {
     const content = $('.current-events-content');
     return content.text().trim() ? content.html()! : '';
 }
+
 async function fetchMultipleWikiContent(pageNames: string[]): Promise<Record<string, string>> {
     const url = 'https://en.wikipedia.org/w/api.php';
     const titles = pageNames.join('|');
     const publishedPages = new Set<string>();
+
     let continueParams: Record<string, string> = {};
+
     let hasMore = true;
     while (hasMore) {
         const searchParams = {
@@ -83,6 +94,7 @@ async function fetchMultipleWikiContent(pageNames: string[]): Promise<Record<str
             rvslots: 'main',
             ...continueParams,
         };
+
         // eslint-disable-next-line no-await-in-loop
         const response = await got(url, {
             searchParams,
@@ -90,7 +102,9 @@ async function fetchMultipleWikiContent(pageNames: string[]): Promise<Record<str
                 'User-Agent': config.trueUA,
             },
         });
+
         const data = JSON.parse(response.body);
+
         if (data.query && data.query.pages) {
             const streamLines = Object.values<{
                 title: string;
@@ -104,9 +118,12 @@ async function fetchMultipleWikiContent(pageNames: string[]): Promise<Record<str
                 if (!(page.revisions && page.revisions[0] && page.revisions[0].slots && page.revisions[0].slots.main)) {
                     continue;
                 }
+
                 const wikitext = page.revisions[0].slots.main['*'];
+
                 // Parse the Current events template content
                 const content = parseCurrentEventsTemplate(wikitext);
+
                 if (!content) {
                     continue;
                 }
@@ -117,6 +134,7 @@ async function fetchMultipleWikiContent(pageNames: string[]): Promise<Record<str
                 publishedPages.add(normalizedTitle);
             }
         }
+
         // Check for continuation
         if (data.continue) {
             continueParams = data.continue;
@@ -133,6 +151,7 @@ async function fetchMultipleWikiContent(pageNames: string[]): Promise<Record<str
     );
     return Object.fromEntries(results);
 }
+
 export const route: Route = {
     path: '/current-events/:includeToday?',
     categories: ['new-media'],
@@ -180,21 +199,27 @@ export const route: Route = {
     handler,
     description: 'Wikipedia Portal: Current events - Latest news and events from the past 7 days',
 };
+
 async function handler(ctx) {
     const includeToday = ctx.req.param('includeToday') ?? 'auto';
+
     // Determine if we should include today's events
     const dates = determineDates(includeToday);
+
     // Create array of page names for batch request
     const pageNames = dates.map((date) => getCurrentEventsDatePath(date));
     const cacheKey = 'wikipedia:current-events:rendered:' + pageNames.join('|');
+
     try {
         // Single batch request for all pages
         const contentMap = await cache.tryGet(cacheKey, async () => await fetchMultipleWikiContent(pageNames), config.cache.contentExpire);
+
         // Build RSS items from the fetched content
         const items = dates
             .map((date) => {
                 const pageName = getCurrentEventsDatePath(date);
                 const html = contentMap[pageName];
+
                 if (html) {
                     const dateStr = date.toString();
                     return {
@@ -209,6 +234,7 @@ async function handler(ctx) {
                 return null;
             })
             .filter((item) => item !== null);
+
         return {
             title: 'Wikipedia: Portal: Current events',
             link: 'https://en.wikipedia.org/wiki/Portal:Current_events',
@@ -227,28 +253,37 @@ function determineDates(includeToday: string) {
     switch (includeToday) {
         case 'always':
             shouldIncludeToday = true;
+
             break;
+
         case 'never':
             shouldIncludeToday = false;
+
             break;
+
         case 'auto':
             // Include after 18:00 UTC (6 PM)
             shouldIncludeToday = currentHourUTC >= 18;
+
             break;
+
         default: {
             // Anything else is rejected rather than ignored: silently serving the default feed
             // makes a mistyped parameter look like it took effect.
             if (!/^\d+$/.test(includeToday)) {
                 throw new InvalidParameterError(`Invalid includeToday: ${includeToday}. Expected 'auto', 'always', 'never', or a UTC hour 0-23.`);
             }
+
             // Include after specific hour (0-23). The pattern above already excludes negatives.
             const targetHour = Number(includeToday);
             if (targetHour > 23) {
                 throw new InvalidParameterError(`Invalid includeToday hour: ${includeToday}. Expected a UTC hour 0-23.`);
             }
+
             shouldIncludeToday = currentHourUTC >= targetHour;
         }
     }
+
     // Create array of dates for the past 7 days, optionally including today
     const startOffset = shouldIncludeToday ? 0 : 1;
     const dates = Array.from({ length: 7 }, (_, i) => now.toPlainDate().subtract({ days: i + startOffset }));

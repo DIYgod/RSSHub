@@ -16,11 +16,14 @@ export const route: Route = {
     maintainers: ['nczitzk'],
     handler,
 };
+
 async function handler(ctx: Context) {
     const rootUrl = 'https://ustr.gov';
     const currentUrl = `${rootUrl}/about-us/policy-offices/press-office/press-releases`;
     const response = await ofetch(currentUrl);
+
     const $ = load(response);
+
     const limit = getRouteLimit(ctx, 15);
     const list = $('ul.listing > li')
         .toArray()
@@ -34,6 +37,7 @@ async function handler(ctx: Context) {
                 pubDate: parseDate($item.contents().first().text().trim(), 0),
             };
         });
+
     const items = await pMap(
         list,
         async (item) => {
@@ -46,6 +50,7 @@ async function handler(ctx: Context) {
         },
         { concurrency: 3 }
     );
+
     return {
         title: $('title').text(),
         link: currentUrl,

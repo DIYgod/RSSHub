@@ -38,6 +38,7 @@ async function handler() {
     });
 
     const $ = load(response.data);
+
     const list = $('.sub_054_2 ul > li').toArray();
 
     const result = await util.processFeed(list, cache);

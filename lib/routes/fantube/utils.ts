@@ -31,6 +31,7 @@ export const getCreatorFragment = (username: string) =>
         if (!creatorFragment) {
             throw new Error(`FANTUBE did not return public creator metadata for ${username}.`);
         }
+
         return creatorFragment;
     });
 

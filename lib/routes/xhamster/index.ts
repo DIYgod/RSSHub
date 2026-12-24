@@ -32,6 +32,7 @@ export const route: Route = {
     handler,
     url: 'xhamster.com/creators/faustina-pierre/newest',
 };
+
 interface VideoThumb {
     id: number;
     title: string;
@@ -45,6 +46,7 @@ interface VideoThumb {
     views?: number;
     isUHD?: boolean;
 }
+
 interface Initials {
     infoComponent?: {
         pornstarTop?: {
@@ -57,6 +59,7 @@ interface Initials {
         };
     };
 }
+
 function extractInitials(scriptContent: string): Initials {
     const match = /window\.initials\s*=\s*(\S[\s\S]*?);?$/.exec(scriptContent);
     if (!match) {
@@ -64,12 +67,14 @@ function extractInitials(scriptContent: string): Initials {
     }
     return JSON.parse(match[1]);
 }
+
 function formatDuration(seconds: number): string {
     const h = Math.floor(seconds / 3600);
     const m = Math.floor((seconds % 3600) / 60);
     const s = seconds % 60;
     return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${m}:${String(s).padStart(2, '0')}`;
 }
+
 function renderDescription(video: VideoThumb): string {
     const thumb = video.imageURL ?? video.thumbURL;
     const duration = video.duration ? formatDuration(video.duration) : '';
@@ -82,23 +87,29 @@ function renderDescription(video: VideoThumb): string {
         .toString()
         .trim();
 }
+
 async function handler(ctx) {
     const { creators } = ctx.req.param();
     const pageUrl = `https://xhamster.com/creators/${encodeURIComponent(creators)}/newest`;
+
     const response = await got(pageUrl);
+
     const $ = load(response.data);
     const initialsRaw = $('#initials-script').text();
     if (!initialsRaw) {
         throw new Error('Could not locate initials script on page');
     }
+
     let initials: Initials;
     try {
         initials = extractInitials(initialsRaw);
     } catch {
         throw new Error('Failed to parse page data');
     }
+
     const creatorName = initials.infoComponent?.pornstarTop?.name ?? creators;
     const videos = initials.trendingVideoSectionComponent?.videoListProps?.videoThumbProps ?? [];
+
     const items = videos.map((video) => ({
         title: `${video.title}${video.isUHD ? ' [4K]' : ''}`,
         link: video.pageURL,
@@ -115,6 +126,7 @@ async function handler(ctx) {
             },
         },
     }));
+
     return {
         title: `${creatorName} - newest videos on xHamster`,
         link: pageUrl,

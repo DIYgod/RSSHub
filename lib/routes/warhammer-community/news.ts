@@ -56,6 +56,7 @@ async function handler(ctx) {
             const details = await cache.tryGet<Pick<DataItem, 'description'>>(`warhammer-community:detail:${item.link}`, async () => {
                 const response = await ofetch(item.link!);
                 const $ = load(response);
+
                 const content = $('.article-content');
                 content.find('button').remove();
                 return { description: content.html() };

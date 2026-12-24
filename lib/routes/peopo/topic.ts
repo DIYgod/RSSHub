@@ -82,6 +82,7 @@ async function handler(ctx) {
                     .join('');
                 const body = article.find('.node__content > .field--name-body').html() ?? '';
                 item.description = media + body;
+
                 return item;
             }),
         { concurrency: 3 }

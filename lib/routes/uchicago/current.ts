@@ -103,6 +103,7 @@ async function handler(ctx) {
                         });
 
                         item.description = $('.article__body').html();
+
                         return item;
                     } finally {
                         await page.close();

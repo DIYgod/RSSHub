@@ -38,6 +38,7 @@ export const route: Route = {
     maintainers: ['Rjnishant530'],
     handler,
 };
+
 async function handler(ctx): Promise<Data> {
     const filter = ctx.req.param('filter') ?? 'latest';
     const now = Temporal.Now.zonedDateTimeISO('UTC');
@@ -50,6 +51,7 @@ async function handler(ctx): Promise<Data> {
         }>
     >(`${baseUrl}/current-affairs/news-today/getbymonth?year=${currentYear}&month=${currentMonth}`);
     let items: DataItem[] = [];
+
     if (response.length !== 0) {
         if (filter === 'latest') {
             const currentUrl = response[0].url;
@@ -70,6 +72,7 @@ async function handler(ctx): Promise<Data> {
         logo: 'https://cdn.visionias.in/new-system-assets/images/home_page/home/vision-logo-footer.png',
     };
 }
+
 async function processCurrentNews(currentUrl: string) {
     const response = await ofetch(new URL(currentUrl, baseUrl).href);
     const $ = load(response);

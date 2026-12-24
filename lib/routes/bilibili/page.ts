@@ -45,6 +45,7 @@ async function handler(ctx) {
         const response = await got(`https://api.bilibili.com/x/web-interface/view?${query}`, {
             headers: { Referer: link },
         });
+
         respdata = response.data.data;
     } catch (error) {
         if (!(error instanceof FetchError) || error.response?.status !== 412) {

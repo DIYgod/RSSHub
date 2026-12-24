@@ -19,7 +19,9 @@ export const route: Route = {
 | -------- | -------- | -------- |
 | 参数     | xyxw     | tzgg     |`,
 };
+
 const baseUrl = 'https://www7.zzu.edu.cn/csai/';
+
 const config = {
     xyxw: {
         title: '学院动态',
@@ -33,6 +35,7 @@ const config = {
 async function handler(ctx: Context) {
     const { type = 'xyxw' } = ctx.req.param();
     const { title, url } = config[type];
+
     const response = await ofetch(url);
     const $ = load(response);
     const list = $('.list li')
@@ -45,6 +48,7 @@ async function handler(ctx: Context) {
                 pubDate: parseDate($v.find('span').text()),
             };
         });
+
     const out = await pMap(
         list,
         (item) =>
@@ -65,6 +69,7 @@ async function handler(ctx: Context) {
             }),
         { concurrency: 3 }
     );
+
     return {
         title: `郑州大学计算机与人工智能学院 -- ${title}`,
         link: url,

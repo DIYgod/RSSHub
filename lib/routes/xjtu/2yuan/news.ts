@@ -42,6 +42,7 @@ export const route: Route = {
 | 护理动态 | 57   |
 | 媒体二院 | 14   |`,
 };
+
 async function handler(ctx) {
     const id = ctx.req.param('id') ?? '110';
     const migratedPath = migratedCategories.get(id);
@@ -53,6 +54,7 @@ async function handler(ctx) {
         method: 'get',
         url: currentUrl,
     });
+
     const $ = load(response.data);
     let items = $('.lb-list li a[href], .news-list-lb li a[href]')
         .toArray()
@@ -64,6 +66,7 @@ async function handler(ctx) {
                 link: new URL(anchor.attr('href')!, currentUrl).href,
             };
         });
+
     items = await pMap(
         items,
         async (item) => {
@@ -73,6 +76,7 @@ async function handler(ctx) {
                     method: 'get',
                     url: item.link,
                 });
+
                 const content = load(detailResponse.data);
                 const body = content('.v_news_content');
                 const links = new Set(
@@ -122,6 +126,7 @@ async function handler(ctx) {
         },
         { concurrency: 3, stopOnError: false }
     );
+
     return {
         title: $('title').text(),
         link: currentUrl,

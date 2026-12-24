@@ -90,6 +90,7 @@ async function handler(ctx) {
             if (item.link.includes('outLinkByIdAndCode')) {
                 return item;
             }
+
             const detail = await cache.tryGet(`xmol:news:detail:v1:${item.link}`, () => fetchDetail(item.link));
             return { ...item, description: detail.description };
         },

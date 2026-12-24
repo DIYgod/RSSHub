@@ -72,8 +72,11 @@ async function handler(ctx) {
             (item) =>
                 cache.tryGet(item.guid!, async () => {
                     const detailResponse = await got({ method: 'get', url: item.link });
+
                     const content = load(detailResponse.data);
+
                     item.author = content('meta[property="article:publisher"]').attr('content');
+
                     const article = content('div[role="main"], .doc-content-area');
                     article.find('.document-headings .fr-seal-meta').remove();
                     item.description = article.html();

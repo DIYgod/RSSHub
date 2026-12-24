@@ -33,19 +33,24 @@ const parseArticle = async (
         });
         const html = response.data;
         const $ = load(html);
+
         // Summary
         const summary = $('head > meta[name="description"]').attr('content');
+
         // Metadata (categories & updatedAt)
         const updatedAt = $('meta[itemprop="dateModified"]').attr('content');
         const publishedAt = $('meta[itemprop="datePublished"]').attr('content');
         const author = $('.author > a[rel="author"]').text();
+
         const categories = $('meta[name="keywords"]')
             .attr('content')
             ?.split(',')
             .map((c) => c.trim())
             .filter(Boolean);
+
         const article = $('article');
         const subtitle = $('h2.sub-head').html();
+
         // Authors
         article.find('.bylineWrap').remove();
         // Preserve optional media attributes without interpolating them into HTML.
@@ -64,9 +69,11 @@ const parseArticle = async (
         article.find('amp-img').each((_, element) => {
             $(element).replaceWith($('<img>').attr(mediaAttributes(element.attribs)));
         });
+
         article.find('amp-iframe').each((_, element) => {
             $(element).replaceWith($('<iframe>').attr(mediaAttributes(element.attribs, ['src', 'width', 'height'])));
         });
+
         // Remove unwanted DOMs
         const unwantedElementSelectors = ['amp-ad', '.wsj-ad', 'h1', 'h2.sub-head', '.zonedModule', '.snippet', '.newsletter-inset'];
         for (const selector of unwantedElementSelectors) {
@@ -74,6 +81,7 @@ const parseArticle = async (
                 $(e).remove();
             });
         }
+
         // Paywall
         article.find('.paywall').each((i, e) => {
             // Caption follows, no need to handle caption
@@ -81,6 +89,7 @@ const parseArticle = async (
             $(e).remove();
         });
         const description = renderToString(<WsjDescription subtitle={subtitle ?? undefined} article={article.html() ?? undefined} />);
+
         return {
             pubDate: parseArticleDate(publishedAt),
             updated: parseArticleDate(updatedAt),
@@ -91,7 +100,9 @@ const parseArticle = async (
         };
     })),
 });
+
 export { parseArticle };
+
 const WsjDescription = ({ subtitle, article }: { subtitle?: string; article?: string }) => (
     <div>
         {subtitle ? raw(subtitle) : null}

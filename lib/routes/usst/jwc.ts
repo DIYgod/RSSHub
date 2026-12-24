@@ -14,10 +14,12 @@ export const route: Route = {
     maintainers: ['Diffumist'],
     handler,
 };
+
 async function handler() {
     const host = 'https://jwc.usst.edu.cn';
     const response = await ofetch(host);
     const $ = load(response);
+
     const items = await pMap(
         $('#container-2 .news').toArray(),
         async (item) => {
@@ -25,6 +27,7 @@ async function handler() {
             const title = $item.find('.news_title a').text();
             const pubDate = parseDate($item.find('.news_date').text(), 'YYYY-MM-DD', 8);
             const singleUrl = new URL($item.find('.news_title a').attr('href')!, host).href;
+
             const details = await cache.tryGet<Pick<DataItem, 'description' | 'pubDate' | 'author'>>(`usst:jwc:detail:${singleUrl}`, async () => {
                 if (new URL(singleUrl).hostname === 'webpro.usst.edu.cn') {
                     return {};
@@ -58,6 +61,7 @@ async function handler() {
         },
         { concurrency: 3 }
     );
+
     return {
         title: '上海理工大学 - 教务处',
         link: `${host}/`,

@@ -77,6 +77,7 @@ async function handler(ctx) {
         .toArray()
         .map((element): DataItem & { link: string } => {
             const $item = $(element);
+
             return {
                 title: $item.find('.timeListPartnerTitle').text(),
                 link: new URL($item.find('a').attr('href')!, link).href,

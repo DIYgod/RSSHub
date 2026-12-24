@@ -18,6 +18,7 @@ export const route: Route = {
     handler,
     url: 'ygkkk.blogspot.com/',
 };
+
 async function handler() {
     const currentUrl = 'https://ygkkk.blogspot.com';
     const response = await got(`${currentUrl}/feeds/posts/default?alt=rss`);
@@ -47,6 +48,7 @@ async function handler() {
                 category,
             };
         });
+
     return {
         title: feedTitle,
         description: feedDescription,

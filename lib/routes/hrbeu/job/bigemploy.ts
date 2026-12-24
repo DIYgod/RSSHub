@@ -31,6 +31,7 @@ async function handler() {
     if (data.state !== 1) {
         throw new Error(`The employment website returned an error: ${data.msg}`);
     }
+
     return {
         title: '大型招聘会',
         link: rootUrl,

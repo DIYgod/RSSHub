@@ -37,6 +37,7 @@ const regionConfig = {
         },
     },
 };
+
 const getArchive = async (region, limit, tags?: string[], providerId?) => {
     const { spaceId, lang } = regionConfig[region];
     const params = new URLSearchParams({
@@ -59,9 +60,11 @@ const getArchive = async (region, limit, tags?: string[], providerId?) => {
             params.append('tag', tag);
         }
     }
+
     const { data: response } = await got(`https://tw-gw-news.media.yahoo.com/api/v1/gql/saved_query?${params.toString()}`);
     return response.data.stream.contents;
 };
+
 const getList = async (region, listId) => {
     const { data: response } = await got(`https://${region}.news.yahoo.com/_td-news/api/resource/StreamService;category=LISTID%3A${listId};useNCP=true`);
     return response;
@@ -74,6 +77,7 @@ const getProviderList = async (region) => {
         link: new URL(`${provider.key}--所有類別/archive`, `https://${region}.news.yahoo.com`).href,
     }));
 };
+
 const findStoresObject = (node) => {
     if (!(node instanceof Object)) {
         return null;
@@ -90,10 +94,12 @@ const findStoresObject = (node) => {
     }
     return null;
 };
+
 const getStores = (region) =>
     cache.tryGet(`yahoo:${region}:stores`, async () => {
         const { data: response } = await got(`https://${region}.news.yahoo.com/archive`);
         const $ = load(response);
+
         const script = $('script:contains("pageBenjiConfig")').text();
         const rscText = script.match(/self\.__next_f\.push\(\[1,(".*")\]\)/)?.[1] ?? '""';
         const row = JSON.parse(rscText)
@@ -104,8 +110,10 @@ const getStores = (region) =>
         if (!stores) {
             throw new Error(`Unable to locate stores data for region ${region}`);
         }
+
         return stores;
     });
+
 const parseList = (region, response) =>
     response.map((item) => ({
         title: item.title,
@@ -141,18 +149,22 @@ async function fetchItem(link: string) {
     const ldJson = JSON.parse($('script[type="application/ld+json"]:contains(\'"@type":"NewsArticle"\')').text() || '{}');
     const author = ldJson.author?.name;
     const body = $('.atoms').length ? $('.atoms') : $('.article-detail').length ? $('.article-detail') : $('.bodyItems-wrapper');
+
     body.find('noscript, .recommendation-contents, .text-gandalf, [id^="sda-inbody-"], [data-testid="inarticle-ad"]').remove();
     // remove padding
     body.find('.caas-figure-with-pb, .caas-img-container').each((_, ele) => {
         const $ele = $(ele);
         $ele.removeAttr('style');
     });
+
     body.find('img').each((_, ele) => {
         const $ele = $(ele);
         let dataSrc = $ele.attr('data-src');
+
         if (!dataSrc) {
             return;
         }
+
         const match = dataSrc.match(/.*--\/.*--\/(.*)/);
         if (match?.[1]) {
             dataSrc = match?.[1];
@@ -166,12 +178,14 @@ async function fetchItem(link: string) {
         if ($ele.data('type') !== 'youtube') {
             return;
         }
+
         const videoId = getYoutubeVideoId($ele.find('blockquote').attr('data-src'));
         if (!videoId) {
             return;
         }
         $ele.replaceWith(renderYoutube(true, videoId));
     });
+
     return {
         description: body
             .toArray()

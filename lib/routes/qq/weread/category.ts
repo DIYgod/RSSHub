@@ -57,6 +57,7 @@ async function handler(ctx) {
     const category = ctx.req.param('category');
 
     const isRank = /^\d+$/.test(category) ? 0 : 1;
+
     const response = await ofetch(`https://weread.qq.com/web/bookListInCategory/${category}?maxIndex=0&rank=${isRank}`);
 
     const results = response.books.map((book) => {

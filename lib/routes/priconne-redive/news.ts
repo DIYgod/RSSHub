@@ -71,6 +71,7 @@ async function handler(ctx): Promise<Data> {
                     ...(await cache.tryGet(`priconne-redive:jp:article:${item.id}`, async () => {
                         const query = new URLSearchParams({ fields: 'title,display_date,body_html,categories,display_flag,thumbnail' });
                         const detail: Omit<JpArticle, 'id'> = (await got(`${client.baseUrl}/${item.id}?${query}`, { headers })).data;
+
                         return {
                             title: detail.title,
                             description: detail.body_html,
@@ -81,6 +82,7 @@ async function handler(ctx): Promise<Data> {
                 }),
                 { concurrency: 3 }
             );
+
             return { title: '公主链接日服-新闻', link, language: 'ja', item: items };
         }
         case 'zh-tw': {
@@ -105,6 +107,7 @@ async function handler(ctx): Promise<Data> {
                             .map((item) => $(item).text());
                         const content = article.find('.news-body');
                         content.find('.visually-hidden').remove();
+
                         return {
                             title: article.find('h2').text(),
                             description: content.html(),
@@ -115,6 +118,7 @@ async function handler(ctx): Promise<Data> {
                 }),
                 { concurrency: 3 }
             );
+
             return { title: '公主连结台服-最新公告', link, language: 'zh-TW', item: items };
         }
         case 'zh-cn': {

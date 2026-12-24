@@ -36,6 +36,7 @@ export const route: Route = {
 | ---- | -------- | ------------- |
 | 全部 | 关注精选 | 自定义第 1 组 |`,
 };
+
 async function handler(ctx) {
     const usergroupId = ctx.req.param('usergroup_id') ?? -1;
     if (config.xueqiu.cookies === undefined) {

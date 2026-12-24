@@ -14,11 +14,13 @@ export const route: Route = {
     maintainers: ['nczitzk'],
     handler,
 };
+
 async function handler() {
     const rootUrl = 'https://www.worldhappiness.report';
     const currentUrl = `${rootUrl}/news/`;
     const response = await ofetch(currentUrl);
     const $ = load(response);
+
     const list = $('.news-card')
         .toArray()
         .map((item) => {
@@ -36,6 +38,7 @@ async function handler() {
             const detail = await cache.tryGet(`worldhappiness:news:detail:v2:${item.link}`, async () => {
                 const detailResponse = await ofetch(item.link);
                 const content = load(detailResponse);
+
                 return {
                     description: content('.post-body').html(),
                 };
@@ -44,6 +47,7 @@ async function handler() {
         },
         { concurrency: 3 }
     );
+
     return {
         title: $('head title').text(),
         link: currentUrl,

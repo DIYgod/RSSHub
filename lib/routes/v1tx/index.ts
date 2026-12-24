@@ -21,9 +21,11 @@ export const route: Route = {
     handler,
     url: 'v1tx.com/',
 };
+
 async function handler() {
     const baseUrl = 'https://www.v1tx.com';
     const { data: response } = await got(baseUrl);
+
     const $ = load(response);
     const list = $('h2.entry-title a')
         .toArray()
@@ -34,13 +36,16 @@ async function handler() {
                 link: $item.attr('href'),
             };
         });
+
     const items = await pMap(
         list,
         async (item) => {
             const details = await cache.tryGet<Pick<DataItem, 'description' | 'pubDate' | 'updated' | 'author' | 'category'>>(`v1tx:article-details:v5:${item.link}`, async () => {
                 const { data: response } = await got(item.link);
                 const $ = load(response);
+
                 const data = JSON.parse($('script[type="application/ld+json"]').text());
+
                 $('.entry-content figure > picture > source, noscript').remove();
                 $('.entry-content img').each((_, img) => {
                     if (img.attribs.src?.startsWith('data:')) {
@@ -68,6 +73,7 @@ async function handler() {
         },
         { concurrency: 3 }
     );
+
     return {
         title: $('head title').text(),
         description: $('head meta[name="description"]').attr('content'),

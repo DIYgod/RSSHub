@@ -23,6 +23,7 @@ export const route: Route = {
 class ArticleUnavailableError extends Error {}
 async function handler(ctx: Context) {
     const { cateid = '35' } = ctx.req.param();
+
     const response = await ofetch<
         Array<{
             title: string;
@@ -63,6 +64,7 @@ async function handler(ctx: Context) {
         },
         { concurrency: 3 }
     );
+
     return {
         title: '中山新闻',
         link: 'https://www.zsnews.cn/',

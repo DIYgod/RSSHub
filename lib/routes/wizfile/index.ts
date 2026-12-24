@@ -28,10 +28,13 @@ export const route: Route = {
     handler,
     url: 'antibody-software.com/wizfile/download',
 };
+
 async function handler() {
     const currentUrl = `${rootUrl}/wizfile/download`;
+
     const response = await got(currentUrl);
     const $ = load(response.data);
+
     const items = $('section.blog-section > div > div > div > h4')
         .toArray()
         .map((item) => {
@@ -44,7 +47,9 @@ async function handler() {
                     .text()
                     .match(/\((.*?)\)/)![1]
             );
+
             const description = $(item).next().html();
+
             return {
                 title,
                 description,
@@ -52,6 +57,7 @@ async function handler() {
                 guid: `${currentUrl}${title}`,
             };
         });
+
     return {
         title: 'WizFile - 更新日志',
         link: currentUrl,

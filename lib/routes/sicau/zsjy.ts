@@ -71,6 +71,7 @@ async function handler(ctx) {
                 content('.v_news_content script[vurl]').each((_, element) => {
                     content(element).replaceWith(content('<video controls></video>').attr('src', element.attribs.vurl));
                 });
+
                 item.description = content('.v_news_content').html();
 
                 return { description: item.description };

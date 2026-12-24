@@ -84,6 +84,7 @@ async function handler(ctx) {
     const items = posts.map((post) => {
         const $ = load(post.content);
         $('.auto-banner, script, style').remove();
+
         return {
             title: load(post.title).text(),
             link: post.URL,

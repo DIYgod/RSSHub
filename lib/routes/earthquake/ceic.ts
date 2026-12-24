@@ -62,6 +62,7 @@ const typeMappings = {
     9: '最近一年5.0级以上地震信息',
     0: '最近一年6.0级以上地震信息',
 };
+
 const magnitudes = { 0: 6, 5: 3, 8: 4, 9: 5 };
 
 async function handler(ctx) {

@@ -111,6 +111,7 @@ async function handler(ctx: Context): Promise<Data> {
         items,
         async (item) => {
             const details = await cache.tryGet(`yamibo:forum:detail:v2:${item.link}`, () => fetchDescription(item.id!));
+
             return {
                 title: item.title,
                 link: item.link,

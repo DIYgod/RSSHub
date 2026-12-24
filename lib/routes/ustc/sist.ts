@@ -11,7 +11,9 @@ const map = new Map([
     ['tzgg', { title: '中国科学技术大学信息科学技术学院 - 通知公告', id: '5142' }],
     ['zsgz', { title: '中国科学技术大学信息科学技术学院 - 招生工作', id: '5108' }],
 ]);
+
 const host = 'https://sist.ustc.edu.cn';
+
 export const route: Route = {
     path: '/sist/:type?',
     categories: ['university'],
@@ -39,6 +41,7 @@ export const route: Route = {
 | -------- | -------- |
 | tzgg     | zsgz     |`,
 };
+
 async function handler(ctx) {
     const type = ctx.req.param('type') ?? 'tzgg';
     const info = map.get(type);
@@ -46,6 +49,7 @@ async function handler(ctx) {
         throw new InvalidParameterError('invalid type');
     }
     const id = info.id;
+
     const response = await got(`${host}/${id}/list.htm`);
     const $ = load(response.data);
     let items = $('div[portletmode=simpleList]')
@@ -63,6 +67,7 @@ async function handler(ctx) {
                 link,
             };
         });
+
     items = await pMap(
         items,
         async (item) => {
@@ -86,6 +91,7 @@ async function handler(ctx) {
         },
         { concurrency: 3 }
     );
+
     return {
         title: info.title,
         link: `${host}/${id}/list.htm`,

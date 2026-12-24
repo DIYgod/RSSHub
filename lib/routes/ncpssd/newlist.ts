@@ -60,6 +60,7 @@ async function handler() {
                 if (!response.data) {
                     throw new Error('The NCpssd detail API did not return article data. The source may require access verification.');
                 }
+
                 return {
                     ...item,
                     author: response.data.showwriter,

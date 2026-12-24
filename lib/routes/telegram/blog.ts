@@ -31,10 +31,13 @@ export const route: Route = {
     handler,
     url: 'telegram.org/blog',
 };
+
 async function handler() {
     const link = 'https://telegram.org/blog';
+
     const res = await ofetch(link);
     const $$ = load(res);
+
     const items = await pMap(
         $$('.dev_blog_card_link_wrap').toArray(),
         async (each) => {
@@ -66,6 +69,7 @@ async function handler() {
         },
         { concurrency: 3 }
     );
+
     return {
         title: $$('title').text(),
         link,

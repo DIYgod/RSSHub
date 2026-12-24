@@ -35,6 +35,7 @@ const getArticle = async (link: string) => {
         return {};
     }
 };
+
 const pageType = (href) => {
     if (href === undefined) {
         return 'unknown';
@@ -45,6 +46,7 @@ const pageType = (href) => {
     const url = new URL(href);
     return url.hostname === 'news.tju.edu.cn' ? 'tju-news' : 'unknown';
 };
+
 export const route: Route = {
     path: '/news/:type?',
     categories: ['university'],
@@ -65,9 +67,11 @@ export const route: Route = {
 | :--------: | :----------: | :---------: | :----------: | :-------------: |
 |    focus   |    general   |   internal  |     media    |     picture     |`,
 };
+
 async function handler(ctx) {
     const type = ctx.req.param('type');
     let path, subtitle;
+
     switch (type) {
         case 'focus':
             subtitle = '封面新闻';
@@ -129,6 +133,7 @@ async function handler(ctx) {
         },
         { concurrency: 3 }
     );
+
     return {
         title: '天津大学新闻网 - ' + subtitle,
         link: listUrl,

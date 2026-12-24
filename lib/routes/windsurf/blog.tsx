@@ -25,18 +25,22 @@ async function getArticleContent(link: string) {
 }
 const handler = async (ctx: Context): Promise<Data> => {
     const limit = getRouteLimit(ctx, 10);
+
     const baseUrl = 'https://windsurf.com';
     const targetUrl: string = new URL('blog', baseUrl).href;
     const apiUrl: string = new URL('api/blog', baseUrl).href;
+
     const response = await ofetch(apiUrl, {
         query: {
             paginate: limit,
             cursor: 0,
         },
     });
+
     const targetResponse = await ofetch(targetUrl);
     const $: CheerioAPI = load(targetResponse);
     const language = ($('html').attr('lang') ?? 'en') as Language;
+
     const title: string = $('title').first().text();
     const candidates: DataItem[] = response.posts.slice(0, limit).map((item): DataItem => {
         const title: string = item.title;
@@ -73,6 +77,7 @@ const handler = async (ctx: Context): Promise<Data> => {
             banner: image,
             language,
         };
+
         return processedItem;
     });
     const items = await pMap(
@@ -103,6 +108,7 @@ const handler = async (ctx: Context): Promise<Data> => {
         id: $('meta[property="og:url"]').attr('content'),
     };
 };
+
 export const route: Route = {
     path: '/blog',
     name: 'Blog',

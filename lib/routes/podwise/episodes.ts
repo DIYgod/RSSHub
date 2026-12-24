@@ -52,6 +52,7 @@ export const route: Route = {
             }),
             { concurrency: 3 }
         );
+
         return {
             title: $('main h1').text(),
             description: $('meta[name="description"]').attr('content'),
@@ -101,6 +102,7 @@ function parseEpisodeData($: CheerioAPI): EpisodeData {
             offset = newline === -1 ? bytes.length : newline + 1;
             continue;
         }
+
         const id = bytes.subarray(offset, colon).toString();
         if (bytes[colon + 1] === 84) {
             const comma = bytes.indexOf(',', colon + 2);

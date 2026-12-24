@@ -59,6 +59,7 @@ async function handler() {
                     method: 'get',
                     url: item.link,
                 });
+
                 const content = load(detailResponse.data);
                 const published = content('.attr .time').text();
                 return {

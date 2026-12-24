@@ -88,6 +88,7 @@ type ApiQuery = { page: number; per_page: number; book_ids?: string; attribute_i
 
 async function handler(ctx) {
     const limit = getRouteLimit(ctx, 50);
+
     const path = ctx.req.param('path') ?? '';
     const query: ApiQuery = { page: 1, per_page: Math.max(limit, 50) };
     let filterName: string | undefined;
@@ -112,6 +113,7 @@ async function handler(ctx) {
         if (filterId === undefined) {
             throw new InvalidParameterError(`Classification "${filterName}" is no longer available on the source website.`);
         }
+
         query[type === 'books' ? 'book_ids' : 'attribute_ids'] = String(filterId).replace(/^a_/, '');
         kinds = ['monsters'];
         currentUrl = `${rootUrl}/monster`;

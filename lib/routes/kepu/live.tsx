@@ -94,6 +94,7 @@ async function handler(ctx) {
                 if (!(error instanceof FetchError) || error.statusCode !== 500) {
                     throw error;
                 }
+
                 // Retain the public replay card when its media endpoint is unavailable.
             }
             const media = getReplayMedia(detail.enclosureUrl);

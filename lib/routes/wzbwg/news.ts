@@ -28,10 +28,13 @@ export const route: Route = {
         const baseUrl = 'https://www.wzbwg.com';
         const listUrl = `${baseUrl}/news/${type}`;
         const museumName = namespace.zh?.name || namespace.name;
+
         const response = await ofetch(listUrl);
         const $ = load(response);
+
         // use first() to avoid matching the repeat link
         const categoryName = $(`a[href="/news/${type}"]`).first().text();
+
         const list = $('div.slide.wow.fadeInUp a[href^="/newsinfo/"]')
             .toArray()
             .map((item) => {
@@ -43,6 +46,7 @@ export const route: Route = {
                         .find('.c3')
                         .text()
                         .match(/\[(.+?)\]/)?.[1] || '';
+
                 return {
                     title,
                     link,

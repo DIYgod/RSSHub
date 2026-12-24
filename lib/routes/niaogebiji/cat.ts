@@ -64,6 +64,7 @@ async function handler(ctx) {
             ...(await cache.tryGet(`niaogebiji:category:details:v2:${element.link}`, async () => {
                 const response = await got(element.link);
                 const $ = load(response.data);
+
                 return {
                     pubDate: parseDate($('.writeTime3').text(), 8),
                     description: $('.pc_content').html(),

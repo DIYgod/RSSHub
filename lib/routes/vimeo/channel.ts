@@ -31,6 +31,7 @@ export const route: Route = {
     maintainers: ['MisteryMonster'],
     handler,
 };
+
 async function handler(ctx) {
     const channel = ctx.req.param('channel');
     const url = `https://vimeo.com/channels/${channel}/videos`;
@@ -43,6 +44,7 @@ async function handler(ctx) {
     });
     const $ = load(page1.data);
     const list = $('ol li.clearfix');
+
     const description = await pMap(
         list.toArray(),
         async (item) => {

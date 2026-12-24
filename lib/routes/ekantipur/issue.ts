@@ -41,6 +41,7 @@ const parseArticleDate = (date?: string) => (date ? parseDate(date, 5.75) : unde
 
 async function handler(ctx) {
     const { channel = 'news' } = ctx.req.param();
+
     const response = await ofetch<{ html: string }>('https://api.ekantipur.com/kantipur/v4/web/category', {
         method: 'POST',
         responseType: 'json',
@@ -69,6 +70,7 @@ async function handler(ctx) {
                 category: channel,
             };
         });
+
     const items = await pMap(
         list,
         (item) =>

@@ -48,21 +48,26 @@ const categories = {
 const handler = async (ctx): Promise<Data> => {
     const lang = ctx.req.param('lang') ?? 'en';
     const category = ctx.req.param('category') ?? 'all';
+
     // Validate language parameter
     if (lang !== 'en' && lang !== 'zh') {
         throw new InvalidParameterError('Invalid language parameter. Use "en" or "zh".');
     }
+
     // Validate category parameter
     if (!Object.hasOwn(categories, category)) {
         throw new InvalidParameterError(`Invalid category: ${category}. Please refer to the category table in the documentation.`);
     }
+
     // Build the list URL based on category
     const baseUrl = `https://www.xjtlu.edu.cn/${lang}`;
     const categoryPath = categories[category][lang].path;
     const listUrl = `${baseUrl}/${categoryPath}`;
+
     // Fetch the news list page
     const response = await ofetch(listUrl);
     const $ = load(response);
+
     // Extract article cards from the page
     const list = $('.card-group-3 .card.up-down-card, .content .card.up-down-card')
         .toArray()
@@ -75,6 +80,7 @@ const handler = async (ctx): Promise<Data> => {
                 .toArray()
                 .map((tag) => $(tag).text().trim())
                 .filter((text) => text.length > 0);
+
             return {
                 title,
                 link,
@@ -82,6 +88,7 @@ const handler = async (ctx): Promise<Data> => {
             };
         })
         .filter((item) => item.link);
+
     // Fetch full article content for each item
     const items = await pMap(
         list,
@@ -103,8 +110,10 @@ const handler = async (ctx): Promise<Data> => {
         },
         { concurrency: 3, stopOnError: false }
     );
+
     const categoryTitle = categories[category][lang].name;
     const iconUrl = 'https://www.xjtlu.edu.cn/favicon.ico';
+
     return {
         title: `XJTLU ${categoryTitle}${lang === 'en' ? ' News' : '新闻'}`,
         link: listUrl,
@@ -116,6 +125,7 @@ const handler = async (ctx): Promise<Data> => {
         language: lang === 'en' ? 'en' : 'zh-CN',
     };
 };
+
 export const route: Route = {
     path: '/news/:lang?/:category?',
     categories: ['university'],

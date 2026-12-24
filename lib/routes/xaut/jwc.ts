@@ -52,12 +52,14 @@ async function handler(ctx) {
     if (categoryTitles[category] === undefined) {
         category = 'tzgg';
     }
+
     const response = await got({
         method: 'get',
         url: rootUrl + categoryPaths[category],
     });
     const data = response.body;
     const $ = load(data);
+
     const list = $('.main_conRCb a')
         .slice(0, 20)
         .toArray()
@@ -70,6 +72,7 @@ async function handler(ctx) {
                 pubDate: parseDateStrict($item.find('span').text(), 'YYYY-MM-DD', 8),
             };
         });
+
     return {
         title: '西安理工大学教务处-' + categoryTitles[category],
         link: rootUrl,

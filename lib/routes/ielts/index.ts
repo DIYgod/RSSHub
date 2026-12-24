@@ -41,6 +41,7 @@ async function handler() {
                     waitUntil: 'domcontentloaded',
                 });
                 await page.waitForSelector('div.container');
+
                 return await page.evaluate(() => document.documentElement.getHTML());
             } finally {
                 await context.close();

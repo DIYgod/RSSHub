@@ -61,15 +61,19 @@ export const route: Route = {
 | ------- | ------- | ---- | -------- | ------- | ------- | --------- |
 | en      | ar      | zh   | fr       | ru      | es      | pt        |`,
 };
+
 async function handler(ctx) {
     const language = ctx.req.param('language') ?? 'en';
+
     const rootUrl = 'https://www.who.int';
     const currentUrl = `${rootUrl}/${language === 'en' ? '' : `${language}/`}news`;
     const apiUrl = `${rootUrl}/api/news/newsitems?sf_culture=${language}&$orderby=PublicationDateAndTime%20desc&$select=Title,PublicationDateAndTime,ItemDefaultUrl`;
+
     const response = await got({
         method: 'get',
         url: apiUrl,
     });
+
     const list: Array<
         DataItem & {
             link: string;
@@ -88,6 +92,7 @@ async function handler(ctx) {
             }),
         { concurrency: 3 }
     );
+
     return {
         title: 'News - WHO',
         link: currentUrl,

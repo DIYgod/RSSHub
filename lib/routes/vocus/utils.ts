@@ -8,6 +8,7 @@ import { parseDate } from '@/utils/time';
 
 const baseUrl = 'https://vocus.cc';
 const apiUrl = 'https://api.vocus.cc';
+
 interface ArticleList {
     _id: string;
     title: string;
@@ -35,6 +36,7 @@ const processList = (articleData: ArticleList[]): ArticleEntry[] =>
             author: article.user.fullname,
         },
     }));
+
 async function fetchArticle(articleId: string, link: string): Promise<Pick<DataItem, 'description' | 'category'>> {
     const {
         data: { article },
@@ -58,4 +60,5 @@ const processFeed = (list: ArticleEntry[]) =>
         },
         { concurrency: 3, stopOnError: false }
     );
+
 export { apiUrl, baseUrl, processFeed, processList };

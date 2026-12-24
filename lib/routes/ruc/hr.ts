@@ -52,6 +52,7 @@ async function handler(ctx) {
         .toArray()
         .flatMap((item): Array<DataItem & { link: string }> => {
             const $item = $(item);
+
             const href = $item.attr('href');
             const title = $item.text();
             return href ? [{ title, link: new URL(href, currentUrl).href }] : [];

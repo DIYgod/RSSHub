@@ -97,6 +97,7 @@ async function handler(ctx) {
     const currentUrl = `${rootUrl}${category ? `/l/${encodeURIComponent(category)}` : ''}`;
 
     const cookie = config.mox.cookie;
+
     const page = await getPage(currentUrl, cookie);
     const $ = load(page);
 

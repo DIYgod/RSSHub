@@ -9,6 +9,7 @@ import { parseDate } from '@/utils/time';
 import { getDetail } from './utils';
 
 const baseUrl = 'https://www.zcool.com.cn';
+
 export const route: Route = {
     path: '/top/:type',
     categories: ['design'],
@@ -35,6 +36,7 @@ export const route: Route = {
     maintainers: ['yuuow'],
     handler,
 };
+
 async function handler(ctx) {
     const type = ctx.req.param('type');
     const { data: response } = await got(`${baseUrl}/p1/ranking/list`, {
@@ -56,6 +58,7 @@ async function handler(ctx) {
         }),
         { concurrency: 3 }
     );
+
     return {
         title: response.tdk.title,
         description: response.tdk.description,

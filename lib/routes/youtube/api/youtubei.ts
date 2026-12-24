@@ -16,6 +16,7 @@ const getInnertube = async () => {
     innertubePromise ??= Innertube.create({
         fetch: (input, init) => {
             const url = input instanceof Request ? input.url : input.toString();
+
             return fetch(url, {
                 method: input?.method,
                 ...init,
@@ -35,8 +36,11 @@ const getThumbnailBadges = (video: YTNodes.LockupView) => {
     const thumbnail = video.content_image?.is(YTNodes.ThumbnailView) ? video.content_image : undefined;
     return thumbnail?.overlays.filter((overlay) => overlay.is(YTNodes.ThumbnailBottomOverlayView)).flatMap((overlay) => overlay.badges ?? []) ?? [];
 };
+
 const getMetadataTexts = (video: YTNodes.LockupView) => (video.metadata?.metadata?.metadata_rows ?? []).flatMap((row) => row.metadata_parts ?? []).map((part) => part.text?.text);
+
 type StreamState = 'live' | 'upcoming' | 'completed';
+
 // An ongoing stream carries a "LIVE" badge and a scheduled one an "Upcoming" badge, so anything else has already ended
 const getStreamState = (video: YTNodes.LockupView): StreamState => {
     const badges = getThumbnailBadges(video);
@@ -48,6 +52,7 @@ const getStreamState = (video: YTNodes.LockupView): StreamState => {
     }
     return 'completed';
 };
+
 // The lockup of a video only carries its title, so the description takes one player request per video
 const getVideoInfo = (videoId: string) =>
     cache.tryGet<{
@@ -85,27 +90,32 @@ const lockupViewToItem = (video: VideoLockupView, embed: boolean, description = 
         ],
     };
 };
+
 export const getChannelIdByUsername = (username: string) =>
     cache.tryGet<string>(`youtube:getChannelIdByUsername:${username}`, async () => {
         const innertube = await getInnertube();
         const navigationEndpoint = await innertube.resolveURL(`https://www.youtube.com/${username}`);
         return navigationEndpoint.payload.browseId;
     });
+
 export const getDataByUsername = async ({ username, embed, filterShorts, isJsonFeed }: { username: string; embed: boolean; filterShorts: boolean; isJsonFeed: boolean }): Promise<Data> => {
     const channelId = await getChannelIdByUsername(username);
     return getDataByChannelId({ channelId, embed, filterShorts, isJsonFeed });
 };
+
 export const getDataByChannelId = async ({ channelId, embed, filterShorts, isJsonFeed }: { channelId: string; embed: boolean; filterShorts: boolean; isJsonFeed: boolean }): Promise<Data> => {
     const innertube = await getInnertube();
     const channel = await innertube.getChannel(channelId);
     const videos = filterShorts ? await channel.getVideos() : await innertube.getPlaylist(`UU${channelId.slice(2)}`);
     const lockupVideos = videos.videos.filter((video) => isVideoLockup(video));
     const videoSubtitles = isJsonFeed ? await getSrtAttachmentBatch(lockupVideos.map((video) => video.content_id)) : {};
+
     return {
         title: `${channel.metadata.title || channelId} - YouTube`,
         link: `https://www.youtube.com/channel/${channelId}`,
         image: channel.metadata.avatar?.[0].url,
         description: channel.metadata.description,
+
         item: lockupVideos.map((video) => {
             const item = lockupViewToItem(video, embed);
             item.attachments?.push(...(isJsonFeed ? videoSubtitles[video.content_id] || [] : []));
@@ -113,17 +123,20 @@ export const getDataByChannelId = async ({ channelId, embed, filterShorts, isJso
         }),
     };
 };
+
 export const getStreamsByChannelId = async ({ channelId, embed }: { channelId: string; embed: boolean }): Promise<Data> => {
     const innertube = await getInnertube();
     const channel = await innertube.getChannel(channelId);
     const streams = await channel.getLiveStreams();
     const videos = streams.videos.filter((video) => isVideoLockup(video));
     const infos = await Promise.all(videos.map((video) => getVideoInfo(video.content_id)));
+
     return {
         title: `${channel.metadata.title || channelId} - Live - YouTube`,
         link: `https://www.youtube.com/channel/${channelId}/streams`,
         image: channel.metadata.avatar?.[0].url,
         description: channel.metadata.description,
+
         // The state is exposed as a category so that a single state can be picked out with the common `filter_category` parameter
         item: videos.map((video, index) => {
             const { description, startTimestamp } = infos[index];
@@ -136,6 +149,7 @@ export const getStreamsByChannelId = async ({ channelId, embed }: { channelId: s
         }),
     };
 };
+
 export const getDataByPlaylistId = async ({ playlistId, embed }: { playlistId: string; embed: boolean; isJsonFeed: boolean }): Promise<Data> => {
     const innertube = await getInnertube();
     const playlist = await innertube.getPlaylist(playlistId);
@@ -148,15 +162,18 @@ export const getDataByPlaylistId = async ({ playlistId, embed }: { playlistId: s
         item: videos.filter((video) => isVideoLockup(video)).map((video) => lockupViewToItem(video, embed)),
     };
 };
+
 export const getShowsByChannelId = async (channelId: string): Promise<Data> => {
     const innertube = await getInnertube();
     const channel = await innertube.getChannel(channelId);
     const shows = await channel.getShows();
+
     return {
         title: `${channel.metadata.title || channelId} - Shows - YouTube`,
         link: `https://www.youtube.com/channel/${channelId}/shows`,
         image: channel.metadata.avatar?.[0].url,
         description: channel.metadata.description,
+
         item: shows.playlists
             .filter((show) => show instanceof YTNodes.GridShow)
             .map((show) => {

@@ -50,6 +50,7 @@ function ExpandInlineBytes(bytes: Buffer) {
     footer.copy(real, header.length + bytes.length, 0);
     return real;
 }
+
 function sortThumb(thumb: Api.TypePhotoSize) {
     if (thumb instanceof Api.PhotoStrippedSize || thumb instanceof Api.PhotoCachedSize) {
         return thumb.bytes.length;
@@ -62,6 +63,7 @@ function sortThumb(thumb: Api.TypePhotoSize) {
     }
     return 0;
 }
+
 function chooseLargestThumb(thumbs: Api.TypePhotoSize[]) {
     thumbs = thumbs.toSorted((a, b) => sortThumb(a) - sortThumb(b));
     return thumbs.pop();
@@ -110,6 +112,7 @@ async function* streamDocument(client: TelegramClient, obj: Api.Document, thumbS
         }
     }
 }
+
 function parseRange(range: string, length: bigInt.BigInteger) {
     if (!range) {
         return [];
@@ -152,6 +155,7 @@ function parseRange(range: string, length: bigInt.BigInteger) {
     }
     return parsedSegs;
 }
+
 export async function configureMiddlewares(ctx: Context) {
     // media is too heavy to cache in memory or redis, and lock-up is not needed
     await cacheModule.set(ctx.get('cacheControlKey'), '0', config.cache.requestTimeout);
@@ -179,6 +183,7 @@ function streamResponse(c: Context, bodyIter: AsyncGenerator<Buffer>) {
         }
     });
 }
+
 export const route: Route = {
     path: '/media/:entityName/:messageId',
     categories: ['social-media'],
@@ -206,11 +211,13 @@ export const route: Route = {
 Serves telegram media like pictures, video or files.
 :::`,
 };
+
 export async function handleMedia(media: Api.TypeMessageMedia, client: TelegramClient, ctx: Context) {
     if (media instanceof Api.MessageMediaPhoto) {
         const buf = await client.downloadMedia(media);
         return new Response(buf as BodyInit, { headers: { 'Content-Type': 'image/jpeg' } });
     }
+
     const doc = getDocument(media);
     if (doc) {
         if ('thumb' in ctx.req.query()) {
@@ -220,12 +227,14 @@ export async function handleMedia(media: Api.TypeMessageMedia, client: TelegramC
         ctx.header('Content-Type', doc.mimeType);
         ctx.header('Accept-Ranges', 'bytes');
         ctx.header('Content-Security-Policy', "default-src 'self'; script-src 'none'");
+
         const rangeHeader = ctx.req.header('Range') ?? '';
         const range = parseRange(rangeHeader, doc.size);
         if (!range || range.length > 1) {
             ctx.header('Content-Range', `bytes */${doc.size}`);
             return ctx.text('Not Satisfiable', 416);
         }
+
         if (range.length === 0) {
             ctx.header('Content-Length', doc.size.toString());
             if (!doc.mimeType.startsWith('video/') && !doc.mimeType.startsWith('audio/') && !doc.mimeType.startsWith('image/')) {
@@ -240,11 +249,13 @@ export async function handleMedia(media: Api.TypeMessageMedia, client: TelegramC
         ctx.header('Content-Range', `bytes ${offset}-${limit}/${doc.size}`);
         return streamResponse(ctx, streamDocument(client, doc, '', offset, limit));
     }
+
     return ctx.text(media.className, 415);
 }
 async function handler(ctx: Context) {
     await configureMiddlewares(ctx);
     const client = await getClient();
+
     const { entityName, messageId } = ctx.req.param();
     const entity = await client.getInputEntity(entityName);
     // only channel posts are served
@@ -258,5 +269,6 @@ async function handler(ctx: Context) {
     if (!media) {
         return ctx.text('Unknown media', 404);
     }
+
     return await handleMedia(media, client, ctx);
 }

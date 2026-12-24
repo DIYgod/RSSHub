@@ -29,6 +29,7 @@ async function handler() {
                 pubDate: parseDate(`${$item.find('p.date').text().replaceAll('.', '-')}T00:00:00Z`),
             };
         });
+
     const candidates = list;
     const items = await pMap(
         candidates,

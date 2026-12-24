@@ -94,6 +94,7 @@ async function handler(ctx) {
                 if (!(error instanceof FetchError || error instanceof CaptchaError)) {
                     throw error;
                 }
+
                 return item;
             }
         },

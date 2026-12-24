@@ -25,6 +25,7 @@ const noticeType = {
 //         return cookie;
 //     });
 // }
+
 export const route: Route = {
     path: '/news/:type?',
     categories: ['university'],
@@ -52,16 +53,19 @@ export const route: Route = {
 | ------ | ------ | ------ | ------ |
 | jx     | ky     | gl     | fw     |`,
 };
+
 async function handler(ctx) {
     const type = ctx.req.param('type') ?? 'gl';
     const response = await got({
         method: 'get',
+
         /* headers: {
             'user-agent': UA,
             cookie: await getCookie(ctx),
         }, */
         url: noticeType[type].url,
     });
+
     const $ = load(response.data);
     let items = $('table[portletmode=simpleList] > tbody > tr.light')
         .toArray()
@@ -74,6 +78,7 @@ async function handler(ctx) {
             };
             return info;
         });
+
     items = await pMap(
         items.filter((item) => item.link),
         async (item) => {
@@ -82,6 +87,7 @@ async function handler(ctx) {
                 try {
                     const response = await got(item.link);
                     const $ = load(response.data);
+
                     const content = $('div.v_news_content');
                     details.description = content.html();
                     if (details.description) {
@@ -105,6 +111,7 @@ async function handler(ctx) {
         },
         { concurrency: 3 }
     );
+
     return {
         title: noticeType[type].title,
         description: noticeType[type].title,

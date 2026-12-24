@@ -35,11 +35,15 @@ function removeEditorialFooter($, body) {
 }
 async function handler(ctx: Context) {
     const { category } = ctx.req.param();
+
     const base = 'https://www.whb.cn';
     const url = `${base}/zhuzhan/${category}/index.html`;
+
     const listResponse = await ofetch(url);
     const $ = load(listResponse);
+
     const categoryName = $('.title_jingpinhui > a').first().text();
+
     const list = $('.info_jingpinhui')
         .toArray()
         .map((item): DataItem => {
@@ -69,6 +73,7 @@ async function handler(ctx: Context) {
         },
         { concurrency: 3 }
     );
+
     return {
         title: `文汇报 - ${categoryName}`,
         link: url,

@@ -58,6 +58,7 @@ async function handler(ctx) {
             const description = await cache.tryGet(`hunanpea:content:${item.link}`, async () => {
                 const { data: response } = await got(item.link);
                 const $ = load(response);
+
                 return $('.content_area').html();
             });
             return { ...item, description };

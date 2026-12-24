@@ -45,7 +45,9 @@ type ListedItem = DataItem & {
 async function handler(ctx) {
     const node = ctx.req.param('node') ?? 1;
     const currentUrl = `https://6api.ycwb.com/app_if/jy/getArticles?nodeid=${node}&pagesize=15`;
+
     const { data: response } = await got(currentUrl);
+
     const list: ListedItem[] = response.artiles.map((item) => ({
         title: item.TITLE,
         description: renderToString(
@@ -70,6 +72,7 @@ async function handler(ctx) {
         link: item.PUBURL,
         category: [item.NODENAME],
     }));
+
     const nodeName = response.artiles[0]?.NODENAME ?? '';
     const items = await pMap(
         list,
@@ -127,6 +130,7 @@ async function fetchArticleDetails(link: string): Promise<ArticleDetails> {
             $(element).remove();
         }
     });
+
     const nodeLinks = $('.path a')
         .toArray()
         .map((element) => ({ name: $(element).text(), link: $(element).attr('href') }));

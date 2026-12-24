@@ -37,6 +37,7 @@ async function handler() {
         query: { type: 'flash', page: 1, size: 20, lang: 'zh-CN' },
         responseType: 'json',
     });
+
     if (!response.result) {
         throw new Error(`ChainCatcher API: ${response.message}`);
     }

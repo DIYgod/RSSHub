@@ -28,6 +28,7 @@ export const route: Route = {
     maintainers: ['wu-yufei'],
     handler,
 };
+
 async function handler() {
     const baseUrl = 'https://www.usenix.org';
     const { data: response } = await got(`${baseUrl}/publications/loginonline`);
@@ -63,6 +64,7 @@ async function handler() {
         },
         { concurrency: 3 }
     );
+
     return {
         title: 'USENIX ;login:',
         link: `${baseUrl}/publications/loginonline`,

@@ -68,6 +68,7 @@ async function handler(ctx) {
     });
 
     const collections: Collection[] = response.data.data;
+
     const sessionKey = md5(config.zhihu.cookies ?? '');
 
     const allCollectionItems = await pMap(
@@ -81,6 +82,7 @@ async function handler(ctx) {
                         Referer: `https://www.zhihu.com/collection/${collection.id}`,
                     },
                 });
+
                 if (!Array.isArray(response.data.data)) {
                     throw new TypeError(`Zhihu collection ${collection.id} did not return a first-page list.`);
                 }

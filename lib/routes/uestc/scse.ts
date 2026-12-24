@@ -10,6 +10,7 @@ import { isOnSite } from '@/utils/valid-host';
 
 const baseIndexUrl = 'https://www.scse.uestc.edu.cn/index.htm';
 const host = 'https://www.scse.uestc.edu.cn/';
+
 const prefixes = {
     1012: '【办公室】',
     1013: '【组织人事】',
@@ -60,6 +61,7 @@ export const route: Route = {
     handler,
     url: 'scse.uestc.edu.cn/',
 };
+
 async function handler() {
     const { page, destroy } = await getPlaywrightPage(baseIndexUrl, {
         closeTimeout: 0,
@@ -103,10 +105,12 @@ async function handler() {
                             if (newsLink.search('info/' + code) === -1) {
                                 continue;
                             }
+
                             prefix = prefixes[code];
                             break;
                         }
                         newsTitle = prefix + newsTitle;
+
                         return {
                             title: newsTitle,
                             link: newsLink,
@@ -118,6 +122,7 @@ async function handler() {
             },
             { concurrency: 1 }
         );
+
         return {
             title: '计算机学院通知',
             link: baseIndexUrl,

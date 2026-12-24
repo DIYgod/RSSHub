@@ -14,8 +14,10 @@ function parseArticleDate(value: string) {
 const fetchArticleDetails = (link: string) =>
     cache.tryGet(`${link}:article-tags`, async () => {
         const { data: response } = await got(link);
+
         const $ = load(response);
         $('.support-author').remove();
+
         const publishedAt = $('script[type="application/ld+json"]')
             .text()
             .match(/"datePublished"\s*:\s*"([^"]+)"/)?.[1];

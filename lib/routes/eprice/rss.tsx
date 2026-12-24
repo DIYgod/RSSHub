@@ -45,6 +45,7 @@ async function handler(ctx) {
     for (const e of feed.items) {
         e.link = e.link!.replace(/^http:\/\//i, 'https://');
     }
+
     const list = feed.items;
 
     const items = await pMap(

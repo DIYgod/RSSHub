@@ -114,24 +114,31 @@ export const route: Route = {
 | -------- | -------- | -------- | -------- |
 | 参数     | 0        | 1        | 2        |`,
 };
+
 async function handler(ctx) {
     const type = Number.parseInt(ctx.req.param('type'));
+
     let link;
     switch (type) {
         case 0:
             link = `${baseUrl}/index/xyxw.htm`; // School news
             break;
+
         case 1:
             link = `${baseUrl}/index/xsky.htm`; // Academic research
             break;
+
         case 2:
             link = `${baseUrl}/xxgk/tzgg.htm`; // Notices
             break;
+
         default:
             throw new Error(`Unknown type: ${type}`);
     }
+
     const response = await got(link);
     const $ = load(response.data);
+
     const list =
         type === 0
             ? $('div.my_box_nei')
@@ -184,7 +191,9 @@ async function handler(ctx) {
         },
         { concurrency: 3 }
     );
+
     items = items.filter((item) => item !== null);
+
     return {
         title: $('title').text(),
         link,

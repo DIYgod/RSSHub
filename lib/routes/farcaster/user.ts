@@ -29,6 +29,7 @@ export const route: Route = {
 
 async function handler(ctx) {
     const username = ctx.req.param('username');
+
     const limit = Math.min(getRouteLimit(ctx, 50), 50);
 
     const user = (

@@ -8,6 +8,7 @@ import { parseDate } from '@/utils/time';
 // Adapted from the university news route.
 const baseUrl = 'https://jwc.wfu.edu.cn/7448/list.htm';
 const sizeTitle = '潍坊学院教务处新闻';
+
 export const route: Route = {
     path: '/jwc',
     categories: ['university'],
@@ -47,8 +48,10 @@ async function handler() {
         url: baseUrl,
     });
     const $ = load(response.data);
+
     // Read the first-page article list.
     const list = $('ul.wp_article_list>li');
+
     const items = list.toArray().map((item) => {
         const $item = $(item);
         const anchor = $item.find('div.pr_fields > span.Article_Title > a');
@@ -78,6 +81,7 @@ async function handler() {
         },
         { concurrency: 3 }
     );
+
     return {
         title: sizeTitle,
         link: baseUrl,

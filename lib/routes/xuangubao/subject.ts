@@ -49,6 +49,7 @@ async function handler(ctx: Context) {
     });
 
     const subject = response.Subject;
+
     const messages: SubjectMessage[] = response.Messages;
 
     const out = await pMap(
