@@ -44,7 +44,7 @@ async function handler(ctx) {
                 item.pubDate = parseDate(ldjson.datePublished);
                 item.updated = parseDate(ldjson.dateModified);
                 item.author = [{ name: ldjson.author.name }];
-                item.category = ldjson.keywords.split(',');
+                item.category = ldjson.keywords?.split(',');
                 item.language = ldjson.inLanguage;
 
                 item.description = content('.entry-content.single-content')
