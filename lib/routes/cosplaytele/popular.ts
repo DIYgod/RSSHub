@@ -48,7 +48,7 @@ function getPeriodConfig(period: string) {
     if (period === '1') {
         return {
             url: `${SUB_URL}24-hours/`,
-            rangeConfig: { range: 'daily' },
+            rangeConfig: { range: 'last24hours' },
             title: `${SUB_NAME_PREFIX} - Top views in 24 hours`,
         };
     }
