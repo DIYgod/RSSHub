@@ -10,38 +10,68 @@ import ofetch from '@/utils/ofetch';
 import { getRouteLimit } from '@/utils/route-limit';
 import { parseDate } from '@/utils/time';
 
+const baseUrl = 'https://www.investor.org.cn';
+
 const parsePublicationDate = (value?: string) => (value ? parseDate(`${value.trim()}T00:00:00+08:00`) : undefined);
+
+// parent columns are empty pages that forward to their first child, at most two levels down
+const getColumn = async (targetUrl: string, forwards = 2): Promise<{ $: CheerioAPI; targetUrl: string }> => {
+    const response = await ofetch(targetUrl);
+    const $ = load(response);
+    const forward = $('meta[http-equiv="refresh" i]').attr('content')?.split('URL=', 2)[1];
+
+    return forward && forwards ? getColumn(new URL(forward, targetUrl).href, forwards - 1) : { $, targetUrl };
+};
+
+// some columns fill their list from the site search, with the query written in the page script
+const getSearchItems = async (script: string, limit: number, language: Language): Promise<DataItem[]> => {
+    const response = await ofetch(`${baseUrl}/was5/web/search`, {
+        query: {
+            channelid: /channelid: (\d+)/.exec(script)?.[1],
+            extrasql: /extrasql: "(.+?)"/.exec(script)?.[1],
+            page: 1,
+            perpage: limit,
+        },
+        responseType: 'json',
+    });
+
+    return response.rows.map((row) => ({
+        title: row.doctitle ?? row.DOCTITLE,
+        pubDate: parseDate(row.DOCPUBTIME, ['YYYY.MM.DD HH:mm:ss', 'YYYY.MM.DD'], 8),
+        link: new URL(row.DOCURL, baseUrl).href,
+        language,
+    }));
+};
 
 const handler = async (ctx: Context): Promise<Data> => {
     const { id = 'home/zxdt' } = ctx.req.param();
     const limit = getRouteLimit(ctx, 20);
 
-    const baseUrl = 'https://www.investor.org.cn';
-    const targetUrl = `${baseUrl}/${id.endsWith('/') ? id : `${id}/`}`;
-
-    const response = await ofetch(targetUrl);
-    const $: CheerioAPI = load(response);
+    const { $, targetUrl } = await getColumn(`${baseUrl}/${id.endsWith('/') ? id : `${id}/`}`);
     const language = ($('html').attr('lang') ?? 'zh') as Language;
 
-    let items: DataItem[] = $('div.right_content_item a')
-        .slice(0, limit)
-        .toArray()
-        .map((el) => {
-            const $el: Cheerio<Element> = $(el);
+    const searchScript = $('script:contains("/was5/web/search")').text();
+    let items: DataItem[] = searchScript
+        ? await getSearchItems(searchScript, limit, language)
+        : $('div.right_content_item a')
+              .slice(0, limit)
+              .toArray()
+              .map((el) => {
+                  const $el: Cheerio<Element> = $(el);
 
-            const title: string = $el.find('div.title').text();
-            const pubDateStr: string | undefined = $el.find('div.date').text();
-            const linkUrl: string | undefined = $el.attr('href');
+                  const title: string = $el.find('div.title').text();
+                  const pubDateStr: string | undefined = $el.find('div.date').text();
+                  const linkUrl: string | undefined = $el.attr('href');
 
-            const processedItem: DataItem = {
-                title,
-                pubDate: parsePublicationDate(pubDateStr),
-                link: linkUrl ? new URL(linkUrl, targetUrl).href : undefined,
-                language,
-            };
+                  const processedItem: DataItem = {
+                      title,
+                      pubDate: parsePublicationDate(pubDateStr),
+                      link: linkUrl ? new URL(linkUrl, targetUrl).href : undefined,
+                      language,
+                  };
 
-            return processedItem;
-        });
+                  return processedItem;
+              });
 
     items = await Promise.all(
         items.map(async (item) => {
