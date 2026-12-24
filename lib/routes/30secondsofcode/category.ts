@@ -15,7 +15,6 @@ export const route: Route = {
             options: [
                 { value: 'js', label: 'Javascript' },
                 { value: 'css', label: 'CSS' },
-                { value: 'algorithm', label: 'JavaScript Algorithms' },
                 { value: 'react', label: 'React' },
             ],
         },
