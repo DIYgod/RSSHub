@@ -61,7 +61,7 @@ export interface DownloadLinkEntity {
 }
 
 export function parseEpisodeDownloads(downloads: ApiDownload[] | undefined): DownloadLinkEntity[] {
-    return (downloads ?? []).map((download) => {
+    return (downloads ?? []).flatMap((download) => {
         const href = download.address?.trim();
         const password = download.password?.trim();
         if (href.startsWith('magnet:?')) {
@@ -70,7 +70,11 @@ export function parseEpisodeDownloads(downloads: ApiDownload[] | undefined): Dow
         if (href.startsWith('ed2k://')) {
             return { label: 'ed2k', href, password };
         }
-        const url = new URL(href);
+        // Addresses are typed by hand, a few are not a URL
+        const url = URL.parse(href);
+        if (!url) {
+            return [];
+        }
         const label = { 'baidu.com': '百度网盘', 'xunlei.com': '迅雷云盘', 'weiyun.com': '腾讯微云' }[url.hostname.split('.').slice(-2).join('.')] ?? '网盘';
         return { label, href, password };
     });
