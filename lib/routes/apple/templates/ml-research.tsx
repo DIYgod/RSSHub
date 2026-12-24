@@ -8,7 +8,13 @@ export const renderChartNotice = (href: string, heading: string): string =>
         </p>
     );
 
-export const renderMlResearchDescription = (heroImage: string | undefined, heroImageAlt: string | undefined, bodyHtml: string | null, links: Array<{ label: string; href: string | undefined }>): string =>
+export const renderMlResearchDescription = (
+    heroImage: string | undefined,
+    heroImageAlt: string | undefined,
+    heroVideo: string | undefined,
+    bodyHtml: string | null,
+    links: Array<{ label: string; href: string | undefined }>
+): string =>
     renderToString(
         <>
             {heroImage ? (
@@ -16,6 +22,7 @@ export const renderMlResearchDescription = (heroImage: string | undefined, heroI
                     <img src={heroImage} alt={heroImageAlt} />
                 </figure>
             ) : null}
+            {heroVideo ? <video src={heroVideo} controls preload="metadata"></video> : null}
             {raw(bodyHtml)}
             {links.length > 0 ? (
                 <ul>

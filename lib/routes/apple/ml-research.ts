@@ -65,6 +65,7 @@ const handler = async (ctx: Context): Promise<Data> => {
 
                 const $heroImage = $('#hero img');
                 const heroImage = $heroImage.attr('src');
+                const heroVideo = $('#hero video source').attr('src');
                 const pageLinks = $('[data-testid="links"] a[href]')
                     .toArray()
                     .map((el) => ({ label: $(el).text(), href: $(el).attr('href') }));
@@ -75,7 +76,7 @@ const handler = async (ctx: Context): Promise<Data> => {
                 const chartFigures = new Set<AnyNode>();
                 $body.find('[role="tabpanel"], .inner-bleed-grid').each((_, panel) => {
                     const $panel = $(panel);
-                    if ($panel.find('img, video, audio, table, pre, code').length > 0) {
+                    if ($panel.text().trim() || $panel.find('img, video, audio, table, pre, code').length > 0) {
                         return;
                     }
                     const $figure = $panel.closest('figure');
@@ -96,12 +97,12 @@ const handler = async (ctx: Context): Promise<Data> => {
 
                 const category = post ? [...post.tags, ...post.events].map((tag) => tag.name.trim()) : [];
                 return {
-                    title: $('h1').text(),
+                    title: $('h1').first().text(),
                     link,
                     pubDate: parseDate(post?.published || published),
                     author: (post?.authorsOrdered ? post.authorsOrdered.split(',').map((name) => name.trim()) : ['Apple Machine Learning Research']).map((name) => ({ name })),
                     category: category.length > 0 ? category : undefined,
-                    description: renderMlResearchDescription(heroImage, $heroImage.attr('alt'), $body.html(), links),
+                    description: renderMlResearchDescription(heroImage, $heroImage.attr('alt'), heroVideo, $body.html(), links),
                     image: post?.social?.url ?? heroImage ?? $body.find('img').attr('src'),
                 };
             });
