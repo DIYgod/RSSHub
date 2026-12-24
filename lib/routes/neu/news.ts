@@ -5,6 +5,7 @@ import type { DataItem, Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
 import { parseDate } from '@/utils/time';
+import { finishArticleItem, WeChatMpError } from '@/utils/wechat-mp';
 
 const baseUrl = 'https://neunews.neu.edu.cn';
 
@@ -63,15 +64,27 @@ async function handler(ctx) {
         .map((item): DataItem & { link: string } => {
             const $item = $(item);
             return {
-                title: $item.find('h2, h3').text(),
+                title: $item.find('.txt').find('h2, h3, p').first().text().trim(),
                 link: new URL($item.find('a').attr('href')!, baseUrl).href,
-                pubDate: parseDate($item.find('time').text(), 'MM/DD/YYYY', 8),
+                pubDate: parseDate($item.find('time').text(), ['MM/DD/YYYY', 'YYYY-MM-DD'], 8),
             };
         });
 
     const results = await pMap(
         items,
         async (item) => {
+            if (new URL(item.link).hostname === 'mp.weixin.qq.com') {
+                try {
+                    return await finishArticleItem({ ...item, guid: item.link });
+                } catch (error) {
+                    // keep the list entry when the article has been removed
+                    if (error instanceof WeChatMpError) {
+                        return item;
+                    }
+                    throw error;
+                }
+            }
+
             const details = await cache.tryGet(`${item.link}:article-body`, async () => {
                 const result = await got(item.link);
                 const $ = load(result.data);
