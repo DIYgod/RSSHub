@@ -61,7 +61,7 @@ async function handler(ctx: Context) {
     );
 
     return {
-        title: `${$('.content_title').first().text().trim()} - 全国畜牧总站`,
+        title: `${$('.content_title').text().trim()} - 全国畜牧总站`,
         link: currentUrl,
         item: items,
     };

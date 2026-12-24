@@ -46,8 +46,6 @@ export const route: Route = {
 };
 
 async function handler(ctx: Context) {
-    const limit = getRouteLimit(ctx, 20);
-
     // Same selection and order as the site's own RSS feed
     const posts = await querySanity<Post[]>(
         `*[_type == "blogPost" && visible == true && publishedAt < now()] | order(publishedAt desc)[0...$limit]{
@@ -59,28 +57,27 @@ async function handler(ctx: Context) {
             "tags": tags[]->title,
             body[]${portableTextProjection}
         }`,
-        { limit }
+        getRouteLimit(ctx, 20)
     );
 
     const item = posts.map((post) => {
         const cover = imageUrl(post.image);
-        const body = post.body ?? [];
         return {
             title: post.title,
             link: postUrl(post.slug, post.publishedAt),
             description: render(
                 <>
-                    {cover && body[0]?._type !== 'image' ? (
+                    {cover ? (
                         <figure>
                             <img src={cover} alt={post.image?.alt ?? ''} />
                         </figure>
                     ) : null}
-                    {renderBlocks(body)}
+                    {renderBlocks(post.body!)}
                 </>
             ),
             pubDate: parseDate(post.publishedAt),
-            author: post.authors?.filter(Boolean).join(', ') || undefined,
-            category: post.tags?.filter((tag): tag is string => Boolean(tag)),
+            author: post.authors?.join(', '),
+            category: post.tags as string[],
             image: cover,
         };
     });

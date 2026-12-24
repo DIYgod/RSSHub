@@ -15,8 +15,6 @@ interface HotDescriptionInput {
     answers: HotAnswerEntry[];
 }
 
-const formatAnswerHeading = (answer: HotAnswerEntry): string => (answer.voteupCount > 0 ? `${answer.author}（${answer.voteupCount} 赞同）` : answer.author);
-
 export const renderHotDescription = (input: HotDescriptionInput): string => {
     const trimmedExcerpt = input.excerpt.trim();
     const showExcerpt = Boolean(trimmedExcerpt) && !(input.answers.length > 0 && trimmedExcerpt === '[图片]');
@@ -39,7 +37,7 @@ export const renderHotDescription = (input: HotDescriptionInput): string => {
                 <div key={answer.id}>
                     {index > 0 && <hr />}
                     <h3>
-                        <a href={answer.link}>{formatAnswerHeading(answer)}</a>
+                        <a href={answer.link}>{answer.voteupCount > 0 ? `${answer.author}（${answer.voteupCount} 赞同）` : answer.author}</a>
                     </h3>
                     {answer.contentHtml ? raw(answer.contentHtml) : answer.excerptText ? <p>{answer.excerptText}</p> : null}
                 </div>

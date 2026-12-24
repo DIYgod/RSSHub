@@ -8,9 +8,6 @@ import ofetch from '@/utils/ofetch';
 import { getRouteLimit } from '@/utils/route-limit';
 import { parseDate } from '@/utils/time';
 
-const rootUrl = 'https://www.lmsys.org';
-const blogUrl = `${rootUrl}/blog/`;
-
 export const route: Route = {
     path: '/blog',
     categories: ['programming'],
@@ -32,62 +29,41 @@ export const route: Route = {
     url: 'lmsys.org/blog',
 };
 
-function getPostLink(value: string) {
-    const url = URL.parse(value);
-    if (url?.origin === rootUrl && /^\/blog\/[^/]+\/?$/.test(url.pathname)) {
-        return `${rootUrl}${url.pathname.replace(/\/?$/, '/')}`;
-    }
-}
-
-function getPost(link: string) {
-    return cache.tryGet(link, async () => {
-        const response = await ofetch.raw(link, { responseType: 'text', publicOnly: true });
-        const $ = load(response._data ?? '');
-        const article = $('article').first();
-        article.find('[data-blog-toc]').remove();
-        const title = $('h1').first().text();
-        const description = article.children('.post-prose').html() ?? article.html();
-        if (!title || !description) {
-            throw new Error(`LMSYS blog post is missing its title or body: ${link}`);
-        }
-
-        return {
-            title,
-            description,
-            link: response.url,
-            guid: link,
-            author: $('.post-author, [class$="__byline"] > strong').first().text() || undefined,
-            image: $('meta[property="og:image"]').attr('content'),
-            enclosure_type: $('meta[property="og:image:type"]').attr('content'),
-            publishedAt: $('meta[property="article:published_time"]').attr('content'),
-        };
-    });
-}
-
 async function handler(ctx: Context) {
-    const sitemap = await ofetch(`${rootUrl}/sitemap.xml`, { responseType: 'text' });
+    const sitemap = await ofetch('https://www.lmsys.org/sitemap.xml');
     const $ = load(sitemap, { xml: true });
-    const dates = new Map<string, string>();
-    for (const entry of $('urlset > url')) {
-        const link = getPostLink($(entry).children('loc').text());
-        if (link) {
-            dates.set(link, $(entry).children('lastmod').text());
-        }
-    }
+    const posts = $('urlset > url:has(loc:contains("/blog/"))')
+        .toArray()
+        .toSorted((a, b) => $(b).children('lastmod').text().localeCompare($(a).children('lastmod').text()))
+        .slice(0, getRouteLimit(ctx, 20));
 
-    const posts = [...dates].toSorted((a, b) => b[1].localeCompare(a[1])).slice(0, getRouteLimit(ctx, 20));
     const item = await pMap(
         posts,
-        async ([link, lastModified]) => {
-            const { publishedAt, ...post } = await getPost(link);
-            return { ...post, pubDate: parseDate(publishedAt ?? '') ?? parseDate(lastModified) };
+        (entry) => {
+            const link = `${$(entry).children('loc').text()}/`;
+            return cache.tryGet(link, async () => {
+                const response = await ofetch.raw(link);
+                const $post = load(response._data);
+                const article = $post('article');
+                article.find('[data-blog-toc]').remove();
+                return {
+                    title: $post('h1').text(),
+                    description: article.children('.post-prose').html() ?? article.html(),
+                    link: response.url,
+                    guid: link,
+                    author: $post('.post-author, [class$="__byline"] > strong').text(),
+                    image: $post('meta[property="og:image"]').attr('content'),
+                    enclosure_type: $post('meta[property="og:image:type"]').attr('content'),
+                    pubDate: parseDate($(entry).children('lastmod').text()),
+                };
+            });
         },
         { concurrency: 4 }
     );
 
     return {
         title: 'LMSYS Org Blog',
-        link: blogUrl,
+        link: 'https://www.lmsys.org/blog/',
         item,
     };
 }

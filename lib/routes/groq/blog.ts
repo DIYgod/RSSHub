@@ -32,13 +32,11 @@ async function handler(ctx: Context): Promise<Data> {
         .slice(0, getRouteLimit(ctx, 20))
         .map((post) => {
             const card = $(post);
-            const date = card.find('time').attr('datetime');
-            const category = card.find('[class*="PostCard_pill__"]').text();
             return {
                 title: card.find('h2').text(),
                 link: new URL(card.attr('data-post-key')!, link).href,
-                pubDate: date ? parseDate(/^\d{4}-\d{2}-\d{2}$/.test(date) ? `${date}T00:00:00Z` : date) : undefined,
-                category: category ? [category] : undefined,
+                pubDate: parseDate(card.find('time').attr('datetime')!),
+                category: [card.find('[class^="PostCard_pill__"]').text()],
             };
         });
 
@@ -51,8 +49,8 @@ async function handler(ctx: Context): Promise<Data> {
                 const article = $('article');
                 return {
                     ...post,
-                    description: article.find('[class*="ArticleLayout_body__"]').html(),
-                    author: article.find('[class*="ArticleLayout_byline__"]').text().trim() || undefined,
+                    description: article.find('[class^="ArticleLayout_body__"]').html(),
+                    author: article.find('[class^="ArticleLayout_byline__"]').text() || undefined,
                     image: $('meta[property="og:image"]').attr('content'),
                 };
             }),

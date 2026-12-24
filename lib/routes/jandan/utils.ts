@@ -13,15 +13,12 @@ const sections = {
     ooxx: { postId: 21183, title: '随手拍' },
 };
 
-// The top and comment APIs return `data: null` unless the request comes from the site
-const apiHeaders = (rootUrl: string) => ({ Referer: `${rootUrl}/` });
-
 /**
  * Handle the top section (热榜)
  */
 export const handleTopSection = async (rootUrl: string, type: string): Promise<{ title: string; items: DataItem[] }> => {
     const apiUrl = `${rootUrl}/api/top/${type}`;
-    const response = await ofetch(apiUrl, { headers: apiHeaders(rootUrl) });
+    const response = await ofetch(apiUrl);
 
     let title = '热榜';
     switch (type) {
@@ -95,7 +92,7 @@ export const handleCommentSection = async (rootUrl: string, category: string): P
     const title = `煎蛋 - ${section.title}`;
 
     const apiUrl = `${rootUrl}/api/comment/post/${section.postId}?order=desc&page=0`;
-    const commentsData = await ofetch(apiUrl, { headers: apiHeaders(rootUrl) });
+    const commentsData = await ofetch(apiUrl);
 
     if (commentsData.code !== 0 || !commentsData.data) {
         throw new Error('没有获取到内容，可能需要更新解析规则');
@@ -103,7 +100,7 @@ export const handleCommentSection = async (rootUrl: string, category: string): P
 
     // Page 0 is the newest page, which only holds the comments posted since it was opened
     const { current_page: currentPage, list } = commentsData.data;
-    const previous = currentPage > 1 ? await ofetch(`${rootUrl}/api/comment/post/${section.postId}?order=desc&page=${currentPage - 1}`, { headers: apiHeaders(rootUrl) }) : undefined;
+    const previous = currentPage > 1 ? await ofetch(`${rootUrl}/api/comment/post/${section.postId}?order=desc&page=${currentPage - 1}`) : undefined;
 
     const items = [...list, ...(previous?.data?.list ?? [])].map((comment): DataItem => {
         const content = comment.content.replaceAll(/img src="(.*?)"/g, (match, src) => match.replace(src, () => src.replace(/^https?:\/\/(\w+)\.moyu\.im/, 'https://$1.sinaimg.cn')));

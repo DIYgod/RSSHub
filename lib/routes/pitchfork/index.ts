@@ -34,103 +34,55 @@ export const route: Route = {
     description: 'The latest Pitchfork articles, including news, album reviews, features, and lists, with the full article text and images.',
 };
 
-const pickSrcset = (srcset?: string) => {
-    if (!srcset) {
-        return;
-    }
-    return srcset
-        .split(',')
-        .map((part) => part.trim().split(/\s+/))
-        .toSorted((a, b) => Number((b[1] ?? '0').replace(/[a-z]+$/i, '')) - Number((a[1] ?? '0').replace(/[a-z]+$/i, '')))[0]?.[0];
-};
-
-const extractArticle = (html: string, link: string) => {
-    const $ = load(html);
-    const image = $('meta[property="og:image"]').attr('content');
-    const $content = $('[data-testid="BodyWrapper"] .body__inner-container');
-
-    $content
-        .find(
-            'script, style, noscript, iframe, svg, button, form, input, native-ad, [data-testid="ProductEmbedWrapper"], [data-testid="ReviewEmbedWrapper"], [data-testid="ContentCardEmbedWrapper"], [data-testid="IframeEmbed"], [data-testid="PaywallInlineBarrierWrapper"], [data-testid="ListenerScore"], [class*="consumer-marketing-unit"], [class*="AdWrapper"], .ad, .ad__slot'
-        )
-        .remove();
-
-    $content.find('picture').each((_, el) => {
-        const $img = $(el).find('img').first();
-        if ($img.length) {
-            $(el).replaceWith($img);
-        } else {
-            $(el).remove();
-        }
-    });
-
-    $content.find('img').each((_, el) => {
-        const $img = $(el);
-        const src = $img.attr('src') ?? $img.attr('data-src') ?? pickSrcset($img.attr('srcset'));
-        if (src) {
-            $img.attr('src', new URL(src, link).href);
-        } else {
-            $img.remove();
-        }
-    });
-
-    $content.find('a').each((_, el) => {
-        const $a = $(el);
-        const href = $a.attr('href');
-        if (href && !/^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(href)) {
-            $a.attr('href', new URL(href, link).href);
-        }
-    });
-
-    $content.find('*').each((_, el) => {
-        const attribs = Object.keys((el as any).attribs ?? {});
-        for (const attr of attribs) {
-            if (!['href', 'src', 'alt'].includes(attr)) {
-                $(el).removeAttr(attr);
-            }
-        }
-    });
-
-    $content.find('div, span, p, figure').each((_, el) => {
-        const $el = $(el);
-        if ($el.children().length === 0 && !$el.text().trim()) {
-            $el.remove();
-        }
-    });
-
-    const body = $content
-        .toArray()
-        .map((el) => $(el).html() ?? '')
-        .join('');
-
-    return {
-        image,
-        description: (image ? `<img src="${image}">` : '') + body,
-    };
-};
-
 async function handler(ctx) {
     const rootUrl = 'https://pitchfork.com';
-    const limit = getRouteLimit(ctx, 10);
 
     const feedText = await ofetch(`${rootUrl}/feed/rss`);
     const feed = await parser.parseString(feedText);
 
     const items = await pMap(
-        feed.items.slice(0, limit),
+        feed.items.slice(0, getRouteLimit(ctx, 10)),
         (item) =>
             cache.tryGet(item.link!, async () => {
                 const articleText = await ofetch(item.link!);
-                const { image, description } = extractArticle(articleText, item.link!);
+                const $ = load(articleText);
+                const image = $('meta[property="og:image"]').attr('content');
+                const $content = $('[data-testid="BodyWrapper"] .body__inner-container');
+
+                $content.find('native-ad, [data-testid="ProductEmbedWrapper"], [data-testid="ContentCardEmbedWrapper"], [data-testid="IframeEmbed"], [data-testid="ListenerScore"], [class*="consumer-marketing-unit"], .ad').remove();
+
+                $content.find('picture').each((_, el) => {
+                    $(el).replaceWith($(el).find('img'));
+                });
+
+                $content.find('*').each((_, el) => {
+                    for (const attr of Object.keys(el.attribs)) {
+                        if (!['href', 'src', 'alt', 'loading'].includes(attr)) {
+                            $(el).removeAttr(attr);
+                        }
+                    }
+                });
+
+                $content.find('div, p').each((_, el) => {
+                    const $el = $(el);
+                    if ($el.children().length === 0 && !$el.text()) {
+                        $el.remove();
+                    }
+                });
 
                 return {
                     title: item.title!,
                     link: item.link,
-                    pubDate: item.isoDate ? parseDate(item.isoDate) : undefined,
+                    pubDate: parseDate(item.isoDate!),
                     author: item.creator,
                     category: item.categories,
                     image,
-                    description,
+                    description:
+                        `<img src="${image}">` +
+                        $content
+                            .toArray()
+                            .map((el) => $(el).html())
+                            .join(''),
                 };
             }),
         { concurrency: 3 }

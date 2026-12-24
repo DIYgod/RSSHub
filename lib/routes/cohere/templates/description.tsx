@@ -5,435 +5,253 @@ import { renderToString } from 'hono/jsx/dom/server';
 
 import { renderYoutube } from '@/routes/youtube/utils';
 
-import { resolveSafeUrl, SITE_URL } from '../utils';
-
-interface SanitySpan {
-    _type?: string;
-    text?: string;
-    body?: string;
-    marks?: string[];
-}
-
-interface SanityMarkDef {
-    _key: string;
+interface SanityBlock {
     _type: string;
-    href?: string;
-    anchorLink?: string;
-}
-
-interface SanityCta {
-    label?: string;
-    url?: string;
-}
-
-interface SanityFaqItem {
-    question?: string;
-    answer?: SanityBlock[];
-}
-
-export interface SanityBlock {
-    _type: string;
-    style?: string;
+    style: string;
     listItem?: string;
-    level?: number;
-    children?: SanitySpan[];
-    markDefs?: SanityMarkDef[];
-    url?: string;
+    level: number;
+    children: Array<{ _type: string; text: string; body?: string; marks: string[] }>;
+    markDefs: Array<{ _key: string; _type: string; href: string; anchorLink: string }>;
+    url: string;
     alt?: string;
     caption?: string;
     portableCaption?: SanityBlock[];
-    code?: string;
+    code: string;
     language?: string;
     body?: string;
-    html?: string;
-    rows?: Array<{ cells?: string[] }>;
-    portableQuoteBody?: SanityBlock[];
+    html: string;
+    rows: Array<{ cells: string[] }>;
+    portableQuoteBody: SanityBlock[];
     portableAuthor?: SanityBlock[];
-    posterUrl?: string;
-    playbackId?: string;
-    audioUrl?: string;
-    primaryCta?: SanityCta;
-    secondaryCta?: SanityCta;
-    title?: string;
-    items?: SanityFaqItem[];
+    posterUrl: string | null;
+    playbackId: string;
+    audioUrl: string;
+    primaryCta?: { label?: string; url?: string };
+    secondaryCta?: { label?: string; url?: string };
+    title: string;
+    items: Array<{ question: string; answer: SanityBlock[] }>;
 }
 
-type Node = Child;
+export interface SanityPost {
+    title: string;
+    subtitle: string | null;
+    slug: string;
+    date: string;
+    authors: string[];
+    tags: string[][];
+    heroUrl: string | null;
+    heroAlt: string;
+    ogUrl: string | null;
+    keyTakeaways: SanityBlock[] | null;
+    body: SanityBlock[];
+}
 
-interface ListNode {
+export interface GhostPost {
+    title: string;
+    slug: string;
+    html: string;
+    published_at: string;
+    feature_image: string;
+    feature_image_alt: string | null;
+    feature_image_caption: string | null;
+    og_image: string | null;
+    authors: Array<{ name: string }>;
+    tags: Array<{ name: string }>;
+}
+
+interface List {
     tag: 'ul' | 'ol';
-    children: Array<ListItemNode | ListNode>;
+    items: Array<{ content: Child[]; lists: List[] }>;
 }
-
-interface ListItemNode {
-    content: Node[];
-    children: ListNode[];
-}
-
-const HEADING_MAP = {
-    h1: 'h2',
-    h2: 'h2',
-    h3: 'h3',
-    h4: 'h4',
-    h5: 'h2',
-    h6: 'h3',
-} as const;
-
-const DECORATOR_MAP = {
-    strong: 'strong',
-    em: 'em',
-    code: 'code',
-    underline: 'u',
-    sup: 'sup',
-    sub: 'sub',
-} as const;
-
-const isHeadingStyle = (style: string): style is keyof typeof HEADING_MAP => Object.hasOwn(HEADING_MAP, style);
-
-const isDecorator = (mark: string): mark is keyof typeof DECORATOR_MAP => Object.hasOwn(DECORATOR_MAP, mark);
-
-const youtubeIdFromUrl = (raw: string): string | undefined => {
-    try {
-        const parsed = new URL(raw, SITE_URL);
-        if (parsed.hostname === 'youtu.be') {
-            const id = parsed.pathname.slice(1).split('/', 1)[0];
-            return id && /^[\w-]{11}$/.test(id) ? id : undefined;
-        }
-        const { hostname } = parsed;
-        if (hostname === 'youtube.com' || hostname.endsWith('.youtube.com') || hostname === 'youtube-nocookie.com' || hostname.endsWith('.youtube-nocookie.com')) {
-            const paramId = parsed.searchParams.get('v');
-            if (paramId && /^[\w-]{11}$/.test(paramId)) {
-                return paramId;
-            }
-            const segments = parsed.pathname.split('/').filter(Boolean);
-            const idx = segments.findIndex((seg) => ['embed', 'shorts', 'live'].includes(seg));
-            const pathId = idx === -1 ? undefined : segments[idx + 1];
-            return pathId && /^[\w-]{11}$/.test(pathId) ? pathId : undefined;
-        }
-    } catch {
-        return undefined;
-    }
-    return undefined;
-};
 
 const withLineBreaks = (text: string) => text.split('\n').flatMap((line, index) => (index === 0 ? [line] : [<br />, line]));
 
-const renderSpans = (children: SanitySpan[] = [], markDefs: SanityMarkDef[] = []) => {
-    const defMap = new Map(markDefs.map((def) => [def._key, def]));
-    const spans = children.filter((child) => child._type === 'span' || child._type === 'latex' || child.text !== undefined);
-    const text = spans.map((span) => (span._type === 'latex' ? (span.body?.trim() ?? '') : (span.text ?? ''))).join('');
-    const nodes = spans.map((span) => {
+const renderSpans = ({ children, markDefs }: SanityBlock) =>
+    children.map((span) => {
         if (span._type === 'latex') {
-            const latex = span.body?.trim();
-            return latex ? <code>{latex}</code> : '';
+            return <code>{span.body?.trim()}</code>;
         }
-        let node: Node = <>{withLineBreaks(span.text ?? '')}</>;
-        const spanMarks = span.marks ?? [];
-        for (const mark of spanMarks) {
-            if (isDecorator(mark)) {
-                const Tag = DECORATOR_MAP[mark];
-                node = <Tag>{node}</Tag>;
-                continue;
-            }
-            const def = defMap.get(mark);
+        let node: Child = <>{withLineBreaks(span.text)}</>;
+        for (const mark of span.marks) {
+            const def = markDefs.find((markDef) => markDef._key === mark);
             if (def?._type === 'link') {
-                const href = resolveSafeUrl(def.href);
-                if (href) {
-                    node = <a href={href}>{node}</a>;
-                }
-            } else if (def?._type === 'anchor' && def.anchorLink) {
+                node = <a href={new URL(def.href).href}>{node}</a>;
+            } else if (def) {
                 node = <span id={def.anchorLink}>{node}</span>;
+            } else {
+                const Tag = (mark === 'underline' ? 'u' : mark) as 'strong' | 'em' | 'code' | 'u' | 'sup' | 'sub';
+                node = <Tag>{node}</Tag>;
             }
         }
         return node;
     });
-    return { nodes, isEmpty: !text.trim() };
-};
 
-const TableRow = ({ cells = [], header }: { cells?: string[]; header?: boolean }) => <tr>{cells.map((cell) => (header ? <th>{withLineBreaks(cell)}</th> : <td>{withLineBreaks(cell)}</td>))}</tr>;
-
-const renderTableBlock = (rows: Array<{ cells?: string[] }> = []) => {
-    const nonEmptyRows = rows.filter((row) => row.cells?.length);
-    if (!nonEmptyRows.length) {
-        return null;
-    }
-
-    if (nonEmptyRows.length === 1) {
-        return (
-            <table>
-                <tbody>
-                    <TableRow cells={nonEmptyRows[0].cells} />
-                </tbody>
-            </table>
-        );
-    }
+const ListView = ({ list }: { list: List }) => {
+    const Tag = list.tag;
     return (
-        <table>
-            <thead>
-                <TableRow cells={nonEmptyRows[0].cells} header />
-            </thead>
-            <tbody>
-                {nonEmptyRows.slice(1).map((row) => (
-                    <TableRow cells={row.cells} />
-                ))}
-            </tbody>
-        </table>
+        <Tag>
+            {list.items.map((item) => (
+                <li>
+                    {item.content}
+                    {item.lists.map((sub) => (
+                        <ListView list={sub} />
+                    ))}
+                </li>
+            ))}
+        </Tag>
     );
 };
 
-const renderEmbedHtml = (rawHtml?: string) => {
-    if (!rawHtml) {
-        return null;
-    }
-    const $ = load(rawHtml, null, false);
-    $('style').remove();
-    const html = $.html().trim();
-    return html ? raw(html) : null;
-};
+function renderBlocks(blocks: SanityBlock[] = []): Child[] {
+    const lists: List[] = [];
+    return blocks.flatMap((block) => {
+        if (block.listItem) {
+            const tag = block.listItem === 'number' ? 'ol' : 'ul';
+            let out: Child[] = [];
+            lists.splice(block.level);
+            if (lists[block.level - 1]?.tag !== tag) {
+                lists.splice(block.level - 1);
+                const list: List = { tag, items: [] };
+                if (lists.length) {
+                    lists.at(-1)!.items.at(-1)!.lists.push(list);
+                } else {
+                    out = [<ListView list={list} />];
+                }
+                lists.push(list);
+            }
+            lists.at(-1)!.items.push({ content: renderSpans(block), lists: [] });
+            return out;
+        }
+        lists.length = 0;
 
-const blockRenderers = new Map<string, (block: SanityBlock) => Node>([
-    [
-        'image',
-        (block) => {
-            const url = resolveSafeUrl(block.url);
-            if (!url) {
-                return null;
+        switch (block._type) {
+            case 'block': {
+                if (block.children.every((span) => !(span._type === 'latex' ? (span.body?.trim() ?? '') : span.text.trim()))) {
+                    return [];
+                }
+                const Tag =
+                    new Map<string, 'h2' | 'h3' | 'h4'>([
+                        ['h1', 'h2'],
+                        ['h2', 'h2'],
+                        ['h3', 'h3'],
+                        ['h4', 'h4'],
+                        ['h5', 'h2'],
+                        ['h6', 'h3'],
+                    ]).get(block.style) ?? 'p';
+                return <Tag>{renderSpans(block)}</Tag>;
             }
-            const caption = block.portableCaption?.length ? renderBlocks(block.portableCaption) : block.caption ? [<p>{block.caption}</p>] : [];
-            return (
-                <figure>
-                    <img src={url} alt={block.alt ?? ''} />
-                    {caption.length ? <figcaption>{caption}</figcaption> : null}
-                </figure>
-            );
-        },
-    ],
-    [
-        'codeBlock',
-        (block) =>
-            block.code ? (
-                <pre>
-                    <code className={block.language ? `language-${block.language}` : undefined}>{block.code}</code>
-                </pre>
-            ) : null,
-    ],
-    [
-        'latex',
-        (block) => {
-            const latex = block.body?.trim();
-            return latex ? (
-                <pre>
-                    <code className="language-latex">{latex}</code>
-                </pre>
-            ) : null;
-        },
-    ],
-    ['tableBlock', (block) => renderTableBlock(block.rows)],
-    ['embedHTML', (block) => renderEmbedHtml(block.html)],
-    [
-        'quoteBlock',
-        (block) => {
-            const quote = renderBlocks(block.portableQuoteBody);
-            if (!quote.length) {
-                return null;
-            }
-            const author = renderBlocks(block.portableAuthor);
-            return (
-                <blockquote>
-                    {quote}
-                    {author.length ? <cite>{author}</cite> : null}
-                </blockquote>
-            );
-        },
-    ],
-    [
-        'embeddedVideo',
-        (block) => {
-            const poster = resolveSafeUrl(block.posterUrl);
-            if (block.playbackId) {
+            case 'image': {
+                if (!block.url) {
+                    return [];
+                }
+                const caption = block.portableCaption?.length ? renderBlocks(block.portableCaption) : block.caption ? [<p>{block.caption}</p>] : [];
                 return (
-                    <video controls poster={poster}>
+                    <figure>
+                        <img src={block.url} alt={block.alt ?? ''} />
+                        {caption.length ? <figcaption>{caption}</figcaption> : null}
+                    </figure>
+                );
+            }
+            case 'codeBlock':
+                return (
+                    <pre>
+                        <code className={block.language ? `language-${block.language}` : undefined}>{block.code}</code>
+                    </pre>
+                );
+            case 'latex':
+                return (
+                    <pre>
+                        <code className="language-latex">{block.body?.trim()}</code>
+                    </pre>
+                );
+            case 'tableBlock':
+                return (
+                    <table>
+                        <thead>
+                            <tr>
+                                {block.rows[0].cells.map((cell) => (
+                                    <th>{withLineBreaks(cell)}</th>
+                                ))}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {block.rows.slice(1).map((row) => (
+                                <tr>
+                                    {row.cells.map((cell) => (
+                                        <td>{withLineBreaks(cell)}</td>
+                                    ))}
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                );
+            case 'embedHTML': {
+                const $ = load(block.html, null, false);
+                $('style').remove();
+                return raw($.html().trim());
+            }
+            case 'quoteBlock': {
+                const author = renderBlocks(block.portableAuthor);
+                return (
+                    <blockquote>
+                        {renderBlocks(block.portableQuoteBody)}
+                        {author.length ? <cite>{author}</cite> : null}
+                    </blockquote>
+                );
+            }
+            case 'embeddedVideo':
+                return (
+                    <video controls poster={block.posterUrl ?? undefined}>
                         <source src={`https://stream.mux.com/${block.playbackId}.m3u8`} type="application/x-mpegURL" />
                     </video>
                 );
+            case 'audioEmbed':
+                return <audio controls src={block.audioUrl}></audio>;
+            case 'youtube': {
+                const url = new URL(block.url.trim());
+                return raw(renderYoutube(true, url.searchParams.get('v') ?? url.pathname.slice(1)));
             }
-            return poster ? (
-                <figure>
-                    <img src={poster} alt="" />
-                </figure>
-            ) : null;
-        },
-    ],
-    [
-        'audioEmbed',
-        (block) => {
-            const audioUrl = resolveSafeUrl(block.audioUrl);
-            return audioUrl ? <audio controls src={audioUrl}></audio> : null;
-        },
-    ],
-    [
-        'youtube',
-        (block) => {
-            const url = resolveSafeUrl(block.url);
-            if (!url) {
-                return null;
-            }
-            const id = youtubeIdFromUrl(url);
-            return id ? (
-                raw(renderYoutube(true, id))
-            ) : (
-                <p>
-                    <a href={url}>{url}</a>
-                </p>
-            );
-        },
-    ],
-    ['divider', () => <hr />],
-    [
-        'ctaButtons',
-        (block) => {
-            const ctas = [block.primaryCta, block.secondaryCta].flatMap((cta) => {
-                const href = resolveSafeUrl(cta?.url);
-                const label = cta?.label?.trim();
-                return href && label ? [<a href={href}>{label}</a>] : [];
-            });
-            return ctas.length ? <p>{ctas.flatMap((cta, index) => (index === 0 ? [cta] : [' · ', cta]))}</p> : null;
-        },
-    ],
-    [
-        'blogFaqSection',
-        (block) => {
-            const items = (block.items ?? []).flatMap((faq) => {
-                const question = faq.question?.trim();
-                const answer = renderBlocks(faq.answer);
-                if (!question && !answer.length) {
-                    return [];
-                }
-                return [
+            case 'divider':
+                return <hr />;
+            case 'ctaButtons':
+                return (
+                    <p>
+                        {[block.primaryCta, block.secondaryCta]
+                            .filter((cta) => cta?.label)
+                            .map((cta, index) => (
+                                <>
+                                    {index === 0 ? null : ' · '}
+                                    <a href={cta?.url}>{cta?.label}</a>
+                                </>
+                            ))}
+                    </p>
+                );
+            case 'blogFaqSection':
+                return (
                     <>
-                        {question ? <h3>{question}</h3> : null}
-                        {answer}
-                    </>,
-                ];
-            });
-            if (!items.length) {
-                return null;
-            }
-            const heading = block.title?.trim();
-            return (
-                <>
-                    {heading ? <h2>{heading}</h2> : null}
-                    {items}
-                </>
-            );
-        },
-    ],
-]);
-
-const renderSpecialBlock = (block: SanityBlock) => blockRenderers.get(block._type)?.(block) ?? null;
-
-const ListView = ({ list }: { list: ListNode }) => {
-    const children = list.children.map((child) =>
-        'tag' in child ? (
-            <ListView list={child} />
-        ) : (
-            <li>
-                {child.content}
-                {child.children.map((sub) => (
-                    <ListView list={sub} />
-                ))}
-            </li>
-        )
-    );
-    return list.tag === 'ol' ? <ol>{children}</ol> : <ul>{children}</ul>;
-};
-
-type ListStack = Array<{ list: ListNode; level: number }>;
-
-const closeListsTo = (listStack: ListStack, targetLevel: number) => {
-    while (listStack.length > 0 && listStack.at(-1)!.level > targetLevel) {
-        listStack.pop();
-    }
-};
-
-const appendListItem = (block: SanityBlock, listStack: ListStack, out: Node[]) => {
-    const tag = block.listItem === 'number' ? 'ol' : 'ul';
-    const level = Math.max(block.level ?? 1, 1);
-    const { nodes } = renderSpans(block.children, block.markDefs);
-
-    closeListsTo(listStack, level);
-
-    const currentTop = listStack.at(-1);
-    if (currentTop && currentTop.level === level && currentTop.list.tag !== tag) {
-        closeListsTo(listStack, level - 1);
-    }
-
-    while (listStack.length < level) {
-        const list: ListNode = { tag, children: [] };
-        const parent = listStack.at(-1)?.list;
-        if (parent) {
-            const lastChild = parent.children.at(-1);
-            if (lastChild && !('tag' in lastChild)) {
-                lastChild.children.push(list);
-            } else {
-                parent.children.push(list);
-            }
-        } else {
-            out.push(<ListView list={list} />);
+                        <h2>{block.title}</h2>
+                        {block.items.map((faq) => (
+                            <>
+                                <h3>{faq.question}</h3>
+                                {renderBlocks(faq.answer)}
+                            </>
+                        ))}
+                    </>
+                );
+            default:
+                return [];
         }
-        listStack.push({ list, level: listStack.length + 1 });
-    }
-
-    listStack.at(-1)!.list.children.push({ content: nodes, children: [] });
-};
-
-function renderBlocks(blocks: SanityBlock[] = []): Node[] {
-    const out: Node[] = [];
-    const listStack: ListStack = [];
-
-    for (const block of blocks) {
-        if (block._type === 'block' && block.listItem) {
-            appendListItem(block, listStack, out);
-            continue;
-        }
-
-        closeListsTo(listStack, 0);
-
-        if (block._type === 'block') {
-            const { nodes, isEmpty } = renderSpans(block.children, block.markDefs);
-            if (isEmpty) {
-                continue;
-            }
-            const style = block.style ?? 'normal';
-            const Tag = isHeadingStyle(style) ? HEADING_MAP[style] : 'p';
-            out.push(<Tag>{nodes}</Tag>);
-            continue;
-        }
-
-        const rendered = renderSpecialBlock(block);
-        if (rendered) {
-            out.push(rendered);
-        }
-    }
-
-    return out;
+    });
 }
 
-type SanityDescriptionData = {
-    hero?: { url: string; alt?: string | null };
-    subtitle?: string;
-    keyTakeaways?: SanityBlock[] | null;
-    body: SanityBlock[];
-};
-
-export const renderSanityDescription = ({ hero, subtitle, keyTakeaways, body }: SanityDescriptionData) => {
-    const takeaways = renderBlocks(keyTakeaways ?? []);
-    const bodyNodes = renderBlocks(body);
-    const html = renderToString(
+export const renderSanityDescription = (post: SanityPost) => {
+    const subtitle = post.subtitle?.trim();
+    const takeaways = renderBlocks(post.keyTakeaways ?? []);
+    return renderToString(
         <>
-            {hero ? (
+            {post.heroUrl ? (
                 <figure>
-                    <img src={hero.url} alt={hero.alt ?? ''} />
+                    <img src={post.heroUrl} alt={post.heroAlt} />
                 </figure>
             ) : null}
             {subtitle ? (
@@ -447,27 +265,22 @@ export const renderSanityDescription = ({ hero, subtitle, keyTakeaways, body }: 
                     {takeaways}
                 </>
             ) : null}
-            {bodyNodes}
+            {renderBlocks(post.body)}
         </>
     );
-    return { html, hasMainBody: bodyNodes.length > 0 };
 };
 
-type GhostDescriptionData = {
-    feature?: { url: string; alt?: string | null; caption?: string };
-    bodyHtml?: string;
-    excerpt?: string;
-};
-
-export const renderGhostDescription = ({ feature, bodyHtml, excerpt }: GhostDescriptionData) =>
-    renderToString(
+export const renderGhostDescription = (post: GhostPost) => {
+    const caption = load(post.feature_image_caption ?? '', null, false)
+        .text()
+        .trim();
+    return renderToString(
         <>
-            {feature ? (
-                <figure>
-                    <img src={feature.url} alt={feature.alt ?? ''} />
-                    {feature.caption ? <figcaption>{feature.caption}</figcaption> : null}
-                </figure>
-            ) : null}
-            {bodyHtml ? raw(bodyHtml) : excerpt ? <p>{excerpt}</p> : null}
+            <figure>
+                <img src={post.feature_image} alt={post.feature_image_alt ?? ''} />
+                {caption ? <figcaption>{caption}</figcaption> : null}
+            </figure>
+            {raw(post.html.trim())}
         </>
     );
+};

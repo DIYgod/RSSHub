@@ -62,11 +62,8 @@ const getItemDetail = async (item, rootUrl): Promise<ArticleDetails> => {
 
     const content = load(detailResponse);
 
-    if (content('title').text() === '用户验证' && content('body').text().includes('验证码')) {
-        throw new ArticleAccessError(`Article access verification required at ${item.link}`);
-    }
-    if (content('title').text() === '系统提示' && content('.prompt p').text().trim() === '暂无权限，请咨询管理员。') {
-        throw new ArticleAccessError(`Article access permission required at ${item.link}`);
+    if ((content('title').text() === '用户验证' && content('body').text().includes('验证码')) || (content('title').text() === '系统提示' && content('.prompt p').text() === '暂无权限，请咨询管理员。')) {
+        throw new ArticleAccessError(`Article access permission or verification required at ${item.link}`);
     }
     // Resolve each image while preserving its surrounding content and captions.
     content('div.v_news_content img').each((_, element) => {

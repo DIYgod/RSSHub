@@ -51,7 +51,7 @@ async function handler(ctx: Context) {
                 const res = await ofetch(item.link!, { responseType: 'arrayBuffer' });
                 const content = load(iconv.decode(Buffer.from(res), 'gbk'));
 
-                item.description = content('#newsContent, .diary_content').first().html();
+                item.description = content('#newsContent, .diary_content').html();
 
                 return item;
             })

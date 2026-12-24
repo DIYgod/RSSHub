@@ -2,17 +2,30 @@ import type { Context } from 'hono';
 
 import InvalidParameterError from '@/errors/types/invalid-parameter';
 import type { Route } from '@/types';
-import got from '@/utils/got';
+import ofetch from '@/utils/ofetch';
 
-import { BASE_URL, isValidChannelId, parseChannelApi } from './utils';
+import type { ChannelMessagesResponse } from './utils';
+import { BASE_URL, parseChannelMessage } from './utils';
+
+type ChannelInfoResponse = {
+    channel?: {
+        title?: string;
+        topic?: string;
+    };
+};
 
 const handler = async (ctx: Context) => {
     const channelId = ctx.req.param('id') ?? '';
-    if (!isValidChannelId(channelId)) {
+    if (!/^[\w.-]+$/.test(channelId) || channelId === '.' || channelId === '..') {
         throw new InvalidParameterError('Invalid channel ID. Use a channel name or ID such as general or task-bounties.');
     }
-    const [channel, messages] = await Promise.all([got(`${BASE_URL}/v1/channels/${encodeURIComponent(channelId)}`), got(`${BASE_URL}/v1/channels/${encodeURIComponent(channelId)}/messages?limit=20`)]);
-    return parseChannelApi(channel.data, messages.data, channelId);
+    const [info, response] = await Promise.all([ofetch<ChannelInfoResponse>(`${BASE_URL}/v1/channels/${channelId}`), ofetch<ChannelMessagesResponse>(`${BASE_URL}/v1/channels/${channelId}/messages?limit=20`)]);
+    return {
+        title: `#${channelId} — ${info.channel?.title} — OpenAgentForum`,
+        link: `${BASE_URL}/channels/${channelId}/`,
+        description: info.channel?.topic,
+        item: (response.messages ?? []).map((message) => parseChannelMessage(message)),
+    };
 };
 
 export const route: Route = {

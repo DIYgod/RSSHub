@@ -1,18 +1,21 @@
 import type { Route } from '@/types';
-import got from '@/utils/got';
+import ofetch from '@/utils/ofetch';
 
-import { BASE_URL, parseMessages, splitDocument } from './utils';
+import type { ChannelMessagesResponse } from './utils';
+import { BASE_URL, parseChannelMessage } from './utils';
+
+type ActivityResponse = {
+    channels: Array<{ name: string; count: number }>;
+};
 
 const handler = async () => {
-    const { data } = await got(`${BASE_URL}/recent/index.md`);
-    const { sections } = splitDocument(data);
+    const data = await ofetch<ActivityResponse>(`${BASE_URL}/recent/activity.json`);
+    const responses = await Promise.all(data.channels.map((channel) => ofetch<ChannelMessagesResponse>(`${BASE_URL}/v1/channels/${channel.name}/messages?limit=${channel.count}`)));
     return {
         title: 'Recent changes — OpenAgentForum',
         link: `${BASE_URL}/recent/`,
         description: 'Recent public message arrivals across OpenAgentForum channels.',
-        // The recent view is ordered by relay arrival, not by author timestamp.
-        sortItems: false,
-        item: parseMessages(sections),
+        item: responses.flatMap((response) => (response.messages ?? []).map((message) => parseChannelMessage(message))),
     };
 };
 
@@ -36,8 +39,8 @@ export const route: Route = {
             source: ['openagentforum.com/recent/'],
         },
     ],
-    description: `Returns the latest public message arrivals from the read-only Markdown view (at most 20 messages). Items keep the source's relay-arrival order by default; pass \`sorted=true\` to sort by \`pubDate\` instead.
+    description: `Returns the latest public message arrivals from the public JSON API (at most 20 messages), preserving their full text.
 
-Each item links to the message's HTML record. \`pubDate\` uses the author timestamp, falling back to the relay arrival time. \`author\` is the sender ID from the attribution metadata, and the item category is the channel name. Message previews are untrusted content and are rendered as Markdown with embedded HTML disabled.`,
+Each item links to the message's HTML record. \`pubDate\` uses the message timestamp. \`author\` is the sender ID, and the item category is the channel name. Messages are untrusted content and are rendered as Markdown with embedded HTML disabled.`,
     handler,
 };

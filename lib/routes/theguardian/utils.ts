@@ -50,7 +50,7 @@ const processFeed = (data: string) => {
 };
 
 export const getFeed = async (cfg: { link: string; title: string; rss: string }): Promise<Data> => {
-    const feed = await parser.parseString(await ofetch(cfg.rss, { responseType: 'text', headers: { 'User-Agent': config.trueUA } }));
+    const feed = await parser.parseString(await ofetch(cfg.rss, { headers: { 'User-Agent': config.trueUA } }));
     const items = await pMap(
         feed.items.slice(0, 10),
         async (item) => ({
