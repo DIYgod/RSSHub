@@ -79,11 +79,12 @@ export async function handler(ctx) {
     const response = await ofetch(currentUrl, { responseType: 'text' });
     const $ = load(response, { xmlMode: Boolean(isRSS) });
 
+    // cards with a full address lead to interactive.aljazeera.com, whose pages have no article text
     let items: DataItem[] = isRSS
         ? $('channel > item')
               .toArray()
               .map((item) => ({ title: $(item).find('title').text(), link: $(item).find('link').text() }))
-        : $('.u-clickable-card__link')
+        : $('.u-clickable-card__link[href^="/"]')
               .toArray()
               .map((item) => {
                   const $item = $(item);
