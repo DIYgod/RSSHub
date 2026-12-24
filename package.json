@@ -159,7 +159,7 @@
         "@cloudflare/playwright": "1.5.0",
         "@cloudflare/vitest-plugin": "1.13.0",
         "@cloudflare/workers-types": "5.20261216.1",
-        "@j178/prek": "0.6.1",
+        "@j178/prek": "0.6.2",
         "@mswjs/interceptors": "0.45.16",
         "@oxlint/plugins": "1.98.0",
         "@stylistic/eslint-plugin": "6.1.0",
