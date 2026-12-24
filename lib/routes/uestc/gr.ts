@@ -9,16 +9,15 @@ import ofetch from '@/utils/ofetch';
 import { parseDateStrict } from '@/utils/time';
 
 const baseUrl = 'https://gr.uestc.edu.cn/';
-const detailUrl = 'https://gr.uestc.edu.cn/';
 
-const dateTimeRegex = /(\d{4}-\d{2}-\d{2} \d{2}:\d{2})/;
+const dateTimeRegex = /(\d{4}年\d{2}月\d{2}日 \d{2}:\d{2})/;
 
 const typeUrlMap = {
-    important: 'tongzhi/',
-    teaching: 'tongzhi/119',
-    degree: 'tongzhi/129',
-    student: 'tongzhi/122',
-    practice: 'tongzhi/123',
+    important: 'yzgg/zygg.htm',
+    teaching: 'yzgg/jxgl.htm',
+    degree: 'yzgg/xwgl.htm',
+    student: 'yzgg/xsgl.htm',
+    practice: 'yzgg/jysj.htm',
 };
 
 const typeNameMap = {
@@ -64,28 +63,29 @@ async function handler(ctx: Context): Promise<Data> {
     }
     const typeName = typeNameMap[type];
 
-    const indexContent = await ofetch(baseUrl + typeUrlMap[type]);
+    const indexUrl = new URL(typeUrlMap[type], baseUrl).href;
+    const indexContent = await ofetch(indexUrl);
 
     const $ = load(indexContent);
-    const entries = $('div.title').toArray();
+    const entries = $('.inner-s2 li > a').toArray();
 
     const out = await pMap(
         entries,
         async (entry) => {
             const element = $(entry);
-            const newsTitle = element.find('a').text();
-            const newsLink = detailUrl + element.find('a').attr('href');
+            const newsTitle = element.find('h3').text();
+            const newsLink = new URL(element.attr('href')!, indexUrl).href;
 
             const newsDetail = await cache.tryGet(`uestc:gr:v3:${newsLink}`, async () => {
                 const newsContent = await ofetch(newsLink);
                 const content = load(newsContent);
 
-                const basicInfo = content('div.topic_detail_header').find('div.info').text();
+                const basicInfo = content('.dtl-tit .cont').text();
                 const match = dateTimeRegex.exec(basicInfo);
 
                 return {
-                    pubDate: match ? parseDateStrict(match[1], 'YYYY-MM-DD HH:mm', 8) : undefined,
-                    description: content('div.content').html(),
+                    pubDate: match ? parseDateStrict(match[1], 'YYYY年MM月DD日 HH:mm', 8) : undefined,
+                    description: content('.dtl-txt').html(),
                 };
             });
 
