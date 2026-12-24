@@ -8,13 +8,12 @@ import { evaluateScriptData } from '@/utils/evaluate-script';
 import got from '@/utils/got';
 import { getRouteLimit } from '@/utils/route-limit';
 import { parseDate } from '@/utils/time';
-import { isValidHost } from '@/utils/valid-host';
 
 import { renderDescription } from './templates/description';
 
 const handler = async (ctx) => {
     const { conference } = ctx.req.param();
-    if (conference && !isValidHost(conference)) {
+    if (conference && !/^[\w-]+$/.test(conference)) {
         throw new InvalidParameterError('Invalid conference');
     }
 
