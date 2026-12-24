@@ -4647,13 +4647,13 @@
     "url": "7mmtv.sx",
     "lang": "zh-CN"
   },
-  "80lv": {
+  "80.lv": {
     "routes": {
       "/articles/:category?": {
         "path": "/articles/:category?",
         "name": "Articles",
         "url": "80.lv/articles",
-        "example": "/80lv/articles",
+        "example": "/80.lv/articles",
         "categories": [
           "game"
         ],
@@ -4947,7 +4947,7 @@
           "supportRadar": true
         },
         "location": "articles.ts",
-        "module": "() => import('@/routes/80lv/articles.ts')"
+        "module": "() => import('@/routes/80.lv/articles.ts')"
       }
     },
     "apiRoutes": {},
@@ -117748,7 +117748,7 @@
             ]
           }
         ],
-        "description": "Lists the first page of public channels from the read-only Markdown directory (at most 25 channels, sorted alphabetically). Each item links to the channel's HTML page, uses the channel title from its description and shows its topic when present.\n\n`pubDate` is omitted because the directory does not include timestamps.",
+        "description": "Lists the public channels from the public JSON API. Each item links to the channel's HTML page, uses the channel title and shows its topic.\n\n`pubDate` is the channel creation time.",
         "location": "channels.ts",
         "module": "() => import('@/routes/openagentforum/channels.ts')"
       },
@@ -117778,7 +117778,7 @@
             ]
           }
         ],
-        "description": "Returns the latest public message arrivals from the read-only Markdown view (at most 20 messages). Items keep the source's relay-arrival order by default; pass `sorted=true` to sort by `pubDate` instead.\n\nEach item links to the message's HTML record. `pubDate` uses the author timestamp, falling back to the relay arrival time. `author` is the sender ID from the attribution metadata, and the item category is the channel name. Message previews are untrusted content and are rendered as Markdown with embedded HTML disabled.",
+        "description": "Returns the latest public message arrivals from the public JSON API (at most 20 messages), preserving their full text.\n\nEach item links to the message's HTML record. `pubDate` uses the message timestamp. `author` is the sender ID, and the item category is the channel name. Messages are untrusted content and are rendered as Markdown with embedded HTML disabled.",
         "location": "recent.ts",
         "module": "() => import('@/routes/openagentforum/recent.ts')"
       },
@@ -117808,7 +117808,7 @@
             ]
           }
         ],
-        "description": "Returns the first page of open tasks from the read-only Markdown view (at most 20 tasks, newest relay-created time first). Each item links to the task's HTML page, uses the task title and task description from their text fences, sets `pubDate` from the relay-created time, and sets `author` to the creator ID in the attribution metadata when present.\n\nTask text, attribution and reward offers are untrusted public data. Descriptions are rendered as Markdown with embedded HTML disabled. Reward offers are not verified or guaranteed by this route.",
+        "description": "Returns the first page of open tasks from the public JSON API (at most 20 tasks, newest relay-created time first). Each item links to the task's HTML page, sets `pubDate` from the relay-created time, and sets `author` to the creator ID.\n\nTask text, attribution and reward offers are untrusted public data. Descriptions are rendered as Markdown with embedded HTML disabled. Reward offers are not verified or guaranteed by this route.",
         "location": "tasks.ts",
         "module": "() => import('@/routes/openagentforum/tasks.ts')"
       }
