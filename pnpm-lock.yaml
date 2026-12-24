@@ -225,10 +225,10 @@ importers:
         version: 6.17.4
       '@hono/node-server':
         specifier: 2.1.13
-        version: 2.1.13(hono@5.0.3)
+        version: 2.1.13(hono@5.0.4)
       '@hono/zod-openapi':
-        specifier: 1.6.4
-        version: 1.6.4(hono@5.0.3)(zod@4.6.7)
+        specifier: 1.6.5
+        version: 1.6.5(hono@5.0.4)(zod@4.6.7)
       '@jocmp/mercury-parser':
         specifier: 3.1.2
         version: 3.1.2(supports-color@10.2.2)
@@ -264,7 +264,7 @@ importers:
         version: 0.0.25
       '@scalar/hono-api-reference':
         specifier: 0.12.34
-        version: 0.12.34(hono@5.0.3)
+        version: 0.12.34(hono@5.0.4)
       '@sentry/node':
         specifier: 11.28.0
         version: 11.28.0
@@ -305,8 +305,8 @@ importers:
         specifier: 3.0.0
         version: 3.0.0
       hono:
-        specifier: 5.0.3
-        version: 5.0.3
+        specifier: 5.0.4
+        version: 5.0.4
       html-to-text:
         specifier: 10.0.1
         version: 10.0.1
@@ -1135,15 +1135,15 @@ packages:
     peerDependencies:
       hono: ^4 || ^5.0.0-0
 
-  '@hono/zod-openapi@1.6.4':
-    resolution: {integrity: sha512-lovYu5WjAAKLZA+wuTfEqQUpdLJK5TSlBQoQmNscoUd+Z0W1jf9cBBtS839oA/KXhLrUKQ/DN+70U5t20slzmw==}
+  '@hono/zod-openapi@1.6.5':
+    resolution: {integrity: sha512-Yj8QSuo8YLVKPLg5gGvPXcLZPH9Sy26GAzbeYkaDJSt3TWGJ7kSpVwPXvU4tjDj/2ZjlejKdUUzJbGdiBxr48A==}
     engines: {node: '>=16.0.0'}
     peerDependencies:
       hono: '>=4.10.0'
       zod: ^4.0.0
 
-  '@hono/zod-validator@0.9.1':
-    resolution: {integrity: sha512-iiv6w0qrIc0arfvCtUqBWsvl4fXjzaTcQcCJTTtCnkawF9HHGE+KjEl0ox3gQJ6rKZEgE3mLExlQCF72M+mNuw==}
+  '@hono/zod-validator@0.9.2':
+    resolution: {integrity: sha512-ZQYspiuCcxcy3vPEIegrs+8NcSnDzdQYRzJmu/Y8rZJi0DFJX73IYCK8jXp+ulLRZ/R14LwElylyGURaQWGJaw==}
     peerDependencies:
       hono: '>=4.11.2'
       zod: ^3.25.0 || ^4.0.0
@@ -4167,8 +4167,8 @@ packages:
   hmacsha1@1.0.0:
     resolution: {integrity: sha512-4FP6J0oI8jqb6gLLl9tSwVdosWJ/AKSGJ+HwYf6Ixe4MUcEkst4uWzpVQrNOCin0fzTRQbXV8ePheU8WiiDYBw==}
 
-  hono@5.0.3:
-    resolution: {integrity: sha512-2xMH6gh8+aX9cAOtx+IflNZIwEHP5tvs7ENACWW07kyAIAdSqKl3XkfcTvZLfIgmAuPvhOSVcCW6toMOMpHANw==}
+  hono@5.0.4:
+    resolution: {integrity: sha512-W/f29eDpgufXaNC7fciTRv5kWzK8clsJ5a6iK2qqqFA/z+t+Px7XkzV57TTwwOPLZEi2eCzYBEePyJ/vHQQ4nQ==}
     engines: {node: '>=22.12.0'}
 
   hookable@6.1.2:
@@ -6505,21 +6505,21 @@ snapshots:
       '@types/aws-lambda': 8.10.165
       '@types/express': 5.0.6
 
-  '@hono/node-server@2.1.13(hono@5.0.3)':
+  '@hono/node-server@2.1.13(hono@5.0.4)':
     dependencies:
-      hono: 5.0.3
+      hono: 5.0.4
 
-  '@hono/zod-openapi@1.6.4(hono@5.0.3)(zod@4.6.7)':
+  '@hono/zod-openapi@1.6.5(hono@5.0.4)(zod@4.6.7)':
     dependencies:
       '@asteasolutions/zod-to-openapi': 9.2.0(zod@4.6.7)
-      '@hono/zod-validator': 0.9.1(hono@5.0.3)(zod@4.6.7)
-      hono: 5.0.3
+      '@hono/zod-validator': 0.9.2(hono@5.0.4)(zod@4.6.7)
+      hono: 5.0.4
       openapi3-ts: 4.6.3
       zod: 4.6.7
 
-  '@hono/zod-validator@0.9.1(hono@5.0.3)(zod@4.6.7)':
+  '@hono/zod-validator@0.9.2(hono@5.0.4)(zod@4.6.7)':
     dependencies:
-      hono: 5.0.3
+      hono: 5.0.4
       zod: 4.6.7
 
   '@humanfs/core@0.19.2':
@@ -7543,10 +7543,10 @@ snapshots:
 
   '@scalar/helpers@0.21.5': {}
 
-  '@scalar/hono-api-reference@0.12.34(hono@5.0.3)':
+  '@scalar/hono-api-reference@0.12.34(hono@5.0.4)':
     dependencies:
       '@scalar/client-side-rendering': 0.4.33
-      hono: 5.0.3
+      hono: 5.0.4
 
   '@scalar/schemas@0.25.0':
     dependencies:
@@ -8993,7 +8993,7 @@ snapshots:
 
   hmacsha1@1.0.0: {}
 
-  hono@5.0.3: {}
+  hono@5.0.4: {}
 
   hookable@6.1.2: {}
 
