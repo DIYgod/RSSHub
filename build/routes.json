@@ -43043,15 +43043,15 @@
         "categories": [
           "university"
         ],
-        "example": "/dlmu/news/hdyw",
+        "example": "/dlmu/news/zyxw",
         "parameters": {
-          "type": "默认为 `hdyw`"
+          "type": "默认为 `zyxw`"
         },
         "name": "新闻网",
         "maintainers": [
           "arjenzhou"
         ],
-        "description": "| 海大要闻 | 媒体海大 | 综合新闻 | 院系风采 | 海大校报 | 理论园地 | 海大讲坛 | 艺文荟萃 |\n| :------: | :------: | :------: | :------: | :------: | :------: | :------: | :------: |\n|   hdyw   |   mthd   |   zhxw   |   yxfc   |   hdxb   |   llyd   |   hdjt   |   ywhc   |",
+        "description": "| 主页新闻 | 综合新闻 | 媒体海大 | 一线风采 | 人才培养 | 学术科研 | 合作交流 | 海大人物 | 海大校报 | 理论园地 |\n| :------: | :------: | :------: | :------: | :------: | :------: | :------: | :------: | :------: | :------: |\n|   zyxw   |   zhxw   |   mthd   |   yxfc   |   rcpy   |   xsky   |   hzjl   |   hdrw   |   hdxb   |   llyd   |",
         "location": "news.ts",
         "module": "() => import('@/routes/dlmu/news.ts')"
       }
@@ -90006,7 +90006,7 @@
         "maintainers": [
           "schen1024"
         ],
-        "description": "| 招考要闻 | 教育动态 | 招考信息 | 政策文件 | 院校动态 |\n| :------: | :------: | :------: | :------: | :------: |\n|   zkyw   |   jydt   |   zkxx   |   zcwj   |   yxdt   |",
+        "description": "| 招考要闻 | 时政要闻 | 招考信息 | 政策文件 | 院校动态 |\n| :------: | :------: | :------: | :------: | :------: |\n|   zkyw   |   jydt   |   zkxx   |   zcwj   |   yxdt   |",
         "location": "news.ts",
         "module": "() => import('@/routes/jseea/news.ts')"
       }
@@ -117216,8 +117216,8 @@
                 "label": "Web3"
               },
               {
-                "value": "earn",
-                "label": "赚币"
+                "value": "earn-and-loan",
+                "label": "赚币与借币"
               },
               {
                 "value": "jumpstart",
