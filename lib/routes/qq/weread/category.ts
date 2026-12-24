@@ -66,6 +66,7 @@ async function handler(ctx) {
             description: `推荐值 ${bookInfo.newRating / 10}% ${bookInfo.newRatingDetail.title}|| ` + bookInfo.intro,
             author: bookInfo.author,
             guid: bookInfo.bookId,
+            link: bookInfo.readerLink,
             itunes_item_image: bookInfo.cover,
         };
     });
