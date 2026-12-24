@@ -58,7 +58,7 @@ async function handler(ctx) {
                 const details = await cache.tryGet<Pick<DataItem, 'description' | 'author' | 'pubDate'>>(`usts:article-details:v2:${item.link!}`, async () => {
                     const detailResponse = await got(item.link);
                     const content = load(detailResponse.data);
-                    const description = content('div#vsb_content').html();
+                    const description = content('[id^="vsb_content"]').html();
                     if (description === null) {
                         if (/window\.location\.href\s*=\s*['"]https:\/\/sso\.usts\.edu\.cn\/oauth2\.0\/authorize\?/.test(content('script').text())) {
                             throw new ArticleAccessError('This university article requires authentication');
