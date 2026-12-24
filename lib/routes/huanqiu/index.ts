@@ -101,7 +101,7 @@ async function handler(ctx) {
                         content('textarea.article-author')
                             .text()
                             .replace(/^作者[：:]\s*/, '')
-                            .trim() || content('span', '.source').text(),
+                            .trim() || load(content('textarea.article-source-name').text()).text(),
                     pubDate: parseDate(Number(content('textarea.article-time').text())),
                     category: content('meta[name="keywords"]').attr('content')?.split(','),
                 };
