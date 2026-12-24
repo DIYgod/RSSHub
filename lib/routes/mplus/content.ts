@@ -67,6 +67,8 @@ async function handler(ctx) {
                 pubDate: /\d{4}年/.test(date) ? parseDate(date, 'YYYY年M月D日') : undefined,
             };
         })
+        // the carousel repeats its slides
+        .filter((item, index, items) => items.findIndex((candidate) => candidate.link === item.link) === index)
         .slice(0, getRouteLimit(ctx, 20));
     return { title: $('title').text(), link, language: 'zh-TW' as const, item: await pMap(items, getItem, { concurrency: 3 }) };
 }
