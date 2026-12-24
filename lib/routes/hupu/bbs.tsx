@@ -77,7 +77,7 @@ async function handler(ctx) {
 
                     content('.seo-dom').remove();
 
-                    item.author = content('.post-user-comp-info-top-name').first().text();
+                    item.author = content('[class*="post-user-comp-info-top-name"]').first().text();
                     item.description = content('.main-thread').first().html();
 
                     const matches = detailResponse.data.match(/matchId=(\d+)-BATTLE_REPORT/);
