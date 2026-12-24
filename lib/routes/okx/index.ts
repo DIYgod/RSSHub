@@ -46,8 +46,8 @@ export const route: Route = {
                     label: 'Web3',
                 },
                 {
-                    value: 'earn',
-                    label: '赚币',
+                    value: 'earn-and-loan',
+                    label: '赚币与借币',
                 },
                 {
                     value: 'jumpstart',
