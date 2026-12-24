@@ -42,9 +42,9 @@ export const route: Route = {
     name: '热搜榜单',
     maintainers: ['xyqfer'],
     handler,
-    description: `| 热搜榜   | 小说榜 | 电影榜 | 电视剧榜 | 汽车榜 | 游戏榜 |
-| -------- | ------ | ------ | -------- | ------ | ------ |
-| realtime | novel  | movie  | teleplay | car    | game   |`,
+    description: `| 热搜榜   | 文娱榜            | 民生榜     | 财经榜  | 体育榜 | 国际榜           | 小说榜 | 电影榜 | 电视剧榜 |
+| -------- | ----------------- | ---------- | ------- | ------ | ---------------- | ------ | ------ | -------- |
+| realtime | new_entertainment | livelihood | finance | sports | internation_news | novel  | movie  | teleplay |`,
 };
 
 async function handler(ctx) {
