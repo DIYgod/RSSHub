@@ -103,6 +103,7 @@ export const parseFlashItem = (item: FlashItem, guidPrefix: string) => {
     return {
         title,
         description: renderDescription(descriptionContent, data.pic),
+        link: data.link || `https://flash.jin10.com/detail/${item.id}`,
         pubDate: parseDate(item.time, 8),
         guid: `${guidPrefix}:${item.id}`,
     };

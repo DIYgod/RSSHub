@@ -53,12 +53,7 @@ async function handler(ctx) {
         false
     );
 
-    const item = data
-        .filter((item) => hasFlashContent(item) && (!important || item.important))
-        .map((item) => ({
-            ...parseFlashItem(item, 'jin10:index'),
-            link: item.data?.link,
-        }));
+    const item = data.filter((item) => hasFlashContent(item) && (!important || item.important)).map((item) => parseFlashItem(item, 'jin10:index'));
 
     return {
         title: '金十数据',
