@@ -1,6 +1,7 @@
 import { load } from 'cheerio';
 import pMap from 'p-map';
 
+import InvalidParameterError from '@/errors/types/invalid-parameter';
 import type { DataItem, Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
@@ -11,8 +12,6 @@ const isChinese = (text: string): boolean => /^[\u{4E00}-\u{9FA5}]+$/u.test(text
 
 const handler = async (ctx) => {
     const DEFAULT_CATEGORY = '最新推荐';
-    const DEFAULT_CLASSID = 0;
-    const DEFAULT_ORDERBY = 'hot';
 
     const { category = DEFAULT_CATEGORY } = ctx.req.param();
     const limit = getRouteLimit(ctx, 20);
@@ -31,98 +30,67 @@ const handler = async (ctx) => {
     const rootUrl = 'https://home.meishichina.com';
     const rootImageUrl = 'https://i3.meishichina.com';
     const currentUrl = new URL(`${isHtml ? '' : 'recipe'}${isTab ? '.html' : `/${category.endsWith('/') ? category : `${category}${isHtml ? '.html' : '/'}`}`}`, rootUrl).href;
-    const apiUrl = new URL('ajax/ajax.php', rootUrl).href;
 
     const { data: currentResponse } = await got(currentUrl);
 
     const $ = load(currentResponse);
 
-    const categoryEl = isTab
-        ? $('div#recipeindex_info_wrap a')
+    const tabIndex = isTab
+        ? $('#w5 .titlebar_wrap h2')
               .toArray()
-              .find((a) => $(a).text() === category)
-        : undefined;
+              .findIndex((heading) => $(heading).text() === category)
+        : -1;
 
-    const tabIndex =
-        isTab && !categoryEl
-            ? $('#w5 .titlebar_wrap h2')
-                  .toArray()
-                  .findIndex((heading) => $(heading).text() === category)
-            : -1;
+    if (isTab && tabIndex === -1) {
+        throw new InvalidParameterError(`Invalid category: ${category}`);
+    }
 
-    const { data: response } =
-        isTab && tabIndex < 0
-            ? await got(apiUrl, {
-                  searchParams: {
-                      ac: 'recipe',
-                      op: 'getMoreDiffStateRecipeList',
-                      classid: categoryEl ? $(categoryEl).prop('data') : DEFAULT_CLASSID,
-                      orderby: categoryEl ? $(categoryEl).prop('order') : DEFAULT_ORDERBY,
-                      page: 1,
-                  },
+    let items: DataItem[] = isTab
+        ? $('#w5 ul')
+              .eq(tabIndex)
+              .children('li')
+              .slice(0, limit)
+              .toArray()
+              .map((item) => {
+                  const $item = $(item);
+                  const a = $item.find('a').first();
+                  const link = a.attr('href')!;
+                  const image = a.find('img').attr('data-src')!.split(/\?/, 1)[0];
+                  const guid = `meishichina-${link.match(/recipe-(\d+)\.html/)?.[1]}`;
+                  return { title: a.attr('title')!, link, author: $item.find('a.u').text(), guid, id: guid, image, banner: image };
               })
-            : { data: undefined };
+        : $('ul.alist > li')
+              .slice(0, limit)
+              .toArray()
+              .map((item) => {
+                  const $item = $(item);
 
-    let items: DataItem[] =
-        tabIndex >= 0
-            ? $('#w5 ul')
-                  .eq(tabIndex)
-                  .children('li')
-                  .slice(0, limit)
-                  .toArray()
-                  .map((item) => {
-                      const $item = $(item);
-                      const a = $item.find('a').first();
-                      const link = a.attr('href')!;
-                      const image = a.find('img').attr('data-src')!.split(/\?/, 1)[0];
-                      const guid = `meishichina-${link.match(/recipe-(\d+)\.html/)?.[1]}`;
-                      return { title: a.attr('title')!, link, author: $item.find('a.u').text(), guid, id: guid, image, banner: image };
-                  })
-            : isTab
-              ? response.data.slice(0, limit).map((item) => {
-                    const title = item.title;
-                    const guid = `meishichina-${item.id}`;
-                    const image = item.fcover.split(/\?/, 1)[0];
+                  const title = $item.find('div.detail h2').text();
+                  const description = $item.find('div.detail').html();
+                  const guid = `meishichina-${$item.prop('data-id')}`;
+                  const image = $item.find('div.pic img').attr('data-src')!.split(/\?/, 1)[0];
 
-                    return {
-                        title,
-                        pubDate: item.datelines ? parseDate(item.datelines, 'X') : parseDate(item.dateline, 'YYYY-M-D'),
-                        link: new URL(`recipe-${item.id}.html`, rootUrl).href,
-                        category: item.mainingredient.replace(/。$/, '').split('、'),
-                        author: item.username,
-                        guid,
-                        id: guid,
-                        image,
-                        banner: image,
-                    };
-                })
-              : $('div#J_list ul li')
-                    .slice(0, limit)
-                    .toArray()
-                    .map((item) => {
-                        const $item = $(item);
-
-                        const title = $item.find('div.detail h2').text();
-                        const description = $item.find('div.detail').html();
-                        const guid = `meishichina-${$item.prop('data-id')}`;
-                        const image = $item.find('div.pic img').prop('src')!.split(/\?/, 1)[0];
-
-                        return {
-                            title,
-                            description,
-                            link: $item.find('div.detail h2 a').prop('href'),
-                            category: $item.find('p.subcontent').text().replace(/。$/, '').split('、'),
-                            author: $item.find('p.subline a').text(),
-                            guid,
-                            id: guid,
-                            content: {
-                                html: description,
-                                text: $item.find('div.detail').text(),
-                            },
-                            image,
-                            banner: image,
-                        };
-                    });
+                  return {
+                      title,
+                      description,
+                      link: $item.find('div.detail h2 a').prop('href'),
+                      category: $item
+                          .find('div.subcontent')
+                          .text()
+                          .trim()
+                          .replaceAll(/^原料：|。$/g, '')
+                          .split('、'),
+                      author: $item.find('div.substatus a.u').text(),
+                      guid,
+                      id: guid,
+                      content: {
+                          html: description,
+                          text: $item.find('div.detail').text(),
+                      },
+                      image,
+                      banner: image,
+                  };
+              });
 
     items = await pMap(
         items,
@@ -188,7 +156,7 @@ const handler = async (ctx) => {
     const image = new URL('static/lib/logo.png', rootImageUrl).href;
 
     return {
-        title: `${isTab ? (categoryEl || tabIndex >= 0 ? category : DEFAULT_CATEGORY) : `${$('h1.on').text()}${$('a.right.on').text()}`}${(
+        title: `${isTab ? category : `${$('h1.on').text()}${$('a.right.on').text()}`}${(
             $('title')
                 .text()
                 .match(/(?:.*_)?([^_]+)_(.*)$/) || []
@@ -214,11 +182,11 @@ export const route: Route = {
     description: `::: tip
 若订阅 [菜谱大全](https://home.meishichina.com/recipe.html) 中的 \`最新推荐\` 分类，将 \`最新推荐\` 作为参数填入，此时路由为 [\`/meishichina/recipe/最新推荐/\`](https://rsshub.app/meishichina/recipe/最新推荐)。
 
-若订阅 [菜谱大全](https://home.meishichina.com/recipe.html) 中的 \`自制食材\` 分类，将 \`自制食材\` 作为参数填入，此时路由为 [\`/meishichina/recipe/自制食材/\`](https://rsshub.app/meishichina/recipe/自制食材)。
+若订阅 [菜谱大全](https://home.meishichina.com/recipe.html) 中的 \`今日最佳\` 分类，将 \`今日最佳\` 作为参数填入，此时路由为 [\`/meishichina/recipe/今日最佳/\`](https://rsshub.app/meishichina/recipe/今日最佳)。
 :::
 
-| [最新推荐](https://home.meishichina.com/recipe.html) | [最新发布](https://home.meishichina.com/recipe.html) | [热菜](https://home.meishichina.com/recipe.html) | [凉菜](https://home.meishichina.com/recipe.html) | [汤羹](https://home.meishichina.com/recipe.html) | [主食](https://home.meishichina.com/recipe.html) | [小吃](https://home.meishichina.com/recipe.html) | [西餐](https://home.meishichina.com/recipe.html) | [烘焙](https://home.meishichina.com/recipe.html) | [自制食材](https://home.meishichina.com/recipe.html) |
-| ---------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------ | ------------------------------------------------ | ------------------------------------------------ | ------------------------------------------------ | ------------------------------------------------ | ------------------------------------------------ | ---------------------------------------------------- |
+| [最新推荐](https://home.meishichina.com/recipe.html) | [今日最佳](https://home.meishichina.com/recipe.html) | [明星菜谱](https://home.meishichina.com/recipe.html) |
+| ---------------------------------------------------- | ---------------------------------------------------- | ---------------------------------------------------- |
 
 ::: tip
 若订阅 [全部分类](https://home.meishichina.com/recipe-type.html) 中的对应分类页，见下方说明。
@@ -508,49 +476,14 @@ export const route: Route = {
             target: '/recipe/最新推荐',
         },
         {
-            title: '最新发布',
+            title: '今日最佳',
             source: ['home.meishichina.com/recipe.html'],
-            target: '/recipe/最新发布',
+            target: '/recipe/今日最佳',
         },
         {
-            title: '热菜',
+            title: '明星菜谱',
             source: ['home.meishichina.com/recipe.html'],
-            target: '/recipe/热菜',
-        },
-        {
-            title: '凉菜',
-            source: ['home.meishichina.com/recipe.html'],
-            target: '/recipe/凉菜',
-        },
-        {
-            title: '汤羹',
-            source: ['home.meishichina.com/recipe.html'],
-            target: '/recipe/汤羹',
-        },
-        {
-            title: '主食',
-            source: ['home.meishichina.com/recipe.html'],
-            target: '/recipe/主食',
-        },
-        {
-            title: '小吃',
-            source: ['home.meishichina.com/recipe.html'],
-            target: '/recipe/小吃',
-        },
-        {
-            title: '西餐',
-            source: ['home.meishichina.com/recipe.html'],
-            target: '/recipe/西餐',
-        },
-        {
-            title: '烘焙',
-            source: ['home.meishichina.com/recipe.html'],
-            target: '/recipe/烘焙',
-        },
-        {
-            title: '自制食材',
-            source: ['home.meishichina.com/recipe.html'],
-            target: '/recipe/自制食材',
+            target: '/recipe/明星菜谱',
         },
         {
             title: '常见菜式 - 热菜',
