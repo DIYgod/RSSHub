@@ -92,9 +92,9 @@ async function handler(ctx) {
                     title: content('h1').text(),
                     author: content('script')
                         .text()
-                        .match(/renjian_author = '(.*)'/)![1],
-                    description: content('#endText').html() ?? content('#content').html(),
-                    pubDate: parseDate(content('.pub_time').text() ?? content('.post_info').text().split('来源:', 1)[0].trim(), 8),
+                        .match(/renjian_author = '(.*)'/)?.[1],
+                    description: content('#endText').html() ?? content('.post_body').html(),
+                    pubDate: parseDate(content('.pub_time').text() || content('.post_info').text().split('来源:', 1)[0].trim(), 8),
                 };
             })
         )
