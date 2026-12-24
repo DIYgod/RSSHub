@@ -25778,55 +25778,55 @@ export default {
         "maintainers": [
           "nczitzk"
         ],
-        "example": "/ccagm/association-news",
+        "example": "/ccagm/xh-activity/activities-huiyi",
         "parameters": {
           "category": {
-            "description": "分类，默认为 `association-news`，即协会动态，可在对应分类页 URL 中找到",
+            "description": "分类，默认为 `xh-activity/activities-huiyi`，即工作动态，可在对应分类页 URL 中找到",
             "options": [
               {
-                "label": "协会动态",
-                "value": "association-news"
+                "label": "工作动态",
+                "value": "xh-activity/activities-huiyi"
               },
               {
-                "label": "会议活动",
-                "value": "xh-activity/activities-huiyi"
+                "label": "研究报告",
+                "value": "xh-activity/xin-wen-fa-yan-ren"
               },
               {
                 "label": "调研与报告",
                 "value": "xh-activity/bg-yj"
               },
               {
-                "label": "协会党建",
-                "value": "xie-hui-dang-jian"
-              },
-              {
                 "label": "行业新闻",
-                "value": "members-info"
+                "value": "hang-ye-dong-tai/members-info"
               },
               {
                 "label": "行业研究",
-                "value": "bg-yj"
+                "value": "hang-ye-dong-tai/bg-yj"
               },
               {
-                "label": "行业标准",
-                "value": "industry-policy/industry-standard"
-              },
-              {
-                "label": "法律法规",
+                "label": "政策法规",
                 "value": "industry-policy/policies-regulations"
               },
               {
-                "label": "资料下载",
-                "value": "download"
+                "label": "标准指南",
+                "value": "industry-policy/industry-standard"
               },
               {
-                "label": "工作总结与计划",
-                "value": "about-association/gong-zuo-zong-jie-yu-ji-hua"
+                "label": "理论学习",
+                "value": "dang-jian-yin-ling/dang-jian-dong-tai"
+              },
+              {
+                "label": "创新案例",
+                "value": "resource"
+              },
+              {
+                "label": "总结报告",
+                "value": "xin-xi-gong-kai/download"
               }
             ]
           }
         },
-        "description": "::: tip\n订阅 [协会动态](http://www.ccagm.org.cn/association-news)，其源网址为 `http://www.ccagm.org.cn/association-news`，请参考该 URL 指定部分构成参数，此时路由为 [`/ccagm/association-news`](https://rsshub.app/ccagm/association-news)。\n:::\n\n<details>\n  <summary>更多分类</summary>\n\n| 栏目                                                                                         | ID                                                                                                                      |\n| -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |\n| [协会动态](http://www.ccagm.org.cn/association-news.html)                                    | [association-news](https://rsshub.app/ccagm/association-news)                                                           |\n| [会议活动](http://www.ccagm.org.cn/xh-activity/activities-huiyi.html)                        | [xh-activity/activities-huiyi](https://rsshub.app/ccagm/xh-activity/activities-huiyi)                                   |\n| [调研与报告](http://www.ccagm.org.cn/xh-activity/bg-yj.html)                                 | [xh-activity/bg-yj](https://rsshub.app/ccagm/xh-activity/bg-yj)                                                         |\n| [协会党建](http://www.ccagm.org.cn/xie-hui-dang-jian.html)                                   | [xie-hui-dang-jian](https://rsshub.app/ccagm/xie-hui-dang-jian)                                                         |\n| [行业新闻](http://www.ccagm.org.cn/members-info.html)                                        | [members-info](https://rsshub.app/ccagm/members-info)                                                                   |\n| [行业研究](http://www.ccagm.org.cn/bg-yj.html)                                               | [bg-yj](https://rsshub.app/ccagm/bg-yj)                                                                                 |\n| [行业标准](http://www.ccagm.org.cn/industry-policy/industry-standard.html)                   | [industry-policy/industry-standard](https://rsshub.app/ccagm/industry-policy/industry-standard)                         |\n| [法律法规](http://www.ccagm.org.cn/industry-policy/policies-regulations.html)                | [industry-policy/policies-regulations](https://rsshub.app/ccagm/industry-policy/policies-regulations)                   |\n| [资料下载](http://www.ccagm.org.cn/download.html)                                            | [download](https://rsshub.app/ccagm/download)                                                                           |\n| [工作总结与计划](http://www.ccagm.org.cn/about-association/gong-zuo-zong-jie-yu-ji-hua.html) | [about-association/gong-zuo-zong-jie-yu-ji-hua](https://rsshub.app/ccagm/about-association/gong-zuo-zong-jie-yu-ji-hua) |\n\n</details>",
+        "description": "::: tip\n订阅 [工作动态](http://www.ccagm.org.cn/xh-activity/activities-huiyi.html)，其源网址为 `http://www.ccagm.org.cn/xh-activity/activities-huiyi.html`，请参考该 URL 指定部分构成参数，此时路由为 [`/ccagm/xh-activity/activities-huiyi`](https://rsshub.app/ccagm/xh-activity/activities-huiyi)。\n:::\n\n<details>\n  <summary>更多分类</summary>\n\n| 栏目                                                                           | ID                                                                                                      |\n| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |\n| [工作动态](http://www.ccagm.org.cn/xh-activity/activities-huiyi.html)          | [xh-activity/activities-huiyi](https://rsshub.app/ccagm/xh-activity/activities-huiyi)                   |\n| [研究报告](http://www.ccagm.org.cn/xh-activity/xin-wen-fa-yan-ren.html)        | [xh-activity/xin-wen-fa-yan-ren](https://rsshub.app/ccagm/xh-activity/xin-wen-fa-yan-ren)               |\n| [调研与报告](http://www.ccagm.org.cn/xh-activity/bg-yj.html)                   | [xh-activity/bg-yj](https://rsshub.app/ccagm/xh-activity/bg-yj)                                         |\n| [行业新闻](http://www.ccagm.org.cn/hang-ye-dong-tai/members-info.html)         | [hang-ye-dong-tai/members-info](https://rsshub.app/ccagm/hang-ye-dong-tai/members-info)                 |\n| [行业研究](http://www.ccagm.org.cn/hang-ye-dong-tai/bg-yj.html)                | [hang-ye-dong-tai/bg-yj](https://rsshub.app/ccagm/hang-ye-dong-tai/bg-yj)                               |\n| [政策法规](http://www.ccagm.org.cn/industry-policy/policies-regulations.html)  | [industry-policy/policies-regulations](https://rsshub.app/ccagm/industry-policy/policies-regulations)   |\n| [标准指南](http://www.ccagm.org.cn/industry-policy/industry-standard.html)     | [industry-policy/industry-standard](https://rsshub.app/ccagm/industry-policy/industry-standard)         |\n| [理论学习](http://www.ccagm.org.cn/dang-jian-yin-ling/dang-jian-dong-tai.html) | [dang-jian-yin-ling/dang-jian-dong-tai](https://rsshub.app/ccagm/dang-jian-yin-ling/dang-jian-dong-tai) |\n| [创新案例](http://www.ccagm.org.cn/resource.html)                              | [resource](https://rsshub.app/ccagm/resource)                                                           |\n| [总结报告](http://www.ccagm.org.cn/xin-xi-gong-kai/download.html)              | [xin-xi-gong-kai/download](https://rsshub.app/ccagm/xin-xi-gong-kai/download)                           |\n\n</details>",
         "categories": [
           "new-media"
         ],
@@ -25844,23 +25844,23 @@ export default {
             "source": [
               "www.ccagm.org.cn/"
             ],
-            "target": "/association-news"
+            "target": "/xh-activity/activities-huiyi"
           },
           {
-            "title": "协会动态",
-            "source": [
-              "www.ccagm.org.cn/association-news",
-              "www.ccagm.org.cn/association-news.html"
-            ],
-            "target": "/association-news"
-          },
-          {
-            "title": "会议活动",
+            "title": "工作动态",
             "source": [
               "www.ccagm.org.cn/xh-activity/activities-huiyi",
               "www.ccagm.org.cn/xh-activity/activities-huiyi.html"
             ],
             "target": "/xh-activity/activities-huiyi"
+          },
+          {
+            "title": "研究报告",
+            "source": [
+              "www.ccagm.org.cn/xh-activity/xin-wen-fa-yan-ren",
+              "www.ccagm.org.cn/xh-activity/xin-wen-fa-yan-ren.html"
+            ],
+            "target": "/xh-activity/xin-wen-fa-yan-ren"
           },
           {
             "title": "调研与报告",
@@ -25871,39 +25871,23 @@ export default {
             "target": "/xh-activity/bg-yj"
           },
           {
-            "title": "协会党建",
-            "source": [
-              "www.ccagm.org.cn/xie-hui-dang-jian",
-              "www.ccagm.org.cn/xie-hui-dang-jian.html"
-            ],
-            "target": "/xie-hui-dang-jian"
-          },
-          {
             "title": "行业新闻",
             "source": [
-              "www.ccagm.org.cn/members-info",
-              "www.ccagm.org.cn/members-info.html"
+              "www.ccagm.org.cn/hang-ye-dong-tai/members-info",
+              "www.ccagm.org.cn/hang-ye-dong-tai/members-info.html"
             ],
-            "target": "/members-info"
+            "target": "/hang-ye-dong-tai/members-info"
           },
           {
             "title": "行业研究",
             "source": [
-              "www.ccagm.org.cn/bg-yj",
-              "www.ccagm.org.cn/bg-yj.html"
+              "www.ccagm.org.cn/hang-ye-dong-tai/bg-yj",
+              "www.ccagm.org.cn/hang-ye-dong-tai/bg-yj.html"
             ],
-            "target": "/bg-yj"
+            "target": "/hang-ye-dong-tai/bg-yj"
           },
           {
-            "title": "行业标准",
-            "source": [
-              "www.ccagm.org.cn/industry-policy/industry-standard",
-              "www.ccagm.org.cn/industry-policy/industry-standard.html"
-            ],
-            "target": "/industry-policy/industry-standard"
-          },
-          {
-            "title": "法律法规",
+            "title": "政策法规",
             "source": [
               "www.ccagm.org.cn/industry-policy/policies-regulations",
               "www.ccagm.org.cn/industry-policy/policies-regulations.html"
@@ -25911,20 +25895,36 @@ export default {
             "target": "/industry-policy/policies-regulations"
           },
           {
-            "title": "资料下载",
+            "title": "标准指南",
             "source": [
-              "www.ccagm.org.cn/download",
-              "www.ccagm.org.cn/download.html"
+              "www.ccagm.org.cn/industry-policy/industry-standard",
+              "www.ccagm.org.cn/industry-policy/industry-standard.html"
             ],
-            "target": "/download"
+            "target": "/industry-policy/industry-standard"
           },
           {
-            "title": "工作总结与计划",
+            "title": "理论学习",
             "source": [
-              "www.ccagm.org.cn/about-association/gong-zuo-zong-jie-yu-ji-hua",
-              "www.ccagm.org.cn/about-association/gong-zuo-zong-jie-yu-ji-hua.html"
+              "www.ccagm.org.cn/dang-jian-yin-ling/dang-jian-dong-tai",
+              "www.ccagm.org.cn/dang-jian-yin-ling/dang-jian-dong-tai.html"
             ],
-            "target": "/about-association/gong-zuo-zong-jie-yu-ji-hua"
+            "target": "/dang-jian-yin-ling/dang-jian-dong-tai"
+          },
+          {
+            "title": "创新案例",
+            "source": [
+              "www.ccagm.org.cn/resource",
+              "www.ccagm.org.cn/resource.html"
+            ],
+            "target": "/resource"
+          },
+          {
+            "title": "总结报告",
+            "source": [
+              "www.ccagm.org.cn/xin-xi-gong-kai/download",
+              "www.ccagm.org.cn/xin-xi-gong-kai/download.html"
+            ],
+            "target": "/xin-xi-gong-kai/download"
           }
         ],
         "view": 0,
