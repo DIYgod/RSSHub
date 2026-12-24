@@ -43,7 +43,8 @@ export const getArticleList = async (nodeId) => {
         })}`,
         {
             headers,
-            parseResponse: (txt) => JSON.parse(txt.match(/\((.+)\);/)?.[1] ?? '{}'),
+            // The API labels its JSON as a script
+            responseType: 'json',
         }
     );
     return response.body;

@@ -112,7 +112,7 @@ it('loads GamerSky lists without a GamerSky referer', async () => {
         body: '<div class="cmt-list" data-time="2026-12-12 11:37"><a class="uname" href="https://i.gamersky.com/u/1/">User</a><div class="qzcmt-content-tit"><a href="https://club.gamersky.com/activity/1">Post</a></div></div>',
     });
     server.use(
-        http.get('https://db2.gamersky.com/LabelJsonpAjax.aspx', rejectOwnReferer(`(${list});`)),
+        http.get('https://db2.gamersky.com/LabelJsonpAjax.aspx', rejectOwnReferer(list)),
         http.get('https://i.gamersky.com/u/api/v2/GetUserContent', rejectOwnReferer(`(${activity});`)),
         http.get('https://club.gamersky.com/activity/1', rejectOwnReferer('<div class="qzcmt-content-txt"><p>Post body</p></div>')),
         http.get(article, () => HttpResponse.html('<div class="Mid2L_con"><p>News body</p></div>'))
