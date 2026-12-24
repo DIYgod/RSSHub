@@ -76,7 +76,7 @@ async function handler(ctx) {
                     : undefined,
             intro: item.extra.summary,
         }),
-        author: item.extra.nickname,
+        author: item.extra.author,
         guid: `jinse${/\/lives\//.test(item.extra.topic_url) ? '-lives' : ''}-${item.extra.topic_id}`,
         pubDate: parseDate(item.extra.published_at, 'X'),
         upvotes: item.extra.up_counts ?? 0,
