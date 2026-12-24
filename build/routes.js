@@ -22261,7 +22261,7 @@ export default {
         "maintainers": [
           "AlanDecode"
         ],
-        "description": "| 综合新闻 | 信息公告 | 学术文化    | 校园风采 | 科教在线 | 媒体北航 | 专题新闻 | 北航人物 |\n| -------- | -------- | ----------- | -------- | -------- | -------- | -------- | -------- |\n| zhxw     | xxgg_new | xsjwhhd_new | xyfc_new | kjzx_new | mtbh_new | ztxw     | bhrw     |",
+        "description": "| 综合新闻 | 通知公告 | 学术文化    | 校园风采 | 科教在线 | 媒体北航 | 专题新闻 | 北航人物 |\n| -------- | -------- | ----------- | -------- | -------- | -------- | -------- | -------- |\n| zhxw     | tzgg     | xsjwhhd_new | xyfc_new | kjzx_new | mtbh_new | ztxw     | bhrw     |",
         "location": "news/index.ts",
         "module": () => import('@/routes/buaa/news/index.ts')
       },
@@ -37175,7 +37175,7 @@ export default {
         "maintainers": [
           "Doradx"
         ],
-        "description": "| 学院新闻 | 通知公告 | 党建新闻 | 学术动态 | 本科生培养 | 研究生教育 |\n| -------- | -------- | -------- | -------- | ---------- | ---------- |\n| xyxw     | tzgg     | djxw     | xsdt     | bkspy      | yjsjy      |",
+        "description": "| 学院新闻 | 通知公告 | 党建工作 | 学术动态 | 本科生培养 | 研究生培养 |\n| -------- | -------- | -------- | -------- | ---------- | ---------- |\n| xyxw     | tzgg     | djxw     | xsdt     | bkspy      | yjsjy      |",
         "location": "gcxy.ts",
         "module": () => import('@/routes/cug/gcxy.ts')
       },
@@ -78162,7 +78162,7 @@ export default {
         "maintainers": [
           "budui"
         ],
-        "description": "| 最新 | 党政 | 科研 | 本科生 | 研究生 | 学工思政 | 离退休 |\n| ---- | ---- | ---- | ------ | ------ | -------- | ------ |\n|      | dz   | ky   | bk     | yjs    | xgsz     | litui  |",
+        "description": "| 最新 | 党政 | 科研 | 本科生 | 研究生 | 学工思政 | 离退休 |\n| ---- | ---- | ---- | ------ | ------ | -------- | ------ |\n|      | dz   | ky   | bks    | yjs    | xgsz     | litui  |",
         "location": "aia/notice.ts",
         "module": () => import('@/routes/hust/aia/notice.ts')
       },
@@ -78190,7 +78190,7 @@ export default {
         "maintainers": [
           "budui"
         ],
-        "description": "| 最新 | 党政 | 科研 | 本科生 | 研究生 | 学工思政 | 离退休 |\n| ---- | ---- | ---- | ------ | ------ | -------- | ------ |\n|      | dz   | ky   | bk     | yjs    | xgsz     | litui  |",
+        "description": "| 最新 | 党政 | 科研 | 本科生 | 研究生 | 学工思政 | 离退休 |\n| ---- | ---- | ---- | ------ | ------ | -------- | ------ |\n|      | dz   | ky   | bks    | yjs    | xgsz     | litui  |",
         "location": "aia/notice.ts",
         "module": () => import('@/routes/hust/aia/notice.ts')
       },
@@ -110205,7 +110205,7 @@ export default {
         "maintainers": [
           "JeasonLau"
         ],
-        "description": "| 种类名   | 参数 |\n| -------- | ---- |\n| 东大要闻 | ddyw |\n| 媒体东大 | mtdd |\n| 通知公告 | tzgg |\n| 新闻纵横 | xwzh |\n| 人才培养 | rcpy |\n| 学术科研 | xsky |\n| 英文新闻 | 217  |\n| 招生就业 | zsjy |\n| 考研出国 | kycg |\n| 校园文学 | xywx |\n| 校友风采 | xyfc |\n| 时事热点 | ssrd |\n| 教育前沿 | jyqy |\n| 文化体育 | whty |\n| 最新科技 | zxkj |",
+        "description": "| 种类名   | 参数     |\n| -------- | -------- |\n| 东大要闻 | ddyw     |\n| 媒体东大 | mtdd     |\n| 通知公告 | tzgg     |\n| 综合新闻 | zhxw     |\n| 人才培养 | rcpy     |\n| 一线动态 | yxdt     |\n| 讲述东大 | jsdd     |\n| 图说东大 | tsdd     |\n| 校园看点 | xykd     |\n| 融媒东大 | rmdd     |\n| 微视点   | wsd      |\n| Focus    | Focus    |\n| Media    | Media    |\n| Research | Research |",
         "location": "news.ts",
         "module": () => import('@/routes/neu/news.ts')
       },
@@ -115605,7 +115605,7 @@ export default {
         "categories": [
           "university"
         ],
-        "example": "/nuist/sese/tzgg1",
+        "example": "/nuist/sese/tzgg",
         "parameters": {
           "category": "默认为通知公告"
         },
@@ -115621,7 +115621,7 @@ export default {
         "maintainers": [
           "gylidian"
         ],
-        "description": "| 通知公告 | 新闻快讯 | 学术动态 | 学生工作 | 研究生教育 | 本科教育 |\n| -------- | -------- | -------- | -------- | ---------- | -------- |\n| tzgg1    | xwkx     | xsdt1    | xsgz1    | yjsjy1     | bkjy1    |",
+        "description": "| 通知公告 | 学院动态 | 学术动态 | 学生工作 | 研究生教育 | 本科生教育 |\n| -------- | -------- | -------- | -------- | ---------- | ---------- |\n| tzgg     | xydt     | xsdt     | xsgz     | yjsjy      | bksjy      |",
         "location": "sese.ts",
         "module": () => import('@/routes/nuist/sese.ts')
       },
@@ -115661,11 +115661,11 @@ export default {
         "categories": [
           "university"
         ],
-        "example": "/nuist/yjs/index/tzgg",
+        "example": "/nuist/yjs/index/xwdt",
         "parameters": {
-          "path": "默认为通知公告"
+          "path": "默认为新闻动态"
         },
-        "description": "路径字段处填写的是对应南京信息工程大学研究生院学科建设处分类页网址中介于 **<https://yjs.nuist.edu.cn/>** 和 **.htm** 中间的一段。\n\n如 [南京信息工程大学研究生院学科建设处工作动态](https://yjs.nuist.edu.cn/index/gzdt.htm) 的网址为 <https://yjs.nuist.edu.cn/index/gzdt.htm，其中介于> **<https://yjs.nuist.edu.cn/>** 和 **.htm** 中间的一段为 `index/gzdt`。可以得到路由为 [`/nuist/yjs/index/gzdt`](https://rsshub.app/nuist/yjs/index/gzdt)\n\n以下为部分分类：\n\n| 工作动态   | 通知公告   | 招生工作  | 培养与学位 | 学生工作   |\n| ---------- | ---------- | --------- | ---------- | ---------- |\n| index/gzdt | index/tzgg | zsgz/sszs | xwgz/xwtz  | xsgz1/xzfc |",
+        "description": "路径字段处填写的是对应南京信息工程大学研究生院学科建设处分类页网址中介于 **<https://yjs.nuist.edu.cn/>** 和 **.htm** 中间的一段。\n\n如 [南京信息工程大学研究生院新闻动态](https://yjs.nuist.edu.cn/index/xwdt.htm) 的网址为 <https://yjs.nuist.edu.cn/index/xwdt.htm>，其中介于 **<https://yjs.nuist.edu.cn/>** 和 **.htm** 中间的一段为 `index/xwdt`。可以得到路由为 [`/nuist/yjs/index/xwdt`](https://rsshub.app/nuist/yjs/index/xwdt)\n\n以下为部分分类：\n\n| 新闻动态   | 培养通知 | 学位通知 | 教管通知  | 就业通知 |\n| ---------- | -------- | -------- | --------- | -------- |\n| index/xwdt | py1/pytz | xw1/xwtz | jygl/jgtz | jy1/jytz |",
         "name": "研究生院学科建设处",
         "maintainers": [
           "gylidian",
