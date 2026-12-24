@@ -2496,10 +2496,6 @@
                 "label": "CSS"
               },
               {
-                "value": "algorithm",
-                "label": "JavaScript Algorithms"
-              },
-              {
                 "value": "react",
                 "label": "React"
               }
@@ -138276,9 +138272,9 @@
         "categories": [
           "university"
         ],
-        "example": "/sicau/yan/xwgg",
+        "example": "/sicau/yan/tzgg",
         "parameters": {
-          "category": "分类，见下表，默认为新闻公告"
+          "category": "分类，见下表，默认为通知公告"
         },
         "features": {
           "requireConfig": false,
@@ -138300,7 +138296,7 @@
           "nczitzk"
         ],
         "url": "yan.sicau.edu.cn/",
-        "description": "| 新闻公告 | 学术报告 |\n| -------- | -------- |\n| xwgg     | xsbg     |",
+        "description": "| 通知公告 | 新闻动态 |\n| -------- | -------- |\n| tzgg     | xwdt     |",
         "location": "yan.ts",
         "module": "() => import('@/routes/sicau/yan.ts')"
       },
@@ -168207,7 +168203,7 @@
         "maintainers": [
           "mocusez"
         ],
-        "description": "::: warning\n有些内容需使用校园网或 VPN 访问知行网获取\n:::\n\n| 通知公告 | 新闻动态 | 规章制度 | 竞赛结果公示 | 竞赛获奖通知 | 竞赛信息 | 公开公示 |\n| :------: | :------: | :------: | :----------: | :----------: | :------: | :------: |\n|   tzgg   |   xwdt   |   gzzd   |     jggs     |     jsjg     |   jsxx   |   gkgs   |",
+        "description": "::: warning\n有些内容需使用校园网或 VPN 访问知行网获取\n:::\n\n| 通知公告 | 工作动态 | 竞赛结果公示 | 竞赛获奖通知 | 竞赛信息 | 公开公示 |\n| :------: | :------: | :----------: | :----------: | :------: | :------: |\n|   tzgg   |   gzdt   |     jggs     |     jsjg     |   jsxx   |   gkgs   |",
         "location": "jwc.ts",
         "module": "() => import('@/routes/xaut/jwc.ts')"
       },
@@ -169927,7 +169923,7 @@
         ],
         "example": "/xmut/jwc/bkjw/jxyx",
         "parameters": {
-          "category": "分类如下表"
+          "category": "分类如下表，默认为 `jxyx`"
         },
         "name": "本科生教务处",
         "maintainers": [
@@ -169944,13 +169940,13 @@
         ],
         "example": "/xmut/jwc/yjjw/tzgg",
         "parameters": {
-          "category": "分类如下表"
+          "category": "分类如下表，默认为 `tzgg`"
         },
         "name": "研究生处",
         "maintainers": [
           "icecliffs"
         ],
-        "description": "| 通知公告 | 新闻动态 | 学术研究 | 工作简讯 |\n| :------: | :------: | :------: | :------: |\n|   tzgg   |   xwdt   |   xstj   |   yjsjw  |",
+        "description": "| 通知公告 | 新闻动态 | 学术研究 | 工作简讯 |\n| :------: | :------: | :------: | :------: |\n|   tzgg   |   xwdt   |   xstj   |   gzjx   |",
         "location": "jwc/yjs.ts",
         "module": "() => import('@/routes/xmut/jwc/yjs.ts')"
       }
