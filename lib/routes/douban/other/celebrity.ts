@@ -25,8 +25,7 @@ async function handler(ctx) {
 
     // The web page redirects to a verification page, the mobile API does not
     const api = `https://m.douban.com/rexxar/api/v2/celebrity/${id}`;
-    const headers = { Referer: 'https://m.douban.com/' };
-    const [{ data: celebrity }, { data }] = await Promise.all([got(api, { headers }), got(`${api}/works?sort=${sort}&start=0&count=20`, { headers })]);
+    const [{ data: celebrity }, { data }] = await Promise.all([got(api), got(`${api}/works?sort=${sort}&start=0&count=20`)]);
 
     return {
         title: `豆瓣电影人 - ${celebrity.title}`,

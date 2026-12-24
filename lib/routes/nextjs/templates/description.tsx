@@ -1,63 +1,41 @@
 import { renderToString } from 'hono/jsx/dom/server';
 
-export interface BenchmarkMetricValue {
-    label: string;
-    value: string;
-}
-
-export interface BenchmarkRow {
-    metric: string;
-    values: BenchmarkMetricValue[];
-    change?: string;
-}
-
-export interface ChartLabel {
-    x: number;
-    y: number;
-    anchor: 'start' | 'middle' | 'end';
-    text: string;
-}
-
-export const renderBenchmarkFigure = (title: string, columns: readonly string[], rows: readonly BenchmarkRow[]): string => {
-    const hasChanges = rows.some((row) => row.change);
-    return renderToString(
+export const renderBenchmarkFigure = (title: string, columns: string[], rows: Array<{ metric: string; values: string[]; change: string }>) =>
+    renderToString(
         <figure>
-            {title && <figcaption>{title}</figcaption>}
+            <figcaption>{title}</figcaption>
             <table>
                 <thead>
                     <tr>
                         <th>Benchmark</th>
-                        {columns.map((col) => (
-                            <th key={col}>{col}</th>
+                        {columns.map((column) => (
+                            <th>{column}</th>
                         ))}
-                        {hasChanges && <th>Change</th>}
+                        <th>Change</th>
                     </tr>
                 </thead>
                 <tbody>
                     {rows.map((row) => (
-                        <tr key={row.metric}>
+                        <tr>
                             <td>{row.metric}</td>
-                            {row.values.map((item) => (
-                                <td key={`${row.metric}-${item.label}`}>{item.value}</td>
+                            {row.values.map((value) => (
+                                <td>{value}</td>
                             ))}
-                            {hasChanges && <td>{row.change ?? ''}</td>}
+                            <td>{row.change}</td>
                         </tr>
                     ))}
                 </tbody>
             </table>
         </figure>
     );
-};
 
-export const renderChartLabels = (labels: readonly ChartLabel[]): string =>
+export const renderChartLabels = (labels: Array<{ x: number; y: number; anchor: string; text: string }>) =>
     renderToString(
         <g font-size="12" fill="#666666">
             {labels.map((label) => (
-                <text key={`${label.x}-${label.y}-${label.text}`} x={label.x} y={label.y} text-anchor={label.anchor}>
+                <text x={label.x} y={label.y} text-anchor={label.anchor}>
                     {label.text}
                 </text>
             ))}
         </g>
     );
-
-export const renderFallbackDescription = (summary: string): string => renderToString(<p>{summary}</p>);

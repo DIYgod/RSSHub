@@ -50,8 +50,8 @@ async function handler() {
                 const res = await ofetch(link);
                 const $ = load(res);
 
-                const article = $('article').first();
-                const pubDate = article.find('time').first().attr('datetime');
+                const article = $('article');
+                const pubDate = article.find('time').attr('datetime');
                 const media = $.html(article.find('h1 ~ div > img'));
                 const summary = $.html(article.find('h1 ~ blockquote'));
                 const content = article
@@ -63,7 +63,7 @@ async function handler() {
                 return {
                     title: article.find('h1').text(),
                     link,
-                    author: article.find('a[href^="/author/"]').first().text(),
+                    author: article.find('a[href^="/author/"]').text(),
                     category: article
                         .find('a[href^="/category/"]')
                         .toArray()

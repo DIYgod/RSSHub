@@ -10,32 +10,26 @@ interface DescriptionProps {
     image?: string;
     imageAlt?: string;
     tagline?: string;
-    body?: string;
+    body: string;
     links: DescriptionLink[];
 }
 
 export const renderDescription = ({ image, imageAlt, tagline, body, links }: DescriptionProps): string =>
     renderToString(
         <>
-            {image && (
-                <figure>
-                    <img src={image} alt={imageAlt ?? ''} />
-                </figure>
-            )}
-            {tagline && (
-                <p>
-                    <em>{tagline}</em>
-                </p>
-            )}
-            {body && raw(body)}
-            {links.length > 0 && (
-                <ul>
-                    {links.map((link) => (
-                        <li>
-                            <a href={link.href}>{link.text}</a>
-                        </li>
-                    ))}
-                </ul>
-            )}
+            <figure>
+                <img src={image} alt={imageAlt} />
+            </figure>
+            <p>
+                <em>{tagline}</em>
+            </p>
+            {raw(body)}
+            <ul>
+                {links.map((link) => (
+                    <li>
+                        <a href={link.href}>{link.text}</a>
+                    </li>
+                ))}
+            </ul>
         </>
     );

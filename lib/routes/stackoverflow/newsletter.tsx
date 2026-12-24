@@ -57,31 +57,27 @@ export const route: Route = {
 
 const storyProjection = `{ title, link, description[]${portableTextProjection} }`;
 
-const storyLink = (story: Story) => (story.slug && story.publishedAt ? postUrl(story.slug, story.publishedAt) : story.link);
-
 const Section = ({ heading, stories }: { heading: string; stories?: Array<Story | null> | null }) => {
-    const list = (stories ?? []).filter((story): story is Story => Boolean(story?.title));
+    const list = stories!.filter((story): story is Story => Boolean(story?.title));
     if (!list.length) {
         return null;
     }
     return (
         <>
             <h2>{heading}</h2>
-            {list.map((story) => {
-                const link = storyLink(story);
-                return (
-                    <>
-                        <h3>{link ? <a href={link}>{story.title}</a> : story.title}</h3>
-                        {story.description?.length ? renderBlocks(story.description) : story.excerpt ? <p>{story.excerpt}</p> : null}
-                    </>
-                );
-            })}
+            {list.map((story) => (
+                <>
+                    <h3>
+                        <a href={story.slug ? postUrl(story.slug, story.publishedAt!) : story.link}>{story.title}</a>
+                    </h3>
+                    {story.description?.length ? renderBlocks(story.description) : <p>{story.excerpt}</p>}
+                </>
+            ))}
         </>
     );
 };
 
 async function handler(ctx: Context) {
-    const limit = getRouteLimit(ctx, 20);
     const link = `${rootUrl}/newsletter/`;
 
     const issues = await querySanity<Issue[]>(
@@ -98,7 +94,7 @@ async function handler(ctx: Context) {
             "links": links[]->${storyProjection},
             "signOff": sign_off[]${portableTextProjection}
         }`,
-        { limit }
+        getRouteLimit(ctx, 20)
     );
 
     const item = issues.map((issue) => ({
@@ -106,7 +102,7 @@ async function handler(ctx: Context) {
         link: `${link}${issue.slug}/`,
         description: render(
             <>
-                {renderBlocks(issue.body ?? [])}
+                {renderBlocks(issue.body!)}
                 <Section heading="From the blog" stories={issue.blog} />
                 <Section heading="Interesting questions" stories={issue.questions} />
                 <Section heading="Links from around the web" stories={issue.links} />

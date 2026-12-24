@@ -19,7 +19,7 @@ export const getResearchItems = async (link: string, limit: number) => {
             const href = $link.attr('href') ?? '';
             const dateText = $e.find('time').text();
             return {
-                title: $link.text().trim(),
+                title: $link.text(),
                 link: href.startsWith('http') ? href : `https://www.anthropic.com${href}`,
                 pubDate: dateText ? parseDate(dateText, 'MMM D, YYYY') : undefined,
             };

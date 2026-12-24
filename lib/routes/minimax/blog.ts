@@ -1,148 +1,73 @@
-import type { Cheerio, CheerioAPI } from 'cheerio';
 import { load } from 'cheerio';
-import type { Element } from 'domhandler';
 import type { Context } from 'hono';
 import pMap from 'p-map';
 
 import type { Data, DataItem, Route } from '@/types';
 import { ViewType } from '@/types';
 import cache from '@/utils/cache';
+import ofetch from '@/utils/ofetch';
 import { getRouteLimit } from '@/utils/route-limit';
+import { parseDate } from '@/utils/time';
 
-import { renderFallbackDescription } from './templates/description';
-import { DEFAULT_LIMIT, DETAIL_CONCURRENCY, fetchHtml, hasRenderableContent, LANG_PARAM_EN, LANG_PARAM_ZH, normalizeRichContent, resolveAbsoluteUrl, resolveLocaleConfig, toValidDate, unwrapNextImageUrl } from './utils';
+import { getSite, LANG_PARAM_EN, LANG_PARAM_ZH } from './utils';
 
-const ARTICLE_LD_TYPES = new Set(['NewsArticle', 'BlogPosting', 'Article']);
-
-interface BlogCardMeta {
-    link: string;
-    title: string;
-    listDate: string;
-    listImage?: string;
+interface LdNode {
+    '@id': string;
+    '@type': string;
+    name: string;
+    datePublished: string;
+    author: { '@id': string };
 }
-
-interface JsonLdAuthor {
-    '@id'?: string;
-    name?: string;
-}
-
-interface JsonLdGraphNode {
-    '@id'?: string;
-    '@type'?: string;
-    name?: string;
-    headline?: string;
-    datePublished?: string;
-    image?: string[];
-    author?: JsonLdAuthor;
-}
-
-const extractArticleJsonLd = ($: CheerioAPI) => {
-    const graphNodes: JsonLdGraphNode[] = JSON.parse($('script[type="application/ld+json"]:contains("NewsArticle")').text())['@graph'];
-    const nodeById = new Map(graphNodes.map((node) => [node['@id'], node]));
-
-    const articleNode = graphNodes.find((node) => ARTICLE_LD_TYPES.has(node['@type'] ?? ''));
-
-    if (!articleNode) {
-        return {};
-    }
-
-    const rawAuthors = articleNode.author ? [articleNode.author] : [];
-    const authors = rawAuthors.map((author) => author.name || (author['@id'] ? nodeById.get(author['@id'])?.name : undefined)).filter((name): name is string => Boolean(name));
-
-    return {
-        headline: articleNode.headline,
-        datePublished: articleNode.datePublished,
-        image: articleNode.image?.[0],
-        author: authors.length > 0 ? authors.join(', ') : undefined,
-    };
-};
-
-const extractBlogCategories = ($header: Cheerio<Element>, $: CheerioAPI): string[] =>
-    $header
-        .find('span[class*="rounded-"]')
-        .toArray()
-        .map((span) => $(span).text())
-        .filter((tag) => Boolean(tag) && !tag.toLowerCase().startsWith('by '));
-
-const extractBlogBody = ($article: Cheerio<Element>, $: CheerioAPI, baseUrl: string): string => {
-    const $prose = $article.find('.prose');
-    if ($prose.length > 0) {
-        return normalizeRichContent($prose, $, baseUrl);
-    }
-    if ($article.length > 0) {
-        $article.find('header').remove();
-        return normalizeRichContent($article, $, baseUrl);
-    }
-    return '';
-};
-
-const fetchBlogDetail = (card: BlogCardMeta, baseUrl: string) =>
-    cache.tryGet(`minimax:blog:${card.link}`, async () => {
-        const html = await fetchHtml(card.link);
-        const $ = load(html);
-        const jsonLd = extractArticleJsonLd($);
-        const $article = $('article');
-        const $header = $article.find('header');
-
-        const title = $header.find('h1').text() || card.title || jsonLd.headline || '';
-        const categories = extractBlogCategories($header, $);
-        const headerDate = $header.find('time').text();
-        const pubDate = toValidDate(jsonLd.datePublished) ?? toValidDate(headerDate || card.listDate);
-        const ogImage = unwrapNextImageUrl($('meta[property="og:image"]').attr('content'), baseUrl);
-        const image = ogImage ?? unwrapNextImageUrl(jsonLd.image, baseUrl) ?? card.listImage;
-
-        const bodyHtml = extractBlogBody($article, $, baseUrl);
-        const summary = $('meta[name="description"]').attr('content')?.trim();
-        const description = hasRenderableContent(bodyHtml) ? bodyHtml : renderFallbackDescription(summary);
-
-        const item: DataItem = {
-            title,
-            link: card.link,
-            description,
-            pubDate,
-            author: jsonLd.author,
-            category: categories.length > 0 ? categories : undefined,
-            image,
-        };
-
-        return item;
-    });
 
 async function handler(ctx: Context): Promise<Data> {
-    const config = resolveLocaleConfig(ctx.req.param('lang'));
-    const blogUrl = `${config.baseUrl}/blog`;
-    const listHtml = await fetchHtml(blogUrl);
+    const { baseUrl, language } = getSite(ctx.req.param('lang'));
+    const blogUrl = `${baseUrl}/blog`;
+    const listHtml = await ofetch<string>(blogUrl);
     const $ = load(listHtml);
 
-    const cards = $('[class^="BlogList_grid__"] > a')
+    const links = $('[class^="BlogList_grid__"] > a')
         .toArray()
-        .flatMap((el) => {
-            const $card = $(el);
-            const link = resolveAbsoluteUrl($card.attr('href'), config.baseUrl);
-            if (!link) {
-                return [];
-            }
-            return {
-                link,
-                title: $card.find('h2, h3').text(),
-                listDate: $card.find('time').text(),
-                listImage: unwrapNextImageUrl($card.find('img').attr('src'), config.baseUrl),
-            };
-        });
+        .slice(0, getRouteLimit(ctx, 20))
+        .map((el) => baseUrl + $(el).attr('href'));
 
-    const targetCards = cards.slice(0, getRouteLimit(ctx, DEFAULT_LIMIT));
-    const items = await pMap(targetCards, (card) => fetchBlogDetail(card, config.baseUrl), {
-        concurrency: DETAIL_CONCURRENCY,
-    });
+    const items = await pMap(
+        links,
+        (link) =>
+            cache.tryGet(`minimax:blog:${link}`, async () => {
+                const html = await ofetch<string>(link);
+                const $ = load(html);
+                const graph: LdNode[] = JSON.parse($('script[type="application/ld+json"]:contains("NewsArticle")').text())['@graph'];
+                const article = graph.find((node) => node['@type'] === 'NewsArticle')!;
+                const $header = $('article header');
+                const $prose = $('article .prose');
 
-    const pageTitle = $('title').text() || `MiniMax Blog (${config.titleSuffix})`;
-    const pageDescription = $('meta[name="description"]').attr('content');
+                // Remove visual CSS glyph layer from KaTeX blocks while keeping accessible MathML
+                $prose.find('.katex-html').remove();
+
+                const categories = $header
+                    .find('span[class*="rounded-"]')
+                    .toArray()
+                    .map((span) => $(span).text());
+
+                const item: DataItem = {
+                    title: $('h1').text(),
+                    link,
+                    description: $prose.html(),
+                    pubDate: parseDate(article.datePublished),
+                    author: graph.find((node) => node['@id'] === article.author['@id'])?.name,
+                    category: categories.length > 0 ? categories : undefined,
+                    image: $('meta[property="og:image"]').attr('content'),
+                };
+                return item;
+            }),
+        { concurrency: 5 }
+    );
 
     return {
-        title: pageTitle,
-        description: pageDescription,
+        title: $('title').text(),
+        description: $('meta[name="description"]').attr('content'),
         link: blogUrl,
-        language: config.feedLanguage,
+        language,
         item: items,
     };
 }

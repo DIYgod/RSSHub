@@ -103,19 +103,20 @@ export const route: Route = {
 Each item links to the story and carries its points, comment count and Hacker News discussion link. Ask HN and other text posts include the post body.`,
 };
 
-const toNumber = (value: number | string | undefined) => {
-    const number = Number(value);
-    return value === undefined || value === '' || Number.isNaN(number) ? undefined : number;
-};
-
 const hnItemUrl = (id: string) => `https://news.ycombinator.com/item?id=${id}`;
 
-const parseHomepage = (html: string): Day[] => {
+async function handler(ctx: Context) {
+    const filter = (ctx.req.param('filter') ?? '20') as Filter;
+    if (!Object.hasOwn(filterLabels, filter)) {
+        throw new InvalidParameterError(`Unknown filter "${filter}". Use one of: ${Object.keys(filterLabels).join(', ')}.`);
+    }
+
+    const html = await ofetch(`${rootUrl}/`);
     const $ = load(html);
-    return $('#entries ul.entries')
+    const days: Day[] = $('#entries ul.entries')
         .toArray()
         .map((list) => ({
-            id: $(list).attr('id') ?? '',
+            id: $(list).attr('id')!,
             entries: $(list)
                 .find('li.entry')
                 .toArray()
@@ -124,106 +125,73 @@ const parseHomepage = (html: string): Day[] => {
                     const hn = entry.find('a.hn');
                     const anchor = entry.find('a.link');
                     anchor.find('.source').remove();
-                    const id = entry.attr('id') ?? '';
+                    const comments = hn.find('.comments').text().trim();
                     return {
-                        id,
+                        id: entry.attr('id')!,
                         title: anchor.text().trim(),
-                        link: anchor.attr('href') || hnItemUrl(id),
-                        points: toNumber(hn.find('.points').text().trim()) ?? 0,
-                        comments: toNumber(hn.find('.comments').text().trim()),
+                        link: anchor.attr('href')!,
+                        points: Number(hn.find('.points').text()),
+                        comments: comments ? Number(comments) : undefined,
                         date: Number(hn.attr('data-date')),
                         homepage: hn.find('.points').hasClass('homepage'),
                         dead: anchor.hasClass('dead'),
                     };
                 }),
-        }));
-};
-
-const fromJson = (entry: JsonEntry): Entry => ({
-    id: entry.id,
-    title: entry.link_text ?? '',
-    link: entry.link || hnItemUrl(entry.id),
-    points: toNumber(entry.points) ?? 0,
-    comments: toNumber(entry.comments),
-    date: Number(entry.date),
-    homepage: Boolean(entry.homepage),
-    dead: Boolean(entry.dead) && entry.dead !== 'null' && entry.dead !== 'false',
-});
-
-const previousDayId = (dayId: string) =>
-    Temporal.PlainDate.from(`${dayId.slice(0, 4)}-${dayId.slice(4, 6)}-${dayId.slice(6, 8)}`)
-        .subtract({ days: 1 })
-        .toString()
-        .replaceAll('-', '');
-
-// Mirrors Day.pointsAbove() in the site's script: the cutoff is the points of the
-// n-th best story, where n is scaled by how many hours of the day are covered.
-const pointsThreshold = (entries: Entry[], filter: Filter) => {
-    const base = filter === 'half' ? Math.floor(entries.length / 2) : Number(filter);
-    const dates = entries.map((entry) => entry.date);
-    const hours = Math.trunc((Math.max(...dates) - Math.min(...dates)) / 3600);
-    const count = Math.ceil((hours / 24) * base);
-    const byPoints = entries.map((entry) => entry.points).toSorted((a, b) => b - a);
-    const threshold = count >= byPoints.length ? byPoints.at(-1) : byPoints[count - 1];
-    return threshold || 1;
-};
-
-const applyFilter = (entries: Entry[], filter: Filter) => {
-    if (filter === 'all') {
-        return entries;
-    }
-    if (filter === 'homepage') {
-        return entries.filter((entry) => entry.homepage);
-    }
-    const threshold = pointsThreshold(entries, filter);
-    return entries.filter((entry) => entry.points >= threshold);
-};
-
-const getDays = async () => {
-    const days = parseHomepage(await ofetch(`${rootUrl}/`)).filter((day) => day.entries.length);
+        }))
+        .filter((day) => day.entries.length);
     if (days.length === 1) {
         // The homepage normally carries today and yesterday; fall back to the day archive otherwise
-        const id = previousDayId(days[0].id);
+        const id = Temporal.PlainDate.from(days[0].id).subtract({ days: 1 }).toString().replaceAll('-', '');
         try {
             const entries = await ofetch<JsonEntry[]>(`${rootUrl}/data/${id}.js`, { parseResponse: JSON.parse });
-            if (entries.length) {
-                days.push({ id, entries: entries.map((entry) => fromJson(entry)) });
-            }
+            days.push({
+                id,
+                entries: entries.map((entry) => ({
+                    id: entry.id,
+                    title: entry.link_text!,
+                    link: entry.link || hnItemUrl(entry.id),
+                    points: Number(entry.points),
+                    comments: Number(entry.comments),
+                    date: Number(entry.date),
+                    homepage: Boolean(entry.homepage),
+                    dead: Boolean(entry.dead),
+                })),
+            });
         } catch (error) {
             logger.warn(`hckrnews: no archive for ${id}: ${error}`);
         }
     }
-    return days.slice(0, 2);
-};
 
-async function handler(ctx: Context) {
-    const filter = (ctx.req.param('filter') ?? '20') as Filter;
-    if (!Object.hasOwn(filterLabels, filter)) {
-        throw new InvalidParameterError(`Unknown filter "${filter}". Use one of: ${Object.keys(filterLabels).join(', ')}.`);
-    }
-
-    const days = await getDays();
-    const seen = new Set<string>();
     const entries = days
-        .flatMap((day) => applyFilter(day.entries, filter).toSorted((a, b) => b.date - a.date))
-        // Dead stories carry no title on the site
-        .filter((entry) => !entry.dead && entry.title)
-        .filter((entry) => !seen.has(entry.link) && seen.add(entry.link))
+        .slice(0, 2)
+        .flatMap((day) => {
+            if (filter === 'all') {
+                return day.entries;
+            }
+            if (filter === 'homepage') {
+                return day.entries.filter((entry) => entry.homepage);
+            }
+            // Mirrors Day.pointsAbove() in the site's script: the cutoff is the points of the
+            // n-th best story, where n is scaled by how many hours of the day are covered.
+            const base = filter === 'half' ? Math.floor(day.entries.length / 2) : Number(filter);
+            const dates = day.entries.map((entry) => entry.date);
+            const hours = Math.trunc((Math.max(...dates) - Math.min(...dates)) / 3600);
+            const count = Math.ceil((hours / 24) * base);
+            const byPoints = day.entries.map((entry) => entry.points).toSorted((a, b) => b - a);
+            const threshold = (count >= byPoints.length ? byPoints.at(-1) : byPoints[count - 1]) || 1;
+            return day.entries.filter((entry) => entry.points >= threshold);
+        })
+        .filter((entry) => !entry.dead)
         .slice(0, getRouteLimit(ctx));
 
     const items = await pMap(
         entries,
         async (entry): Promise<DataItem> => {
             const commentsUrl = hnItemUrl(entry.id);
-            let detail: HnItem = {};
-            try {
-                detail = await cache.tryGet(commentsUrl, async () => {
-                    const item = await ofetch<HnItem | null>(`https://hacker-news.firebaseio.com/v0/item/${entry.id}.json`);
-                    return { by: item?.by, text: item?.text };
-                });
-            } catch (error) {
-                logger.warn(`hckrnews: failed to fetch HN item ${entry.id}: ${error}`);
-            }
+            const detail = await cache.tryGet(commentsUrl, async () => {
+                const item = await ofetch<HnItem | null>(`https://hacker-news.firebaseio.com/v0/item/${entry.id}.json`);
+                return { by: item?.by, text: item?.text };
+            });
             return {
                 title: entry.title,
                 link: entry.link,

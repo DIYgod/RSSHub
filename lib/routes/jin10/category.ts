@@ -4,7 +4,7 @@ import { ViewType } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
 
-import { extractFlashData, hasFlashContent, parseFlashItem } from './utils';
+import { hasFlashContent, parseFlashItem } from './utils';
 
 export const route: Route = {
     path: '/category/:id',
@@ -181,7 +181,7 @@ async function handler(ctx) {
                     classify: `[${id}]`,
                 },
             });
-            return extractFlashData(response).filter((item) => hasFlashContent(item));
+            return response.data.filter((item) => hasFlashContent(item));
         },
         config.cache.routeExpire,
         false

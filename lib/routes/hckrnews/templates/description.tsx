@@ -10,14 +10,13 @@ interface DescriptionProps {
 
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
-const Description = ({ text, commentsUrl, points, comments }: DescriptionProps) => (
-    <>
-        {text ? <div>{raw(text)}</div> : null}
-        <p>
-            {plural(points, 'point')}
-            {comments === undefined ? null : ` · ${plural(comments, 'comment')}`} · <a href={commentsUrl}>Discussion on Hacker News</a>
-        </p>
-    </>
-);
-
-export const renderDescription = (props: DescriptionProps) => renderToString(<Description {...props} />);
+export const renderDescription = ({ text, commentsUrl, points, comments }: DescriptionProps) =>
+    renderToString(
+        <>
+            {text ? <div>{raw(text)}</div> : null}
+            <p>
+                {plural(points, 'point')}
+                {comments === undefined ? null : ` · ${plural(comments, 'comment')}`} · <a href={commentsUrl}>Discussion on Hacker News</a>
+            </p>
+        </>
+    );

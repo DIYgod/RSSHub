@@ -14,11 +14,11 @@ export const renderDescription = ({ image, imageAlt, video, body, premiumLink }:
         <>
             {image && (
                 <figure>
-                    <img src={image} alt={imageAlt ?? ''} />
+                    <img src={image} alt={imageAlt} />
                 </figure>
             )}
             {video && <iframe src={video} width="640" height="360" frameborder="0" allowfullscreen></iframe>}
-            {body && raw(body)}
+            {raw(body)}
             {premiumLink && (
                 <p>
                     <em>

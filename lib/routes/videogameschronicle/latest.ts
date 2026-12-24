@@ -1,6 +1,4 @@
-import type { CheerioAPI } from 'cheerio';
 import { load } from 'cheerio';
-import type { Element } from 'domhandler';
 import type { Context } from 'hono';
 import pMap from 'p-map';
 
@@ -31,72 +29,42 @@ export const route: Route = {
     handler,
 };
 
-function getArticleLink(value: string | undefined) {
-    const url = URL.parse(value ?? '');
-    if (url?.origin === site && /^\/(?:news|guide|review|features)\/(?:[^/]+\/)*[^/]+\/?$/.test(url.pathname)) {
-        return site + url.pathname.replace(/\/?$/, '/');
-    }
-}
-
-function restoreImage($: CheerioAPI, element: Element) {
-    const image = $(element);
-    const candidates = image.attr('data-srcset');
-    if (!candidates) {
-        return;
-    }
-    const medium = /(?:^|,\s*)(\S+)\s+768w(?:,|$)/.exec(candidates)?.[1];
-    const first = candidates.split(/\s+/, 1)[0];
-    image.attr('src', medium ?? first);
-    image.removeAttr('data-srcset data-sizes');
-}
-
-function fetchArticle(link: string) {
-    return cache.tryGet(`vgc:article:${link}`, async () => {
-        const response = await ofetch(link, { responseType: 'text', publicOnly: true });
-        const $ = load(response, { scriptingEnabled: false });
-        const main = $('article .post__content-main').first();
-        const body = main.children('.post__content-body');
-        if (!body.text().trim()) {
-            throw new Error(`VGC article has no body: ${link}`);
-        }
-
-        main.find('.adcontainer, .signoff, script, style').remove();
-        main.find('img[data-srcset]').each((_, element) => restoreImage($, element));
-
-        const review = main.children('.review-details');
-        const score = /\bscore-([0-5])\b/.exec(review.find('.review-details__score').first().attr('class') ?? '')?.[1];
-        if (score) {
-            review.find('.review-details__score').replaceWith(renderReviewScore(score));
-        }
-        const description = [main.children('.post__content-header').html(), body.html(), review.html()].filter(Boolean).join('');
-        return {
-            description,
-            image: $('meta[property="og:image"]').attr('content'),
-        };
-    });
-}
-
 async function handler(ctx: Context) {
     const xml = await ofetch(`${site}/feed/`, { responseType: 'text' });
     const feed = await parser.parseString(xml);
-    const posts = new Map<string, (typeof feed.items)[number] & { title: string }>();
-    for (const post of feed.items) {
-        const link = getArticleLink(post.link);
-        if (link && post.title && !posts.has(link)) {
-            posts.set(link, { ...post, title: post.title });
-        }
-    }
 
     const item = await pMap(
-        [...posts].slice(0, getRouteLimit(ctx, 10)),
-        async ([link, post]) => ({
-            ...(await fetchArticle(link)),
-            title: post.title,
-            link,
-            author: post.creator,
-            pubDate: post.pubDate ? parseDate(post.pubDate) : undefined,
-            category: post.categories,
-        }),
+        feed.items.filter((post) => /\.com\/(?:news|guide|review|features)\/./.test(post.link!)).slice(0, getRouteLimit(ctx, 10)),
+        (post) =>
+            cache.tryGet(post.link!, async () => {
+                const response = await ofetch(post.link!);
+                const $ = load(response, { scriptingEnabled: false });
+                const main = $('article .post__content-main');
+
+                main.find('.adcontainer, .signoff, style').remove();
+                main.find('img[data-srcset]').each((_, element) => {
+                    const image = $(element);
+                    const candidates = image.attr('data-srcset')!;
+                    const medium = /(?:^|,\s*)(\S+)\s+768w(?:,|$)/.exec(candidates)?.[1];
+                    image.attr('src', medium ?? candidates.split(/\s+/, 1)[0]);
+                    image.removeAttr('data-srcset data-sizes');
+                });
+
+                const review = main.children('.review-details');
+                const score = /\bscore-([0-5])\b/.exec(review.find('.review-details__score').attr('class') ?? '')?.[1];
+                if (score) {
+                    review.find('.review-details__score').replaceWith(renderReviewScore(score));
+                }
+                return {
+                    title: post.title!,
+                    link: post.link,
+                    description: [main.children('.post__content-body').html(), review.html()].filter(Boolean).join(''),
+                    author: post.creator,
+                    pubDate: parseDate(post.pubDate!),
+                    category: post.categories,
+                    image: $('meta[property="og:image"]').attr('content'),
+                };
+            }),
         { concurrency: 4 }
     );
 

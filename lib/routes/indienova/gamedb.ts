@@ -51,7 +51,6 @@ async function handler(ctx) {
                         .find('small')
                         .first()
                         .text()
-                        .trim()
                         .replace(/( \d\d-\d\d)? \d\d:\d\d$/, '')
                 ),
             };

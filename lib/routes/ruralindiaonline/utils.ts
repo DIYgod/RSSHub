@@ -1,12 +1,10 @@
 export const rootUrl = 'https://ruralindiaonline.org';
 export const apiUrl = `${rootUrl}/api-proxy/api`;
-const mediaRootUrl = 'https://production.ruralindiaonline.org';
 
 export interface Media {
     data: {
         attributes: {
             url: string;
-            alternativeText?: string | null;
             mime?: string;
             size?: number;
         };
@@ -19,15 +17,7 @@ export interface Relation<T> {
 
 export const getMediaUrl = (media?: Media | null) => {
     const url = media?.data?.attributes.url;
-    return url ? new URL(url, mediaRootUrl).href : undefined;
-};
-
-export const getYouTubeId = (url?: string | null) => {
-    if (!url) {
-        return;
-    }
-    const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/);
-    return match?.[1];
+    return url ? new URL(url, 'https://production.ruralindiaonline.org').href : undefined;
 };
 
 // A Strapi query tree such as `populate` or `filters`

@@ -3,7 +3,6 @@ import pMap from 'p-map';
 
 import type { DataItem, Route } from '@/types';
 import cache from '@/utils/cache';
-import logger from '@/utils/logger';
 import ofetch from '@/utils/ofetch';
 import { getRouteLimit } from '@/utils/route-limit';
 import { parseDate } from '@/utils/time';
@@ -30,13 +29,6 @@ const sections = {
         selector: '.loop-card--post-type-tc_video',
     },
 };
-
-// Homepage card post types and their WordPress REST bases
-const restBases = new Map([
-    ['post', 'posts'],
-    ['tc_video', 'tc_video'],
-    ['tc_podcast', 'tc_podcast'],
-]);
 
 type WpPost = {
     date_gmt: string;
@@ -95,58 +87,6 @@ export const route: Route = {
     handler,
 };
 
-const getVideo = (mediaId: string) =>
-    cache.tryGet(`techcrunch:jwplayer:${mediaId}`, async () => {
-        const media = await ofetch<JwMedia>(`https://cdn.jwplayer.com/v2/media/${mediaId}`);
-        const playlistItem = media.playlist[0];
-        const source = playlistItem?.sources.filter((s) => s.type === 'video/mp4').toSorted((a, b) => (b.height ?? 0) - (a.height ?? 0))[0];
-        return source ? { src: source.file, poster: playlistItem.image } : undefined;
-    });
-
-type Card = {
-    type: string;
-    authors: string[];
-};
-
-const renderItem = async (post: WpPost, card: Card): Promise<DataItem> => {
-    const head = post.yoast_head_json;
-    const article = head.schema?.['@graph'].find((node) => node['@type'] === 'NewsArticle');
-    const $ = load(post.content.rendered, null, false);
-
-    let video: { src: string; poster?: string } | undefined;
-    const videoBox = $('.jwppp-video-box');
-    if (videoBox.length) {
-        const mediaId = videoBox.find('meta[itemprop="contentUrl"]').attr('content')?.split('/').pop();
-        video = mediaId ? await getVideo(mediaId) : undefined;
-        videoBox.remove();
-    }
-    $('.wp-block-techcrunch-inline-cta, .jw-player-inline-promo, script, style').remove();
-    $('p').each((_, el) => {
-        const p = $(el);
-        if (!p.text().trim() && !p.find('img, video, iframe').length) {
-            p.remove();
-        }
-    });
-
-    return {
-        title: post.title.rendered,
-        description: renderDescription({
-            head,
-            rendered: $.html(),
-            video,
-        }),
-        link: post.link,
-        pubDate: parseDate(`${post.date_gmt}Z`),
-        author: head.author ?? (card.authors.length ? card.authors.join(', ') : undefined),
-        category: [...new Set<string>([...(article?.articleSection ?? []), ...(article?.keywords ?? [])])].map((category) => $('<span>').html(category).text()),
-        image: head.og_image?.[0]?.url.split('?', 1)[0],
-        ...(video && {
-            enclosure_url: video.src,
-            enclosure_type: 'video/mp4',
-        }),
-    };
-};
-
 async function handler(ctx) {
     const sectionKey = ctx.req.param('section') ?? 'top-headlines';
     const section = sections[sectionKey];
@@ -157,52 +97,77 @@ async function handler(ctx) {
     const html = await ofetch(`${host}/`);
     const $ = load(html);
 
-    const cards = new Map<string, Card>();
-    $(section.selector)
+    const cards = $(section.selector)
         .find('.loop-card__title-link')
-        .each((_, el) => {
-            const link = $(el).attr('href');
+        .toArray()
+        .slice(0, getRouteLimit(ctx, 20))
+        .map((el) => {
             const loopCard = $(el).closest('.loop-card');
-            const type = loopCard.attr('class')?.match(/loop-card--post-type-([\w-]+)/)?.[1] ?? 'post';
-            if (link && restBases.has(type) && !cards.has(link)) {
-                cards.set(link, {
-                    type,
-                    authors: loopCard
-                        .find('.loop-card__author')
-                        .toArray()
-                        .map((author) => $(author).text().trim()),
-                });
-            }
+            return {
+                link: el.attribs.href,
+                type: loopCard.attr('class')?.match(/loop-card--post-type-([\w-]+)/)?.[1] ?? 'post',
+                authors: loopCard
+                    .find('.loop-card__author')
+                    .toArray()
+                    .map((author) => $(author).text())
+                    .join(', '),
+            };
         });
-    const links = cards.keys().toArray().slice(0, getRouteLimit(ctx, 20));
 
     // Fetch full posts in one REST request per post type, looked up by slug
-    const slugsByType = new Map<string, string[]>();
-    for (const link of links) {
-        const { type } = cards.get(link)!;
-        const slug = new URL(link).pathname.split('/').findLast(Boolean)!;
-        slugsByType.set(type, [...(slugsByType.get(type) ?? []), slug]);
-    }
-    const posts = (
-        await Promise.all(
-            [...slugsByType].map(([type, slugs]) =>
-                ofetch<WpPost[]>(`${host}/wp-json/wp/v2/${restBases.get(type)}`, {
-                    query: { slug: slugs.join(','), per_page: slugs.length },
-                })
-            )
+    const responses = await Promise.all(
+        Object.entries(Object.groupBy(cards, (card) => card.type)).map(([type, group]) =>
+            ofetch<WpPost[]>(`${host}/wp-json/wp/v2/${type === 'post' ? 'posts' : type}`, {
+                query: { slug: group!.map((card) => new URL(card.link).pathname.split('/').at(-2)).join(','), per_page: group!.length },
+            })
         )
-    ).flat();
-    const postsByLink = new Map(posts.map((post) => [post.link, post]));
+    );
+    const postsByLink = new Map(responses.flat().map((post) => [post.link, post]));
 
     const items = await pMap(
-        links,
-        (link) => {
-            const post = postsByLink.get(link);
-            if (!post) {
-                logger.warn(`techcrunch: ${link} was not found in the REST API`);
-                return null;
+        cards,
+        async (card): Promise<DataItem> => {
+            const post = postsByLink.get(card.link)!;
+            const head = post.yoast_head_json;
+            const article = head.schema?.['@graph'].find((node) => node['@type'] === 'NewsArticle');
+            const $post = load(post.content.rendered, null, false);
+
+            let video: { src: string; poster?: string } | undefined;
+            const videoBox = $post('.jwppp-video-box');
+            if (videoBox.length) {
+                const mediaId = videoBox.find('meta[itemprop="contentUrl"]').attr('content')?.split('/').pop();
+                video = mediaId
+                    ? await cache.tryGet(`techcrunch:jwplayer:${mediaId}`, async () => {
+                          const media = await ofetch<JwMedia>(`https://cdn.jwplayer.com/v2/media/${mediaId}`);
+                          const playlistItem = media.playlist[0];
+                          const source = playlistItem?.sources.filter((s) => s.type === 'video/mp4').toSorted((a, b) => b.height! - a.height!)[0];
+                          return source ? { src: source.file, poster: playlistItem.image } : undefined;
+                      })
+                    : undefined;
+                videoBox.remove();
             }
-            return renderItem(post, cards.get(link)!);
+            $post('.jw-player-inline-promo').remove();
+            $post('p')
+                .filter((_, el) => !$post(el).text().trim())
+                .remove();
+
+            return {
+                title: post.title.rendered,
+                description: renderDescription({
+                    head,
+                    rendered: $post.html(),
+                    video,
+                }),
+                link: post.link,
+                pubDate: parseDate(`${post.date_gmt}Z`),
+                author: head.author ?? card.authors,
+                category: [...new Set<string>([...(article?.articleSection ?? []), ...(article?.keywords ?? [])])].map((category) => $post('<span>').html(category).text()),
+                image: head.og_image?.[0]?.url.split('?', 1)[0],
+                ...(video && {
+                    enclosure_url: video.src,
+                    enclosure_type: 'video/mp4',
+                }),
+            };
         },
         { concurrency: 5 }
     );
@@ -211,6 +176,6 @@ async function handler(ctx) {
         title: `TechCrunch - ${section.title}`,
         link: host,
         description: 'Reporting on the business of technology, startups, venture capital funding, and Silicon Valley.',
-        item: items.filter((item) => item !== null),
+        item: items,
     };
 }

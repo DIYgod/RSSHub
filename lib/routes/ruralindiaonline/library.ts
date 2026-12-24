@@ -35,61 +35,10 @@ const sections = {
     featured: 'featured',
 } as const;
 
-const reportPopulate = {
-    populate: {
-        reports: {
-            fields: ['Title', 'slug', 'publishedAt'],
-            populate: {
-                Thumbnail: { fields: ['url'] },
-                Document: { fields: ['url', 'mime', 'size'] },
-                rooms: { fields: ['Name'] },
-                tags: { fields: ['Title'] },
-                content: { populate: '*' },
-            },
-        },
-    },
-};
-
 // The first line of a credit such as "Author"; later lines hold edition notes, which stay in the description
 const getAttribute = (blocks: LibraryBlock[], title: RegExp) => {
-    for (const block of blocks) {
-        if (!(block.__component === 'library.attributes' && title.test(block.AttributeTitle ?? ''))) {
-            continue;
-        }
-
-        const firstLine = block.AttributeText?.trim().split('\n', 1)[0].trim();
-        if (firstLine) {
-            return firstLine;
-        }
-    }
-};
-
-const toItem = (report: Report): DataItem => {
-    const image = getMediaUrl(report.Thumbnail);
-    const document = report.Document?.data?.attributes;
-    const documentUrl = getMediaUrl(report.Document);
-    const blocks = report.content ?? [];
-    const author = getAttribute(blocks, /^authors?$/i) ?? getAttribute(blocks, /^editors?$/i);
-    const category = [...(report.rooms?.data.map((entry) => entry.attributes.Name) ?? []), ...(report.tags?.data.map((entry) => entry.attributes.Title) ?? [])].filter(
-        (name, index, names) => names.findIndex((other) => other.toLowerCase() === name.toLowerCase()) === index
-    );
-
-    return {
-        title: report.Title,
-        link: `${rootUrl}/library/resource/${report.slug}`,
-        description: renderLibrary({ image, title: report.Title, blocks, document: documentUrl, author }),
-        pubDate: report.publishedAt ? parseDate(report.publishedAt) : undefined,
-        author,
-        category: category.length ? category : undefined,
-        image,
-        ...(documentUrl &&
-            document?.mime === 'application/pdf' && {
-                enclosure_url: documentUrl,
-                enclosure_type: document.mime,
-                // Strapi reports file sizes in kilobytes
-                enclosure_length: document.size ? Math.round(document.size * 1000) : undefined,
-            }),
-    };
+    const block = blocks.find((block) => block.__component === 'library.attributes' && title.test(block.AttributeTitle ?? '')) as Extract<LibraryBlock, { __component: 'library.attributes' }> | undefined;
+    return block?.AttributeText?.trim().split('\n', 1)[0];
 };
 
 export const route: Route = {
@@ -137,26 +86,57 @@ async function handler(ctx: Context): Promise<Data> {
     const field = sections[section as keyof typeof sections];
 
     const response = await ofetch<{ data: { attributes: Record<string, Section | undefined> } }>(`${apiUrl}/library-home`, {
-        query: flatten({ [field]: reportPopulate }, 'populate', { locale: 'en' }),
+        query: flatten(
+            {
+                [field]: {
+                    populate: {
+                        reports: {
+                            fields: ['Title', 'slug', 'publishedAt'],
+                            populate: {
+                                Thumbnail: { fields: ['url'] },
+                                Document: { fields: ['url', 'mime', 'size'] },
+                                rooms: { fields: ['Name'] },
+                                tags: { fields: ['Title'] },
+                                content: { populate: '*' },
+                            },
+                        },
+                    },
+                },
+            },
+            'populate',
+            { locale: 'en' }
+        ),
     });
     const data = response.data.attributes[field];
 
-    const seen = new Set<string>();
-    const items = (data?.reports?.data ?? [])
-        .map((entry) => toItem(entry.attributes))
-        .filter((item) => {
-            if (seen.has(item.link!)) {
-                return false;
-            }
-            seen.add(item.link!);
-            return true;
-        })
-        .slice(0, getRouteLimit(ctx, 20));
+    const items = (data?.reports?.data ?? []).slice(0, getRouteLimit(ctx, 20)).map(({ attributes: report }): DataItem => {
+        const image = getMediaUrl(report.Thumbnail);
+        const document = report.Document?.data?.attributes;
+        const documentUrl = getMediaUrl(report.Document);
+        const blocks = report.content ?? [];
+        const author = getAttribute(blocks, /^authors?$/i) ?? getAttribute(blocks, /^editors?$/i);
 
-    const heading = section === 'latest' ? 'New to the Library' : [data?.title, data?.subtitle].filter(Boolean).join(': ') || 'Featured';
+        return {
+            title: report.Title,
+            link: `${rootUrl}/library/resource/${report.slug}`,
+            description: renderLibrary({ image, title: report.Title, blocks, document: documentUrl, author }),
+            pubDate: parseDate(report.publishedAt!),
+            author,
+            category: [...(report.rooms?.data.map((entry) => entry.attributes.Name) ?? []), ...(report.tags?.data.map((entry) => entry.attributes.Title) ?? [])].filter(
+                (name, index, names) => names.findIndex((other) => other.toLowerCase() === name.toLowerCase()) === index
+            ),
+            image,
+            ...(documentUrl && {
+                enclosure_url: documentUrl,
+                enclosure_type: document?.mime,
+                // Strapi reports file sizes in kilobytes
+                enclosure_length: Math.round(document!.size! * 1000),
+            }),
+        };
+    });
 
     return {
-        title: `${heading} - PARI Library`,
+        title: `${section === 'latest' ? 'New to the Library' : `${data?.title}: ${data?.subtitle}`} - PARI Library`,
         description: "Reports from the PARI Library, a free archive of reports on rural India from People's Archive of Rural India",
         link: `${rootUrl}/library`,
         language: 'en',

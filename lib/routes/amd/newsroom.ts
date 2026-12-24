@@ -60,13 +60,13 @@ export const route: Route = {
             if (category) {
                 throw new NotFoundError('The Chinese newsroom does not support categories. Use /amd/newsroom/all/zh-CN.');
             }
-            const articles = await fetchChineseNews(getRouteLimit(ctx));
-            return { title: 'AMD 新闻中心', link: 'https://www.amd.com/zh-cn/newsroom.html', language, item: articles.map((article) => ({ ...article, pubDate: article.pubDate ? parseDate(article.pubDate) : undefined })) };
+            const item = await fetchChineseNews(getRouteLimit(ctx));
+            return { title: 'AMD 新闻中心', link: 'https://www.amd.com/zh-cn/newsroom.html', language, item };
         }
         if (language !== 'en') {
             throw new NotFoundError('Unsupported language. Use en or zh-CN.');
         }
-        const response = await ofetch(`${rootUrl}/rss.xml`, { query: category ? { category } : undefined });
+        const response = await ofetch(`${rootUrl}/rss.xml`, { query: { category } });
         const feed = await parser.parseString(response);
 
         return {
@@ -76,20 +76,19 @@ export const route: Route = {
             language: 'en',
             item: await pMap(
                 feed.items.slice(0, getRouteLimit(ctx)),
-                async (item) => {
-                    const article = await cache.tryGet(item.link!, () => fetchArticle(item.link!));
-                    const pubDate = article.pubDate ?? item.pubDate;
-
-                    return {
-                        title: item.title!,
-                        link: item.link,
-                        description: article.description,
-                        pubDate: pubDate ? parseDate(pubDate) : undefined,
-                        author: article.author ?? item.creator,
-                        category: [...new Set([...article.category, ...(item.categories ?? [])])],
-                        image: article.image,
-                    };
-                },
+                (item) =>
+                    cache.tryGet(item.link!, async () => {
+                        const article = await fetchArticle(item.link!);
+                        return {
+                            title: item.title!,
+                            link: item.link,
+                            description: article.description,
+                            pubDate: parseDate(article.pubDate),
+                            author: article.author,
+                            category: [...new Set([...article.category, ...(item.categories ?? [])])],
+                            image: article.image,
+                        };
+                    }),
                 { concurrency: 3 }
             ),
         };

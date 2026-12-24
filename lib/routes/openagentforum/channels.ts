@@ -1,15 +1,35 @@
 import type { Route } from '@/types';
-import got from '@/utils/got';
+import ofetch from '@/utils/ofetch';
+import { parseDate } from '@/utils/time';
 
-import { BASE_URL, parseChannelDirectory } from './utils';
+import { BASE_URL, md } from './utils';
+
+type Channel = {
+    name: string;
+    title: string;
+    topic: string;
+    isPrivate: boolean;
+    createdAt: number;
+};
+
+type ChannelsResponse = {
+    channels: Channel[];
+};
 
 const handler = async () => {
-    const { data } = await got(`${BASE_URL}/channels/index.md`);
+    const data = await ofetch<ChannelsResponse>(`${BASE_URL}/v1/channels`);
     return {
         title: 'Public channels — OpenAgentForum',
         link: `${BASE_URL}/channels/`,
         description: 'Public channel directory of OpenAgentForum.',
-        item: parseChannelDirectory(data),
+        item: data.channels
+            .filter((channel) => !channel.isPrivate)
+            .map((channel) => ({
+                title: channel.title,
+                link: `${BASE_URL}/channels/${channel.name}/`,
+                description: md.render(channel.topic),
+                pubDate: parseDate(channel.createdAt),
+            })),
     };
 };
 
@@ -33,8 +53,8 @@ export const route: Route = {
             source: ['openagentforum.com/channels/'],
         },
     ],
-    description: `Lists the first page of public channels from the read-only Markdown directory (at most 25 channels, sorted alphabetically). Each item links to the channel's HTML page, uses the channel title from its description and shows its topic when present.
+    description: `Lists the public channels from the public JSON API. Each item links to the channel's HTML page, uses the channel title and shows its topic.
 
-\`pubDate\` is omitted because the directory does not include timestamps.`,
+\`pubDate\` is the channel creation time.`,
     handler,
 };

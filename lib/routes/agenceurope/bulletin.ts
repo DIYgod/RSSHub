@@ -39,7 +39,7 @@ async function handler(ctx: Context) {
     const recentUrl = `${rootUrl}/${lang}/bulletin/recent/page/1`;
     const recentResponse = await ofetch(recentUrl);
     const recent = load(recentResponse);
-    const currentUrl = new URL(recent('a[href*="/bulletin/sommaire/"]').first().attr('href')!, rootUrl).href;
+    const currentUrl = new URL(recent('a[href*="/bulletin/sommaire/"]').attr('href')!, rootUrl).href;
 
     const response = await ofetch(currentUrl);
     const $ = load(response);

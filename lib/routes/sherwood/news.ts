@@ -1,141 +1,76 @@
+import { load } from 'cheerio';
 import pMap from 'p-map';
 
-import type { Data, DataItem, Route } from '@/types';
+import type { Data, Route } from '@/types';
 import { ViewType } from '@/types';
 import cache from '@/utils/cache';
+import ofetch from '@/utils/ofetch';
 import { getRouteLimit } from '@/utils/route-limit';
 import { parseDate } from '@/utils/time';
 
 import { renderPostDescription } from './templates/description';
-import type { FeedItemWrapper, PostEntry } from './utils';
-import { buildPostUrl, DETAIL_CONCURRENCY, extractMediaImage, fetchSherwoodNextData, fetchSherwoodPageData, hasUnresolvedLinks, SITE_ORIGIN } from './utils';
+import type { PostEntry, RichTextNode, SherwoodNextData, SherwoodNextDataPayload } from './utils';
+import { getImageSrc } from './utils';
 
-const DEFAULT_LIMIT = 20;
-const MAX_LIMIT = 100;
-
-const unwrapPost = (raw: FeedItemWrapper | PostEntry): PostEntry | undefined => {
-    if ('entry' in raw) {
-        return raw.entry?.sys?.contentType?.sys?.id === 'post' ? raw.entry : undefined;
+const hasUnresolvedLinks = (node: RichTextNode | undefined): boolean => {
+    if (!node) {
+        return false;
     }
-    if ('sys' in raw && raw.sys?.contentType?.sys?.id === 'post') {
-        return raw;
+    if ((node.nodeType === 'embedded-entry-block' || node.nodeType === 'embedded-entry-inline') && !node.data?.target?.fields) {
+        return true;
     }
-    return undefined;
+    return node.content?.some((child) => hasUnresolvedLinks(child)) ?? false;
 };
 
-const extractPostTimestamp = (entry: PostEntry): number => {
-    const raw = entry.fields?.displayDate || entry.sys?.createdAt;
-    if (!raw) {
-        return 0;
-    }
-    return parseDate(raw)?.epochMilliseconds ?? 0;
-};
-
-const buildCategories = (entry: PostEntry): string[] => {
-    const cats = new Set<string>();
-    const prim = entry.fields?.primaryCategory?.fields?.title?.trim() || entry.fields?.vertical?.fields?.title?.trim();
-    if (prim) {
-        cats.add(prim);
-    }
-    const tags = entry.metadata?.tags ?? [];
-    for (const tag of tags) {
-        const id = tag.sys?.id?.trim();
-        if (id && id !== 'hideFromFeed') {
-            cats.add(id);
-        }
-    }
-    return [...cats];
-};
-
-const mapPostToItem = (entry: PostEntry, link: string): DataItem | undefined => {
-    const title = entry.fields?.hed;
-    if (!title) {
-        return undefined;
-    }
-    const rawDate = entry.fields?.displayDate || entry.sys?.createdAt;
-    const authors = (entry.fields?.authors ?? []).map((author) => author.fields?.name?.trim()).filter((name): name is string => Boolean(name));
-    const category = buildCategories(entry);
+const resolvePost = async (link: string, entry: PostEntry, buildId: string | undefined): Promise<PostEntry> => {
     const articleFields = entry.fields?.article?.fields;
-    const image = extractMediaImage(articleFields?.image ?? articleFields?.assetMedia)?.src;
-
-    const item: DataItem = {
-        title,
-        link,
-        guid: link,
-        description: renderPostDescription(entry),
-    };
-    if (rawDate) {
-        item.pubDate = parseDate(rawDate);
+    if ([articleFields?.bodyContentAboveTheFold, articleFields?.bodyContent, articleFields?.bodyContentBelowTheFold].some((node) => hasUnresolvedLinks(node))) {
+        const detail = await ofetch<SherwoodNextDataPayload>(`https://sherwood.news/_next/data/${buildId}${new URL(link).pathname.slice(0, -1)}.json`);
+        return detail.pageProps?.post ?? entry;
     }
-    if (entry.sys?.updatedAt) {
-        item.updated = parseDate(entry.sys.updatedAt);
-    }
-    if (authors.length) {
-        item.author = authors.join(', ');
-    }
-    if (category.length) {
-        item.category = category;
-    }
-    if (image) {
-        item.image = image;
-    }
-    return item;
-};
-
-const resolvePostEntry = async (entry: PostEntry, link: string, buildId?: string): Promise<PostEntry> => {
-    const articleFields = entry.fields?.article?.fields;
-    const aboveTheFold = articleFields?.bodyContentAboveTheFold;
-    const body = articleFields?.bodyContent ?? entry.fields?.bodyContent;
-    const belowTheFold = articleFields?.bodyContentBelowTheFold;
-    if (body && !hasUnresolvedLinks(body) && !hasUnresolvedLinks(aboveTheFold) && !hasUnresolvedLinks(belowTheFold)) {
-        return entry;
-    }
-    try {
-        const cached = await cache.tryGet<PostEntry | undefined>(`sherwood:post:${link}:${entry.sys?.updatedAt ?? ''}`, async () => {
-            const pageProps = await fetchSherwoodNextData(link, buildId);
-            return pageProps.post;
-        });
-        return cached ?? entry;
-    } catch {
-        return entry;
-    }
+    return entry;
 };
 
 async function handler(ctx): Promise<Data> {
-    const limit = Math.min(getRouteLimit(ctx, DEFAULT_LIMIT), MAX_LIMIT);
-    const { buildId, pageProps } = await fetchSherwoodPageData(SITE_ORIGIN);
+    const html = await ofetch('https://sherwood.news');
+    const $ = load(html);
+    const nextData: SherwoodNextData = JSON.parse($('script#__NEXT_DATA__').text());
+    const pageProps = nextData.props?.pageProps;
 
-    const rawEntries = [...(pageProps.mostRecent ?? []), ...(pageProps.feedResponse?.feedItems ?? [])];
-    const deduped = new Map<string, PostEntry>();
-
-    for (const raw of rawEntries) {
-        const entry = unwrapPost(raw);
-        if (!entry) {
-            continue;
-        }
-        const link = buildPostUrl(entry);
-        if (link && !deduped.has(link)) {
-            deduped.set(link, entry);
-        }
-    }
-
-    const sorted = [...deduped].toSorted(([, a], [, b]) => extractPostTimestamp(b) - extractPostTimestamp(a)).slice(0, limit);
+    const posts = new Map(
+        [...(pageProps?.mostRecent ?? []), ...(pageProps?.feedResponse?.feedItems ?? [])]
+            .map((raw) => ('entry' in raw ? raw.entry : (raw as PostEntry)))
+            .filter((entry) => entry?.sys?.contentType?.sys?.id === 'post')
+            .map((entry) => [`https://sherwood.news/${entry?.fields?.primaryCategory?.fields?.slug}/${entry?.fields?.slug}/`, entry as PostEntry])
+    );
 
     const items = await pMap(
-        sorted,
-        async ([link, entry]) => {
-            const resolved = await resolvePostEntry(entry, link, buildId);
-            return mapPostToItem(resolved, link);
-        },
-        { concurrency: DETAIL_CONCURRENCY }
+        [...posts].toSorted(([, a], [, b]) => (b.sys?.createdAt ?? '').localeCompare(a.sys?.createdAt ?? '')).slice(0, getRouteLimit(ctx, 20)),
+        ([link, listEntry]) =>
+            cache.tryGet(link, async () => {
+                const entry = await resolvePost(link, listEntry, nextData.buildId);
+                const articleFields = entry.fields?.article?.fields;
+                const { createdAt, updatedAt } = entry.sys ?? {};
+                return {
+                    title: entry.fields?.hed ?? '',
+                    link,
+                    description: renderPostDescription(entry),
+                    pubDate: createdAt ? parseDate(createdAt) : undefined,
+                    updated: updatedAt ? parseDate(updatedAt) : undefined,
+                    author: entry.fields?.authors?.map((author) => author.fields?.name).join(', '),
+                    category: [...new Set([entry.fields?.primaryCategory?.fields?.title ?? '', ...(entry.metadata?.tags ?? []).map((tag) => tag.sys?.id ?? '')])],
+                    image: getImageSrc(articleFields?.image ?? articleFields?.assetMedia),
+                };
+            }),
+        { concurrency: 2 }
     );
 
     return {
         title: 'Sherwood News',
         description: 'Latest full-text stories from Sherwood News across markets, business, power, and culture.',
-        link: SITE_ORIGIN,
+        link: 'https://sherwood.news',
         language: 'en',
-        item: items.filter((item): item is DataItem => Boolean(item)),
+        item: items,
     };
 }
 

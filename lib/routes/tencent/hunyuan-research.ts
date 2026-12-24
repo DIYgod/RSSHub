@@ -1,8 +1,6 @@
 import type { Context } from 'hono';
-import pMap from 'p-map';
 
 import type { Data, Route } from '@/types';
-import cache from '@/utils/cache';
 import ofetch from '@/utils/ofetch';
 import { getRouteLimit } from '@/utils/route-limit';
 import { parseDate } from '@/utils/time';
@@ -19,68 +17,35 @@ interface Post {
     content: string;
     customUrl: string;
     displayPublishTime: number;
-    publishedAt: number;
     coverImage?: string;
 }
 
 interface ListResponse {
-    code: number;
     data: { totalNum: number; list: Post[] };
 }
 
-interface DetailResponse {
-    code: number;
-    data?: { detail?: Post };
-}
-
 const site = 'https://hunyuan.tencent.com';
-const api = 'https://api.hunyuan.tencent.com/api/blog';
-
-function fetchPost(id: number, language: string) {
-    return cache.tryGet(`tencent:hunyuan:research:v1:${language}:${id}`, async () => {
-        const response = await ofetch<DetailResponse>(`${api}/publicDetail`, {
-            method: 'POST',
-            responseType: 'json',
-            headers: { 'accept-language': language },
-            body: { id },
-        });
-        if (response.code !== 0) {
-            throw new Error(`Hunyuan research article request failed: ${id}`);
-        }
-        const post = response.data?.detail;
-        if (!post?.content || !post.title) {
-            throw new Error(`Hunyuan research article is missing its title or content: ${id}`);
-        }
-        const link = `${site}/research/${encodeURIComponent(post.customUrl || String(post.id))}?langVersion=${language}`;
-        const publishTime = post.displayPublishTime || post.publishedAt;
-        return {
-            title: post.title,
-            link,
-            author: post.author.replaceAll(';', ', '),
-            pubDate: publishTime ? parseDate(publishTime * 1000) : undefined,
-            image: post.coverImage,
-            description: renderDescription(post.content, post.descVisible === 1 ? post.desc : undefined),
-        };
-    });
-}
 
 async function handler(ctx: Context) {
     const language = ctx.req.param('lang')?.startsWith('en') ? 'en' : 'zh';
-    const response = await ofetch<ListResponse>(`${api}/publicList`, {
+    const response = await ofetch<ListResponse>('https://api.hunyuan.tencent.com/api/blog/publicList', {
         method: 'POST',
         responseType: 'json',
         headers: { 'accept-language': language },
         body: { pageNum: 1, pageSize: 100, needFilter: false },
     });
-    if (response.code !== 0) {
-        throw new Error('Hunyuan research public list request failed');
-    }
-    const posts = new Map(response.data.list.map((post) => [post.id, post])).values().toArray();
     return {
         title: language === 'en' ? 'Tencent Hunyuan Research' : '腾讯混元研究',
         link: `${site}/research`,
         language: language === 'en' ? 'en' : 'zh-CN',
-        item: await pMap(posts.slice(0, getRouteLimit(ctx, 20)), (post) => fetchPost(post.id, language), { concurrency: 4 }),
+        item: response.data.list.slice(0, getRouteLimit(ctx, 20)).map((post) => ({
+            title: post.title,
+            link: `${site}/research/${post.customUrl || post.id}?langVersion=${language}`,
+            author: post.author.replaceAll(';', ', '),
+            pubDate: parseDate(post.displayPublishTime * 1000),
+            image: post.coverImage,
+            description: renderDescription(post.content, post.descVisible === 1 ? post.desc : undefined),
+        })),
     } satisfies Data;
 }
 

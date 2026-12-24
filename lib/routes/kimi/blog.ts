@@ -5,123 +5,114 @@ import pMap from 'p-map';
 import type { Data, DataItem, Route } from '@/types';
 import { ViewType } from '@/types';
 import cache from '@/utils/cache';
+import MarkdownIt from '@/utils/markdown-it';
 import ofetch from '@/utils/ofetch';
 import { getRouteLimit } from '@/utils/route-limit';
+import { parseDate } from '@/utils/time';
 
-import { renderArticleDescription, renderFallbackDescription } from './templates/description';
-import type { EntrySourceKind, ParsedBlogEntry } from './utils';
-import { BLOG_LIST_URL, DEFAULT_LIMIT, DETAIL_CONCURRENCY, extractBlogEntries, hydrateNextSuspenseSlots, MAX_LIMIT, normalizeContentContainer, SITE_URL } from './utils';
-
-const EXTERNAL_SCRAPE_KINDS = new Set<EntrySourceKind>(['github', 'huggingface', 'github-pages']);
-
-const extractKimiDetail = (html: string, link: string) => {
-    const $ = load(html);
-    hydrateNextSuspenseSlots($);
-
-    const h1Text = $('main h1').text();
-    const title = h1Text || undefined;
-
-    const $section = $('main section.pb-20');
-    const $target = $section.length > 0 ? $section : $('main');
-    const content = normalizeContentContainer($target, $, link);
-
-    return {
-        title,
-        ...content,
-    };
-};
-
-const extractExternalDetail = (html: string, entry: ParsedBlogEntry) => {
-    const $ = load(html);
-    const metaSummary = $('meta[name="description"]').attr('content') || $('meta[property="og:description"]').attr('content');
-
-    if (entry.kind === 'github') {
-        const content = normalizeContentContainer($('article.markdown-body'), $, entry.link);
-        return { ...content, metaSummary };
-    }
-
-    if (entry.kind === 'huggingface') {
-        const content = normalizeContentContainer($('main .prose'), $, entry.link);
-        return { ...content, metaSummary };
-    }
-
-    if (entry.kind === 'github-pages') {
-        const content = normalizeContentContainer($('body'), $, entry.link);
-        return { ...content, metaSummary };
-    }
-
-    return { bodyHtml: '', hasContent: false, metaSummary };
-};
-
-const fetchInternalEntry = async (entry: ParsedBlogEntry): Promise<DataItem> => {
-    const html = await ofetch<string>(entry.link);
-    const { title: detailTitle, bodyHtml, hasContent } = extractKimiDetail(html, entry.link);
-    const description = hasContent ? renderArticleDescription(bodyHtml, entry.image) : renderFallbackDescription(entry.summary, entry.image);
-
-    return {
-        title: detailTitle || entry.title,
-        link: entry.link,
-        description,
-        pubDate: entry.pubDate,
-        author: 'Kimi',
-        image: entry.image,
-    };
-};
-
-const buildExternalFallbackItem = (entry: ParsedBlogEntry, metaSummary?: string): DataItem => ({
-    title: entry.title,
-    link: entry.link,
-    description: renderFallbackDescription(entry.summary || metaSummary, entry.image),
-    pubDate: entry.pubDate,
-    author: 'Kimi',
-    image: entry.image,
-});
-
-const fetchExternalEntry = async (entry: ParsedBlogEntry): Promise<DataItem> => {
-    const html = await ofetch<string>(entry.link);
-    const { bodyHtml, hasContent, metaSummary } = extractExternalDetail(html, entry);
-    if (!hasContent) {
-        return buildExternalFallbackItem(entry, metaSummary);
-    }
-
-    return {
-        title: entry.title,
-        link: entry.link,
-        description: renderArticleDescription(bodyHtml, entry.image),
-        pubDate: entry.pubDate,
-        author: 'Kimi',
-        image: entry.image,
-    };
-};
-
-const fetchBlogItem = async (entry: ParsedBlogEntry): Promise<DataItem> => {
-    if (entry.kind === 'kimi') {
-        return await cache.tryGet<DataItem>(`kimi:blog:${entry.link}`, () => fetchInternalEntry(entry));
-    }
-    if (EXTERNAL_SCRAPE_KINDS.has(entry.kind)) {
-        try {
-            return await cache.tryGet<DataItem>(`kimi:blog:${entry.link}`, () => fetchExternalEntry(entry));
-        } catch {
-            // Do not cache transient external fetch failures inside cache.tryGet
-        }
-    }
-    return buildExternalFallbackItem(entry);
-};
+const md = MarkdownIt({ html: false, linkify: true });
 
 async function handler(ctx: Context): Promise<Data> {
-    const html = await ofetch<string>(BLOG_LIST_URL);
-    const entries = extractBlogEntries(html);
-    const limit = Math.min(getRouteLimit(ctx, DEFAULT_LIMIT), MAX_LIMIT);
-    const selected = entries.slice(0, limit);
-
-    const items = await pMap(selected, (entry) => fetchBlogItem(entry), {
-        concurrency: DETAIL_CONCURRENCY,
+    const html = await ofetch<string>('https://www.kimi.com/en/blog/');
+    const $ = load(html);
+    const flight = $('script:contains("self.__next_f.push")')
+        .toArray()
+        .flatMap((el) =>
+            Array.from(
+                $(el)
+                    .text()
+                    .matchAll(/self\.__next_f\.push\(\[1,("(?:\\.|[^"\\])*")\]\)/g),
+                (match) => JSON.parse(match[1]) as string
+            )
+        )
+        .join('');
+    const row = flight.split('\n').find((line) => line.includes('"articleList":'))!;
+    let articles: Array<{ title: string; image: string; href: string; date: string }> = [];
+    JSON.parse(row.slice(row.indexOf(':') + 1), (key, value) => {
+        if (key === 'articleList') {
+            articles = value.items;
+        }
+        return value;
     });
+
+    const items = await pMap(
+        articles.slice(0, getRouteLimit(ctx, 20)),
+        (article) => {
+            const link = new URL(article.href, 'https://www.kimi.com').href;
+            return cache.tryGet<DataItem>(`kimi:blog:${link}`, async () => {
+                const page = await ofetch<string>(link);
+                const $ = load(page);
+                const { hostname } = new URL(link);
+                const isKimi = hostname === 'www.kimi.com';
+                if (isKimi) {
+                    for (const template of $('template[id^="B:"]').toArray()) {
+                        let node = template.nextSibling!;
+                        while (!(node.type === 'comment' && node.data === '/$')) {
+                            const next = node.nextSibling!;
+                            $(node).remove();
+                            node = next;
+                        }
+                        $(node).remove();
+                        const $slot = $(`div[id="S:${template.attribs.id.slice(2)}"]`);
+                        $(template).replaceWith($slot.contents());
+                        $slot.remove();
+                    }
+                }
+                const title = isKimi ? $('main h1').text() : article.title;
+
+                const selectors = new Map([
+                    ['www.kimi.com', 'main section.pb-20'],
+                    ['github.com', 'article.markdown-body'],
+                    ['huggingface.co', 'main .prose'],
+                    ['moonshotai.github.io', 'body'],
+                ]);
+                const $content = $(selectors.get(hostname));
+                $content
+                    .find('h1, header, footer, button, script, #toc-popup, #toc-btn, .toc, [class*="animate-pulse"], .katex-html, a.anchor, img#banner, img[class*="hidden!"][class*="dark:block!"], svg[class*="quoteIcon"]')
+                    .remove();
+                $content
+                    .find('svg')
+                    .filter((_, el) => el.attribs.viewBox === '0 0 16 16')
+                    .remove();
+                $content.find('markdown').replaceWith((_, el) => {
+                    const src = $(el).attr('src');
+                    if (src) {
+                        const url = new URL(src, link).href;
+                        return $('<p>').append($('<a>').attr('href', url).text(url));
+                    }
+                    return md.render($(el).text().trim());
+                });
+                $content.find('latex-inline').replaceWith((_, el) => $('<code>').text($(el).text().trim()));
+                $content.find('latex').replaceWith((_, el) => $('<pre>').append($('<code>').text($(el).text().trim())));
+                $content.find('[node]').removeAttr('node');
+                $content
+                    .find('[style]')
+                    .filter((_, el) => $(el).closest('svg').length === 0)
+                    .removeAttr('style');
+                $content.find('img').removeAttr('srcset sizes data-nimg');
+                $content
+                    .find('div')
+                    .filter((_, el) => !$(el).text().trim() && $(el).find('img, video, audio, table, iframe, svg, math, pre, code').length === 0)
+                    .remove();
+                const body = $content.html()!.trim();
+
+                return {
+                    title,
+                    link,
+                    description: `${$('<figure>').append($('<img>').attr({ src: article.image, alt: '' }))}${body}`,
+                    pubDate: parseDate(article.date, 8),
+                    author: 'Kimi',
+                    image: article.image,
+                };
+            });
+        },
+        { concurrency: 5 }
+    );
 
     return {
         title: 'Kimi Research Blog',
         description: 'Our research seeks the optimal conversion from energy into intelligence.',
-        link: `${SITE_URL}/en/blog/`,
+        link: 'https://www.kimi.com/en/blog/',
         language: 'en',
         item: items,
     };

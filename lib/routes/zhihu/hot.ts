@@ -13,14 +13,6 @@ import type { HotAnswerEntry } from './templates/hot';
 import { renderHotDescription } from './templates/hot';
 import { processImage, withZhihuClient } from './utils';
 
-const HOT_LIST_URL = 'https://api.zhihu.com/topstory/hot-lists/total?limit=10&reverse_order=0';
-const DEFAULT_LIMIT = 30;
-const MAX_LIMIT = 50;
-const TOP_ANSWERS_LIMIT = 3;
-const ANSWER_CONCURRENCY = 5;
-const ANSWER_INCLUDE = 'data[*].is_normal,content,excerpt,voteup_count,author.name';
-const ANSWER_FAILURE_TTL = 5 * 60;
-
 interface ZhihuHotTarget {
     id?: number | string;
     title?: string;
@@ -62,88 +54,6 @@ interface ZhihuAnswerResponse {
     data?: ZhihuAnswerRaw[];
 }
 
-const hasAnswerCookies = (cookie: string | undefined): boolean =>
-    ['d_c0', '__zse_ck'].every((key) =>
-        cookie?.split(';').some((part) => {
-            const trimmed = part.trim();
-            return trimmed.startsWith(`${key}=`) && trimmed.length > key.length + 1;
-        })
-    );
-
-const extractQuestionId = (target: ZhihuHotTarget): string => {
-    if (target.url) {
-        const matched = target.url.match(/\/questions\/(\d+)/);
-        if (matched?.[1]) {
-            return matched[1];
-        }
-        const segment = target.url.split('/').pop();
-        if (segment) {
-            return segment;
-        }
-    }
-    return target.id === undefined ? '' : String(target.id);
-};
-
-const isSafeHttpUrl = (value: string | undefined): value is string => {
-    if (!value) {
-        return false;
-    }
-    try {
-        const parsed = new URL(value);
-        return parsed.protocol === 'https:' || parsed.protocol === 'http:';
-    } catch {
-        return false;
-    }
-};
-
-const toPositiveVoteCount = (value: number | undefined): number => (typeof value === 'number' && value > 0 ? value : 0);
-
-const resolveAnswerBody = (answer: ZhihuAnswerRaw) => {
-    if (answer.content?.trim()) {
-        return { contentHtml: processImage(answer.content) };
-    }
-    if (answer.excerpt?.trim()) {
-        return { excerptText: answer.excerpt };
-    }
-};
-
-const extractAnswerId = (answer: ZhihuAnswerRaw): string => {
-    const matched = answer.url?.match(/\/answers\/(\d+)/);
-    if (matched?.[1]) {
-        return matched[1];
-    }
-    return answer.id === undefined ? '' : String(answer.id);
-};
-
-const normalizeAnswer = (answer: ZhihuAnswerRaw, questionId: string): HotAnswerEntry | undefined => {
-    const id = extractAnswerId(answer);
-    if (answer.is_normal === false || !id) {
-        return undefined;
-    }
-    const body = resolveAnswerBody(answer);
-    if (!body) {
-        return undefined;
-    }
-    return {
-        id,
-        author: answer.author?.name || '知乎用户',
-        voteupCount: toPositiveVoteCount(answer.voteup_count),
-        link: `https://www.zhihu.com/question/${questionId}/answer/${id}`,
-        ...body,
-    };
-};
-
-const requestTopAnswers = (questionId: string): Promise<ZhihuAnswerResponse> => {
-    const apiPath = `/api/v4/questions/${questionId}/answers?${new URLSearchParams({
-        include: ANSWER_INCLUDE,
-        limit: String(TOP_ANSWERS_LIMIT),
-        offset: '0',
-        sort_by: 'default',
-        platform: 'desktop',
-    })}`;
-    return withZhihuClient(`https://www.zhihu.com/question/${questionId}`, (client) => client.get<ZhihuAnswerResponse>(apiPath));
-};
-
 const fetchTopAnswers = async (questionId: string, cookie: string): Promise<HotAnswerEntry[]> => {
     const failureKey = `zhihu:hot:answers:${questionId}:failed:${sha256(cookie)}`;
     if (await cache.get(failureKey, false)) {
@@ -153,8 +63,28 @@ const fetchTopAnswers = async (questionId: string, cookie: string): Promise<HotA
         const cached = await cache.tryGet<HotAnswerEntry[]>(
             `zhihu:hot:answers:${questionId}`,
             async () => {
-                const response = await requestTopAnswers(questionId);
-                const answers = (response.data ?? []).map((answer) => normalizeAnswer(answer, questionId)).filter((answer): answer is HotAnswerEntry => Boolean(answer));
+                const apiPath = `/api/v4/questions/${questionId}/answers?${new URLSearchParams({
+                    include: 'data[*].is_normal,content,excerpt,voteup_count,author.name',
+                    limit: '3',
+                    offset: '0',
+                    sort_by: 'default',
+                    platform: 'desktop',
+                })}`;
+                const response = await withZhihuClient(`https://www.zhihu.com/question/${questionId}`, (client) => client.get<ZhihuAnswerResponse>(apiPath));
+                const answers = (response.data ?? []).flatMap((answer) => {
+                    const id = answer.url?.match(/\/answers\/(\d+)/)?.[1] || (answer.id === undefined ? '' : String(answer.id));
+                    const body = answer.content?.trim() ? { contentHtml: processImage(answer.content) } : answer.excerpt?.trim() ? { excerptText: answer.excerpt } : undefined;
+                    if (answer.is_normal === false || !id || !body) {
+                        return [];
+                    }
+                    return {
+                        id,
+                        author: answer.author?.name || '知乎用户',
+                        voteupCount: typeof answer.voteup_count === 'number' && answer.voteup_count > 0 ? answer.voteup_count : 0,
+                        link: `https://www.zhihu.com/question/${questionId}/answer/${id}`,
+                        ...body,
+                    };
+                });
                 if (answers.length === 0) {
                     throw new Error('No readable answers returned');
                 }
@@ -165,45 +95,9 @@ const fetchTopAnswers = async (questionId: string, cookie: string): Promise<HotA
         );
         return cached ?? [];
     } catch {
-        await cache.set(failureKey, '1', ANSWER_FAILURE_TTL);
+        await cache.set(failureKey, '1', 5 * 60);
         return [];
     }
-};
-
-const shouldFetchQuestionAnswers = (target: ZhihuHotTarget, questionId: string, cookie: string | undefined, canFetchAnswers: boolean): cookie is string => {
-    const isQuestion = !target.type || target.type === 'question';
-    return canFetchAnswers && Boolean(cookie) && isQuestion && /^\d+$/.test(questionId);
-};
-
-const attachOptionalMetadata = (item: DataItem, target: ZhihuHotTarget, thumbnail: string | undefined) => {
-    if (target.author?.name) {
-        item.author = target.author.name;
-    }
-    if (typeof target.created === 'number' && target.created > 0) {
-        item.pubDate = parseDate(target.created * 1000);
-    }
-    if (isSafeHttpUrl(thumbnail)) {
-        item.image = thumbnail;
-    }
-};
-
-const buildHotItem = async (entry: ZhihuHotEntry, cookie: string | undefined, canFetchAnswers: boolean): Promise<DataItem | undefined> => {
-    const target = entry.target;
-    const questionId = target?.title ? extractQuestionId(target) : '';
-    if (!target?.title || !questionId) {
-        return undefined;
-    }
-    const answers = shouldFetchQuestionAnswers(target, questionId, cookie, canFetchAnswers) ? await fetchTopAnswers(questionId, cookie) : [];
-    const item: DataItem = {
-        link: `https://www.zhihu.com/question/${questionId}`,
-        title: target.title,
-        description: renderHotDescription({
-            excerpt: target.excerpt ?? '',
-            answers,
-        }),
-    };
-    attachOptionalMetadata(item, target, entry.children?.[0]?.thumbnail);
-    return item;
 };
 
 export const route: Route = {
@@ -239,21 +133,38 @@ async function handler(ctx): Promise<Data | null> {
     }
 
     const cookie = config.zhihu.cookies;
-    const canFetchAnswers = hasAnswerCookies(cookie);
-    const limit = Math.min(getRouteLimit(ctx, DEFAULT_LIMIT), MAX_LIMIT);
+    const canFetchAnswers = ['d_c0', '__zse_ck'].every((key) =>
+        cookie?.split(';').some((part) => {
+            const trimmed = part.trim();
+            return trimmed.startsWith(`${key}=`) && trimmed.length > key.length + 1;
+        })
+    );
 
-    const response = await ofetch<ZhihuHotResponse>(HOT_LIST_URL, {
+    const response = await ofetch<ZhihuHotResponse>('https://api.zhihu.com/topstory/hot-lists/total?limit=10&reverse_order=0', {
         headers: cookie ? { Cookie: cookie } : undefined,
     });
 
-    const entries = (response.data ?? []).slice(0, limit);
-    const items = await pMap(entries, (entry) => buildHotItem(entry, cookie, canFetchAnswers), {
-        concurrency: ANSWER_CONCURRENCY,
-    });
+    const items = await pMap(
+        response.data!.slice(0, getRouteLimit(ctx, 30)),
+        async (entry): Promise<DataItem> => {
+            const target = entry.target!;
+            const questionId = target.url!.match(/\/questions\/(\d+)/)![1];
+            const answers = canFetchAnswers ? await fetchTopAnswers(questionId, cookie!) : [];
+            return {
+                link: `https://www.zhihu.com/question/${questionId}`,
+                title: target.title!,
+                description: renderHotDescription({ excerpt: target.excerpt!, answers }),
+                author: target.author?.name,
+                pubDate: parseDate(target.created! * 1000),
+                image: entry.children?.[0]?.thumbnail || undefined,
+            };
+        },
+        { concurrency: 5 }
+    );
 
     return {
         title: '知乎热榜',
         link: 'https://www.zhihu.com/hot',
-        item: items.filter((item): item is DataItem => Boolean(item)),
+        item: items,
     };
 }

@@ -3,151 +3,24 @@ import { decodeHTML } from 'entities';
 import type { Context } from 'hono';
 
 import InvalidParameterError from '@/errors/types/invalid-parameter';
-import type { Data, DataItem } from '@/types';
+import type { Data } from '@/types';
 import cache from '@/utils/cache';
 import ofetch from '@/utils/ofetch';
 import { getRouteLimit } from '@/utils/route-limit';
 import { parseDate } from '@/utils/time';
 
-const BASE_URL = 'https://newsroom.arm.com';
-const API_BASE = `${BASE_URL}/wp-json/wp/v2`;
-const SITE_DESCRIPTION = "Stay informed with Arm's top stories, insights, and conversations.";
-
-interface WpTopic {
-    id: number;
-    name: string;
-    slug: string;
-    link: string;
-}
-
-interface WpAuthor {
-    name?: string;
-    code?: string;
-}
-
-interface WpFeaturedMedia {
-    id?: number;
-    source_url?: string;
-    alt_text?: string;
-    caption?: { rendered?: string };
-    code?: string;
-}
-
-interface WpTerm {
-    name?: string;
-    code?: string;
-}
-
 interface WpPost {
-    id: number;
     date_gmt: string;
     modified_gmt: string;
     link: string;
     title: { rendered: string };
     content?: { rendered?: string };
-    excerpt?: { rendered?: string };
-    featured_media?: number;
     _embedded?: {
-        author?: WpAuthor[];
-        'wp:featuredmedia'?: WpFeaturedMedia[];
-        'wp:term'?: Array<WpTerm[] | { code?: string }>;
+        author?: Array<{ name: string }>;
+        'wp:featuredmedia'?: Array<{ source_url?: string; alt_text?: string; caption?: { rendered?: string } }>;
+        'wp:term'?: Array<Array<{ name: string }>>;
     };
 }
-
-const api = <T>(endpoint: string, query: Record<string, string | number>) =>
-    ofetch<T>(`${API_BASE}/${endpoint}`, {
-        query,
-    });
-
-const decodeText = (value: string) =>
-    decodeHTML(value)
-        .replaceAll(/[\u{200B}-\u{200D}\u{FEFF}]/gu, '')
-        .replaceAll('\u{00A0}', ' ');
-
-const cleanText = (value: string) => decodeText(value).trim();
-
-const mediaStem = (url: string) => {
-    const pathname = new URL(url, BASE_URL).pathname;
-    const filename = pathname.slice(pathname.lastIndexOf('/') + 1);
-    return filename.replace(/-(?:scaled|\d+x\d+)(?=\.[^.]+$)/, '').replace(/\.[^.]+$/, '');
-};
-
-const renderBody = (post: WpPost, featured?: WpFeaturedMedia) => {
-    const rawHtml = post.content?.rendered || post.excerpt?.rendered || '';
-    const $ = load(rawHtml, null, false);
-
-    $('style').remove();
-    $('img').each((_, el) => {
-        const src = $(el).attr('src');
-        if (src?.startsWith('http://')) {
-            $(el).attr('src', src.replace(/^http:\/\//, 'https://'));
-        }
-    });
-
-    const featuredUrl = featured?.source_url?.replace(/^http:\/\//, 'https://');
-    if (featuredUrl) {
-        const stem = mediaStem(featuredUrl);
-        const alreadyInBody =
-            (post.featured_media && $(`img.wp-image-${post.featured_media}`).length > 0) ||
-            (stem !== '' &&
-                $('img')
-                    .toArray()
-                    .some((el) => {
-                        const src = $(el).attr('src') ?? '';
-                        const srcset = $(el).attr('srcset') ?? '';
-                        return src.includes(stem) || srcset.includes(stem);
-                    }));
-
-        if (!alreadyInBody) {
-            const $figure = $('<figure></figure>');
-            const $img = $('<img>').attr('src', featuredUrl);
-            const alt = featured?.alt_text?.trim();
-            if (alt) {
-                $img.attr('alt', alt);
-            }
-            $figure.append($img);
-
-            const captionHtml = featured?.caption?.rendered?.trim();
-            if (captionHtml) {
-                const $caption = $('<figcaption></figcaption>').html(captionHtml);
-                $figure.append($caption);
-            }
-
-            return `${$.html($figure)}${$.html()}`;
-        }
-    }
-
-    return $.html();
-};
-
-const toDataItem = (post: WpPost): DataItem => {
-    const featured = post._embedded?.['wp:featuredmedia']?.find((media) => !media.code && media.source_url && (post.featured_media ? media.id === post.featured_media : true));
-
-    const authors = (post._embedded?.author ?? [])
-        .filter((author) => !author.code && typeof author.name === 'string')
-        .map((author) => cleanText(author.name!))
-        .filter((name) => name !== '' && name.toLowerCase() !== 'anonymous');
-
-    const categories = (post._embedded?.['wp:term'] ?? [])
-        .filter((group): group is WpTerm[] => Array.isArray(group))
-        .flat()
-        .filter((term) => !term.code && typeof term.name === 'string')
-        .map((term) => cleanText(term.name!))
-        .filter(Boolean);
-
-    const featuredUrl = featured?.source_url?.replace(/^http:\/\//, 'https://');
-
-    return {
-        title: decodeText(post.title.rendered),
-        link: post.link,
-        description: renderBody(post, featured),
-        pubDate: parseDate(`${post.date_gmt}Z`),
-        updated: parseDate(`${post.modified_gmt}Z`),
-        author: authors.length > 0 ? authors.map((name) => ({ name })) : undefined,
-        category: categories.length > 0 ? categories : undefined,
-        image: featuredUrl,
-    };
-};
 
 export const TOPIC_TABLE_EN = `| Topic | Slug |
 | --- | --- |
@@ -199,40 +72,70 @@ export const fetchNewsroomData = async (
         baseLink: string;
     }
 ): Promise<Data> => {
-    const rawTopic = ctx.req.param('topic');
-    const topicSlug = rawTopic && rawTopic !== 'all' ? rawTopic : undefined;
+    const topicSlug = ctx.req.param('topic');
+    const topic =
+        topicSlug && topicSlug !== 'all'
+            ? await cache.tryGet(`arm:newsroom:topic:${topicSlug}`, async () => {
+                  const topics = await ofetch<Array<{ id: number; name: string; link: string }>>('https://newsroom.arm.com/wp-json/wp/v2/topics', {
+                      query: { slug: topicSlug, _fields: 'id,name,link' },
+                  });
+                  if (topics.length === 0) {
+                      throw new InvalidParameterError(`Topic "${topicSlug}" not found.`);
+                  }
+                  return topics[0];
+              })
+            : undefined;
 
-    const topic = topicSlug
-        ? await cache.tryGet<WpTopic>(`arm:newsroom:topic:${topicSlug}`, async () => {
-              const topics = await api<WpTopic[]>('topics', {
-                  slug: topicSlug,
-                  _fields: 'id,name,slug,link',
-              });
-              if (topics.length === 0) {
-                  throw new InvalidParameterError(`Topic "${topicSlug}" not found.`);
-              }
-              return {
-                  id: topics[0].id,
-                  name: cleanText(topics[0].name),
-                  slug: topics[0].slug,
-                  link: topics[0].link,
-              };
-          })
-        : undefined;
-
-    const limit = Math.min(Math.max(getRouteLimit(ctx, 20), 1), 100);
-    const posts = await api<WpPost[]>(options.endpoint, {
-        per_page: limit,
-        _embed: 'wp:featuredmedia,wp:term,author',
-        _fields: 'id,date_gmt,modified_gmt,link,title,content,excerpt,featured_media,_links,_embedded',
-        ...(topic && { topics: topic.id }),
+    const posts = await ofetch<WpPost[]>(`https://newsroom.arm.com/wp-json/wp/v2/${options.endpoint}`, {
+        query: {
+            per_page: Math.min(getRouteLimit(ctx, 20), 100),
+            _embed: 'wp:featuredmedia,wp:term,author',
+            _fields: 'date_gmt,modified_gmt,link,title,content,_links,_embedded',
+            topics: topic?.id,
+        },
     });
 
     return {
         title: topic ? `${options.titlePrefix} - ${topic.name}` : options.titlePrefix,
         link: topic?.link ?? options.baseLink,
-        description: SITE_DESCRIPTION,
+        description: "Stay informed with Arm's top stories, insights, and conversations.",
         language: 'en',
-        item: posts.map((post) => toDataItem(post)),
+        item: posts.map((post) => {
+            const $ = load(post.content?.rendered ?? '', null, false);
+            $('style').remove();
+
+            const featured = post._embedded?.['wp:featuredmedia']?.[0];
+            const featuredUrl = featured?.source_url ?? '';
+            const stem = featuredUrl
+                .slice(featuredUrl.lastIndexOf('/') + 1)
+                .replace(/-(?:scaled|\d+x\d+)(?=\.[^.]+$)/, '')
+                .replace(/\.[^.]+$/, '');
+            const inBody = $('img').is((_, img) => ($(img).attr('src') ?? '').includes(stem) || ($(img).attr('srcset') ?? '').includes(stem));
+            if (!inBody) {
+                const figure = $('<figure>').append($('<img>').attr('src', featuredUrl));
+                if (featured?.alt_text) {
+                    figure.children('img').attr('alt', featured.alt_text);
+                }
+                const caption = featured?.caption?.rendered?.trim();
+                if (caption) {
+                    figure.append($('<figcaption>').html(caption));
+                }
+                $.root().prepend(figure);
+            }
+
+            const [{ name }] = post._embedded?.author ?? [];
+            return {
+                title: decodeHTML(post.title.rendered)
+                    .replaceAll(/[\u{200B}-\u{200D}\u{FEFF}]/gu, '')
+                    .replaceAll('\u{00A0}', ' '),
+                link: post.link,
+                description: $.html(),
+                pubDate: parseDate(`${post.date_gmt}Z`),
+                updated: parseDate(`${post.modified_gmt}Z`),
+                author: name === 'anonymous' ? undefined : [{ name }],
+                category: (post._embedded?.['wp:term'] ?? []).flat().map((term) => term.name),
+                image: featured?.source_url,
+            };
+        }),
     };
 };

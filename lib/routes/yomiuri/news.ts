@@ -53,14 +53,7 @@ function resolveLink(href: string | undefined, baseUrl: string) {
     if (!href) {
         return;
     }
-    try {
-        const link = new URL(href, baseUrl);
-        if (link.protocol === 'http:' || link.protocol === 'https:') {
-            return link.href;
-        }
-    } catch {
-        return;
-    }
+    return new URL(href, baseUrl).href;
 }
 
 async function handler(ctx) {

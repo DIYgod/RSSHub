@@ -77,65 +77,55 @@ Common category slugs:
     handler,
 };
 
-const getCategory = (slug: string) =>
-    cache.tryGet<Term>(`opensourceforu:category:${slug}`, async () => {
-        const categories = await ofetch<Term[]>(`${apiUrl}/categories`, {
-            query: { slug, _fields: 'id,name,slug,link' },
-        });
-        if (!categories.length) {
-            throw new InvalidParameterError(`Unknown category "${slug}". Use the last part of a category page URL on ${baseUrl}, e.g. "news".`);
-        }
-        return categories[0];
-    });
-
-const renderDescription = (post: Post) => {
-    const cover = post._embedded?.['wp:featuredmedia']?.[0];
-    const caption = cover?.caption?.rendered;
-    return renderToString(
-        <>
-            {cover?.source_url ? (
-                <figure>
-                    <img src={cover.source_url} alt={cover.alt_text} />
-                    {caption ? <figcaption>{raw(caption)}</figcaption> : null}
-                </figure>
-            ) : null}
-            {raw(post.content.rendered)}
-        </>
-    );
-};
-
-const parsePost = (post: Post): DataItem => {
-    const terms = post._embedded?.['wp:term']?.flat() ?? [];
-    const category = [...new Set(terms.filter((term) => term.taxonomy === 'category' || term.taxonomy === 'post_tag').map((term) => decodeHTML(term.name)))];
-    const authors = post._embedded?.author?.map((author) => author.name).filter(Boolean);
-
-    return {
-        title: decodeHTML(post.title.rendered),
-        link: post.link,
-        description: renderDescription(post),
-        pubDate: parseDate(`${post.date_gmt}Z`),
-        updated: parseDate(`${post.modified_gmt}Z`),
-        author: authors?.length ? authors.join(', ') : undefined,
-        category: category.length ? category : undefined,
-        image: post._embedded?.['wp:featuredmedia']?.[0]?.source_url,
-    };
-};
-
 async function handler(ctx): Promise<Data> {
     const slug = ctx.req.param('category');
-    const limit = getRouteLimit(ctx, 20);
-    const category = slug ? await getCategory(slug) : undefined;
+    const category = slug
+        ? await cache.tryGet<Term>(`opensourceforu:category:${slug}`, async () => {
+              const categories = await ofetch<Term[]>(`${apiUrl}/categories`, {
+                  query: { slug, _fields: 'id,name,slug,link' },
+              });
+              if (!categories.length) {
+                  throw new InvalidParameterError(`Unknown category "${slug}". Use the last part of a category page URL on ${baseUrl}, e.g. "news".`);
+              }
+              return categories[0];
+          })
+        : undefined;
 
     const posts = await ofetch<Post[]>(`${apiUrl}/posts`, {
         query: {
-            per_page: Math.min(limit, 100),
+            per_page: Math.min(getRouteLimit(ctx, 20), 100),
             _embed: 'author,wp:term,wp:featuredmedia',
-            ...(category && { categories: category.id }),
+            categories: category?.id,
         },
     });
 
-    const seen = new Set<string>();
-    const items = posts.map((post) => parsePost(post)).filter((item) => item.link && !seen.has(item.link) && seen.add(item.link));
+    const items: DataItem[] = posts.map((post) => {
+        const cover = post._embedded?.['wp:featuredmedia']?.[0];
+        const caption = cover?.caption?.rendered;
+        return {
+            title: decodeHTML(post.title.rendered),
+            link: post.link,
+            description: renderToString(
+                <>
+                    {cover?.source_url ? (
+                        <figure>
+                            <img src={cover.source_url} alt={cover.alt_text} />
+                            {caption ? <figcaption>{raw(caption)}</figcaption> : null}
+                        </figure>
+                    ) : null}
+                    {raw(post.content.rendered)}
+                </>
+            ),
+            pubDate: parseDate(`${post.date_gmt}Z`),
+            updated: parseDate(`${post.modified_gmt}Z`),
+            author: post._embedded?.author?.map((author) => author.name).join(', '),
+            category: post._embedded?.['wp:term']
+                ?.flat()
+                .filter((term) => term.taxonomy === 'category')
+                .map((term) => decodeHTML(term.name)),
+            image: cover?.source_url,
+        };
+    });
 
     return {
         title: category ? `${decodeHTML(category.name)} - Open Source For You` : 'Open Source For You',
