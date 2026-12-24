@@ -100,7 +100,7 @@ async function handler(ctx) {
 
     return {
         title: response.data.ResultData.MetaData.Title,
-        link: response.data.ResultData.MetaData.CanonicalUrl,
+        link: response.data.ResultData.MetaData.CanonicalUrl || `${rootUrl}/${category}`,
         item: items,
         language: 'en' as const,
         itunes_author: 'Focus Taiwan',
