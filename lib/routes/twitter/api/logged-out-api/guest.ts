@@ -3,7 +3,7 @@ import cache from '@/utils/cache';
 import logger from '@/utils/logger';
 import ofetch from '@/utils/ofetch';
 
-import { bearerToken, gqlFeatures } from '../web-api/constants';
+import { bearerToken, gqlFeatures, gqlFieldToggles } from '../web-api/constants';
 import { buildGqlMap, resolveQueryIds } from '../web-api/gql-id-resolver';
 import { gatherLegacyFromData } from '../web-api/utils';
 
@@ -47,6 +47,7 @@ const guestGql = async (operation: GqlOperation, variables: Record<string, unkno
         query: {
             variables: JSON.stringify(variables),
             features: JSON.stringify(gqlFeatures[operation]),
+            ...(gqlFieldToggles[operation] && { fieldToggles: JSON.stringify(gqlFieldToggles[operation]) }),
         },
         headers: {
             authorization: bearerToken,
