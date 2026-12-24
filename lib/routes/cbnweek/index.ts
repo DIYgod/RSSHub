@@ -36,7 +36,7 @@ async function handler(ctx) {
         return {
             guid: post.id,
             title: post.title,
-            link: `${rootUrl}/article-detail/${post.id}`,
+            link: `${rootUrl}/article_detail/${post.id}`,
             pubDate: parseDate(post.display_time),
             author: post.authors?.map((a) => a.name).join(', '),
             category: post.topics?.map((t) => t.name),
