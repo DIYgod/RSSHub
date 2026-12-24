@@ -69,7 +69,8 @@ async function handler(ctx) {
                         .text()
                         .match(/var allData = (\{.*?\});/)![1]
                 );
-                const description = type === 'doc' ? extractDoc(articleData.docData.contentData.contentList) : type === 'video' ? renderVideo(articleData.videoInfo) : undefined;
+                const description =
+                    type === 'doc' ? extractDoc(articleData.docData.contentData.contentList) : type === 'video' ? renderVideo({ mobileUrl: articleData.docData.videoPlayUrl, bigPosterUrl: articleData.docData.posterUrl }) : undefined;
                 return {
                     description,
                     category: articleData.keywords.split(','),
