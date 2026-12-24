@@ -108,7 +108,7 @@
         "jsdom": "31.3.0",
         "json-bigint": "1.0.0",
         "json5": "2.2.3",
-        "lru-cache": "11.6.3",
+        "lru-cache": "11.6.4",
         "lz-string": "1.5.0",
         "markdown-it": "15.1.1",
         "markdown-it-footnote": "4.1.0",
