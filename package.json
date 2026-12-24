@@ -188,7 +188,7 @@
         "fs-extra": "11.4.1",
         "js-beautify": "2.0.3",
         "knip": "6.57.0",
-        "msw": "3.0.12",
+        "msw": "3.0.13",
         "oxfmt": "0.83.0",
         "oxlint": "1.98.0",
         "oxlint-plugin-eslint": "1.98.0",
