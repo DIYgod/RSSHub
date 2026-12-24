@@ -11,7 +11,14 @@ type WorkData = {
     productImages?: ProductImage[];
 };
 
-const normalizeUrl = (url: string) => (url.includes('?x-oss-process') ? url.split('?', 1)[0] : url);
+/**
+ * Drops the scaling only: the rest of the query is the signature, without it the image is a 403.
+ */
+export const normalizeUrl = (url: string) => {
+    const image = new URL(url);
+    image.searchParams.delete('x-oss-process');
+    return image.href;
+};
 
 export const renderWork = (data: WorkData): string =>
     renderToString(

@@ -1,22 +1,21 @@
-import { load } from 'cheerio';
+import pMap from 'p-map';
 
 import type { Route } from '@/types';
-import cache from '@/utils/cache';
 import got from '@/utils/got';
 import { getRouteLimit } from '@/utils/route-limit';
 import { parseDate } from '@/utils/time';
 
 import locations from './locations';
-import { renderDescription } from './templates/description';
+import { getDetail } from './utils';
 
 interface DiscoverQueries {
     cate: string;
     subCate: string;
+    hasVideo: string;
     city: string;
     college: string;
     recommendLevel: string;
     sort: string;
-    limit: string;
     [key: string]: string;
 }
 export const route: Route = {
@@ -57,9 +56,9 @@ export const route: Route = {
 
 分类 cate
 
-| 精选 | 平面 | 插画 | UI | 网页 | 摄影 | 三维 | 影视 | 空间 | 工业 / 产品 | 动漫 | 纯艺术 | 手工艺 | 服装 | 其他 |
-| ---- | ---- | ---- | -- | ---- | ---- | ---- | ---- | ---- | ----------- | ---- | ------ | ------ | ---- | ---- |
-| 0    | 8    | 1    | 17 | 607  | 33   | 24   | 610  | 609  | 499         | 608  | 612    | 611    | 613  | 44   |
+| 精选 | 平面 | 插画 | UI | 网页 | 摄影 | 三维 | 影视 | 空间 | 工业 / 产品 | 动漫 | 纯艺术 | 手工艺 | 服装 | 其他 | AI 创作 |
+| ---- | ---- | ---- | -- | ---- | ---- | ---- | ---- | ---- | ----------- | ---- | ------ | ------ | ---- | ---- | ------- |
+| 0    | 8    | 1    | 17 | 607  | 33   | 24   | 610  | 609  | 499         | 608  | 612    | 611    | 613  | 44   | 827     |
 
 子分类 subCate
 
@@ -153,6 +152,12 @@ UI 17
 | ----------- | ------- | -------- | ---- | ---- |
 | 417         | 798     | 683      | 45   | 824  |
 
+AI 创作 827
+
+| AI 作品 | 文章 |
+| ------- | ---- |
+| 828     | 829  |
+
 推荐等级 recommendLevel
 
 | 全部 | 编辑精选 | 首页推荐 | 全部推荐 |
@@ -176,6 +181,7 @@ async function handler(ctx) {
         611: '手工艺',
         613: '服装',
         44: '其他',
+        827: 'AI创作',
     };
     const subCategories = {
         0: { 617: '运营设计', 9: '包装', 30: '动画/影视', 34: '人像摄影', 2: '商业插画', 616: '电商', 757: 'APP界面', 292: '艺术插画', 637: '家装设计', 10: '海报', 809824: '文章' },
@@ -193,26 +199,24 @@ async function handler(ctx) {
         611: { 654: '工艺品设计', 656: '手办/模玩', 756: '首饰设计', 658: '其他手工艺', 816: '文章' },
         613: { 672: '休闲/流行服饰', 671: '正装/礼服', 814: '传统/民族服饰', 677: '配饰', 676: '鞋履设计', 673: '儿童服饰', 680: '其他服装', 815: '文章' },
         44: { 417: '文案/策划', 798: 'VR设计', 683: '独立游戏', 45: '其他', 824: '文章' },
+        827: { 828: 'AI作品', 829: '文章' },
     };
-    const limit = String(getRouteLimit(ctx, 25));
     const queries: DiscoverQueries = {
         cate: '0',
         subCate: ctx.req.param('subCate') ?? '0',
+        hasVideo: ctx.req.param('hasVideo') ?? '0',
         city: ctx.req.param('city') ?? '0',
         college: ctx.req.param('college') ?? '0',
         recommendLevel: ctx.req.param('recommendLevel') ?? '2',
         sort: ctx.req.param('sort') ?? '9',
-        limit,
     };
-    let query = ctx.req.param('query') ?? '';
+    const query = ctx.req.param('query') ?? '';
     if (query.includes('=')) {
         const streamLines = query.split('&');
         for (const q of streamLines) {
             const kv = q.split('=');
             queries[kv[0]] = kv[1];
         }
-        queries.limit = limit;
-        queries.page = '1';
     } else {
         switch (query) {
             case 'home':
@@ -233,64 +237,36 @@ async function handler(ctx) {
                 queries.cate = ctx.req.param('query') ?? '0';
         }
     }
-    query = '';
-    for (const q in queries) {
-        if (q === 'city') {
-            queries[q] = Object.hasOwn(locations, queries[q]) ? locations[queries.city].toString() : (queries[q] = '0');
-        }
-        query += `${q}=${queries[q]}&`;
-    }
-    query = query.slice(0, Math.max(0, query.length - 1));
+    queries.city = Object.hasOwn(locations, queries.city) ? locations[queries.city].toString() : '0';
     const rootUrl = 'https://www.zcool.com.cn';
-    const currentUrl = `${rootUrl}/p1/discover/list?${query}`;
-    const response = await got({
-        method: 'get',
-        url: currentUrl,
-        headers: {
-            Referer: rootUrl,
+    const { data: response } = await got.post(`${rootUrl}/p1/discover/list`, {
+        json: {
+            p: 1,
+            ps: getRouteLimit(ctx, 25),
+            cate: queries.cate,
+            sub_cate: queries.subCate,
+            has_video: queries.hasVideo,
+            city: queries.city,
+            college: queries.college,
+            recommend_level: queries.recommendLevel,
+            sort: queries.sort,
         },
     });
-    const list = response.data.datas.map((item) => ({
-        title: item.content.title,
-        link: item.content.pageUrl,
-        pubDate: item.content.publishTime ? parseDate(item.content.publishTime) : undefined,
-        author: item.content.creatorObj.username,
-        category: item.content.tags,
-    }));
-    const items = await Promise.all(
-        list.map(async (item) => {
-            const detail = await cache.tryGet(`zcool:discover:${item.link}:description`, async () => {
-                const detailResponse = await got({
-                    method: 'get',
-                    url: item.link,
-                });
-                const content = load(detailResponse.data);
-                content('.prism-player, .image-info-icons').remove();
-                const videos = detailResponse.data.match(/source: '(https:\/\/video\.zcool\.cn\/.*)',/g);
-                if (videos) {
-                    content('.video-content-box').each((i, el) => {
-                        if (i >= videos.length) {
-                            return;
-                        }
-                        content(el).append(
-                            renderDescription({
-                                video: videos[i].match(/source: '(https:\/\/video\.zcool\.cn\/.*)'/)[1],
-                            })
-                        );
-                    });
-                }
-                return {
-                    description: renderDescription({
-                        description: item.link.includes('article') ? (content('.articleContentWrapper').html() ?? undefined) : (content('.workShowBox').parent().html() ?? undefined),
-                    }),
-                };
-            });
-            return { ...item, ...detail };
-        })
+    const items = await pMap(
+        response.datas,
+        async ({ content }: any) => ({
+            title: content.title,
+            link: content.pageUrl,
+            pubDate: content.publishTime ? parseDate(content.publishTime) : undefined,
+            author: content.creatorObj.username,
+            category: content.tags,
+            ...(await getDetail(content.pageUrl, content.cover)),
+        }),
+        { concurrency: 3 }
     );
     return {
         title: `站酷 - ${categories[queries.cate]}${queries.subCate === '0' ? '' : ` - ${subCategories[queries.cate][queries.subCate]}`}`,
-        link: `${rootUrl}/discover?${query}`,
+        link: `${rootUrl}/discover?${new URLSearchParams(queries)}`,
         item: items,
     };
 }
