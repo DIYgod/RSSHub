@@ -5,6 +5,7 @@ import cache from '@/utils/cache';
 import got from '@/utils/got';
 import { getRouteLimit } from '@/utils/route-limit';
 import { parseDate } from '@/utils/time';
+import { isOnSite } from '@/utils/valid-host';
 
 const handler = async (ctx) => {
     const { category = 'xiehuidongtai/xiehuitongzhi' } = ctx.req.param();
@@ -34,28 +35,38 @@ const handler = async (ctx) => {
         });
 
     items = await Promise.all(
-        items.map((item) =>
-            cache.tryGet(item.link!, async () => {
-                const { data: detailResponse } = await got(item.link);
+        items.map(async (item) => {
+            try {
+                return await cache.tryGet(item.link!, async () => {
+                    // only follow links on the site itself
+                    if (!isOnSite(item.link, 'chinania.org.cn')) {
+                        return item;
+                    }
 
-                const $$ = load(detailResponse);
+                    const { data: detailResponse } = await got(item.link);
 
-                const title = $$('div.article_title p').first().text();
-                const description = $$('div.article_content').html();
+                    const $$ = load(detailResponse);
 
-                item.title = title;
-                item.description = description;
-                item.pubDate = parseDate($$('div.article_title p').last().text().split('：', 2)[1] ?? '');
-                item.author = $$("meta[name='keywords']").prop('content');
-                item.content = {
-                    html: description,
-                    text: $$('div.article_content').text(),
-                };
-                item.language = language;
+                    const title = $$('div.article_title p').first().text();
+                    const description = $$('div.article_content').html();
 
+                    item.title = title;
+                    item.description = description;
+                    item.pubDate = parseDate($$('div.article_title p').last().text().split('：', 2)[1] ?? '');
+                    item.author = $$("meta[name='keywords']").prop('content');
+                    item.content = {
+                        html: description,
+                        text: $$('div.article_content').text(),
+                    };
+                    item.language = language;
+
+                    return item;
+                });
+            } catch {
+                // keep the list entry when its page has been removed
                 return item;
-            })
-        )
+            }
+        })
     );
 
     const title = $('title').text();
