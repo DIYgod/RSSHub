@@ -85,6 +85,9 @@ async function handler(ctx) {
                     if (content('title').text() === '系统提示' && content('.prompt p').text().trim() === '暂无权限，请咨询管理员。') {
                         throw new ArticleAccessError(`Article access permission required at ${item.link}`);
                     }
+                    if (content('script').text().includes('cas.whu.edu.cn/authserver/login')) {
+                        throw new ArticleAccessError(`Article access authentication required at ${item.link}`);
+                    }
                     const body = content('.v_news_content');
                     if (!body.length) {
                         throw new Error(`Article main body not found at ${item.link}`);
