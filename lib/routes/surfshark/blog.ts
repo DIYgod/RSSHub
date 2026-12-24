@@ -124,7 +124,7 @@ const handler = async (ctx: Context): Promise<Data> => {
                               },
                           ]
                         : undefined,
-                    description: $$('div.dg-blog-post-blocks').html() ?? undefined,
+                    description: $$('div.dg-blog-post-blocks, div.post-content').html() ?? undefined,
                 });
                 const pubDateStr: string | undefined = $$('meta[property="article:published_time"]').attr('content');
                 const authorEls: Element[] = $$('div.dg-blog-post-author-top').toArray();
@@ -142,7 +142,7 @@ const handler = async (ctx: Context): Promise<Data> => {
                 return {
                     description,
                     pubDate: pubDateStr ? parseDate(pubDateStr) : undefined,
-                    author: authors,
+                    author: authors.length ? authors : item.author,
                     content: { html: description },
                     image,
                     banner: image,
