@@ -52,15 +52,17 @@ async function handler(ctx) {
         documentId = category;
         const feedUrl = new URL(`news/feed/${documentId}/rss.xml`, rootUrl).href;
 
-        const feedResponse = await ofetch(feedUrl);
-        currentUrl = feedResponse.match(/<link>([\w./:?-]+)<\/link>/)[1];
+        const feedResponse = await ofetch(feedUrl, { responseType: 'text' });
+        currentUrl = feedResponse.match(/<link>([\w./:?-]+)<\/link>/)![1];
     }
 
     const currentResponse = await ofetch(currentUrl);
 
     const $ = load(currentResponse);
 
-    documentId ??= $('div[data-uri^="coremedia://collection/"]').prop('data-uri').split(/\//).pop();
+    // The paginated list holds the latest articles, the other collections on a page are curated
+    const collections = $('div[data-uri*="collection/"]');
+    documentId ??= (collections.filter('[data-component="PaginationList"]').attr('data-uri') ?? collections.attr('data-uri'))!.split(/\//).pop();
 
     const response = await ofetch(apiUrl, {
         query: {
@@ -82,7 +84,6 @@ async function handler(ctx) {
                       }
                     : undefined,
             }),
-            author: i.newsBylineProps?.authors?.map((a) => a.name).join('/'),
             guid: `abc-${i.id}`,
             pubDate: parseDate(i.dates.firstPublished),
             updated: i.dates.lastUpdated ? parseDate(i.dates.lastUpdated) : undefined,
@@ -168,6 +169,12 @@ async function handler(ctx) {
                     item.guid = `abc-${content('meta[name="ContentId"]').prop('content')}`;
                     item.pubDate = parseDate(content('meta[property="article:published_time"]').prop('content'));
                     item.updated = parseDate(content('meta[property="article:modified_time"]').prop('content'));
+
+                    const ldJson = JSON.parse(content('script[type="application/ld+json"]').text());
+                    item.author = ldJson['@graph']
+                        .find((node) => node.author)
+                        ?.author.map((author) => author.name)
+                        .join('/');
                 } catch {
                     //
                 }
