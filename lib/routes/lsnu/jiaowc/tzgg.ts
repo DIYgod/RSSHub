@@ -46,7 +46,7 @@ async function handler(ctx) {
     const data = response.data;
 
     const $ = load(data);
-    const list = $('tr[id^="line_u5_"]').toArray();
+    const list = $('tr:has(td.nav74)').toArray();
 
     const out = await pMap(
         list,
