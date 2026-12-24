@@ -30,7 +30,9 @@ async function handler(ctx: Context): Promise<Data> {
                 const $ = load(item['content:encoded'], null, false);
                 const boxAuthors = $('.blog-author-box')
                     .toArray()
-                    .map((el) => $(el).find('h2, h3, h4, h5').text().replaceAll(/\s+/g, ' '));
+                    .map((el) => $(el).find('h2, h3, h4, h5').text().replaceAll(/\s+/g, ' '))
+                    // Some boxes carry the name in bold text instead of a heading, the article page has it then
+                    .filter(Boolean);
 
                 const authorHeadings = $('h1, h2, h3, h4, h5, h6, p').filter((_, el) => /^(?:about(?:\s+(?:the|our))?\s+authors?|authors?\s+bio(?:\(s\)|s)?):?$/i.test($(el).text().trim()));
                 authorHeadings.nextAll().remove();
