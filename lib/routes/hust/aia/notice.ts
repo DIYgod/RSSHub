@@ -22,7 +22,7 @@ export const route: Route = {
     handler,
     description: `| 最新 | 党政 | 科研 | 本科生 | 研究生 | 学工思政 | 离退休 |
 | ---- | ---- | ---- | ------ | ------ | -------- | ------ |
-|      | dz   | ky   | bk     | yjs    | xgsz     | litui  |`,
+|      | dz   | ky   | bks    | yjs    | xgsz     | litui  |`,
 };
 
 async function handler(ctx) {
