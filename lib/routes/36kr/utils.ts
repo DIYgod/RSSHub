@@ -35,6 +35,7 @@ export const ProcessItem = (item) =>
 
         if (cipherTextList.length === 0) {
             const $ = load(detailResponse);
+            item.author = $('.article-title-icon .item-a').text();
             item.description = $('div.articleDetailContent').html();
         } else {
             const key = CryptoJS.enc.Utf8.parse('efabccee-b754-4c');
@@ -44,6 +45,7 @@ export const ProcessItem = (item) =>
                     padding: CryptoJS.pad.Pkcs7,
                 }).toString(CryptoJS.enc.Utf8)
             ).articleDetail.articleDetailData.data;
+            item.author = content.author;
             item.description = content.widgetContent;
         }
 
