@@ -84,7 +84,7 @@ export async function handler(ctx) {
         ? $('channel > item')
               .toArray()
               .map((item) => ({ title: $(item).find('title').text(), link: $(item).find('link').text() }))
-        : $('.u-clickable-card__link[href^="/"]')
+        : $('.u-clickable-card__link[href^="/"], main a[data-aj-attribution]')
               .toArray()
               .map((item) => {
                   const $item = $(item);
@@ -93,7 +93,8 @@ export async function handler(ctx) {
                       title: $item.text(),
                       link: `${rootUrl}${$item.attr('href')}`,
                   };
-              });
+              })
+              .filter((item, index, all) => index === all.findIndex(({ link }) => link === item.link));
 
     const limit = getRouteLimit(ctx, 50);
     items = await Promise.all(
@@ -104,7 +105,8 @@ export async function handler(ctx) {
                 const content = load(detailResponse);
 
                 content('.more-on').parent().remove();
-                content('.responsive-image img').removeAttr('srcset');
+                content('.wysiwyg section:has(a[data-aj-attribution])').remove();
+                content('img').removeAttr('srcset');
                 let pubDate;
 
                 const datePublished = detailResponse.match(/"datePublished": ?"(.*?)",/);
@@ -120,7 +122,7 @@ export async function handler(ctx) {
                 item.title = content('h1').first().text();
                 item.author = content('.author').text();
                 item.pubDate = pubDate;
-                item.description = renderDescription(content('.article-featured-image').html(), content('.wysiwyg').html() || content('.article__subhead').first().toString());
+                item.description = renderDescription(content('.article-featured-image, figure:has(> .rounded-featured-media)').html(), content('.wysiwyg').html() || content('.article__subhead').first().toString());
 
                 return item;
             })
