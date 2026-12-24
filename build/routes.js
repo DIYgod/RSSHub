@@ -76167,16 +76167,16 @@ export default {
           },
           {
             "source": [
-              "uae.hrbeu.edu.cn/kxyj/kydt.htm"
+              "uae.hrbeu.edu.cn/kxyj/kykx.htm"
             ],
-            "target": "/uae/kxyj-kydt"
+            "target": "/uae/kxyj-kykx"
           }
         ],
         "name": "水声工程学院",
         "maintainers": [
           "Derekmini"
         ],
-        "description": "| 新闻动态 | 通知公告 | 科学研究 / 科研动态 |\n| :------: | :------: | :-----------------: |\n|   xwdt   |   tzgg   |      kxyj-kydt      |",
+        "description": "| 新闻动态 | 通知公告 | 科学研究 / 科研快讯 |\n| :------: | :------: | :-----------------: |\n|   xwdt   |   tzgg   |      kxyj-kykx      |",
         "location": "uae/news.ts",
         "module": () => import('@/routes/hrbeu/uae/news.ts')
       },
@@ -115439,7 +115439,7 @@ export default {
           },
           {
             "source": [
-              "bulletin.nuist.edu.cn/hytz.htm"
+              "bulletin.nuist.edu.cn/hytz2.htm"
             ],
             "target": "/bulletin/hytz"
           },
@@ -118646,7 +118646,7 @@ export default {
               },
               {
                 "value": "7",
-                "label": "信息安全"
+                "label": "行业趋势"
               },
               {
                 "value": "8",
@@ -163193,6 +163193,10 @@ export default {
                 "label": "All categories"
               },
               {
+                "value": "Agriculture",
+                "label": "Agricultural Data Insights - View data visualizations on agricultural production, farming practices, and the global food supply chain."
+              },
+              {
                 "value": "Automotive",
                 "label": "Automotive Data Insights - Explore a range of automotive data visualizations showcasing trends, innovations, and market dynamics in the automotive industry."
               },
@@ -163201,8 +163205,24 @@ export default {
                 "label": "Business Visualization Trends - Discover business visualizations covering market analysis, corporate strategies, and economic impacts across global industries."
               },
               {
+                "value": "Cities",
+                "label": "City Data Visualized - Discover data visualizations that highlight urban development, population growth, and infrastructure in cities around the world."
+              },
+              {
                 "value": "Climate",
                 "label": "Climate Data Visualized - Delve into climate change data visualizations that detail weather patterns, environmental impacts, and sustainability efforts worldwide."
+              },
+              {
+                "value": "Crime",
+                "label": "Crime Data Visualized - Analyze crime data and trends across regions, focusing on crime rates, types, and societal impacts through data visualizations."
+              },
+              {
+                "value": "Current Events",
+                "label": "Current Events Visualized - Stay informed with data visualizations that break down the latest news, political developments, and significant global events."
+              },
+              {
+                "value": "Debt",
+                "label": "Debt Data Visualizations - View data visualizations on global debt, national debt trends, and personal finance metrics affecting economies and individuals."
               },
               {
                 "value": "Demographics",
@@ -163213,12 +163233,28 @@ export default {
                 "label": "Economic Visualization Insights - View economic visualizations illustrating financial markets, economic policies, and global economic health."
               },
               {
+                "value": "Education",
+                "label": "Education Data Insights - Explore education data visualizations showcasing literacy rates, academic performance, and the impact of policies across regions."
+              },
+              {
                 "value": "Energy",
                 "label": "Energy Industry Visual Data - Discover the dynamics of global energy consumption, renewable sources, and energy market trends through vivid visualizations."
               },
               {
                 "value": "Entertainment",
                 "label": "Entertainment Industry Data - Explore data visualizations in the entertainment industry, covering everything from box office trends to streaming service analytics."
+              },
+              {
+                "value": "Food & Beverage",
+                "label": "Food & Beverage Insights - Discover visual data on food industry trends, beverage consumption, and the economics of food production and distribution globally."
+              },
+              {
+                "value": "Future",
+                "label": "Innovation in Data - Dive into innovation data visualizations highlighting technology advancements, R&D investments, and patent trends."
+              },
+              {
+                "value": "General Interest",
+                "label": "Diverse Data Visualizations - Explore a variety of data visualizations that don't neatly fit into any single category but offer unique insights."
               },
               {
                 "value": "Geopolitics",
@@ -163229,8 +163265,20 @@ export default {
                 "label": "Healthcare Insights Visualized - Analyze healthcare data visualizations spanning disease trends, healthcare services, and public health policies."
               },
               {
-                "value": "Innovation",
-                "label": "Innovation in Data - Dive into innovation data visualizations highlighting technology advancements, R&D investments, and patent trends."
+                "value": "History",
+                "label": "Historical Data Insights - Explore historical data visualizations that reveal key moments, timelines, and the evolution of societies and economies over time."
+              },
+              {
+                "value": "Housing",
+                "label": "Real Estate Market Insights - Explore real estate market trends, property values, and urban development through targeted data visualizations."
+              },
+              {
+                "value": "Infographic",
+                "label": "Diagrammatic Data Insights - Understand complex data through diagrams that simplify information across various topics and industries."
+              },
+              {
+                "value": "Investing",
+                "label": "Investment Insights - Explore data visualizations on investment trends, stock market insights, and financial strategies to grow your portfolio."
               },
               {
                 "value": "Maps",
@@ -163241,6 +163289,14 @@ export default {
                 "label": "Market Trends Visualized - Visualize market trends, financial data, and economic forecasts through comprehensive market visualizations."
               },
               {
+                "value": "Migration",
+                "label": "Migration Patterns Visualized - Visualize migration patterns, refugee flows, and population shifts across regions through detailed data visualizations."
+              },
+              {
+                "value": "Military",
+                "label": "Military Data Insights - Examine military data visualizations detailing defense budgets, global conflicts, and strategic military alliances."
+              },
+              {
                 "value": "Money",
                 "label": "Financial Data Visualized - Dive into financial visualizations depicting currency trends, investment flows, and banking statistics."
               },
@@ -163249,48 +163305,68 @@ export default {
                 "label": "Natural Resources Data - Explore visualizations of natural resources, detailing extraction, consumption, and conservation data."
               },
               {
+                "value": "Natural World",
+                "label": "Nature and Conservation Data - Delve into visualizations of ecological data, wildlife statistics, and conservation efforts around the globe."
+              },
+              {
+                "value": "People",
+                "label": "People Data Visualized - Discover visual data on famous personalities, public figures, and influential people across various industries and their global impact."
+              },
+              {
                 "value": "Politics",
                 "label": "Political Visual Insights - Analyze political trends, election results, and legislative impacts through detailed political visualizations."
+              },
+              {
+                "value": "Pop Culture",
+                "label": "Pop Culture Data Visualized - Explore data visualizations around the influence and trends of pop culture in media, music, fashion, and more."
               },
               {
                 "value": "Public Opinion",
                 "label": "Public Opinion Trends - Discover visualizations of public opinion polls, social trends, and cultural shifts across different regions."
               },
               {
-                "value": "Real Estate",
-                "label": "Real Estate Market Insights - Explore real estate market trends, property values, and urban development through targeted data visualizations."
-              },
-              {
-                "value": "Sports",
-                "label": "Sports Data Insights - Analyze sports data visualizations that showcase performance statistics, team rankings, and sports economics."
-              },
-              {
-                "value": "Technology",
-                "label": "Technology Trends Visualized - Dive into technology visualizations highlighting industry trends, tech adoption rates, and innovation impacts."
-              },
-              {
-                "value": "Wealth",
-                "label": "Wealth Distribution Insights - Explore wealth distribution, financial health, and economic disparities through detailed visualizations."
-              },
-              {
-                "value": "Travel",
-                "label": "Travel Trends Visualized - Discover travel trends, tourism statistics, and destination analytics through engaging visualizations."
-              },
-              {
-                "value": "Nature",
-                "label": "Nature and Conservation Data - Delve into visualizations of ecological data, wildlife statistics, and conservation efforts around the globe."
+                "value": "Society",
+                "label": "Society and Cultural Trends - Discover visual data that explores societal trends, cultural shifts, and social issues impacting communities globally."
               },
               {
                 "value": "Space",
                 "label": "Space Exploration Data - Explore the universe with space data visualizations covering planetary science, space missions, and astronomical discoveries."
               },
               {
-                "value": "Diagram",
-                "label": "Diagrammatic Data Insights - Understand complex data through diagrams that simplify information across various topics and industries."
+                "value": "Sports",
+                "label": "Sports Data Insights - Analyze sports data visualizations that showcase performance statistics, team rankings, and sports economics."
               },
               {
-                "value": "Other",
-                "label": "Diverse Data Visualizations - Explore a variety of data visualizations that don't neatly fit into any single category but offer unique insights."
+                "value": "Startups",
+                "label": "Startup Ecosystem Insights - Examine startup ecosystems, funding rounds, and entrepreneurial success stories through data-driven visualizations."
+              },
+              {
+                "value": "Sustainability",
+                "label": "Sustainability Data Visualized - Explore data visualizations on sustainability efforts, environmental impact, and green innovations across industries."
+              },
+              {
+                "value": "Technology",
+                "label": "Technology Trends Visualized - Dive into technology visualizations highlighting industry trends, tech adoption rates, and innovation impacts."
+              },
+              {
+                "value": "Trade",
+                "label": "Global Trade Insights - Examine global trade data, supply chains, and economic exchanges between countries through interactive visualizations."
+              },
+              {
+                "value": "Transportation",
+                "label": "Transportation Data Trends - Analyze transportation data showing trends in infrastructure, commuting, and mobility innovations across the globe."
+              },
+              {
+                "value": "Travel",
+                "label": "Travel Trends Visualized - Discover travel trends, tourism statistics, and destination analytics through engaging visualizations."
+              },
+              {
+                "value": "Wealth",
+                "label": "Wealth Distribution Insights - Explore wealth distribution, financial health, and economic disparities through detailed visualizations."
+              },
+              {
+                "value": "Work",
+                "label": "Work and Employment Trends - Uncover data visualizations about work trends, labor markets, employment shifts, and the future of work globally."
               }
             ]
           }
@@ -163330,6 +163406,10 @@ export default {
                 "label": "All categories"
               },
               {
+                "value": "Agriculture",
+                "label": "Agricultural Data Insights - View data visualizations on agricultural production, farming practices, and the global food supply chain."
+              },
+              {
                 "value": "Automotive",
                 "label": "Automotive Data Insights - Explore a range of automotive data visualizations showcasing trends, innovations, and market dynamics in the automotive industry."
               },
@@ -163338,8 +163418,24 @@ export default {
                 "label": "Business Visualization Trends - Discover business visualizations covering market analysis, corporate strategies, and economic impacts across global industries."
               },
               {
+                "value": "Cities",
+                "label": "City Data Visualized - Discover data visualizations that highlight urban development, population growth, and infrastructure in cities around the world."
+              },
+              {
                 "value": "Climate",
                 "label": "Climate Data Visualized - Delve into climate change data visualizations that detail weather patterns, environmental impacts, and sustainability efforts worldwide."
+              },
+              {
+                "value": "Crime",
+                "label": "Crime Data Visualized - Analyze crime data and trends across regions, focusing on crime rates, types, and societal impacts through data visualizations."
+              },
+              {
+                "value": "Current Events",
+                "label": "Current Events Visualized - Stay informed with data visualizations that break down the latest news, political developments, and significant global events."
+              },
+              {
+                "value": "Debt",
+                "label": "Debt Data Visualizations - View data visualizations on global debt, national debt trends, and personal finance metrics affecting economies and individuals."
               },
               {
                 "value": "Demographics",
@@ -163350,12 +163446,28 @@ export default {
                 "label": "Economic Visualization Insights - View economic visualizations illustrating financial markets, economic policies, and global economic health."
               },
               {
+                "value": "Education",
+                "label": "Education Data Insights - Explore education data visualizations showcasing literacy rates, academic performance, and the impact of policies across regions."
+              },
+              {
                 "value": "Energy",
                 "label": "Energy Industry Visual Data - Discover the dynamics of global energy consumption, renewable sources, and energy market trends through vivid visualizations."
               },
               {
                 "value": "Entertainment",
                 "label": "Entertainment Industry Data - Explore data visualizations in the entertainment industry, covering everything from box office trends to streaming service analytics."
+              },
+              {
+                "value": "Food & Beverage",
+                "label": "Food & Beverage Insights - Discover visual data on food industry trends, beverage consumption, and the economics of food production and distribution globally."
+              },
+              {
+                "value": "Future",
+                "label": "Innovation in Data - Dive into innovation data visualizations highlighting technology advancements, R&D investments, and patent trends."
+              },
+              {
+                "value": "General Interest",
+                "label": "Diverse Data Visualizations - Explore a variety of data visualizations that don't neatly fit into any single category but offer unique insights."
               },
               {
                 "value": "Geopolitics",
@@ -163366,8 +163478,20 @@ export default {
                 "label": "Healthcare Insights Visualized - Analyze healthcare data visualizations spanning disease trends, healthcare services, and public health policies."
               },
               {
-                "value": "Innovation",
-                "label": "Innovation in Data - Dive into innovation data visualizations highlighting technology advancements, R&D investments, and patent trends."
+                "value": "History",
+                "label": "Historical Data Insights - Explore historical data visualizations that reveal key moments, timelines, and the evolution of societies and economies over time."
+              },
+              {
+                "value": "Housing",
+                "label": "Real Estate Market Insights - Explore real estate market trends, property values, and urban development through targeted data visualizations."
+              },
+              {
+                "value": "Infographic",
+                "label": "Diagrammatic Data Insights - Understand complex data through diagrams that simplify information across various topics and industries."
+              },
+              {
+                "value": "Investing",
+                "label": "Investment Insights - Explore data visualizations on investment trends, stock market insights, and financial strategies to grow your portfolio."
               },
               {
                 "value": "Maps",
@@ -163378,6 +163502,14 @@ export default {
                 "label": "Market Trends Visualized - Visualize market trends, financial data, and economic forecasts through comprehensive market visualizations."
               },
               {
+                "value": "Migration",
+                "label": "Migration Patterns Visualized - Visualize migration patterns, refugee flows, and population shifts across regions through detailed data visualizations."
+              },
+              {
+                "value": "Military",
+                "label": "Military Data Insights - Examine military data visualizations detailing defense budgets, global conflicts, and strategic military alliances."
+              },
+              {
                 "value": "Money",
                 "label": "Financial Data Visualized - Dive into financial visualizations depicting currency trends, investment flows, and banking statistics."
               },
@@ -163386,48 +163518,68 @@ export default {
                 "label": "Natural Resources Data - Explore visualizations of natural resources, detailing extraction, consumption, and conservation data."
               },
               {
+                "value": "Natural World",
+                "label": "Nature and Conservation Data - Delve into visualizations of ecological data, wildlife statistics, and conservation efforts around the globe."
+              },
+              {
+                "value": "People",
+                "label": "People Data Visualized - Discover visual data on famous personalities, public figures, and influential people across various industries and their global impact."
+              },
+              {
                 "value": "Politics",
                 "label": "Political Visual Insights - Analyze political trends, election results, and legislative impacts through detailed political visualizations."
+              },
+              {
+                "value": "Pop Culture",
+                "label": "Pop Culture Data Visualized - Explore data visualizations around the influence and trends of pop culture in media, music, fashion, and more."
               },
               {
                 "value": "Public Opinion",
                 "label": "Public Opinion Trends - Discover visualizations of public opinion polls, social trends, and cultural shifts across different regions."
               },
               {
-                "value": "Real Estate",
-                "label": "Real Estate Market Insights - Explore real estate market trends, property values, and urban development through targeted data visualizations."
-              },
-              {
-                "value": "Sports",
-                "label": "Sports Data Insights - Analyze sports data visualizations that showcase performance statistics, team rankings, and sports economics."
-              },
-              {
-                "value": "Technology",
-                "label": "Technology Trends Visualized - Dive into technology visualizations highlighting industry trends, tech adoption rates, and innovation impacts."
-              },
-              {
-                "value": "Wealth",
-                "label": "Wealth Distribution Insights - Explore wealth distribution, financial health, and economic disparities through detailed visualizations."
-              },
-              {
-                "value": "Travel",
-                "label": "Travel Trends Visualized - Discover travel trends, tourism statistics, and destination analytics through engaging visualizations."
-              },
-              {
-                "value": "Nature",
-                "label": "Nature and Conservation Data - Delve into visualizations of ecological data, wildlife statistics, and conservation efforts around the globe."
+                "value": "Society",
+                "label": "Society and Cultural Trends - Discover visual data that explores societal trends, cultural shifts, and social issues impacting communities globally."
               },
               {
                 "value": "Space",
                 "label": "Space Exploration Data - Explore the universe with space data visualizations covering planetary science, space missions, and astronomical discoveries."
               },
               {
-                "value": "Diagram",
-                "label": "Diagrammatic Data Insights - Understand complex data through diagrams that simplify information across various topics and industries."
+                "value": "Sports",
+                "label": "Sports Data Insights - Analyze sports data visualizations that showcase performance statistics, team rankings, and sports economics."
               },
               {
-                "value": "Other",
-                "label": "Diverse Data Visualizations - Explore a variety of data visualizations that don't neatly fit into any single category but offer unique insights."
+                "value": "Startups",
+                "label": "Startup Ecosystem Insights - Examine startup ecosystems, funding rounds, and entrepreneurial success stories through data-driven visualizations."
+              },
+              {
+                "value": "Sustainability",
+                "label": "Sustainability Data Visualized - Explore data visualizations on sustainability efforts, environmental impact, and green innovations across industries."
+              },
+              {
+                "value": "Technology",
+                "label": "Technology Trends Visualized - Dive into technology visualizations highlighting industry trends, tech adoption rates, and innovation impacts."
+              },
+              {
+                "value": "Trade",
+                "label": "Global Trade Insights - Examine global trade data, supply chains, and economic exchanges between countries through interactive visualizations."
+              },
+              {
+                "value": "Transportation",
+                "label": "Transportation Data Trends - Analyze transportation data showing trends in infrastructure, commuting, and mobility innovations across the globe."
+              },
+              {
+                "value": "Travel",
+                "label": "Travel Trends Visualized - Discover travel trends, tourism statistics, and destination analytics through engaging visualizations."
+              },
+              {
+                "value": "Wealth",
+                "label": "Wealth Distribution Insights - Explore wealth distribution, financial health, and economic disparities through detailed visualizations."
+              },
+              {
+                "value": "Work",
+                "label": "Work and Employment Trends - Uncover data visualizations about work trends, labor markets, employment shifts, and the future of work globally."
               }
             ]
           }
@@ -163465,6 +163617,10 @@ export default {
                 "label": "All categories"
               },
               {
+                "value": "Agriculture",
+                "label": "Agricultural Data Insights - View data visualizations on agricultural production, farming practices, and the global food supply chain."
+              },
+              {
                 "value": "Automotive",
                 "label": "Automotive Data Insights - Explore a range of automotive data visualizations showcasing trends, innovations, and market dynamics in the automotive industry."
               },
@@ -163473,8 +163629,24 @@ export default {
                 "label": "Business Visualization Trends - Discover business visualizations covering market analysis, corporate strategies, and economic impacts across global industries."
               },
               {
+                "value": "Cities",
+                "label": "City Data Visualized - Discover data visualizations that highlight urban development, population growth, and infrastructure in cities around the world."
+              },
+              {
                 "value": "Climate",
                 "label": "Climate Data Visualized - Delve into climate change data visualizations that detail weather patterns, environmental impacts, and sustainability efforts worldwide."
+              },
+              {
+                "value": "Crime",
+                "label": "Crime Data Visualized - Analyze crime data and trends across regions, focusing on crime rates, types, and societal impacts through data visualizations."
+              },
+              {
+                "value": "Current Events",
+                "label": "Current Events Visualized - Stay informed with data visualizations that break down the latest news, political developments, and significant global events."
+              },
+              {
+                "value": "Debt",
+                "label": "Debt Data Visualizations - View data visualizations on global debt, national debt trends, and personal finance metrics affecting economies and individuals."
               },
               {
                 "value": "Demographics",
@@ -163485,12 +163657,28 @@ export default {
                 "label": "Economic Visualization Insights - View economic visualizations illustrating financial markets, economic policies, and global economic health."
               },
               {
+                "value": "Education",
+                "label": "Education Data Insights - Explore education data visualizations showcasing literacy rates, academic performance, and the impact of policies across regions."
+              },
+              {
                 "value": "Energy",
                 "label": "Energy Industry Visual Data - Discover the dynamics of global energy consumption, renewable sources, and energy market trends through vivid visualizations."
               },
               {
                 "value": "Entertainment",
                 "label": "Entertainment Industry Data - Explore data visualizations in the entertainment industry, covering everything from box office trends to streaming service analytics."
+              },
+              {
+                "value": "Food & Beverage",
+                "label": "Food & Beverage Insights - Discover visual data on food industry trends, beverage consumption, and the economics of food production and distribution globally."
+              },
+              {
+                "value": "Future",
+                "label": "Innovation in Data - Dive into innovation data visualizations highlighting technology advancements, R&D investments, and patent trends."
+              },
+              {
+                "value": "General Interest",
+                "label": "Diverse Data Visualizations - Explore a variety of data visualizations that don't neatly fit into any single category but offer unique insights."
               },
               {
                 "value": "Geopolitics",
@@ -163501,8 +163689,20 @@ export default {
                 "label": "Healthcare Insights Visualized - Analyze healthcare data visualizations spanning disease trends, healthcare services, and public health policies."
               },
               {
-                "value": "Innovation",
-                "label": "Innovation in Data - Dive into innovation data visualizations highlighting technology advancements, R&D investments, and patent trends."
+                "value": "History",
+                "label": "Historical Data Insights - Explore historical data visualizations that reveal key moments, timelines, and the evolution of societies and economies over time."
+              },
+              {
+                "value": "Housing",
+                "label": "Real Estate Market Insights - Explore real estate market trends, property values, and urban development through targeted data visualizations."
+              },
+              {
+                "value": "Infographic",
+                "label": "Diagrammatic Data Insights - Understand complex data through diagrams that simplify information across various topics and industries."
+              },
+              {
+                "value": "Investing",
+                "label": "Investment Insights - Explore data visualizations on investment trends, stock market insights, and financial strategies to grow your portfolio."
               },
               {
                 "value": "Maps",
@@ -163513,6 +163713,14 @@ export default {
                 "label": "Market Trends Visualized - Visualize market trends, financial data, and economic forecasts through comprehensive market visualizations."
               },
               {
+                "value": "Migration",
+                "label": "Migration Patterns Visualized - Visualize migration patterns, refugee flows, and population shifts across regions through detailed data visualizations."
+              },
+              {
+                "value": "Military",
+                "label": "Military Data Insights - Examine military data visualizations detailing defense budgets, global conflicts, and strategic military alliances."
+              },
+              {
                 "value": "Money",
                 "label": "Financial Data Visualized - Dive into financial visualizations depicting currency trends, investment flows, and banking statistics."
               },
@@ -163521,48 +163729,68 @@ export default {
                 "label": "Natural Resources Data - Explore visualizations of natural resources, detailing extraction, consumption, and conservation data."
               },
               {
+                "value": "Natural World",
+                "label": "Nature and Conservation Data - Delve into visualizations of ecological data, wildlife statistics, and conservation efforts around the globe."
+              },
+              {
+                "value": "People",
+                "label": "People Data Visualized - Discover visual data on famous personalities, public figures, and influential people across various industries and their global impact."
+              },
+              {
                 "value": "Politics",
                 "label": "Political Visual Insights - Analyze political trends, election results, and legislative impacts through detailed political visualizations."
+              },
+              {
+                "value": "Pop Culture",
+                "label": "Pop Culture Data Visualized - Explore data visualizations around the influence and trends of pop culture in media, music, fashion, and more."
               },
               {
                 "value": "Public Opinion",
                 "label": "Public Opinion Trends - Discover visualizations of public opinion polls, social trends, and cultural shifts across different regions."
               },
               {
-                "value": "Real Estate",
-                "label": "Real Estate Market Insights - Explore real estate market trends, property values, and urban development through targeted data visualizations."
-              },
-              {
-                "value": "Sports",
-                "label": "Sports Data Insights - Analyze sports data visualizations that showcase performance statistics, team rankings, and sports economics."
-              },
-              {
-                "value": "Technology",
-                "label": "Technology Trends Visualized - Dive into technology visualizations highlighting industry trends, tech adoption rates, and innovation impacts."
-              },
-              {
-                "value": "Wealth",
-                "label": "Wealth Distribution Insights - Explore wealth distribution, financial health, and economic disparities through detailed visualizations."
-              },
-              {
-                "value": "Travel",
-                "label": "Travel Trends Visualized - Discover travel trends, tourism statistics, and destination analytics through engaging visualizations."
-              },
-              {
-                "value": "Nature",
-                "label": "Nature and Conservation Data - Delve into visualizations of ecological data, wildlife statistics, and conservation efforts around the globe."
+                "value": "Society",
+                "label": "Society and Cultural Trends - Discover visual data that explores societal trends, cultural shifts, and social issues impacting communities globally."
               },
               {
                 "value": "Space",
                 "label": "Space Exploration Data - Explore the universe with space data visualizations covering planetary science, space missions, and astronomical discoveries."
               },
               {
-                "value": "Diagram",
-                "label": "Diagrammatic Data Insights - Understand complex data through diagrams that simplify information across various topics and industries."
+                "value": "Sports",
+                "label": "Sports Data Insights - Analyze sports data visualizations that showcase performance statistics, team rankings, and sports economics."
               },
               {
-                "value": "Other",
-                "label": "Diverse Data Visualizations - Explore a variety of data visualizations that don't neatly fit into any single category but offer unique insights."
+                "value": "Startups",
+                "label": "Startup Ecosystem Insights - Examine startup ecosystems, funding rounds, and entrepreneurial success stories through data-driven visualizations."
+              },
+              {
+                "value": "Sustainability",
+                "label": "Sustainability Data Visualized - Explore data visualizations on sustainability efforts, environmental impact, and green innovations across industries."
+              },
+              {
+                "value": "Technology",
+                "label": "Technology Trends Visualized - Dive into technology visualizations highlighting industry trends, tech adoption rates, and innovation impacts."
+              },
+              {
+                "value": "Trade",
+                "label": "Global Trade Insights - Examine global trade data, supply chains, and economic exchanges between countries through interactive visualizations."
+              },
+              {
+                "value": "Transportation",
+                "label": "Transportation Data Trends - Analyze transportation data showing trends in infrastructure, commuting, and mobility innovations across the globe."
+              },
+              {
+                "value": "Travel",
+                "label": "Travel Trends Visualized - Discover travel trends, tourism statistics, and destination analytics through engaging visualizations."
+              },
+              {
+                "value": "Wealth",
+                "label": "Wealth Distribution Insights - Explore wealth distribution, financial health, and economic disparities through detailed visualizations."
+              },
+              {
+                "value": "Work",
+                "label": "Work and Employment Trends - Uncover data visualizations about work trends, labor markets, employment shifts, and the future of work globally."
               }
             ]
           }
@@ -163654,6 +163882,10 @@ export default {
                 "label": "All categories"
               },
               {
+                "value": "Agriculture",
+                "label": "Agricultural Data Insights - View data visualizations on agricultural production, farming practices, and the global food supply chain."
+              },
+              {
                 "value": "Automotive",
                 "label": "Automotive Data Insights - Explore a range of automotive data visualizations showcasing trends, innovations, and market dynamics in the automotive industry."
               },
@@ -163662,8 +163894,24 @@ export default {
                 "label": "Business Visualization Trends - Discover business visualizations covering market analysis, corporate strategies, and economic impacts across global industries."
               },
               {
+                "value": "Cities",
+                "label": "City Data Visualized - Discover data visualizations that highlight urban development, population growth, and infrastructure in cities around the world."
+              },
+              {
                 "value": "Climate",
                 "label": "Climate Data Visualized - Delve into climate change data visualizations that detail weather patterns, environmental impacts, and sustainability efforts worldwide."
+              },
+              {
+                "value": "Crime",
+                "label": "Crime Data Visualized - Analyze crime data and trends across regions, focusing on crime rates, types, and societal impacts through data visualizations."
+              },
+              {
+                "value": "Current Events",
+                "label": "Current Events Visualized - Stay informed with data visualizations that break down the latest news, political developments, and significant global events."
+              },
+              {
+                "value": "Debt",
+                "label": "Debt Data Visualizations - View data visualizations on global debt, national debt trends, and personal finance metrics affecting economies and individuals."
               },
               {
                 "value": "Demographics",
@@ -163674,12 +163922,28 @@ export default {
                 "label": "Economic Visualization Insights - View economic visualizations illustrating financial markets, economic policies, and global economic health."
               },
               {
+                "value": "Education",
+                "label": "Education Data Insights - Explore education data visualizations showcasing literacy rates, academic performance, and the impact of policies across regions."
+              },
+              {
                 "value": "Energy",
                 "label": "Energy Industry Visual Data - Discover the dynamics of global energy consumption, renewable sources, and energy market trends through vivid visualizations."
               },
               {
                 "value": "Entertainment",
                 "label": "Entertainment Industry Data - Explore data visualizations in the entertainment industry, covering everything from box office trends to streaming service analytics."
+              },
+              {
+                "value": "Food & Beverage",
+                "label": "Food & Beverage Insights - Discover visual data on food industry trends, beverage consumption, and the economics of food production and distribution globally."
+              },
+              {
+                "value": "Future",
+                "label": "Innovation in Data - Dive into innovation data visualizations highlighting technology advancements, R&D investments, and patent trends."
+              },
+              {
+                "value": "General Interest",
+                "label": "Diverse Data Visualizations - Explore a variety of data visualizations that don't neatly fit into any single category but offer unique insights."
               },
               {
                 "value": "Geopolitics",
@@ -163690,8 +163954,20 @@ export default {
                 "label": "Healthcare Insights Visualized - Analyze healthcare data visualizations spanning disease trends, healthcare services, and public health policies."
               },
               {
-                "value": "Innovation",
-                "label": "Innovation in Data - Dive into innovation data visualizations highlighting technology advancements, R&D investments, and patent trends."
+                "value": "History",
+                "label": "Historical Data Insights - Explore historical data visualizations that reveal key moments, timelines, and the evolution of societies and economies over time."
+              },
+              {
+                "value": "Housing",
+                "label": "Real Estate Market Insights - Explore real estate market trends, property values, and urban development through targeted data visualizations."
+              },
+              {
+                "value": "Infographic",
+                "label": "Diagrammatic Data Insights - Understand complex data through diagrams that simplify information across various topics and industries."
+              },
+              {
+                "value": "Investing",
+                "label": "Investment Insights - Explore data visualizations on investment trends, stock market insights, and financial strategies to grow your portfolio."
               },
               {
                 "value": "Maps",
@@ -163702,6 +163978,14 @@ export default {
                 "label": "Market Trends Visualized - Visualize market trends, financial data, and economic forecasts through comprehensive market visualizations."
               },
               {
+                "value": "Migration",
+                "label": "Migration Patterns Visualized - Visualize migration patterns, refugee flows, and population shifts across regions through detailed data visualizations."
+              },
+              {
+                "value": "Military",
+                "label": "Military Data Insights - Examine military data visualizations detailing defense budgets, global conflicts, and strategic military alliances."
+              },
+              {
                 "value": "Money",
                 "label": "Financial Data Visualized - Dive into financial visualizations depicting currency trends, investment flows, and banking statistics."
               },
@@ -163710,48 +163994,68 @@ export default {
                 "label": "Natural Resources Data - Explore visualizations of natural resources, detailing extraction, consumption, and conservation data."
               },
               {
+                "value": "Natural World",
+                "label": "Nature and Conservation Data - Delve into visualizations of ecological data, wildlife statistics, and conservation efforts around the globe."
+              },
+              {
+                "value": "People",
+                "label": "People Data Visualized - Discover visual data on famous personalities, public figures, and influential people across various industries and their global impact."
+              },
+              {
                 "value": "Politics",
                 "label": "Political Visual Insights - Analyze political trends, election results, and legislative impacts through detailed political visualizations."
+              },
+              {
+                "value": "Pop Culture",
+                "label": "Pop Culture Data Visualized - Explore data visualizations around the influence and trends of pop culture in media, music, fashion, and more."
               },
               {
                 "value": "Public Opinion",
                 "label": "Public Opinion Trends - Discover visualizations of public opinion polls, social trends, and cultural shifts across different regions."
               },
               {
-                "value": "Real Estate",
-                "label": "Real Estate Market Insights - Explore real estate market trends, property values, and urban development through targeted data visualizations."
-              },
-              {
-                "value": "Sports",
-                "label": "Sports Data Insights - Analyze sports data visualizations that showcase performance statistics, team rankings, and sports economics."
-              },
-              {
-                "value": "Technology",
-                "label": "Technology Trends Visualized - Dive into technology visualizations highlighting industry trends, tech adoption rates, and innovation impacts."
-              },
-              {
-                "value": "Wealth",
-                "label": "Wealth Distribution Insights - Explore wealth distribution, financial health, and economic disparities through detailed visualizations."
-              },
-              {
-                "value": "Travel",
-                "label": "Travel Trends Visualized - Discover travel trends, tourism statistics, and destination analytics through engaging visualizations."
-              },
-              {
-                "value": "Nature",
-                "label": "Nature and Conservation Data - Delve into visualizations of ecological data, wildlife statistics, and conservation efforts around the globe."
+                "value": "Society",
+                "label": "Society and Cultural Trends - Discover visual data that explores societal trends, cultural shifts, and social issues impacting communities globally."
               },
               {
                 "value": "Space",
                 "label": "Space Exploration Data - Explore the universe with space data visualizations covering planetary science, space missions, and astronomical discoveries."
               },
               {
-                "value": "Diagram",
-                "label": "Diagrammatic Data Insights - Understand complex data through diagrams that simplify information across various topics and industries."
+                "value": "Sports",
+                "label": "Sports Data Insights - Analyze sports data visualizations that showcase performance statistics, team rankings, and sports economics."
               },
               {
-                "value": "Other",
-                "label": "Diverse Data Visualizations - Explore a variety of data visualizations that don't neatly fit into any single category but offer unique insights."
+                "value": "Startups",
+                "label": "Startup Ecosystem Insights - Examine startup ecosystems, funding rounds, and entrepreneurial success stories through data-driven visualizations."
+              },
+              {
+                "value": "Sustainability",
+                "label": "Sustainability Data Visualized - Explore data visualizations on sustainability efforts, environmental impact, and green innovations across industries."
+              },
+              {
+                "value": "Technology",
+                "label": "Technology Trends Visualized - Dive into technology visualizations highlighting industry trends, tech adoption rates, and innovation impacts."
+              },
+              {
+                "value": "Trade",
+                "label": "Global Trade Insights - Examine global trade data, supply chains, and economic exchanges between countries through interactive visualizations."
+              },
+              {
+                "value": "Transportation",
+                "label": "Transportation Data Trends - Analyze transportation data showing trends in infrastructure, commuting, and mobility innovations across the globe."
+              },
+              {
+                "value": "Travel",
+                "label": "Travel Trends Visualized - Discover travel trends, tourism statistics, and destination analytics through engaging visualizations."
+              },
+              {
+                "value": "Wealth",
+                "label": "Wealth Distribution Insights - Explore wealth distribution, financial health, and economic disparities through detailed visualizations."
+              },
+              {
+                "value": "Work",
+                "label": "Work and Employment Trends - Uncover data visualizations about work trends, labor markets, employment shifts, and the future of work globally."
               }
             ]
           }

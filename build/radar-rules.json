@@ -28641,9 +28641,9 @@
         "title": "水声工程学院",
         "docs": "https://docs.rsshub.app/routes/hrbeu",
         "source": [
-          "/kxyj/kydt.htm"
+          "/kxyj/kykx.htm"
         ],
-        "target": "/hrbeu/uae/kxyj-kydt"
+        "target": "/hrbeu/uae/kxyj-kykx"
       }
     ],
     "ugs": [
@@ -44284,7 +44284,7 @@
         "title": "南信大信息公告栏",
         "docs": "https://docs.rsshub.app/routes/nuist",
         "source": [
-          "/hytz.htm"
+          "/hytz2.htm"
         ],
         "target": "/nuist/bulletin/hytz"
       },
