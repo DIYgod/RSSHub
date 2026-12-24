@@ -45,6 +45,9 @@ type Story = {
         };
     };
     last_updated_date: number | string;
+    description?: {
+        basic?: string;
+    };
 };
 function renderDescription(elements: ContentElement[] | undefined, title: string): Pick<DataItem, 'description' | 'content'> {
     const html = renderToString(
@@ -77,6 +80,10 @@ export async function fetchEmbeddedStory(url: string): Promise<Pick<DataItem, 'd
     const $ = load(response);
     const article = $('article');
     if (!article.length) {
+        // Interactive specials are React apps rendered in the browser
+        if ($('div#root').length) {
+            return {};
+        }
         throw new Error(`Wainao embedded story has no article: ${url}`);
     }
     article.prepend(
@@ -149,6 +156,7 @@ const handler = async (ctx: Context): Promise<Data> => {
             const updated = item.last_updated_date;
             const processedItem: DataItem = {
                 title,
+                description: item.description?.basic,
                 ...details,
                 pubDate: parseDate(pubDate),
                 link: linkUrl ? new URL(linkUrl, baseUrl).href : undefined,
