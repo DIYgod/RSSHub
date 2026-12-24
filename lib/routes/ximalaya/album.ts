@@ -7,7 +7,7 @@ import cache from '@/utils/cache';
 import ofetch from '@/utils/ofetch';
 import { parseDate } from '@/utils/time';
 
-import type { Album, MobileTrack, RichIntro, TrackInfoResponse } from './types';
+import type { MobileTrack, RichIntro, TrackInfoResponse } from './types';
 import { decryptUrl, getRandom16, getXmSign } from './utils';
 
 const baseUrl = 'https://www.ximalaya.com';
@@ -24,21 +24,6 @@ const categoryDict = {
     音乐: 'Music',
     IT科技: 'Technology',
 };
-function getAlbumData(albumId) {
-    return cache.tryGet(`ximalaya:albumInfo:${albumId}`, async () => {
-        const response = await ofetch<{
-            data: {
-                albumPageMainInfo: Album;
-            };
-        }>(`${baseUrl}/revision/album/v1/simple`, {
-            query: {
-                albumId,
-            },
-            parseResponse: JSON.parse,
-        });
-        return response.data.albumPageMainInfo;
-    });
-}
 function judgeTrue(str, ...validStrings) {
     if (!str) {
         return false;
@@ -95,13 +80,6 @@ async function handler(ctx) {
     const shouldAll = judgeTrue(ctx.req.param('all'), 'all');
     const shouldShowNote = judgeTrue(ctx.req.param('shownote'), 'shownote');
     const pageSize = shouldAll ? 200 : 30;
-    const albumData = await getAlbumData(id);
-    const isPaid = albumData.isPaid;
-    const author = albumData.anchorName;
-    const albumTitle = albumData.albumTitle; // Album title
-    const albumCover = 'https:' + albumData.cover;
-    const albumIntro = sanitizeHtml(albumData.detailRichIntro, { allowedTags: [], allowedAttributes: {} }); // Album introduction
-    const albumCategory = albumData.categoryTitle; // Album category name
     const getTracks = (albumOrder: boolean) =>
         ofetch<TrackInfoResponse>(`https://mobile.ximalaya.com/mobile/others/ca/album/track/${id}/${albumOrder}/1/${pageSize}`, {
             parseResponse: JSON.parse,
@@ -111,6 +89,13 @@ async function handler(ctx) {
     if (!trackInfoResponse.album.isRecordDesc) {
         trackInfoResponse = await getTracks(false);
     }
+    const albumData = trackInfoResponse.album;
+    const isPaid = albumData.isPaid;
+    const author = albumData.nickname;
+    const albumTitle = albumData.title; // Album title
+    const albumCover = albumData.coverLarge.split('!', 1)[0];
+    const albumIntro = sanitizeHtml(albumData.introRich, { allowedTags: [], allowedAttributes: {} }); // Album introduction
+    const albumCategory = albumData.categoryName; // Album category name
     const playList = trackInfoResponse.tracks.list;
     await pMap(
         playList,
@@ -202,7 +187,7 @@ async function handler(ctx) {
         description: albumIntro,
         image: albumCover,
         itunes_author: author,
-        itunes_category: categoryDict[albumCategory] || albumCategory,
+        itunes_category: albumCategory && (categoryDict[albumCategory] || albumCategory),
         item: resultItems,
     };
 }
