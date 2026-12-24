@@ -2,6 +2,7 @@ import { load } from 'cheerio';
 import { renderToString } from 'hono/jsx/dom/server';
 import pMap from 'p-map';
 
+import { config } from '@/config';
 import type { Route } from '@/types';
 import cache from '@/utils/cache';
 import ofetch from '@/utils/ofetch';
@@ -119,16 +120,21 @@ export const route: Route = {
                         const article = await ofetch(articleUrl.href, {
                             headers: {
                                 accept: 'application/json',
+                                // a browser User-Agent can get an empty AWS WAF challenge
+                                'user-agent': config.trueUA,
                             },
                         });
 
                         if (typeof article === 'string') {
                             const $ = load(article);
-                            item.description = $('.Story__Body').html() ?? '';
+                            // cricket recaps use the .article-body layout
+                            $('.article-meta, .content-reactions').remove();
+                            item.description = $('.Story__Body, .article-body').html() ?? '';
                             return item;
                         }
 
-                        const $ = load(article.content.story, null, false);
+                        // placeholders such as <photo1> have no end tag and would swallow the text after them
+                        const $ = load(article.content.story.replaceAll(/<((?:photo|video|inline)\d+|alsosee)>/g, '<$1></$1>'), null, false);
                         $('*').each((_, ele) => {
                             if (ele.nodeType !== 1) {
                                 return;
@@ -143,7 +149,7 @@ export const route: Route = {
 
                             const mediaType = name.match(mediaPattern)![1] === 'photo' ? 'images' : 'video';
                             const mediaIndex = Number.parseInt(name.match(mediaPattern)![2]) - 1;
-                            const media = article.content[mediaType][mediaIndex];
+                            const media = article.content[mediaType]?.[mediaIndex];
                             if (media) {
                                 $(ele).replaceWith(renderMedia(media));
                             } else {
