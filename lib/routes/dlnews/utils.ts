@@ -6,6 +6,8 @@ import { parseDate } from '@/utils/time';
 
 const baseUrl = 'https://www.dlnews.com';
 
+const renderRow = (cells, tag: string) => `<tr>${cells.map((cell) => `<${tag}>${cell.content}</${tag}>`).join('')}</tr>`;
+
 const renderBlocks = (blocks, articleLink: string): string =>
     blocks
         .map((block) => {
@@ -20,6 +22,10 @@ const renderBlocks = (blocks, articleLink: string): string =>
                 }
                 case 'quote':
                     return `<blockquote>${renderBlocks(block.content_elements, articleLink)}</blockquote>`;
+                case 'divider':
+                    return '<hr>';
+                case 'table':
+                    return `<table><thead>${renderRow(block.header, 'th')}</thead><tbody>${block.rows.map((row) => renderRow(row, 'td')).join('')}</tbody></table>`;
                 case 'image': {
                     const $ = load('<figure><img><figcaption></figcaption></figure>', null, false);
                     $('img').attr('src', block.url).attr('alt', block.alt_text);
