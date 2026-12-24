@@ -72,11 +72,11 @@ export const route: Route = {
                 pubDate: parseDate(eventData.published),
                 author: eventData.primary_organizer === undefined ? JSON.stringify(eventData) : eventData.primary_organizer.name,
                 category: eventData.tags.map((tag) => tag.display_name),
-                image: eventData.image.original.url,
+                image: eventData.image?.original.url,
                 description: eventData.summary,
                 id: eventData.eventbrite_event_id,
                 content: {
-                    html: `${eventDate(eventData)}<br>${getAuthor(eventData)}<br>${getTicketPriceRange(eventData)}`,
+                    html: [eventDate(eventData), getAuthor(eventData), getTicketPriceRange(eventData)].filter(Boolean).join('<br>'),
                     text: '',
                 },
             };
@@ -98,8 +98,8 @@ function getAuthor(event: EventbriteEvent) {
 }
 
 function getTicketPriceRange(event: EventbriteEvent) {
-    const minPrice = event.ticket_availability.minimum_ticket_price.display;
-    const maxPrice = event.ticket_availability.maximum_ticket_price.display;
+    const minPrice = event.ticket_availability.minimum_ticket_price?.display;
+    const maxPrice = event.ticket_availability.maximum_ticket_price?.display;
     if (minPrice === maxPrice) {
         return minPrice;
     }
@@ -129,7 +129,7 @@ interface EventbriteEvent {
     tags: Array<{
         display_name: string;
     }>;
-    image: {
+    image?: {
         url: string;
         original: {
             url: string;
@@ -139,10 +139,10 @@ interface EventbriteEvent {
     ticket_availability: {
         maximum_ticket_price: {
             display: string;
-        };
+        } | null;
         minimum_ticket_price: {
             display: string;
-        };
+        } | null;
         is_free: boolean;
     };
     timezone: string;
