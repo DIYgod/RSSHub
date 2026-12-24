@@ -62,6 +62,10 @@ const handler = async (ctx) => {
     items = await pMap(
         items,
         async (item) => {
+            // some rules are PDF files
+            if (!item.link.endsWith('.html')) {
+                return item;
+            }
             const article = await cache.tryGet(`szse:rule:article:v1:${item.link}`, () => getArticle(item.link));
             return { ...item, ...article, pubDate: item.pubDate ?? article.pubDate };
         },
