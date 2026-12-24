@@ -46,7 +46,7 @@ const handler = async (ctx) => {
 
     const language = $('html').prop('lang') as Language;
 
-    let items = $('ul.nowrapli li')
+    let items = $('ul.nowrapli li, ul.zzwj-list li')
         .slice(0, ctx.req.query('sorted') === 'false' ? limit : Math.max(20, limit))
         .toArray()
         .map((item): DataItem => {
@@ -54,7 +54,7 @@ const handler = async (ctx) => {
 
             return {
                 title: $item.find('a').prop('title'),
-                pubDate: parseDateStrict($item.find('span.time').text(), 'YYYY-MM-DD', 8),
+                pubDate: parseDateStrict($item.find('span.time, span.col-sm-4').last().text().replace('发布日期：', '').trim(), 'YYYY-MM-DD', 8),
                 link: new URL($item.find('a').prop('href')!, rootUrl).href,
                 language,
             };
@@ -63,7 +63,7 @@ const handler = async (ctx) => {
     items = await Promise.all(
         items.map((item) =>
             cache.tryGet(item.link!, async () => {
-                if (!item.link!.endsWith('.html')) {
+                if (!new URL(item.link!).pathname.endsWith('.html')) {
                     item.enclosure_url = item.link;
                     item.enclosure_type = getEnclosureType(item.link!);
                     item.enclosure_title = item.title;
