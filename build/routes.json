@@ -1031,7 +1031,7 @@
         "maintainers": [
           "TonyRL"
         ],
-        "description": "| 最新线报 | 实测活动 | 优惠券 |\n| -------- | -------- | ------ |\n| 1        | 2        | 3      |",
+        "description": "| 最新线报 | 优惠券 |\n| -------- | ------ |\n| 1        | 3      |",
         "location": "index.ts",
         "module": "() => import('@/routes/0818tuan/index.ts')"
       }
@@ -2667,7 +2667,7 @@
           "nczitzk",
           "fashioncj"
         ],
-        "description": "| 最新资讯频道 | 快讯        | 推荐资讯  | 生活 | 房产   | 职场      | 搜索文章                | 搜索快讯                   |\n| ------------ | ----------- | --------- | ---- | ------ | --------- | ----------------------- | -------------------------- |\n| news         | newsflashes | recommend | life | estate | workplace | search/articles/ 关键词 | search/newsflashes/ 关键词 |",
+        "description": "| 最新资讯频道 | 快讯        | 推荐资讯       | 生活      | 房产        | 职场           | 搜索文章                | 搜索快讯                   |\n| ------------ | ----------- | -------------- | --------- | ----------- | -------------- | ----------------------- | -------------------------- |\n| news         | newsflashes | news/recommend | news/life | news/estate | news/workplace | search/articles/ 关键词 | search/newsflashes/ 关键词 |",
         "location": "index.ts",
         "module": "() => import('@/routes/36kr/index.ts')"
       }
@@ -15048,7 +15048,7 @@
         "maintainers": [
           "xyqfer"
         ],
-        "description": "| 热搜榜   | 小说榜 | 电影榜 | 电视剧榜 | 汽车榜 | 游戏榜 |\n| -------- | ------ | ------ | -------- | ------ | ------ |\n| realtime | novel  | movie  | teleplay | car    | game   |",
+        "description": "| 热搜榜   | 文娱榜            | 民生榜     | 财经榜  | 体育榜 | 国际榜           | 小说榜 | 电影榜 | 电视剧榜 |\n| -------- | ----------------- | ---------- | ------- | ------ | ---------------- | ------ | ------ | -------- |\n| realtime | new_entertainment | livelihood | finance | sports | internation_news | novel  | movie  | teleplay |",
         "location": "top.tsx",
         "module": "() => import('@/routes/baidu/top.tsx')"
       }
@@ -43831,7 +43831,7 @@
         "maintainers": [
           "HendricksZheng"
         ],
-        "description": "| 头条 | 深度 | 闲情 | D 站 | 中超 | 国际 | 英超 | 西甲 | 意甲 | 德甲 |\n| ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- |\n| 1    | 55   | 37   | 219  | 56   | 120  | 3    | 5    | 4    | 6    |",
+        "description": "| 头条 | 深度 | 闲情 | 中超 | 国际 | 英超 | 西甲 | 意甲 | 德甲 |\n| ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- |\n| 1    | 55   | 37   | 56   | 120  | 3    | 5    | 4    | 6    |",
         "location": "top-news.ts",
         "module": "() => import('@/routes/dongqiudi/top-news.ts')"
       }
@@ -76812,7 +76812,7 @@
           "yuxinliu-alex"
         ],
         "url": "huanqiu.com/",
-        "description": "| 国内新闻 | 国际新闻 | 军事 | 台海   | 评论    |\n| -------- | -------- | ---- | ------ | ------- |\n| china    | world    | mil  | taiwai | opinion |",
+        "description": "| 国内新闻 | 国际新闻 | 军事 | 台海   | 评论    |\n| -------- | -------- | ---- | ------ | ------- |\n| china    | world    | mil  | taiwan | opinion |",
         "location": "index.ts",
         "module": "() => import('@/routes/huanqiu/index.ts')"
       }
@@ -84175,7 +84175,7 @@
         "maintainers": [
           "miles170"
         ],
-        "description": "| 新聞 | AI       | Cloud | DevOps | 資安     |\n| ---- | -------- | ----- | ------ | -------- |\n| news | big-data | cloud | devops | security |",
+        "description": "| 新聞 | AI | Cloud | DevOps | 資安     |\n| ---- | -- | ----- | ------ | -------- |\n| news | ai | cloud | devops | security |",
         "location": "tw/feeds.ts",
         "module": "() => import('@/routes/ithome/tw/feeds.ts')"
       },
