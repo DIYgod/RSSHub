@@ -24,6 +24,7 @@ export const route: Route = {
     handler,
     url: 'www.wkjyqh.com/main/research_center/yjbg/index.shtml',
 };
+
 async function handler(ctx) {
     const variety = ctx.req.param('variety');
     const type = ctx.req.param('type');
@@ -32,6 +33,7 @@ async function handler(ctx) {
     }
     const baseUrl = 'https://www.wkjyqh.com';
     const link = `${baseUrl}/main/research_center/yjbg/index.shtml`;
+
     const apiResponse =
         variety || type
             ? await ofetch(`${baseUrl}/servlet/json`, {
@@ -57,6 +59,7 @@ async function handler(ctx) {
                   }),
                   responseType: 'json',
               });
+
     const limit = getRouteLimit(ctx, apiResponse.results[0].data.length);
     const list: DataItem[] = apiResponse.results[0].data.slice(0, limit).map((item) => ({
         title: item.title,
@@ -69,6 +72,7 @@ async function handler(ctx) {
             const detail = await cache.tryGet(`wkjyqh:detail:v3:${item.link}`, async () => {
                 const response = await ofetch(item.link!, { allowH2: false });
                 const $ = load(response);
+
                 const content = $('.article_detail');
                 const pubDate = parseDate(content.find('b#time').text(), 8);
                 content.find('h2, .tips').remove();
@@ -78,6 +82,7 @@ async function handler(ctx) {
         },
         { concurrency: 3 }
     );
+
     return {
         title: '五矿期货 - 研究报告',
         link,

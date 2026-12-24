@@ -18,10 +18,12 @@ export const route: Route = {
     handler,
     url: 'zhujiceping.com/',
 };
+
 async function handler() {
     const url = 'https://www.zhujiceping.com/';
     const response = await got({ method: 'get', url });
     const $ = load(response.data);
+
     const list = $('article.excerpt')
         .toArray()
         .map((e) => {
@@ -44,6 +46,7 @@ async function handler() {
                 pubDate: parseDate(dateraw, 'YYYY-MM-DD'),
             };
         });
+
     return {
         title: '国外主机测评',
         link: url,

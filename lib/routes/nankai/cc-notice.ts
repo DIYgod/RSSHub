@@ -83,6 +83,7 @@ export const route: Route = {
                 const detail = await cache.tryGet(`nankai:cc:article:v3:${item.link}`, async () => {
                     const { data: response } = await got(item.link);
                     const $ = load(response);
+
                     const description = $('.wp_articlecontent').html() || $('.body-news-detail').html();
                     if (!description) {
                         throw new Error(`Could not find the computing notice content: ${item.link}`);

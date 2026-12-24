@@ -11,10 +11,12 @@ import type { MobileTrack, RichIntro, TrackInfoResponse } from './types';
 import { decryptUrl, getRandom16, getXmSign } from './utils';
 
 const baseUrl = 'https://www.ximalaya.com';
+
 type TrackPayInfo = {
     playPathAacv224?: string;
     desc?: string;
 };
+
 // Find category from: https://help.apple.com/itc/podcasts_connect/?lang=en#/itc9267a2f12
 const categoryDict = {
     人文: 'Society & Culture',
@@ -39,6 +41,7 @@ function judgeTrue(str, ...validStrings) {
     }
     return false;
 }
+
 export const route: Route = {
     path: '/:type/:id/:all?/:shownote?',
     categories: ['multimedia'],
@@ -74,6 +77,7 @@ export const route: Route = {
 **付费内容需要配置好已购买账户的 token 才能收听，详情见部署页面的配置模块**
 :::`,
 };
+
 async function handler(ctx) {
     const type = ctx.req.param('type'); // Album category
     const id = ctx.req.param('id'); // Album ID
@@ -117,6 +121,7 @@ async function handler(ctx) {
         },
         { concurrency: 3, stopOnError: false }
     );
+
     const token = config.ximalaya.token;
     if (isPaid && token) {
         const randomToken = getRandom16(8) + '-' + getRandom16(4) + '-' + getRandom16(4) + '-' + getRandom16(4) + '-' + getRandom16(12);
@@ -141,6 +146,7 @@ async function handler(ctx) {
                     _item.playPathAacv224 = decryptUrl(trackInfo.playUrlList[0].url);
                     return _item;
                 });
+
                 if (data.playPathAacv224) {
                     item.playPathAacv224 = data.playPathAacv224;
                 }
@@ -151,6 +157,7 @@ async function handler(ctx) {
             { concurrency: 3, stopOnError: false }
         );
     }
+
     const resultItems = playList.map((item) => {
         const title = item.title;
         const trackId = item.trackId;
@@ -159,6 +166,7 @@ async function handler(ctx) {
         const pubDate = parseDate(item.createdAt, 'x');
         const duration = item.duration; // Duration in seconds
         const enclosureUrl = item.playPathAacv224 || item.playPathAacv164;
+
         let resultItem: DataItem = {
             title,
             link,
@@ -166,6 +174,7 @@ async function handler(ctx) {
             pubDate,
             itunes_item_image: itunesItemImage,
         };
+
         if (enclosureUrl) {
             if (isPaid) {
                 resultItem.description = '[该内容需付费] ' + resultItem.description;
@@ -179,8 +188,10 @@ async function handler(ctx) {
         } else if (isPaid) {
             resultItem.description = '[该内容需付费] ' + resultItem.description;
         }
+
         return resultItem;
     });
+
     return {
         title: albumTitle,
         link: `${baseUrl}/${type}/${id}`,

@@ -21,6 +21,7 @@ const getItem = async (item) => {
     const day = item.find('.day').text();
     const link = new URL(item.find('.news-box > a').attr('href'), sourceUrl).href;
     const description = await cache.tryGet(`swjtu:jtys:article:${link}`, () => getArticle(link));
+
     return {
         title,
         pubDate: parseDate(`${month}.${day}`, 'YYYY.MM.DD', 8),

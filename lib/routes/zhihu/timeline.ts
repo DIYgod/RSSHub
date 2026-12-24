@@ -10,6 +10,7 @@ import { processImage } from './utils';
 interface ContentBlock {
     content?: string;
 }
+
 export const route: Route = {
     path: '/timeline',
     categories: ['social-media'],
@@ -35,6 +36,7 @@ export const route: Route = {
 用户关注动态需要登录后的 Cookie 值，所以只能自建，详情见部署页面的配置模块。
 :::`,
 };
+
 async function handler(ctx) {
     const cookie = config.zhihu.cookies;
     if (cookie === undefined) {
@@ -52,6 +54,7 @@ async function handler(ctx) {
         },
     });
     const feeds = response.data.data;
+
     const urlBase = 'https://zhihu.com';
     const buildLink = (e) => {
         if (!e || !e.target || !e.target.type) {
@@ -72,6 +75,7 @@ async function handler(ctx) {
                 return;
         }
     };
+
     /**
      * Returns one non-undefined/null element from a list of items
      * make sure there exists at least one element that is non-undefined
@@ -79,6 +83,7 @@ async function handler(ctx) {
      * @param {Array} list a list of items to be filtered
      */
     const getOne = (list) => list.find((e) => e !== undefined && e !== null);
+
     const buildActors = (e) => {
         const actors = e.actors;
         if (!actors) {
@@ -99,6 +104,7 @@ async function handler(ctx) {
                 .join('')
         );
     };
+
     const buildItem = (e) => {
         if (!e || !e.target) {
             return {};
@@ -114,6 +120,7 @@ async function handler(ctx) {
             category: [e.verb],
         };
     };
+
     const out = feeds
         .filter((e) => e.verb)
         .map((e) => {
@@ -140,6 +147,7 @@ async function handler(ctx) {
             }
             return buildItem(e);
         });
+
     return {
         title: '知乎关注动态',
         link: 'https://www.zhihu.com/follow',

@@ -90,6 +90,7 @@ async function handler(ctx) {
                     item.enclosure_url = attachmentUrl.href;
                     item.enclosure_type = (getMimeType(attachmentUrl.pathname) ?? getMimeType(attachmentUrl.pathname, documentMimeTypes))?.split(';', 1)[0];
                 }
+
                 return item;
             }),
         { concurrency: 3 }

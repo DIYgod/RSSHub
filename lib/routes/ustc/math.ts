@@ -13,7 +13,9 @@ const map = new Map([
     ['xsjl', { title: '中国科学技术大学数学科学学院 - 学术交流', id: 'xsjl' }],
     ['xsbg', { title: '中国科学技术大学数学科学学院 - 学术报告', id: 'xsbg_18822' }],
 ]);
+
 const host = 'https://math.ustc.edu.cn';
+
 export const route: Route = {
     path: '/math/:type?',
     categories: ['university'],
@@ -41,6 +43,7 @@ export const route: Route = {
 | -------- | -------- | -------- | -------- |
 | xyxw     | tzgg     | xsjl     | xsbg     |`,
 };
+
 async function handler(ctx) {
     const type = ctx.req.param('type') ?? 'tzgg';
     const info = map.get(type);
@@ -48,8 +51,10 @@ async function handler(ctx) {
         throw new InvalidParameterError('invalid type');
     }
     const id = info.id;
+
     const response = await got(`${host}/${id}/list.htm`);
     const $ = load(response.data);
+
     let items = $('#wp_news_w6 > .wp_article_list > .list_item')
         .toArray()
         .map((item): DataItem => {
@@ -64,6 +69,7 @@ async function handler(ctx) {
                 link,
             };
         });
+
     items = await pMap(
         items,
         async (item) => {
@@ -85,6 +91,7 @@ async function handler(ctx) {
         },
         { concurrency: 3 }
     );
+
     return {
         title: info.title,
         link: `${host}/${id}/list.htm`,

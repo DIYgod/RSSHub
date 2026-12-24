@@ -65,6 +65,7 @@ async function handler(ctx) {
                         responseType: 'buffer',
                     });
                     const content = load(iconv.decode(detailResponse.data, 'gbk'));
+
                     const permissionMessage = content('#messagetext p').text();
                     if (permissionMessage.includes('抱歉，您所在的用户组(游客)无法进行此操作') || permissionMessage.includes('抱歉，您尚未登录，没有权限访问该版块')) {
                         throw new ArticlePermissionError(`The source topic requires permission unavailable to anonymous readers: ${item.link}`);

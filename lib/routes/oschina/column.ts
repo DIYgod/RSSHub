@@ -29,9 +29,11 @@ const handler = async (ctx: Context): Promise<Data> => {
     const limit = getRouteLimit(ctx, 10);
     const baseUrl = 'https://www.oschina.net';
     const targetUrl = new URL(`news/column?columnId=${id}`, baseUrl).href;
+
     const response = await ofetch(targetUrl);
     const $ = load(response);
     const language = ($('html').attr('lang') ?? 'zh-CN') as Language;
+
     const list = $('div.news-item')
         .slice(0, limit)
         .toArray()
@@ -43,6 +45,7 @@ const handler = async (ctx: Context): Promise<Data> => {
             const details = await cache.tryGet(`oschina:column:news:${newsId}`, async () => {
                 const response: NewsResponse = await getNews(Number(newsId));
                 const news = response.result;
+
                 return {
                     title: news.title,
                     description: news.detail,
@@ -59,6 +62,7 @@ const handler = async (ctx: Context): Promise<Data> => {
         { concurrency: 3 }
     );
     const author = $('a.logo').attr('title');
+
     return {
         title: `${author} - ${$('div#tabDropdownListOpen a.selected').text()}`,
         description: $('meta[name="description"]').attr('content'),

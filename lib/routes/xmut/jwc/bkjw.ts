@@ -8,6 +8,7 @@ import got from '@/utils/got';
 import { parseDate, parseDateStrict } from '@/utils/time';
 
 const xmut = 'https://jwc.xmut.edu.cn';
+
 export const route: Route = {
     path: '/jwc/bkjw/:category?',
     categories: ['university'],

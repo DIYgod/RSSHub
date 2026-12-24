@@ -48,6 +48,7 @@ export const fetchList = async (link: string, limit: number) => {
                     },
                 });
                 const $detail = load(detailResponse);
+
                 return $detail('.v_news_content').html()?.trim();
             }),
             pubDate: parseDate(info.date, 8),

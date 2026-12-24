@@ -41,6 +41,7 @@ async function handler(ctx: Context) {
             category: item.categories,
         };
     });
+
     const items = await pMap(
         list,
         async (item) => ({

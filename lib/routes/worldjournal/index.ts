@@ -37,10 +37,13 @@ export const route: Route = {
     handler,
     url: 'worldjournal.com/wj/cate/breaking',
 };
+
 async function handler(ctx) {
     const { path = 'cate/breaking' } = ctx.req.param();
     const { data: response } = await got(`${baseUrl}/wj/${path}`);
+
     const $ = load(response);
+
     const list = $('.subcate-list__wrapper .subcate-list__link__text')
         .toArray()
         .map((item): DataItem => {
@@ -53,6 +56,7 @@ async function handler(ctx) {
                 pubDate: parseDate($item.find('.subcate-list__time--roc').text(), 'YYYY-MM-DD HH:mm', 8),
             };
         });
+
     const items = await pMap(
         list,
         async (item) => ({
@@ -60,7 +64,9 @@ async function handler(ctx) {
             ...(await cache.tryGet(item.link!, async () => {
                 const { data: response } = await got(item.link);
                 const $ = load(response);
+
                 $('[id^=div-gpt-ad], [class^=udn-ads-], .keywords, .next-page, .udn-ads, .article-content__ads--bd').remove();
+
                 $('img').each((_, img) => {
                     if (!img.attribs['data-src']) {
                         return;
@@ -73,6 +79,7 @@ async function handler(ctx) {
                     img.attribs.src = url.searchParams.get('u') ?? '';
                     delete img.attribs['data-src'];
                 });
+
                 return {
                     description: $('.article-content__paragraph').html(),
                     category: $('meta[name=news_keywords]').attr('content')?.split(','),
@@ -83,6 +90,7 @@ async function handler(ctx) {
         }),
         { concurrency: 3 }
     );
+
     return {
         title: $('head title').text(),
         description: $('head meta[name="description"]').attr('content'),

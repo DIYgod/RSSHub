@@ -123,6 +123,7 @@ function sanitizeHtml(pageHtml: string): string {
 async function processGameItem(game: { title: string; link: string; pubDate: string }): Promise<DataItem> {
     const contentHtml = await cache.tryGet(`elamigos:article:${game.link}`, async () => {
         const { data: pageHtml } = await got(game.link);
+
         return sanitizeHtml(pageHtml);
     });
 

@@ -77,6 +77,7 @@ async function handler() {
             const details = await cache.tryGet(`langchain:article:v2:${item.link}`, async () => {
                 const detailResponse = await got(item.link);
                 const $detail = load(detailResponse.data);
+
                 const description = $detail('.text-rich-text-v2-key-takeaways, .text-rich-text-v2-blog-post')
                     .toArray()
                     .map((section) => $detail(section).html())

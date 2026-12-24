@@ -64,6 +64,7 @@ async function handler(ctx) {
             const detail = await cache.tryGet(`ifeng:feng:${type}:${item.link}`, async () => {
                 const { data: response } = await got(item.link);
                 const $ = load(response);
+
                 const articleData = JSON.parse(
                     $('script')
                         .text()

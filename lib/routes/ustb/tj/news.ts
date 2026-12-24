@@ -26,6 +26,7 @@ const maps = {
     tyb: '/news/yxdt/tyb.htm',
     jcb: '/news/yxdt/jcb.htm',
 };
+
 function getNews(data, listingUrl: string) {
     const $ = load(data);
     return $('.zy_left li[id^="line_u6_"]')
@@ -43,6 +44,7 @@ function getNews(data, listingUrl: string) {
             };
         });
 }
+
 export const route: Route = {
     path: '/tj/news/:type?',
     categories: ['university'],
@@ -67,12 +69,15 @@ export const route: Route = {
 | ---------- | ---------- | -------- | ------ | -------- | -------------- | ------------ | ------ | ------ |
 | djkxy      | wgyxy      | ysxy     | fxy    | ldxy     | mkszyxy        | mdtsxy       | tyb    | jcb    |`,
 };
+
 async function handler(ctx) {
     let type = ctx.req.param('type') || 'all';
     if (!Object.keys(maps).includes(type)) {
         type = 'all';
     }
+
     let item;
+
     if (type === 'all') {
         const all = await pMap(
             Object.values(maps),
@@ -88,6 +93,7 @@ async function handler(ctx) {
         const response = await got(baseUrl + maps[type]);
         item = getNews(response.data, baseUrl + maps[type]);
     }
+
     return {
         title: '北京科技大学天津学院新闻动态',
         link: baseUrl,

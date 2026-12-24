@@ -33,6 +33,7 @@ async function handler() {
     if (!album) {
         throw new Error('The source did not provide a current daily photo album. Please try again when a new album is published.');
     }
+
     const { id: albumId, addtime } = album;
     const api = `http://dili.bdatu.com/jiekou/albums/a${albumId}.html`;
     const response = await got(api);

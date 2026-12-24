@@ -6,6 +6,7 @@ import got from '@/utils/got';
 
 function appendRentalAPIParams(urlString) {
     const searchParams = new URLSearchParams(urlString);
+
     searchParams.set('firstRow', '0');
     searchParams.set('page', '1');
 
@@ -22,6 +23,7 @@ async function getHouseList(houseListURL) {
     if (data.status !== 1) {
         throw new Error(`591 rental search failed: ${data.msg || 'the source returned no listing data'}`);
     }
+
     return data.data.items;
 }
 

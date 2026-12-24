@@ -58,6 +58,7 @@ async function handler(ctx) {
                 .filter((link): link is string => Boolean(link))
         ),
     ];
+
     const items = await pMap(links, getArticle, { concurrency: 3, stopOnError: false });
 
     return {

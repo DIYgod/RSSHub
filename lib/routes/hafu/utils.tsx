@@ -77,6 +77,7 @@ async function tryGetFullText(link, type) {
     if (articleData('[id^=nattach]').length !== 0) {
         articleBody = tryGetAttachments(articleData, articleBody, type, link);
     }
+
     if (!articleBody) {
         throw new Error(`Hafu article content was not found at ${link}`);
     }
@@ -121,6 +122,7 @@ async function getArticle(link: string, type: string) {
     if (type === 'ggtz') {
         const header = articleData('h1').next().text();
         const index = header.indexOf('日期');
+
         return {
             description,
             ...media,
@@ -131,6 +133,7 @@ async function getArticle(link: string, type: string) {
     if (type === 'jwc') {
         return { description, ...media, author: '供稿单位：' + articleData('span[class=authorstyle259690]').text(), pubDate: undefined };
     }
+
     return {
         description,
         ...media,

@@ -29,6 +29,7 @@ async function handler(ctx) {
         const categories = await ofetch(`${rootUrl}/api/proxy/categories`);
         categoryCode = categories.data.find((item) => item.alias === category)?.code || category;
     }
+
     const response = await ofetch(`${rootUrl}/api/proxy/resources`, {
         query: {
             type: 'ARTICLE',

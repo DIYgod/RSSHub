@@ -30,8 +30,10 @@ export const route: Route = {
     maintainers: ['zytomorrow'],
     handler,
 };
+
 async function handler(ctx) {
     const id = ctx.req.param('id');
+
     const res = await got({
         method: 'get',
         url: `https://xueqiu.com/query/v1/symbol/search/status?u=11111&count=100&comment=0&symbol=${id}&source=all&sort=time`,

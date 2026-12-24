@@ -50,7 +50,9 @@ async function handler(ctx: Context) {
             cache.tryGet(item.link, async () => {
                 const detailResponse = await ofetch(item.link);
                 const content = load(detailResponse);
+
                 item.description = content('.release-notes-content__intro .content').html()!;
+
                 return item;
             }),
         { concurrency: 3 }

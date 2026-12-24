@@ -26,6 +26,7 @@ const defaultRssItem = (item) => ({
         },
     },
 });
+
 async function processItem(item, ctx) {
     const useOldMode = ctx.req.query('old') === 'yes';
     if (item.link) {
@@ -86,6 +87,7 @@ export default {
     ListIdToName: (listId, nextData) => nextData.props.appProps.menu.channelList.flatMap((c) => c.childNodeList || []).find((l) => l.nodeId.toString() === listId.toString())?.name,
     ExtractLogo: ($: CheerioAPI) => 'https://m.thepaper.cn' + $('img.imageCover').attr('src'),
 };
+
 const ThepaperVideoDetail = ({
     videos,
 }: {
@@ -108,6 +110,7 @@ const ThepaperVideoDetail = ({
         poster={videos.coverUrl}
     ></video>
 );
+
 const ThepaperImageDetail = ({
     images,
 }: {

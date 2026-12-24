@@ -15,12 +15,15 @@ const renderToken = (token) => {
     if (token.type === 'text') {
         return token.content;
     }
+
     if (token.type === 'link') {
         return <a href={token.link}>{token.content}</a>;
     }
+
     if (token.type === 'boldText') {
         return <b>{token.content}</b>;
     }
+
     if (token.type === 'boldLink') {
         return (
             <a href={token.link}>
@@ -28,6 +31,7 @@ const renderToken = (token) => {
             </a>
         );
     }
+
     return null;
 };
 

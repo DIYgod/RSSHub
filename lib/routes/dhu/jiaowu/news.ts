@@ -74,6 +74,7 @@ async function handler(ctx: Context) {
                 } catch {
                     description = '';
                 }
+
                 return { ...item, description };
             }),
         { concurrency: 3 }

@@ -69,13 +69,16 @@ async function handler(ctx) {
                 const detailResponse = await got.get(item.link);
                 const content = load(detailResponse.data);
                 const details: Pick<DataItem, 'description' | 'enclosure_url' | 'enclosure_type' | 'enclosure_title'> = { description: content('div.qrd-content').html() };
+
                 const $enclosureEl = content('div.report-bottom a').first();
                 const enclosureUrl = $enclosureEl.attr('href');
+
                 if (enclosureUrl) {
                     details.enclosure_url = new URL(enclosureUrl, rootUrl).href;
                     details.enclosure_type = `application/${enclosureUrl.split(/\./).pop() ?? 'pdf'}`;
                     details.enclosure_title = $enclosureEl.prev().text();
                 }
+
                 return details;
             })),
         }),

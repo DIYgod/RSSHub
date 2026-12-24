@@ -19,6 +19,7 @@ const gsIndexMap = new Map([
     [7, 'tzgg/zlyzyxw.htm'],
     [8, 'tzgg/zh.htm'],
 ]);
+
 export const route: Route = {
     path: '/gs/:type?',
     categories: ['university'],
@@ -46,17 +47,20 @@ export const route: Route = {
 | -------- | -------- | -------- | -------- | ----------- | ----------- | ----------- | ----------- | --------------------- | ----------- |
 | 参数     | 0        | 1        | 2        | 3           | 4           | 5           | 6           | 7                     | 8           |`,
 };
+
 async function handler(ctx) {
     const host = 'https://gs.whu.edu.cn/';
     const paremType = ctx.req.param('type');
     const type = paremType ? Number.parseInt(paremType) : 0;
     const response = await got(host + gsIndexMap.get(type));
+
     const $ = load(response.data);
     const feedTitle = $('div.location a')
         .slice(-2)
         .toArray()
         .map((element) => $(element).text())
         .join(' > ');
+
     let items = $('.list ul li')
         .toArray()
         .map((item): DataItem => {
@@ -79,6 +83,7 @@ async function handler(ctx) {
                 const detail = await cache.tryGet(`whu:gs:categorized-content:${item.link}`, async () => {
                     const detail = await got(item.link);
                     const content = load(detail.data);
+
                     if (content('title').text() === '用户验证' && content('body').text().includes('验证码')) {
                         throw new ArticleAccessError(`Article access verification required at ${item.link}`);
                     }
@@ -111,6 +116,7 @@ async function handler(ctx) {
         },
         { concurrency: 3 }
     );
+
     return {
         title: `武汉大学研究生院 - ${feedTitle}`,
         link: host + gsIndexMap.get(type),

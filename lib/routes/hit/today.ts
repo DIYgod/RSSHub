@@ -68,6 +68,7 @@ async function handler(ctx) {
         async (item: (typeof list)[number]) => {
             const detail = await cache.tryGet(item.link, async () => {
                 const response = await got(item.link);
+
                 const $ = load(response.data);
                 const published = $('.left-attr.first').text();
                 return {

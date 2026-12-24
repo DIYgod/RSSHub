@@ -40,6 +40,7 @@ const TYPE_MAP = {
     '1': 'DOTA2',
     '2': 'CS2',
 };
+
 async function handler(ctx) {
     const type = ctx.req.param('type');
     if (!Object.hasOwn(TYPE_MAP, type)) {
@@ -58,6 +59,7 @@ async function handler(ctx) {
             const entity = item.news;
             const newsId = entity.newsId;
             const newsLink = `https://news.wmpvp.com/news.html?id=${newsId}&gameTypeStr=${type}`;
+
             const detail = await cache.tryGet(`wmpvp:detail:v2:${newsLink}`, async () => {
                 const detailResponse = await got({
                     method: 'get',
@@ -80,6 +82,7 @@ async function handler(ctx) {
         },
         { concurrency: 3 }
     );
+
     return {
         title: `完美世界电竞 - ${TYPE_MAP[type]} 资讯`,
         link: 'https://news.wmpvp.com/',

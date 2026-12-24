@@ -18,6 +18,7 @@ export const route: Route = {
     handler,
     url: 'v2rayshare.net/',
 };
+
 async function handler() {
     const { data: response } = await got('https://v2rayshare.net/wp-json/wp/v2/posts/?per_page=10&_embed=author,wp:term');
     const items = response.map((item) => ({
@@ -28,6 +29,7 @@ async function handler() {
         pubDate: parseDate(item.date_gmt, 0),
         description: item.content.rendered,
     }));
+
     return {
         title: 'V2rayShare',
         link: 'https://v2rayshare.net/',

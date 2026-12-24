@@ -9,16 +9,19 @@ import ofetch from '@/utils/ofetch';
 import { parseDate } from '@/utils/time';
 
 const host = 'https://aerospace.xmu.edu.cn';
+
 const urlMap = {
     tzgg: '/sy/xydt/tzgg/zjgx.htm',
     bksjw: '/sy/rcpy/bkspy/tzgg.htm',
     yjsjw: '/sy/rcpy/yjspy/tzgg.htm',
 };
+
 const titleMap = {
     tzgg: '通知公告',
     bksjw: '本科生教务',
     yjsjw: '研究生教务',
 };
+
 export const route: Route = {
     path: '/aero/:type',
     categories: ['university'],
@@ -62,9 +65,11 @@ async function fetchArticleContent(link: string): Promise<Pick<DataItem, 'descri
 }
 async function handler(ctx: Context) {
     const { type } = ctx.req.param();
+
     const link = host + urlMap[type];
     const response = await ofetch(link);
     const $ = load(response);
+
     const list = $('.ej_list ul li')
         .toArray()
         .map(
@@ -90,6 +95,7 @@ async function handler(ctx: Context) {
         },
         { concurrency: 3 }
     );
+
     return {
         title: titleMap[type],
         link,

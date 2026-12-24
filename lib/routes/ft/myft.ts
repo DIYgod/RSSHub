@@ -65,6 +65,7 @@ async function handler(ctx) {
                 }
 
                 const $ = load(response.data);
+
                 const content = $('article.js-article__content-body');
                 if (!content.html()?.trim() && item.content) {
                     return { ...item, description: item.content, category: item.categories };

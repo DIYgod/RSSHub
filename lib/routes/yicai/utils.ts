@@ -50,6 +50,7 @@ type ListedArticleItem = ArticleItem & {
     poster?: string;
 };
 const rootUrl = 'https://www.yicai.com';
+
 const videoMimeTypes = new Map([
     ['mp4', 'video/mp4'],
     ['m3u8', 'application/vnd.apple.mpegurl'],
@@ -141,6 +142,7 @@ const processItems = async (apiUrl: string, suppliedItems?: SourceArticle[]) => 
 async function fetchArticleDetails(link: string): Promise<ArticleDetails> {
     const detailResponse = await got({ method: 'get', url: link });
     const content = load(detailResponse.data);
+
     const pubDate = getArticleDate(content);
     const main = content('.multiText, #multi-text, .txt');
     if (new URL(link).pathname.startsWith('/topic/')) {

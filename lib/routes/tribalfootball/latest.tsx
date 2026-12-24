@@ -135,6 +135,7 @@ async function fetchArticle(id: string): Promise<DataItem> {
         ),
     };
 }
+
 export const route: Route = {
     path: '/',
     categories: ['new-media'],
@@ -150,6 +151,7 @@ export const route: Route = {
     handler,
     url: 'tribalfootball.com/',
 };
+
 async function handler() {
     const response = await ofetch<{
         data: {
@@ -166,6 +168,7 @@ async function handler() {
     }>(apiUrl, { query: { _hash: 'nl', projectId } });
     const latest = response.data.findNewsLayoutByProjectId.sections.find((section) => section.sectionType === 'MOST_RECENT' && /^MOST RECENT\s*$/i.test(section.title));
     const items = await pMap(latest?.articles ?? [], (article) => cache.tryGet(`tribalfootball:article:v3:${article.id}`, () => fetchArticle(article.id)), { concurrency: 3, stopOnError: false });
+
     return {
         title: 'Tribal Football - Latest',
         description: 'Tribal Football - Football News, Soccer News, Transfers & Rumours',

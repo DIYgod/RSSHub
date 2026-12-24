@@ -59,6 +59,7 @@ const handler = async (ctx: Context): Promise<Data> => {
                 .find('[class*="-space-x"] img')
                 .toArray()
                 .map((image) => ({ name: $(image).attr('alt')! }));
+
             return {
                 title,
                 link: new URL($el.attr('href')!, baseUrl).href,

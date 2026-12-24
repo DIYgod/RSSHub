@@ -10,12 +10,15 @@ import { parseDate } from '@/utils/time';
 
 const handler = async (ctx: Context): Promise<Data> => {
     const limit = getRouteLimit(ctx, 100);
+
     const baseUrl = 'https://windsurf.com';
     const targetUrl: string = new URL('changelog', baseUrl).href;
+
     const response = await ofetch.raw<string>(targetUrl);
     const currentUrl = response.url;
     const $: CheerioAPI = load(response._data!);
     const language = ($('html').attr('lang') ?? 'en') as Language;
+
     const title: string = $('title').text();
     const currentEntries = $('div.update-container');
     if (!currentEntries.length) {
@@ -39,6 +42,7 @@ const handler = async (ctx: Context): Promise<Data> => {
                 language,
             };
         });
+
     return {
         title,
         description: $('meta[property="og:description"]').attr('content'),
@@ -49,6 +53,7 @@ const handler = async (ctx: Context): Promise<Data> => {
         id: $('meta[property="og:url"]').attr('content'),
     };
 };
+
 export const route: Route = {
     path: '/changelog',
     name: 'Changelog',

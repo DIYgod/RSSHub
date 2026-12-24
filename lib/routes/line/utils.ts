@@ -40,6 +40,7 @@ const parseItems = (list: Array<DataItem & { link: string; hash: string }>) =>
                 }
 
                 const $ = load(data.data.content, null, false);
+
                 $('img').each((_, img) => {
                     delete img.attribs['data-hashid'];
                     if (img.attribs.src) {

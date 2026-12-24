@@ -18,6 +18,7 @@ function getUniqueArticles(
     }
     return articles.values().toArray();
 }
+
 export const route: Route = {
     path: '/video/:id?',
     categories: ['traditional-media'],
@@ -78,13 +79,16 @@ export const route: Route = {
 | yuandongli           | 中国源动力                   |
 | pioneerzone          | 直击引领区                   |`,
 };
+
 async function handler(ctx) {
     const id = ctx.req.param('id') ?? '';
+
     const limit = getRouteLimit(ctx, 30);
     const channel = id ? await getChannel('video', id, limit) : undefined;
     const currentUrl = `${rootUrl}/video${id ? `/${channel!.slug}` : ''}`;
     const apiUrl = `${rootUrl}/api/ajax/${id ? `getlistbycid?cid=${channel!.id}` : 'getjuhelist?action=video'}&page=1&pagesize=${limit}`;
     const items = await processItems(apiUrl, channel?.items);
+
     return {
         title: `第一财经 - ${channel?.name ?? '视听'}`,
         link: currentUrl,

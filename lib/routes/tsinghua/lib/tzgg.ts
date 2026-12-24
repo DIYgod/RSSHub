@@ -96,17 +96,21 @@ export const route: Route = {
     maintainers: ['linsenwang', 'Aquarius-Situla'],
     handler,
 };
+
 async function handler(ctx) {
     /* Determine the target URL based on whether a specific category is requested */
     const { category } = ctx.req.param();
     const host = category ? `https://lib.tsinghua.edu.cn/tzgg/${category}.htm` : 'https://lib.tsinghua.edu.cn/tzgg.htm';
     const response = await ofetch(host);
     const $ = load(response);
+
     /* Extract the feed title, either the specific category name or the global title */
     const feedTitle = category ? $('.tags .on').text() : '通知公告';
+
     /* Extract the logo image URL to be used as the feed icon */
     const imageUrl = $('div.logo a img').attr('src');
     const image = imageUrl ? new URL(imageUrl, host).href : undefined;
+
     /* Parse the list of notices and extract metadata for each item */
     const list = $('ul.notice-list li')
         .toArray()
@@ -121,8 +125,11 @@ async function handler(ctx) {
                 const title = $item.find('a').text();
                 const time = $item.find('.notice-date').text();
                 const a = $item.find('a').attr('href');
+
                 const itemCategory = category ? feedTitle : $item.find('.notice-label').text();
+
                 const fullUrl = new URL(a!, host).href;
+
                 return {
                     title,
                     link: fullUrl,
@@ -131,6 +138,7 @@ async function handler(ctx) {
                 };
             }
         );
+
     /* Fetch full article content for each notice using RSSHub's cache mechanism */
     const items = await pMap(
         list,
@@ -140,6 +148,7 @@ async function handler(ctx) {
         },
         { concurrency: 3, stopOnError: false }
     );
+
     return {
         title: '图书馆通知公告 - ' + feedTitle,
         link: host,

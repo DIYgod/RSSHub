@@ -29,8 +29,10 @@ async function getArticleItem(item: { title: string; link: string; pubDate?: Tem
 async function handler() {
     const baseUrl = 'https://www.tw-nongmu.com';
     const link = `${baseUrl}/market.html`;
+
     const response = await ofetch(link);
     const $ = load(response);
+
     const list = $('.list-list li')
         .toArray()
         .map((item) => {
@@ -42,8 +44,11 @@ async function handler() {
                 pubDate: parseDate($item.find('.date').text(), ['YYYY-MM-DD', 'YYYY年M月D日']),
             };
         });
+
     const items = await pMap(list, getArticleItem, { concurrency: 3 });
+
     const language = $('html').attr('lang') as Language;
+
     return {
         title: $('head title').text(),
         link,

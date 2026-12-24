@@ -26,6 +26,7 @@ export const route: Route = {
 
 async function handler(ctx) {
     const id = ctx.req.param('id');
+
     const series = await ofetch<{ name: string; desc: string; cover: string }>(`${apiBaseUrl}/series/${id}`, { headers: apiHeaders });
     const articles = await getArticles({ seriesId: id, take: getRouteLimit(ctx, 25) });
     return {

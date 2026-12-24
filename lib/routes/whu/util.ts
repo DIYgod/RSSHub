@@ -41,6 +41,7 @@ const processMeta = ($: CheerioAPI): Record<string, string> =>
             .toArray()
             .map((element) => [$(element).attr('name')!, $(element).attr('content')!])
     );
+
 /**
  * Get a specific meta value from the meta object.
  *
@@ -49,6 +50,7 @@ const processMeta = ($: CheerioAPI): Record<string, string> =>
  * @returns {string|undefined} The value of the specified meta key, or undefined if not found.
  */
 const getMeta = (metaObject, key) => (Object.hasOwn(metaObject, key) ? metaObject[key] : undefined);
+
 /**
  * Retrieves item details from a given link and updates the item object.
  * @param {Object} item    - The item object to be updated.
@@ -57,7 +59,9 @@ const getMeta = (metaObject, key) => (Object.hasOwn(metaObject, key) ? metaObjec
  */
 const getItemDetail = async (item, rootUrl): Promise<ArticleDetails> => {
     const { data: detailResponse } = await got(item.link);
+
     const content = load(detailResponse);
+
     if (content('title').text() === '用户验证' && content('body').text().includes('验证码')) {
         throw new ArticleAccessError(`Article access verification required at ${item.link}`);
     }
@@ -72,6 +76,7 @@ const getItemDetail = async (item, rootUrl): Promise<ArticleDetails> => {
             image.attr('src', source);
         }
     });
+
     // Missing the `src` properties for the videos.
     // The `src` property should be replaced with the value of `vurl` to play the video.
     // Replace videos in the content with custom JSX template.
@@ -93,8 +98,10 @@ const getItemDetail = async (item, rootUrl): Promise<ArticleDetails> => {
             })
         );
     });
+
     // Extract the description from the content.
     const description = content('div.v_news_content').html();
+
     // Only the source CMS download anchors represent attachments.
     const downloadAnchors = content('form[name="_newscontent_fromname"] a[href*="news.DownloadAttachUrl"]');
     const downloads = downloadAnchors.toArray().map((anchor) => ({
@@ -124,6 +131,7 @@ const getItemDetail = async (item, rootUrl): Promise<ArticleDetails> => {
     }
     return details;
 };
+
 /**
  * Process items asynchronously.
  *
@@ -146,6 +154,7 @@ const processItems = async <
             if (hostname !== domain && !hostname.endsWith(`.${domain}`)) {
                 return item;
             }
+
             try {
                 const detail = await cache.tryGet(`whu:details:download-mime:${item.link}`, async () => await getItemDetail(item, rootUrl));
                 return {
@@ -168,4 +177,5 @@ const processItems = async <
         },
         { concurrency: 3 }
     );
+
 export { domain, getMeta, parseCalendarDate, processItems, processMeta };

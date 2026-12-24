@@ -92,6 +92,7 @@ async function handler(ctx) {
                 const pubDate = parseDate(content('p.time').first().text(), 8);
                 content('h1').remove();
                 content('div.time-browse').remove();
+
                 return { pubDate, description: content('div.content').html() };
             });
             return { ...item, ...article };

@@ -62,6 +62,7 @@ async function handler(ctx) {
                 try {
                     const response = await got(item.link);
                     const $ = load(response.data);
+
                     const authorMatch = $('.zzxx')
                         .text()
                         .match(/作者:(.*) 发布时间/);

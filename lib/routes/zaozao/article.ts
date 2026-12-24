@@ -28,6 +28,7 @@ export const route: Route = {
 | --------- | -------- | -------- | --------- | -------- | -------- |
 | recommend | quality  | growth   | community | material | industry |`,
 };
+
 async function handler(ctx) {
     const { type = 'recommend' } = ctx.req.param();
     const response = await got({
@@ -44,7 +45,9 @@ async function handler(ctx) {
     if (!response.data.success) {
         throw new Error('The article API did not return a successful article list.');
     }
+
     const { data } = response.data;
+
     return {
         title: '前端早早聊 - 文章',
         link: `https://www.zaozao.run/article/${type}`,

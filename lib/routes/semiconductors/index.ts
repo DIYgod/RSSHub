@@ -92,6 +92,7 @@ const handler = async (ctx: Context): Promise<Data> => {
                     .contents()
                     .filter((_, node) => node.type === 'text' && /^\s*(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),\s+[A-Z]{3}\s+\d{1,2},\s+\d{4},\s+\d{1,2}:\d{2}(?:am|pm)\s*$/i.test(node.data))
                     .remove();
+
                 $$('h1').remove();
                 $$('main#main').contents().first().remove();
                 $$('main#main p').first().remove();

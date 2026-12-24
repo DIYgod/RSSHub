@@ -57,11 +57,13 @@ export const route: Route = {
     ],
     description: 'Get latest news from TheBlock by category. Note that due to website limitations, only article summaries may be available.',
 };
+
 async function handler(ctx): Promise<Data> {
     const category = ctx.req.param('category');
     const limit = getRouteLimit(ctx, 10);
     const sourceCategory = category === 'crypto-ecosystems' ? 'ecosystems' : category;
     const apiUrl = `https://www.theblock.co/api/tbco/news-category/${sourceCategory}`;
+
     try {
         const response = await ofetch<{
             data: {
@@ -71,8 +73,10 @@ async function handler(ctx): Promise<Data> {
                 };
             };
         }>(apiUrl, { query: { size: 10 } });
+
         // Extract articles from the nested data structure
         const articles = response.data?.articles || [];
+
         if (!articles.length) {
             throw new Error(`No articles found for category: ${category}`);
         }

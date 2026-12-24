@@ -76,8 +76,10 @@ interface PulseCommitter {
 
 async function handler(ctx) {
     const { user, repo, period } = ctx.req.param();
+
     const periods = ['daily', 'halfweekly', 'weekly', 'monthly'];
     const pulsePeriod = periods.includes(period) ? period : periods[2];
+
     const baseUrl = 'https://github.com';
     const link = `${baseUrl}/${user}/${repo}/pulse/${pulsePeriod}`;
     const { data: pulsePage } = await got(link);

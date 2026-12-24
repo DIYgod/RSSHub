@@ -151,6 +151,7 @@ export const getPage = async (username: string, cookieJar: CookieJar) => {
     if (page.url.includes('/accounts/suspended/')) {
         throw new ConfigNotFoundError('Instagram account suspended');
     }
+
     const { html } = page;
     const profileId = html.match(/"profile_id":"(\d+)"/)?.[1];
     if (!profileId) {

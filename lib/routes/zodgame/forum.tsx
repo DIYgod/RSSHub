@@ -55,6 +55,7 @@ async function handler(ctx) {
 
     const threadList: Array<DataItem & { tid: string }> = info.forum_threadlist.map((item) => {
         const type = info.threadtypes?.types?.[item.typeid];
+
         return {
             tid: item.tid,
             title: type ? `[${type}] ${item.subject}` : item.subject,

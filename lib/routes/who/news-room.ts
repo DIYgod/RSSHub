@@ -72,23 +72,30 @@ Language
 | ------- | ------- | ---- | -------- | ------- | ------- | --------- |
 | en      | ar      | zh   | fr       | ru      | es      | pt        |`,
 };
+
 async function handler(ctx) {
     const category = ctx.req.param('category') ?? 'feature-stories';
     const language = ctx.req.param('language') ?? '';
+
     const rootUrl = 'https://www.who.int';
     const currentUrl = `${rootUrl}/${language ? `${language}/` : ''}news-room/${category}`;
+
     const response = await got({
         method: 'get',
         url: currentUrl,
     });
+
     const $ = load(response.data);
+
     const $list = $('.list-view--item a');
     let list: any[];
+
     if ($list.length === 0) {
         const response = await got({
             method: 'get',
             url: `${rootUrl}/api/hubs/${category.replaceAll('-', '')}?sf_culture=${language || 'en'}&$orderby=PublicationDateAndTime%20desc&$select=Title,PublicationDateAndTime,ItemDefaultUrl&$top=30`,
         });
+
         list = response.data.value.map((item) => ({
             title: item.Title,
             link: `${currentUrl}/detail/${item.ItemDefaultUrl.replace(/^\/+/, '')}`,
@@ -98,6 +105,7 @@ async function handler(ctx) {
         list = $list.toArray().map((item) => {
             const $item = $(item);
             const link = $item.attr('href');
+
             return {
                 link: `${link!.startsWith('http') ? '' : rootUrl}${$item.attr('href')}`,
             };

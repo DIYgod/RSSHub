@@ -18,6 +18,7 @@ interface DiscoverQueries {
     sort: string;
     [key: string]: string;
 }
+
 export const route: Route = {
     path: '/discover/:query?/:subCate?/:hasVideo?/:city?/:college?/:recommendLevel?/:sort?',
     categories: ['design'],
@@ -164,6 +165,7 @@ AI 创作 827
 | ---- | -------- | -------- | -------- |
 | 0    | 2        | 3        | 1        |`,
 };
+
 async function handler(ctx) {
     const categories = {
         0: '精选',
@@ -183,6 +185,7 @@ async function handler(ctx) {
         44: '其他',
         827: 'AI创作',
     };
+
     const subCategories = {
         0: { 617: '运营设计', 9: '包装', 30: '动画/影视', 34: '人像摄影', 2: '商业插画', 616: '电商', 757: 'APP界面', 292: '艺术插画', 637: '家装设计', 10: '海报', 809824: '文章' },
         8: { 9: '包装', 10: '海报', 15: '品牌', 779: 'IP形象', 14: '字体/字形', 13: 'Logo', 12: '书籍/画册', 534: '宣传物料', 624: '图案', 625: '信息图表', 626: 'PPT/Keynote', 11: '其他平面', 809: '文章' },
@@ -264,6 +267,7 @@ async function handler(ctx) {
         }),
         { concurrency: 3 }
     );
+
     return {
         title: `站酷 - ${categories[queries.cate]}${queries.subCate === '0' ? '' : ` - ${subCategories[queries.cate][queries.subCate]}`}`,
         link: `${rootUrl}/discover?${new URLSearchParams(queries)}`,

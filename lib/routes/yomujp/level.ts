@@ -57,6 +57,7 @@ async function handler(ctx): Promise<Data> {
     url.searchParams.append('categories', getLevel(level));
     url.searchParams.append('per_page', `${limit}`);
     const posts = await get(url);
+
     const item = posts.map((post) => {
         const $ = load(post.content.rendered);
         const audio = $('audio > source');
@@ -65,6 +66,7 @@ async function handler(ctx): Promise<Data> {
             .filter((el) => !/^\s*文[：:]/.test($(el).text()))
             .map((el) => $(el).html())
             .join('');
+
         return {
             title: post.title.rendered,
             author: getAuthor($),
@@ -78,6 +80,7 @@ async function handler(ctx): Promise<Data> {
             enclosure_type: audio.attr('type'),
         };
     });
+
     return {
         title: level ? `${level.toUpperCase()} | 日本語多読道場` : '日本語多読道場',
         link: `https://yomujp.com/${level}`,
@@ -88,11 +91,14 @@ async function handler(ctx): Promise<Data> {
         item,
     };
 }
+
 const formatLevel = (level) => {
     const lowerCaseLevel = level?.toLowerCase();
+
     switch (lowerCaseLevel) {
         case 'n6':
             return 'n5l';
+
         case 'n5l':
         case 'n5':
         case 'n4':
@@ -100,10 +106,12 @@ const formatLevel = (level) => {
         case 'n2':
         case 'n1':
             return lowerCaseLevel;
+
         default:
             return '';
     }
 };
+
 const getLevel = (level) => {
     switch (level) {
         case 'n6':
@@ -119,11 +127,14 @@ const getLevel = (level) => {
             return '19';
         case 'n1':
             return '17';
+
         default:
             return '17,19,20,21,26,27';
     }
 };
+
 const get = async (url) => {
     const response = await got({ method: 'get', url });
+
     return response.data;
 };

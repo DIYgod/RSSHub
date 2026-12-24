@@ -69,6 +69,7 @@ async function handler() {
     const link = `${baseUrl}/contest/list`;
     const response = await ofetch(link);
     const $ = load(response);
+
     const data = getPageData<{ contests: { result: Contest[] } }>($);
     const contests = data.contests.result;
 

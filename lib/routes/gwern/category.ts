@@ -26,6 +26,7 @@ async function handler(ctx: Context) {
     const url = `${baseURL}/index`;
     const res = await ofetch(url);
     const $ = load(res);
+
     const section = $('section').filter((_, element) => $(element).attr('id') === category);
     if (!section.length) {
         throw new InvalidParameterError('Unknown Gwern category. Choose a section ID from https://gwern.net/index, such as newest.');

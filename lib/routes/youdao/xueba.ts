@@ -23,6 +23,7 @@ export const route: Route = {
     maintainers: ['nczitzk'],
     handler,
 };
+
 async function handler() {
     const rootUrl = 'https://xueba.youdao.com';
     const apiUrl = `${rootUrl}/yws/mapi/xueba/library?method=search`;
@@ -45,10 +46,12 @@ async function handler() {
             primary_category: '4',
         }),
     });
+
     const authors: Record<string, string> = {};
     for (const author of response.xuebas) {
         authors[author.uid] = author.name;
     }
+
     const list = response.notes.map((item) => ({
         type: item.type,
         title: item.title,
@@ -57,6 +60,7 @@ async function handler() {
         pubDate: parseDate(item.upt),
         link: `http://note.youdao.com/publicshare/?type=${item.type}&id=${item.id}`,
     }));
+
     const items = await pMap(
         list,
         async (item) => {
@@ -85,6 +89,7 @@ async function handler() {
         },
         { concurrency: 3, stopOnError: false }
     );
+
     return {
         title: '学霸感悟 - 有道云笔记',
         link: `${rootUrl}/web/index.html#4`,

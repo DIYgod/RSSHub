@@ -46,6 +46,7 @@ async function handler(ctx) {
         category: [item.category, ...(item.secondary_category ?? [])],
         pubDate: parseDate(item.show_time, 'X'),
     }));
+
     const out = await pMap(
         list,
         (item) =>

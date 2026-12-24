@@ -8,7 +8,9 @@ import { getRouteLimit } from '@/utils/route-limit';
 import { parseDateStrict } from '@/utils/time';
 
 const rootUrl = 'http://www.ulapia.com';
+
 const researchList = ['stock_research', 'industry_research', 'strategy_research', 'macro_research', 'ipo_research'];
+
 export const route: Route = {
     path: '/research/latest',
     categories: ['finance'],
@@ -32,6 +34,7 @@ export const route: Route = {
     handler,
     url: 'www.ulapia.com/',
 };
+
 async function handler(ctx: Context) {
     const items = await pMap(
         researchList,
@@ -53,10 +56,12 @@ async function handler(ctx: Context) {
                         pubDate: parseDateStrict(date, 'YYYY-MM-DD', 8),
                     };
                 });
+
             return items;
         },
         { concurrency: 3 }
     );
+
     return {
         title: 'Ulapia - 最新研报',
         link: rootUrl,

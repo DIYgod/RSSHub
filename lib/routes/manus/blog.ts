@@ -101,6 +101,7 @@ async function handler() {
             } catch {
                 // Keep the source's summary without caching a failed article request.
             }
+
             return { ...item, description };
         },
         { concurrency: 3 }

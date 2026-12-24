@@ -103,6 +103,7 @@ async function handler(ctx) {
         async (item) => {
             const description = await cache.tryGet(`${item.link}:body:v2`, async () => {
                 const { data: response } = await got(item.link);
+
                 return parseContent(response);
             });
             return { ...item, description };

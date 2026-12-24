@@ -31,6 +31,7 @@ export const route: Route = {
 
 async function handler() {
     const baseUrl = 'https://www.qbittorrent.org';
+
     const feedUrl = `${baseUrl}/news_feed.atom`;
     const response = await cache.tryGet(feedUrl, () => ofetch(feedUrl, { responseType: 'text' }), config.cache.routeExpire, false);
     const feed = await parser.parseString(response);

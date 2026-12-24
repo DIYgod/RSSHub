@@ -8,6 +8,7 @@ import got from '@/utils/got';
 import { compareDates, parseDate } from '@/utils/time';
 
 const host = 'https://www.ymgal.games';
+
 const types = {
     news: '?type=NEWS&page=1',
     column: '?type=COLUMN&page=1',
@@ -37,6 +38,7 @@ export const route: Route = {
 | -------- | ---- | ------ |
 | all      | news | column |`,
 };
+
 async function handler(ctx) {
     const type = ctx.req.param('type') || 'all';
     if (type !== 'all' && !Object.hasOwn(types, type)) {
@@ -61,6 +63,7 @@ async function handler(ctx) {
         const response = await got(link);
         data = response.data.data;
     }
+
     const items = await pMap(
         data,
         async (item) => {
@@ -77,12 +80,14 @@ async function handler(ctx) {
         },
         { concurrency: 3, stopOnError: false }
     );
+
     let info = '全部文章';
     if (type === 'news') {
         info = '资讯';
     } else if (type === 'column') {
         info = '专栏';
     }
+
     return {
         title: `月幕 Galgame - ${info}`,
         link: `${host}/co/article`,

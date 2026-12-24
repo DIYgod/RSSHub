@@ -124,6 +124,7 @@ async function handler(ctx) {
                 const $ = load(postDetail.data);
                 return $('.card').eq(0).find('.message').html();
             });
+
             return {
                 title: subject.text(),
                 link,

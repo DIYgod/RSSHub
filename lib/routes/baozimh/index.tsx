@@ -70,6 +70,7 @@ async function handler(ctx): Promise<Data> {
                 link,
             };
         });
+
     const combinedList = [...list, ...otherList].toReversed();
 
     const items = await pMap(

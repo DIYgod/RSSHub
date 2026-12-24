@@ -50,6 +50,7 @@ async function handler(): Promise<Data> {
 
     const posts: HazyPost[] = nextData.props.pageProps.posts || [];
     const buildId = nextData.buildId;
+
     const externalLinks = new Map(posts.flatMap((post): Array<[string, string]> => (post.external?.startsWith('/') ? [[`${baseUrl}/blog/${post.slug}`, new URL(post.external, baseUrl).href]] : [])));
 
     const list: Array<DataItem & { link: string; api: string }> = posts.map((post) => ({
@@ -66,6 +67,7 @@ async function handler(): Promise<Data> {
             const detail = await cache.tryGet(`stanford:body:v3:${item.link}`, async () => {
                 const { data: html } = await got(item.link);
                 const $post = load(html);
+
                 let content = $post('main [class^="Post_content"]').html();
                 const externalUrl = externalLinks.get(item.link);
                 if (!content && externalUrl) {

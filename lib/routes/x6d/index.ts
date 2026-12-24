@@ -40,6 +40,7 @@ export const route: Route = {
 | -------- | -------- | -------- | -------- | -------- | -------- | -------- |
 | 106      | 107      | 108      | 109      | 110      | 111      | 113      |`,
     categories: ['new-media'],
+
     features: {
         requireConfig: false,
         requirePuppeteer: false,
@@ -73,8 +74,11 @@ async function handler(ctx) {
     const { id = 'latest' } = ctx.req.param();
     const limit = getRouteLimit(ctx, 22);
     let currentUrl = new URL(id === 'latest' ? '' : `html/${id}.html`, rootUrl).href;
+
     const { data: firstResponse } = await got(currentUrl);
+
     let $;
+
     if (/<meta\s/.test(firstResponse)) {
         $ = load(firstResponse);
     } else {
@@ -83,10 +87,14 @@ async function handler(ctx) {
             throw new NotFoundError('Could not resolve the category redirect from the source page');
         }
         currentUrl = new URL(id === 'latest' ? '' : redirectParts.toReversed().join('').replaceAll("'", ''), rootUrl).href;
+
         const { data: response } = await got(currentUrl);
+
         $ = load(response);
     }
+
     $('i.rj').remove();
+
     const language = 'zh' as const satisfies Language;
     const query = id === 'latest' ? $('#newslist ul').first().find('li a:not([rel~="sponsored"])').slice(0, limit) : $('a.soft-title').slice(0, limit);
     let items: Array<
@@ -95,12 +103,14 @@ async function handler(ctx) {
         }
     > = query.toArray().map((item) => {
         const $item = $(item);
+
         return {
             title: $item.prop('title') ?? $item.text(),
             link: new URL($item.prop('href'), rootUrl).href,
             language,
         };
     });
+
     items = await pMap(
         items,
         async (item) => {

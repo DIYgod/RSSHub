@@ -53,6 +53,7 @@ export const route: Route = {
 | -------- | ------ | -------- | -------- | -------- | -------- |
 | zxgg     | xds    | zddw     | gjzz     | cxcy     | jysx     |`,
 };
+
 async function handler(ctx) {
     const subpath = ctx.req.param('subpath') ?? 'zxgg';
     if (!Object.hasOwn(arr, subpath)) {
@@ -117,12 +118,14 @@ async function handler(ctx) {
         },
         { concurrency: 3, stopOnError: false }
     );
+
     return {
         title: `西安交通大学学生就业创业信息网 - ${arr[subpath]}`,
         link: listUrl.href,
         item: items,
     };
 }
+
 const XjtuAttachments = ({
     items,
 }: {

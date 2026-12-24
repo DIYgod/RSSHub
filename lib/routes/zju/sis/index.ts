@@ -7,6 +7,7 @@ import got from '@/utils/got';
 import { parseDate } from '@/utils/time';
 
 const base = 'http://www.sis.zju.edu.cn/sischinese/';
+
 /**
  * Map of category types to their corresponding IDs and titles
  * Used to generate URLs and titles for different news categories
@@ -27,6 +28,7 @@ const categoryMap = new Map([
     [12, { id: 'xyll/list.htm', title: '浙江大学外国语学院-校友联络' }],
     [13, { id: '12609/list.htm', title: '浙江大学外国语学院-对外交流' }],
 ]);
+
 /**
  * Fetches and parses news items from a specific category page
  * @param categoryId - The category ID to fetch news from
@@ -37,8 +39,10 @@ async function fetchNewsItemsByCategory(categoryId: string): Promise<DataItem[]>
         method: 'get',
         url: `${base}${categoryId}`,
     });
+
     const $ = load(response.data);
     const newsItems = $('.news_list').find('li');
+
     return newsItems.toArray().map((item) => {
         const element = $(item);
         const href = element.find('a').attr('href');
@@ -47,6 +51,7 @@ async function fetchNewsItemsByCategory(categoryId: string): Promise<DataItem[]>
             // If the title is not found, try to extract it from the link text
             title = element.find('a').text().trim();
         }
+
         return {
             title,
             pubDate: parseDate(element.find('.news_meta').text()),
@@ -54,6 +59,7 @@ async function fetchNewsItemsByCategory(categoryId: string): Promise<DataItem[]>
         };
     });
 }
+
 /**
  * Enriches a news item with detailed content by fetching its full page
  * @param item - The basic news item to enrich
@@ -72,11 +78,14 @@ async function enrichNewsItemWithDetails(item: DataItem, refererUrl: string): Pr
                 url: item.link,
                 headers: { Referer: refererUrl },
             });
+
             const $ = load(response.data);
+
             const article = $('.wp_articlecontent');
             if (!article.length) {
                 throw new Error('Article content is unavailable; the source may require a campus connection or login.');
             }
+
             const author = $('.arti_metas .arti_publisher').text().replace('发布者：', '').trim();
             return {
                 description: article.html(),
@@ -89,6 +98,7 @@ async function enrichNewsItemWithDetails(item: DataItem, refererUrl: string): Pr
         return item;
     }
 }
+
 export const route: Route = {
     path: '/sis/:type',
     categories: ['university'],
@@ -110,6 +120,7 @@ export const route: Route = {
     handler: handleSisRequest,
     url: 'www.sis.zju.edu.cn',
 };
+
 /**
  * Main handler function for processing SIS (School of International Studies) news requests
  * @param ctx - The request context containing route parameters
@@ -118,16 +129,21 @@ export const route: Route = {
 async function handleSisRequest(ctx) {
     const requestedType = Number.parseInt(ctx.req.param('type'));
     const categoryInfo = categoryMap.get(requestedType);
+
     // Validate the requested category type
     if (!categoryInfo) {
         const validTypes = categoryMap.keys().toArray().join(', ');
         throw new Error(`Invalid type: ${requestedType}. Valid types are: ${validTypes}`);
     }
+
     const categoryUrl = `${base}${categoryInfo.id}`;
+
     // Fetch news items from all relevant categories
     const allNewsItems = await fetchNewsItemsByCategory(categoryInfo.id);
+
     // Enrich each news item with detailed content
     const enrichedItems = await pMap(allNewsItems, (item) => enrichNewsItemWithDetails(item, categoryUrl), { concurrency: 3 });
+
     return {
         title: categoryInfo.title,
         link: categoryUrl,

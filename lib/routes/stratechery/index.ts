@@ -16,6 +16,7 @@ export const route: Route = {
 
 async function handler() {
     const link = 'https://stratechery.com/';
+
     const response = await ofetch(`${link}feed/`, { responseType: 'text' });
     const feed = await new RSSParser().parseString(response);
     const items = feed.items.flatMap((item) => {

@@ -91,6 +91,7 @@ async function handler(ctx) {
             originItem: item, // temp use
         };
     });
+
     const items = await pMap(
         list,
         async (item) => {

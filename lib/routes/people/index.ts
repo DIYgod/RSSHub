@@ -69,6 +69,7 @@ async function handler(ctx) {
         async (item) => {
             const detail = await cache.tryGet<Pick<DataItem, 'description' | 'pubDate'>>(`people:detail:v4:${item.link}`, async () => {
                 const detailPage = await fetchPage(item.link!);
+
                 detailPage.$('.paper_num, #rwb_tjyd').remove();
 
                 const mainContent = detailPage.$('#rwb_zw').length ? detailPage.$('#rwb_zw') : detailPage.$('#rm_txt_zw');

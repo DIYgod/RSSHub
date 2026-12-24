@@ -12,7 +12,9 @@ const map = new Map([
     ['tzgg', { title: '中国科学技术大学研究生院 - 通知公告', id: '9' }],
     ['xwdt', { title: '中国科学技术大学研究生院 - 新闻动态', id: '10' }],
 ]);
+
 const host = 'https://gradschool.ustc.edu.cn';
+
 export const route: Route = {
     path: '/gs/:type?',
     categories: ['university'],
@@ -40,6 +42,7 @@ export const route: Route = {
 | -------- | -------- |
 | tzgg     | xwdt     |`,
 };
+
 async function handler(ctx) {
     const type = ctx.req.param('type') ?? 'tzgg';
     const info = map.get(type);
@@ -47,6 +50,7 @@ async function handler(ctx) {
         throw new InvalidParameterError('invalid type');
     }
     const id = info.id;
+
     const response = await got(`${host}/column/${id}`);
     const $ = load(response.data);
     let items = $('div.r-box > ul')
@@ -63,6 +67,7 @@ async function handler(ctx) {
                 link,
             };
         });
+
     items = await pMap(
         items,
         async (item) => {
@@ -89,6 +94,7 @@ async function handler(ctx) {
         },
         { concurrency: 3 }
     );
+
     return {
         title: info.title,
         link: `${host}/column/${id}`,

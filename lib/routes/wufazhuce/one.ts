@@ -9,6 +9,7 @@ import { parseDateStrict } from '@/utils/time';
 
 const apiUrl = 'https://wufazhuce.com/';
 const NAME = '「ONE · 一个」';
+
 export const route: Route = {
     path: '/one',
     categories: ['new-media'],
@@ -95,6 +96,7 @@ async function handler(): Promise<Data> {
                 };
             }),
     ];
+
     // Fetch and cache the complete item content.
     items = await pMap(
         items,
@@ -118,6 +120,7 @@ async function handler(): Promise<Data> {
         }),
         { concurrency: 3 }
     );
+
     // Build the feed.
     return {
         title: NAME,

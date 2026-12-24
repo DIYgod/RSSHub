@@ -80,12 +80,15 @@ async function handler(ctx) {
             try {
                 detail = await cache.tryGet<Detail>(`news:detail:${item.link}`, async () => {
                     const { data: detailResponse } = await got(item.link);
+
                     const content = load(detailResponse);
+
                     return { description: content('#detailContent').html() ?? undefined };
                 });
             } catch {
                 // Preserve the source summary when the public detail is unavailable.
             }
+
             return { ...item, description: item.description + renderDescription(detail) };
         },
         { concurrency: 3 }

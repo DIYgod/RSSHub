@@ -41,6 +41,7 @@ const handler = async (ctx: Context): Promise<Data> => {
             const details = await cache.tryGet(`oschina:event:details:${eventId}`, async () => {
                 const response = await ofetch<EventResponse>(`${apiBaseUrl}/oschinapi/event/id`, { query: { id: eventId } });
                 const event = response.result;
+
                 return {
                     title: event.topic,
                     description: event.description,
@@ -55,6 +56,7 @@ const handler = async (ctx: Context): Promise<Data> => {
         },
         { concurrency: 3 }
     );
+
     return {
         title: `OSCHINA - ${category === 'recommend' ? '强力推荐' : '最新活动'}`,
         link: targetUrl,

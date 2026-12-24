@@ -51,8 +51,10 @@ const handler = async (ctx) => {
         async (item) => {
             const details = await cache.tryGet(`sse:rules:body:v2:${item.link}`, async () => {
                 const { data: detailResponse } = await got(item.link);
+
                 const $$ = load(detailResponse);
                 const description = $$('div.allZoom').html();
+
                 return {
                     description,
                     author: $$('meta[name="author"]').prop('content'),

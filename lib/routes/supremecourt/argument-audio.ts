@@ -45,6 +45,7 @@ async function handler(ctx: Context) {
                 const content = load(detailResponse);
 
                 content('#pagetitle').remove();
+
                 const arguedDate = content('#ctl00_ctl00_MainEditable_mainContent_lblDate').text();
                 const caseName = content('#ctl00_ctl00_MainEditable_mainContent_lblCaseName').text();
                 content('#ctl00_ctl00_MainEditable_mainContent_lblCaseName').remove();

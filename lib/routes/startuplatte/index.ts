@@ -66,6 +66,7 @@ async function handler(ctx) {
         if (!post) {
             throw new NotFoundError(`WordPress did not return article ${item.id}.`);
         }
+
         return {
             title: item.title,
             link: item.link,

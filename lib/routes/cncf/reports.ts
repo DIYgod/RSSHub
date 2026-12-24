@@ -24,6 +24,7 @@ export const route: Route = {
 
 async function handler() {
     const url = `${rootURL}/reports/`;
+
     const response = await got(url);
     const $ = load(response.data);
     const list: DataItem[] = $('div.report-item')

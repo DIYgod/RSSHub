@@ -78,12 +78,14 @@ async function handler(ctx) {
                     ? await cache.tryGet(`lvv2:article:${item.link}`, async () => {
                           const articleResponse = await got(item.link);
                           const article = load(articleResponse.data);
+
                           return article('#_tl_editor')
                               .html()!
                               .replaceAll(/src=["'|]data.*?["'|]/g, '')
                               .replaceAll(/(<img.*?)data-src(.*?>)/g, '$1src$2');
                       })
                     : renderOutlink(item.link!);
+
             return { ...item, description };
         },
         { concurrency: 3 }

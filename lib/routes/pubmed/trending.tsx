@@ -92,6 +92,7 @@ async function handler(ctx) {
                     ),
                 };
             });
+
             return { ...item, ...details };
         })
     );

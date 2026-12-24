@@ -35,12 +35,17 @@ const categoryNames = ['已发布公告(方案)，即将开始', '网络报名�
 
 async function handler(ctx) {
     const category = ctx.req.param('category') ?? '0';
+
     const id = Number.parseInt(category);
     const isNumber = !Number.isNaN(id);
+
     const rootUrl = 'https://fjksbm.com';
     const currentUrl = `${rootUrl}/portal${isNumber ? '' : `/${category}`}`;
+
     const response = await got(currentUrl);
+
     const $ = load(response.data);
+
     const heading = isNumber ? categoryNames[id] : category === 'news' ? '新闻动态' : '政策法规';
     const $panel = $('.panel').filter((_, el) => $(el).children('.panel-heading').text().replaceAll(/\s/g, '') === heading?.replaceAll(/\s/g, ''));
     const list: DataItem[] = isNumber
@@ -61,6 +66,7 @@ async function handler(ctx) {
                       .find('small')
                       .text()
                       .match(/\d{4}-\d{2}-\d{2}/)?.[0];
+
                   return {
                       title: $title.attr('title') || $title.text(),
                       link: new URL($title.attr('href')!, rootUrl).href,

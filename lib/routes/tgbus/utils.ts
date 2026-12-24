@@ -9,6 +9,7 @@ const parseArticle = async (item: DataItem): Promise<DataItem> => {
     const details = await cache.tryGet(item.link!, async () => {
         const { data: response } = await got(item.link!);
         const $ = load(response);
+
         const infoBox = $('div.info-box');
         return {
             author: infoBox.find('b:nth-child(4)').text(),

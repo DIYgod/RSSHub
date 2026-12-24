@@ -49,6 +49,7 @@ async function handler(): Promise<Data> {
             const link = `${url}/${article.slug}`;
             return cache.tryGet<DataItem>(link, async () => {
                 const detail = await ofetch<NewsArticle>(`https://www.bmkg.go.id/api/content/single/${article.slug}`, { headers });
+
                 return {
                     title: detail.title,
                     link,

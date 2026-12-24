@@ -48,6 +48,7 @@ export const route: Route = {
 | -------- | -------- |
 | notice   | scholar  |`,
 };
+
 async function handler(ctx) {
     const baseUrl = 'https://news.upc.edu.cn';
     const type = ctx.req.param('type');
@@ -109,6 +110,7 @@ async function handler(ctx) {
         },
         { concurrency: 3 }
     );
+
     return {
         title: HEAD[type] + '-中国石油大学（华东）',
         link,

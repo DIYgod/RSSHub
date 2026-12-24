@@ -115,6 +115,7 @@ async function handler(ctx) {
                 const response = await got(item.link);
                 const $ = load(response.data);
                 const mainContent = $('.p-main-contents');
+
                 const author = $('.article-author__item')
                     .toArray()
                     .map((author) => ({ name: $(author).text().trim() }))

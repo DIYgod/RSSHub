@@ -48,6 +48,7 @@ async function handler() {
             const $item = $(item);
 
             const a = $item.find('.Article_Title a');
+
             const link = getNoticeLink(a.attr('href'), currentUrl);
             if (!link) {
                 return [];
@@ -72,6 +73,7 @@ async function handler() {
                 });
 
                 const content = load(detailResponse.data);
+
                 const article = content('.wp_articlecontent, .psgCont, .infodetail').first();
                 const description = article.html();
                 if (!description?.trim() || (!article.text().trim() && !article.find('img[src], video, audio, iframe[src], a[href], svg, picture').length)) {

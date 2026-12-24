@@ -29,6 +29,7 @@ export const route: Route = {
 
 async function handler(ctx) {
     const { username, type = 'video' } = ctx.req.param();
+
     if (!Object.hasOwn(apiUrlMap, type)) {
         throw new InvalidParameterError('Invalid content type. Use video or image.');
     }

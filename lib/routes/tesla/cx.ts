@@ -106,9 +106,11 @@ export const route: Route = {
 
 </details>`,
 };
+
 async function handler(ctx) {
     const { category, city } = ctx.req.param();
     const limit = getRouteLimit(ctx, 10);
+
     const currentUrl = new URL(`user-right/list${category ? `/${category}` : ''}`, rootUrl).href;
     const apiUrl = new URL('api/voucherpackage/merchant', rootApiUrl).href;
     const apiCategoryUrl = new URL('api/category', rootApiUrl).href;
@@ -117,7 +119,9 @@ async function handler(ctx) {
             type: 2,
         },
     });
+
     const categoryObject = categoryResponse.data.findLast((c) => c.name === category);
+
     const { data: response } = await got(apiUrl, {
         searchParams: {
             pageSize: limit,
@@ -127,6 +131,7 @@ async function handler(ctx) {
             city,
         },
     });
+
     let items = response.data.pageDatas.slice(0, limit).map((item) => ({
         title: item.venueName ?? item.title,
         link: new URL(`user-right/detail/${item.id}`, rootUrl).href,
@@ -152,17 +157,24 @@ async function handler(ctx) {
         pubDate: parseDate(item.publishedAt),
         parkingLocationId: item.parkingLocationId,
     }));
+
     items = await Promise.all(
         items.map((item) =>
             cache.tryGet(item.link, async () => {
                 if (item.parkingLocationId) {
                     item.guid = `tesla-user-right#${item.guid}`;
+
                     delete item.parkingLocationId;
+
                     return item;
                 }
+
                 const apiItemUrl = new URL(`api/voucherpackage/merchant/${item.guid}`, rootApiUrl).href;
+
                 const { data: detailResponse } = await got(apiItemUrl);
+
                 const data = detailResponse.data;
+
                 item.title = data.title ?? item.title;
                 item.description = renderDescription({
                     data,
@@ -171,16 +183,21 @@ async function handler(ctx) {
                 item.author = data.merchants ? data.merchants.map((a) => a.name).join('/') : undefined;
                 item.category = [...new Set([...item.category, ...data.categories])].filter(Boolean);
                 item.guid = `tesla-user-right#${item.guid}`;
+
                 return item;
             })
         )
     );
+
     const { data: currentResponse } = await got(currentUrl);
+
     const $ = load(currentResponse);
+
     const author = $('title').text();
     const description = `${city ?? ''}${category ?? ''}`;
     const icon = new URL($('link[rel="icon"]').prop('href')!, rootUrl).href;
     const language = $('html').prop('lang') as Language;
+
     return {
         item: items,
         title: `${author}权益中心${description ? ` - ${description}` : ''}`,
