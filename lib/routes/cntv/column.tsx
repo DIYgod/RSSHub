@@ -52,7 +52,7 @@ async function handler(ctx) {
     if (!data?.length) {
         throw new NotFoundError('No videos found for this CNTV column. Check the column ID on a programme episode page.');
     }
-    const name = data[0].title.match(/《(.*?)》/)[1];
+    const name = data[0].title.match(/[《[](.*?)[》\]]/)[1];
 
     return {
         title: `CNTV 栏目 - ${name}`,
