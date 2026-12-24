@@ -21,19 +21,19 @@ export const route: Route = {
 
 async function handler(ctx: Context) {
     const { type } = ctx.req.param();
-    const link = `http://grs.dlmu.edu.cn/zsgz/${type}.htm`;
+    const link = `https://grs.dlmu.edu.cn/zsgz/${type}.htm`;
     const response = await ofetch(link);
 
     const $ = load(response);
-    const list = $('div.main_conRCb ul li')
+    const list = $('.n_bt li')
         .toArray()
         .map((item): DataItem => {
             const $item = $(item);
             const a = $item.find('a');
             return {
-                title: a.text(),
+                title: a.attr('title')!,
                 link: new URL(a.attr('href')!, link).href,
-                pubDate: parseDate($item.find('span').text(), 8),
+                pubDate: parseDate($item.find('i').text(), 8),
             };
         });
 
@@ -45,7 +45,7 @@ async function handler(ctx: Context) {
                 cache.tryGet(item.link!, async () => {
                     const detailResponse = await ofetch(item.link!);
                     const content = load(detailResponse);
-                    item.description = content('div.main_conDiv').html();
+                    item.description = content('.show form').html();
                     return item;
                 })
             )
