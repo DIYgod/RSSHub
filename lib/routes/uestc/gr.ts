@@ -1,12 +1,13 @@
 import { load } from 'cheerio';
 import type { Context } from 'hono';
+import { FetchError } from 'ofetch';
 import pMap from 'p-map';
 
 import InvalidParameterError from '@/errors/types/invalid-parameter';
 import type { Data, Route } from '@/types';
 import cache from '@/utils/cache';
 import ofetch from '@/utils/ofetch';
-import { parseDateStrict } from '@/utils/time';
+import { parseDate, parseDateStrict } from '@/utils/time';
 
 const baseUrl = 'https://gr.uestc.edu.cn/';
 
@@ -77,7 +78,16 @@ async function handler(ctx: Context): Promise<Data> {
             const newsLink = new URL(element.attr('href')!, indexUrl).href;
 
             const newsDetail = await cache.tryGet(`uestc:gr:v3:${newsLink}`, async () => {
-                const newsContent = await ofetch(newsLink);
+                let newsContent;
+                try {
+                    newsContent = await ofetch(newsLink);
+                } catch (error) {
+                    // a removed notice can stay in the list, keep the list item then
+                    if (error instanceof FetchError && error.statusCode === 404) {
+                        return { pubDate: parseDate(`${element.find('time em').text()}-${element.find('time span').text()}`, 8) };
+                    }
+                    throw error;
+                }
                 const content = load(newsContent);
 
                 const basicInfo = content('.dtl-tit .cont').text();
