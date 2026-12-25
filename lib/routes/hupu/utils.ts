@@ -246,7 +246,8 @@ export function getEntryDetails(item: DataItem): Promise<DataItem> {
                 const nextData = extractNextData<ThreadNextData>(html, item.link);
                 const modules = nextData.props?.pageProps?.threadData?.data?.moduleConfigList;
                 const time = modules?.user?.moduleContent?.time;
-                pubDate ??= parseDate(time, ['HH:mm', 'MM-DD HH:mm', 'YYYY-MM-DD HH:mm'], 8) ?? (time ? parseRelativeDate(time, 8) : undefined);
+                // Longest first: 'HH:mm' also matches the start of '12-24 21:08'.
+                pubDate ??= parseDate(time, ['YYYY-MM-DD HH:mm', 'MM-DD HH:mm', 'HH:mm'], 8) ?? (time ? parseRelativeDate(time, 8) : undefined);
                 const contentStr = modules?.content?.moduleContent?.content;
                 if (contentStr) {
                     const matchContent: MatchContent = JSON.parse(contentStr);
