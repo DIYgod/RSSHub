@@ -51,7 +51,7 @@ async function handler(ctx) {
     );
 
     const list = preloadedState.transformed.tag.items.map((item) => ({
-        title: item.dangerousHed,
+        title: load(item.dangerousHed).text(),
         description: item.dangerousDek,
         link: `${baseUrl}${item.url}`,
         author: item.contributors.author.items.map((author) => author.name).join(', '),
