@@ -49,7 +49,7 @@ async function handler(ctx) {
             guid: `bt0:resource:${i.id}`,
             description: `文件大小：${i.zsize}`,
             link: `${host}/tr/${i.id}.html`,
-            pubDate: i.ezt ? parseDate(i.ezt, 'X') : undefined,
+            pubDate: i.ezt ? parseDate(i.ezt, 8) : undefined,
             enclosure_type: 'application/x-bittorrent',
             enclosure_url: i.zlink,
             enclosure_length: genSize(i.zsize),
