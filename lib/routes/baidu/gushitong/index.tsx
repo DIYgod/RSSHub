@@ -52,6 +52,8 @@ async function handler(ctx) {
         headers: {
             'Acs-Token': '600',
         },
+        // The API answers 403 `hit risk` to most requests that offer the client's full curve list, so P-256 is pinned.
+        ecdhCurve: 'P-256',
     });
     const item = response.data.Result.list.map((e) => ({
         title: e.name,
