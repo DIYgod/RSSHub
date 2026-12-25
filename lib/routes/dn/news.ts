@@ -113,7 +113,7 @@ async function handler(ctx) {
         )
     );
 
-    const title = $('a.logo').attr('title');
+    const title = $('.dual-logo img').attr('alt');
     const icon = new URL($('link[rel="icon"]').attr('href')!, rootUrl).href;
 
     return {
