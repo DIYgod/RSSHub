@@ -4,7 +4,7 @@ import { parseDate } from '@/utils/time';
 export const BASE_URL = 'https://battle.training';
 export const API_URL = 'https://api.battle.training';
 
-export type MatchSide = {
+type MatchSide = {
     bot: string;
     version?: string;
     handle?: string;
