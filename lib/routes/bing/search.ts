@@ -44,7 +44,7 @@ async function handler(ctx) {
         item: data.items.map((e) => ({
             ...e,
             description: e.content,
-            pubDate: e.pubDate ? parseDate(e.pubDate, 'dddd, DD M[月] YYYY HH:mm:ss [GMT]', 0) : undefined,
+            pubDate: e.pubDate ? parseDate(e.pubDate, ['dddd, DD M[月] YYYY HH:mm:ss [GMT]', 'ddd, DD MMM YYYY HH:mm:ss [GMT]'], 0) : undefined,
         })) as DataItem[],
     };
 }
