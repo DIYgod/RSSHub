@@ -12,7 +12,8 @@ const getArticle = (url: string) =>
     cache.tryGet(`tisi:article:${url}`, async () => {
         const response = await got(url);
         const $ = load(response.data);
-        return { description: $('div.article-content').html() ?? undefined };
+        $('.post-footer').remove();
+        return { description: $('.post-content').html() ?? undefined };
     });
 
 export const route: Route = {
@@ -38,13 +39,13 @@ async function handler() {
 
     const response = await got(url);
     const $ = load(response.data);
-    const list = $('div.new-artice-list-box')
+    const list = $('.latest-update .post')
         .toArray()
         .map((item): DataItem => ({
-            title: $(item).find('p.new-article-title > a').text(),
-            link: new URL($(item).find('p.new-article-title > a').attr('href')!, rootUrl).href,
-            pubDate: parseDate($(item).find('p.new-article-date > span.left-span').text()),
-            category: $(item).find('p.new-article-date > span:nth-child(1)').text(),
+            title: $(item).find('.title > a').text(),
+            link: new URL($(item).find('.title > a').attr('href')!, rootUrl).href,
+            pubDate: parseDate($(item).find('.date').text()),
+            category: $(item).find('.category').text(),
         }));
 
     const items = await pMap(list, async (item): Promise<DataItem> => ({ ...item, ...(await getArticle(item.link!)) }), { concurrency: 3 });
