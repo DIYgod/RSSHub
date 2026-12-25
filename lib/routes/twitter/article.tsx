@@ -33,8 +33,8 @@ interface ArticleMediaEntity {
     media_info?: {
         __typename?: string;
         original_img_url?: string;
-        variants?: Array<{ bitrate?: number; content_type?: string; url?: string }>;
-        video_info?: { variants?: Array<{ bitrate?: number; content_type?: string; url?: string }> };
+        variants?: Array<{ bit_rate?: number; content_type?: string; url?: string }>;
+        video_info?: { variants?: Array<{ bit_rate?: number; content_type?: string; url?: string }> };
     };
 }
 interface ArticleEntity {
@@ -64,7 +64,7 @@ const getBestMp4Url = (media?: ArticleMediaEntity): string | undefined => {
         if (!isHttpUrl(variant.url)) {
             continue;
         }
-        const bitrate = variant.bitrate ?? 0;
+        const bitrate = variant.bit_rate ?? 0;
         if (!(variant.content_type === 'video/mp4' || /\.mp4(?:[?#]|$)/i.test(variant.url)) || (bestUrl !== undefined && bitrate <= bestBitrate)) {
             continue;
         }
