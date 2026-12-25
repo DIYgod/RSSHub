@@ -1,3 +1,5 @@
+import { load } from 'cheerio';
+
 import { parseDate } from '@/utils/time';
 
 import type { LiteratureResponse } from './types';
@@ -9,7 +11,7 @@ export const literatureFields = 'titles.title,abstracts.value,keywords.value,aut
 
 export const parseLiterature = (hits: LiteratureResponse['hits']['hits']) =>
     hits.map((item) => ({
-        title: item.metadata.titles.map((t) => t.title).join(' '),
+        title: load(item.metadata.titles[0].title).text(),
         link: `${baseUrl}/literature/${item.id}`,
         description: item.metadata.abstracts?.map((a) => `<span>${a.value}</span>`).join('<br>'),
         pubDate: parseDate(item.created),
