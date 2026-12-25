@@ -121,7 +121,7 @@ async function handler(ctx: Context): Promise<Data> {
                     link,
                     image: response.cover,
                     category: response.tags,
-                    description: 'zhTextList' in response && 'enTextList' in response ? renderBilingual(response.zhTextList, response.enTextList) : response.content,
+                    description: 'zhTextList' in response && 'enTextList' in response && response.enTextList.length > 0 ? renderBilingual(response.zhTextList, response.enTextList) : response.content,
                 };
 
                 if ('paperList' in response) {
