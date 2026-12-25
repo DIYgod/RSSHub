@@ -44,7 +44,7 @@ async function handler(ctx: Context): Promise<Data> {
                 cache.tryGet(item.link, async (): Promise<DataItem> => {
                     const response = await ofetch(item.link);
                     const $ = load(response);
-                    const title = $('.m3page_t').text();
+                    const title = $('meta[name="ArticleTitle"]').attr('content') ?? $('.m3page_t').text();
 
                     return {
                         ...item,
