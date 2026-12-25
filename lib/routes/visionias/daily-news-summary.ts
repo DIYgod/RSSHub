@@ -67,7 +67,8 @@ function processNews(page: string) {
             return {
                 title,
                 link,
-                guid: link,
+                // The link is the newspaper's home page, shared by every summary from that paper.
+                guid: `${link}#${title}`,
                 description: content.children('div[x-show]').html(),
                 pubDate: parseDateStrict(metadata.eq(2).text(), 'YYYY-MM-DD'),
                 category,
