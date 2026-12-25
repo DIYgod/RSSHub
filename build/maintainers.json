@@ -8187,6 +8187,9 @@
   "/nmc/weatheralarm/:province?": [
     "ylc395"
   ],
+  "/nmefc/climate-watch": [
+    "pseudoyu"
+  ],
   "/nmtv/column/:id?": [
     "nczitzk"
   ],

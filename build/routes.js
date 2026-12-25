@@ -113897,6 +113897,39 @@ export default {
     "url": "nmc.cn",
     "lang": "zh-CN"
   },
+  "nmefc": {
+    "routes": {
+      "/climate-watch": {
+        "path": "/climate-watch",
+        "categories": [
+          "forecast"
+        ],
+        "example": "/nmefc/climate-watch",
+        "radar": [
+          {
+            "source": [
+              "www.nmefc.cn/climateWatch"
+            ],
+            "target": "/climate-watch"
+          }
+        ],
+        "name": "气候监测",
+        "maintainers": [
+          "pseudoyu"
+        ],
+        "url": "www.nmefc.cn/climateWatch",
+        "location": "climate-watch.ts",
+        "module": () => import('@/routes/nmefc/climate-watch.ts')
+      }
+    },
+    "apiRoutes": {},
+    "name": "国家海洋环境预报中心",
+    "url": "nmefc.cn",
+    "categories": [
+      "forecast"
+    ],
+    "lang": "zh-CN"
+  },
   "nmtv": {
     "routes": {
       "/column/:id?": {

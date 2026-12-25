@@ -2573,6 +2573,7 @@ export type RoutePath =
   | `/nltimes/news/:category?`
   | `/nmc/publish/:id{.+}?`
   | `/nmc/weatheralarm/:province?`
+  | `/nmefc/climate-watch`
   | `/nmtv/column/:id?`
   | `/nobelprize/:caty?`
   | `/nodejs/blog/:language?`
