@@ -67,9 +67,9 @@ async function handler(ctx: Context) {
                 const content = load(detailResponse);
                 item.description = content('div.article').html();
                 item.author = content('meta[name="ContentSource"]').attr('content');
-                const time = content('span.time').text();
-                if (time) {
-                    item.pubDate = parseDate(time, 8);
+                const pubDate = content('meta[name="PubDate"]').attr('content');
+                if (pubDate) {
+                    item.pubDate = parseDate(pubDate, 8);
                 }
                 return item;
             })
