@@ -106,7 +106,7 @@ async function handler(ctx) {
                         .toArray()
                         .map((c) => content(c).text()),
                 ];
-                item.pubDate = parseDate(content('.news-detail-meta-item.date span').text(), language === 'en-us' ? 'DD MMM YYYY hh:mm:ss A' : 'YYYY-MM-DD HH:mm:ss', 8);
+                item.pubDate = parseDate(content('.news-detail-meta-item.date time').attr('datetime')!);
 
                 return item;
             })
