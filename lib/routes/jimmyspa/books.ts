@@ -76,7 +76,7 @@ async function handler(ctx) {
 
                 const publishDateMatch = bookInfoWrap.match(/<span>(首次出版|First Published|初版)<\/span>\s*<span class="num">([^<]+)<\/span>/);
                 const publicationDate = publishDateMatch?.[2];
-                const publishDate = publicationDate ? parseDate(`${publicationDate}T00:00:00+08:00`) : undefined;
+                const publishDate = publicationDate ? parseDate(publicationDate, 8) : undefined;
 
                 return {
                     processedDescription,
