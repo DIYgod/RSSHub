@@ -33,6 +33,13 @@ interface Media {
     original_info?: { width?: number; height?: number };
 }
 
+interface Article {
+    title?: string;
+    content_state?: { blocks?: object[]; entityMap?: object };
+    plain_text?: string;
+    preview_text?: string;
+}
+
 interface Tweet {
     __typename?: string;
     rest_id: string;
@@ -47,6 +54,7 @@ interface Tweet {
     url_entities?: object[];
     mention_entities?: object[];
     media_entities2?: Media[];
+    article?: Article & { article_results?: { result?: Article } };
     note_tweet?: { note_tweet_results?: { result?: { text?: string; entity_set?: Partial<Entities> } } };
     core?: { user_results?: { result?: User } };
     quoted_tweet_results?: { result?: Tweet };
@@ -124,6 +132,7 @@ interface LegacyTweet {
     in_reply_to_status?: LegacyTweet;
     is_quote_status: boolean;
     quoted_status: LegacyTweet | undefined;
+    article?: Article;
 }
 
 const baseUrl = 'https://x.com';
@@ -247,6 +256,11 @@ const getMediaLink = (text: string[], indices: Media['indices']) => {
     return link.startsWith('https://t.co/') ? link : '';
 };
 
+const extractArticle = (raw: Tweet['article']): Article | undefined => {
+    const article = raw?.article_results ? raw.article_results.result : raw;
+    return article && typeof article === 'object' && (article.title || article.content_state || article.plain_text || article.preview_text) ? article : undefined;
+};
+
 /** Converts a post to the legacy shape that ProcessFeed reads */
 const toLegacyTweet = (tweet: Tweet, withQuote = true): LegacyTweet => {
     const details = tweet.details ?? {};
@@ -258,6 +272,7 @@ const toLegacyTweet = (tweet: Tweet, withQuote = true): LegacyTweet => {
         url: getMediaLink(codePoints, item.indices),
         sizes: { large: { w: item.original_info?.width, h: item.original_info?.height } },
     }));
+    const article = extractArticle(tweet.article);
     // Long posts carry their full text separately, with entities of their own
     const note = tweet.note_tweet?.note_tweet_results?.result;
     const longPost = typeof note?.text === 'string' && note.entity_set ? { text: note.text, entities: note.entity_set } : undefined;
@@ -298,6 +313,7 @@ const toLegacyTweet = (tweet: Tweet, withQuote = true): LegacyTweet => {
         in_reply_to_screen_name: tweet.reply_to_user_results?.result?.core?.screen_name,
         is_quote_status: Boolean(quoted),
         quoted_status: quoted && toLegacyTweet(quoted, false),
+        ...(article && { article }),
     };
 };
 

@@ -92,6 +92,24 @@ const gqlFeatures = {
     Likes: gqlFeatureFeed,
 };
 
+const articleFieldToggles = {
+    withArticleRichContentState: true,
+    withArticlePlainText: true,
+};
+
+const gqlFieldToggles = {
+    UserTweets: articleFieldToggles,
+    UserOriginalsTimeline: articleFieldToggles,
+    UserTweetsAndReplies: articleFieldToggles,
+    UserMedia: articleFieldToggles,
+    SearchTimeline: articleFieldToggles,
+    ListLatestTweetsTimeline: articleFieldToggles,
+    HomeTimeline: articleFieldToggles,
+    HomeLatestTimeline: articleFieldToggles,
+    TweetDetail: articleFieldToggles,
+    Likes: articleFieldToggles,
+};
+
 const bearerToken = 'Bearer AAAAAAAAAAAAAAAAAAAAANRILgAAAAAAnNwIzUejRCOuH5E6I8xnZz4puTs%3D1Zv7ttfk8LF81IUq16cHjhLTvJu4FA33AGWWjCpTnA';
 
-export { baseUrl, bearerToken, gqlFeatures, gqlMap, initGqlMap, thirdPartySupportedAPI };
+export { baseUrl, bearerToken, gqlFeatures, gqlFieldToggles, gqlMap, initGqlMap, thirdPartySupportedAPI };

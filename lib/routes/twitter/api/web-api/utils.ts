@@ -13,7 +13,7 @@ import proxy from '@/utils/proxy';
 import wait from '@/utils/wait';
 
 import { getClientTransactionId } from './client-transaction-id';
-import { baseUrl, bearerToken, gqlFeatures, gqlMap, thirdPartySupportedAPI } from './constants';
+import { baseUrl, bearerToken, gqlFeatures, gqlFieldToggles, gqlMap, thirdPartySupportedAPI } from './constants';
 // import login from './login';
 
 export type ApiParams = Record<string, string | number | boolean | undefined>;
@@ -266,6 +266,7 @@ export const paginationTweets = async (endpoint: string, userId: number | undefi
     const params = {
         variables: JSON.stringify({ ...variables, userId }),
         features: JSON.stringify(gqlFeatures[endpoint]),
+        ...(gqlFieldToggles[endpoint] && { fieldToggles: JSON.stringify(gqlFieldToggles[endpoint]) }),
     };
 
     const fetchData = async () => {
@@ -342,6 +343,10 @@ const hydrateLegacyTweet = (legacy: any, tweet: any) => {
         };
     }
     legacy.id_str = tweet.rest_id ?? legacy.id_str;
+    const article = tweet.article?.article_results ? tweet.article.article_results.result : tweet.article;
+    if (article && typeof article === 'object' && (article.title || article.content_state || article.plain_text || article.preview_text)) {
+        legacy.article = article;
+    }
     const note = tweet.note_tweet?.note_tweet_results?.result;
     if (typeof note?.text !== 'string') {
         return;
