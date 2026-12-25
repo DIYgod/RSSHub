@@ -49,7 +49,7 @@ async function handler(ctx) {
         return {
             title: $item.find('h3').attr('title')!,
             pubDate: parseDate($item.find('.date').text().trim(), 'YY-MM-DD', 8),
-            link: `http://www.grs.zju.edu.cn${$item.find('a').eq(-1).attr('href')}`,
+            link: new URL($item.find('a').eq(-1).attr('href')!, host).href,
             description: $item.find('p').text(),
         };
     });
