@@ -19,28 +19,6 @@ export const route: Route = {
     url: 'research.netflix.com/',
 };
 
-const resolveArticle = (data, store) => {
-    if (!(data instanceof Object)) {
-        return data;
-    }
-
-    if (Array.isArray(data)) {
-        return data.map((item) => resolveArticle(item, store));
-    }
-
-    if (data.type === 'id') {
-        const id = data.id;
-        const target = store[id];
-        return target === undefined ? null : resolveArticle(target, store);
-    }
-
-    const out = {};
-    for (const [k, v] of Object.entries(data)) {
-        out[k] = resolveArticle(v, store);
-    }
-    return out;
-};
-
 async function handler() {
     const baseUrl = 'https://research.netflix.com';
     const link = `${baseUrl}/archive`;
@@ -48,11 +26,8 @@ async function handler() {
 
     const $ = load(response);
     const nextData = JSON.parse($('#__NEXT_DATA__').text());
-    const store = nextData.props.pageProps.serverState.apollo.data;
 
-    const list = Object.values(store.ROOT_QUERY)
-        .map((value) => resolveArticle(value, store))
-        .flatMap((i) => i.items);
+    const list = Object.values<any>(nextData.props.pageProps.content.Archive.data).flatMap((collection) => collection.items);
 
     const seen = new Set();
     const items = list
@@ -68,8 +43,8 @@ async function handler() {
             description: item.description,
             link: item.link,
             guid: item.link,
-            pubDate: (item.date ?? item.startDate) ? parseDate(item.date ?? item.startDate) : undefined,
-            category: item.tags?.json,
+            pubDate: item.date ? parseDate(item.date) : undefined,
+            category: item.tags,
             image: item.image?.url,
         }));
 
