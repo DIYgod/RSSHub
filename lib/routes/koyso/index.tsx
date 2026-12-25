@@ -130,16 +130,15 @@ const handler = async (ctx: Context): Promise<Data> => {
 
                 $$('h1.content_title').remove();
 
-                const published = $$('meta[property="article:published_time"]').attr('content');
-                const modified = $$('meta[property="article:modified_time"]').attr('content');
+                const updated = $$('time').first().attr('datetime');
                 const content = $$('div.content_body');
                 const description = item.description + (content.html() || '');
 
                 const processedItem: DataItem = {
                     title,
                     description,
-                    pubDate: published ? parseDate(published) : undefined,
-                    updated: modified ? parseDate(modified) : undefined,
+                    pubDate: updated ? parseDate(updated) : undefined,
+                    updated: updated ? parseDate(updated) : undefined,
                     content: {
                         html: description,
                         text: content.text(),
