@@ -31,13 +31,13 @@ async function handler(): Promise<Data> {
             const response = await ofetch(link);
             const $ = load(response);
 
-            return $('.text-list li a')
+            return $('.text-list-item, .media-card, .gallery-item')
                 .toArray()
                 .map((item) => {
                     const $item = $(item);
                     return {
-                        title: $item.find('h3').text(),
-                        link: new URL($item.attr('href')!, link).href,
+                        title: $item.find('.text-list-title, .media-title, .gallery-item-title').text().trim(),
+                        link: new URL($item.find('a').attr('href')!, link).href,
                     };
                 });
         })
@@ -46,14 +46,14 @@ async function handler(): Promise<Data> {
     const items = await pMap(
         lists.flat(),
         async (item: DataItem & { link: string }) => {
-            const article = await cache.tryGet(`ynnu:article:v4:${item.link}`, async () => {
+            const article = await cache.tryGet(`ynnu:article:v5:${item.link}`, async () => {
                 const response = await ofetch(item.link);
                 const $ = load(response);
                 return {
-                    title: $('.art-tit h3').text(),
-                    pubDate: parseDate($('.art-tit p span').text(), '发布日期：YYYY-MM-DD', 8),
+                    title: $('.article-title').text(),
+                    pubDate: parseDate($('.article-meta .meta-item').first().text().trim(), '发布日期：YYYY-MM-DD', 8),
                     description: $('.v_news_content').html(),
-                    category: [$('.channl-menu h2').text().trim()],
+                    category: [$('.page-content-title').text().trim()],
                 };
             });
             return { ...item, ...article };
