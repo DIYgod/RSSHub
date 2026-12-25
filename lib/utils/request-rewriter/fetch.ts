@@ -15,7 +15,7 @@ import limitResponseSize from '@/utils/request-rewriter/limit-response-size';
 import { publicLookup, publicOnly as publicOnlyInterceptor } from '@/utils/request-rewriter/public-only';
 
 const limiter = new RateLimiterMemory({
-    points: 10,
+    points: config.requestMaxPerSecond,
     duration: 1,
     execEvenly: true,
 });

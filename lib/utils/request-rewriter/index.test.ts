@@ -364,4 +364,27 @@ describe('request-rewriter', () => {
             fetchSpy.mockRestore();
         }
     }, 20000);
+
+    it('rate limiter with REQUEST_MAX_PER_SECOND', async () => {
+        vi.stubEnv('REQUEST_MAX_PER_SECOND', '100');
+        vi.resetModules();
+        vi.useFakeTimers();
+        const { default: undici } = await import('undici');
+        const fetchSpy = vi.spyOn(undici, 'fetch').mockImplementation(() => Promise.resolve(createJsonResponse()));
+
+        try {
+            const { default: wrappedFetch } = await import('@/utils/request-rewriter/fetch');
+            const tasks = Array.from({ length: 50 }, () => wrappedFetch('http://rsshub.test/headers'));
+
+            // 50 requests take half a second, not five
+            await vi.advanceTimersByTimeAsync(700);
+            expect(fetchSpy).toHaveBeenCalledTimes(50);
+            await Promise.all(tasks);
+        } finally {
+            vi.useRealTimers();
+            fetchSpy.mockRestore();
+            vi.unstubAllEnvs();
+            vi.resetModules();
+        }
+    });
 });

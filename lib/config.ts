@@ -26,6 +26,7 @@ type ConfigEnvKeys =
     | 'REQUEST_TIMEOUT'
     | 'REQUEST_MAX_RESPONSE_SIZE'
     | 'REQUEST_AUTO_SELECT_FAMILY'
+    | 'REQUEST_MAX_PER_SECOND'
     | 'REQUEST_RATE_LIMITS'
     | 'WORDPRESS_ALLOWED_DOMAINS'
     | 'UA'
@@ -298,6 +299,7 @@ export type Config = {
     requestTimeout: number;
     requestMaxResponseSize: number;
     requestAutoSelectFamily?: boolean;
+    requestMaxPerSecond: number;
     requestRateLimits: HostRateLimits;
     ua: string;
     isDefaultUA: boolean;
@@ -853,6 +855,7 @@ const calculateValue = () => {
         requestTimeout: toInt(envs.REQUEST_TIMEOUT, 30000), // Milliseconds to wait for the server to end the response before aborting the request
         requestMaxResponseSize: toInt(envs.REQUEST_MAX_RESPONSE_SIZE, 16 * 1024 * 1024), // Bytes a response body may have after its Content-Encoding is decoded
         requestAutoSelectFamily: envs.REQUEST_AUTO_SELECT_FAMILY === undefined ? undefined : toBoolean(envs.REQUEST_AUTO_SELECT_FAMILY, false),
+        requestMaxPerSecond: toInt(envs.REQUEST_MAX_PER_SECOND, 10), // Requests that one process sends in a second, to all hosts together
         requestRateLimits: parseHostRateLimits(envs.REQUEST_RATE_LIMITS),
         ua: envs.UA || (toBoolean(envs.NO_RANDOM_UA, false) ? TRUE_UA : 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36'),
         isDefaultUA: !envs.UA && !toBoolean(envs.NO_RANDOM_UA, false),
