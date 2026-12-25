@@ -63,7 +63,8 @@ Examples:
                 const reviewDateText = el.find('.curator_review_date').text().trim();
 
                 const notCurrentYearPattern = /,\s\d{4}$/;
-                const reviewPubDate = notCurrentYearPattern.test(reviewDateText) ? parseDate(reviewDateText, 0) : parseDate(`${reviewDateText}, ${Temporal.Now.zonedDateTimeISO('UTC').year}`, 0);
+                // Steam writes the day or the month first depending on the region of the request
+                const reviewPubDate = parseDate(notCurrentYearPattern.test(reviewDateText) ? reviewDateText : `${reviewDateText}, ${Temporal.Now.zonedDateTimeISO('UTC').year}`, ['D MMMM, YYYY', 'MMMM D, YYYY'], 0);
 
                 const description = renderToString(<SteamCuratorDescription image={appImage} description={reviewContent} />);
 
