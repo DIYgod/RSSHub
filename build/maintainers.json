@@ -1091,6 +1091,9 @@
   "/bcg/search/:params?": [
     "DIYgod"
   ],
+  "/beating/article": [
+    "grill-glitch"
+  ],
   "/behance/:user/:type?": [
     "MisteryMonster"
   ],

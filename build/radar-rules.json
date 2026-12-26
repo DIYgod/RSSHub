@@ -7420,6 +7420,19 @@
       }
     ]
   },
+  "beating.news": {
+    "_name": "动察 Beating",
+    "www": [
+      {
+        "title": "深度文章",
+        "docs": "https://docs.rsshub.app/routes/beating",
+        "source": [
+          "/article"
+        ],
+        "target": "/beating/article"
+      }
+    ]
+  },
   "beijingprice.cn": {
     "_name": "北京价格",
     ".": [

@@ -348,6 +348,7 @@ export type RoutePath =
   | `/bbc/zhongwen/topics/:topic/:variant?`
   | `/bc3ts/post/list/:sort?`
   | `/bcg/search/:params?`
+  | `/beating/article`
   | `/behance/:user/:type?`
   | `/beijingprice/:category{.+}?`
   | `/bellroy/new-releases`

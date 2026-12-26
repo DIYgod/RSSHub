@@ -17529,6 +17529,37 @@
     "url": "bcg.com",
     "lang": "en"
   },
+  "beating": {
+    "routes": {
+      "/article": {
+        "path": "/article",
+        "categories": [
+          "new-media"
+        ],
+        "view": 0,
+        "example": "/beating/article",
+        "name": "深度文章",
+        "maintainers": [
+          "grill-glitch"
+        ],
+        "radar": [
+          {
+            "title": "深度文章",
+            "source": [
+              "www.beating.news/article"
+            ],
+            "target": "/article"
+          }
+        ],
+        "location": "article.ts",
+        "module": "() => import('@/routes/beating/article.ts')"
+      }
+    },
+    "apiRoutes": {},
+    "name": "动察 Beating",
+    "url": "www.beating.news",
+    "lang": "zh-CN"
+  },
   "behance": {
     "routes": {
       "/:user/:type?": {
