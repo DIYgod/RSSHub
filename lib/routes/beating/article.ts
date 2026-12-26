@@ -11,7 +11,6 @@ import { parseDate } from '@/utils/time';
 const rootUrl = 'https://www.beating.news';
 const apiBase = `${rootUrl}/app-api`;
 const pageSize = 20;
-const maxPages = 10;
 
 type BeatingAuthor = {
     id: number;
@@ -69,7 +68,7 @@ const fetchApi = <T>(path: string, query?: Record<string, number | string>) =>
         },
     });
 
-const cleanDescription = (html: string | undefined, link: string) => {
+const cleanDescription = (html: string | undefined) => {
     if (!html) {
         return html;
     }
@@ -90,7 +89,6 @@ const cleanDescription = (html: string | undefined, link: string) => {
             return;
         }
 
-        anchor.attr('href', link).attr('target', '_blank').attr('rel', 'noreferrer noopener');
         blockquote.replaceWith($('<p></p>').append(anchor));
     });
 
@@ -115,30 +113,15 @@ export const route: Route = {
 };
 
 async function handler(ctx) {
-    const limit = Math.min(getRouteLimit(ctx, 100), maxPages * pageSize);
-    const pageCount = Math.ceil(limit / pageSize);
-    const pages = await Promise.all(
-        Array.from({ length: pageCount }, async (_, index) => {
-            const response = await fetchApi<ListResponse>('/content/articles', {
-                page: index + 1,
-                size: pageSize,
-            });
-            return response.data.data;
-        })
-    );
-
-    const articles: BeatingArticle[] = [];
-    for (const pageArticles of pages) {
-        articles.push(...pageArticles);
-        if (pageArticles.length < pageSize) {
-            break;
-        }
-    }
-
-    const selectedArticles = articles.slice(0, limit);
+    const limit = getRouteLimit(ctx, pageSize);
+    const response = await fetchApi<ListResponse>('/content/articles', {
+        page: 1,
+        size: pageSize,
+    });
+    const articles = response.data.data.slice(0, limit);
 
     const items = await pMap(
-        selectedArticles,
+        articles,
         async (article): Promise<DataItem> => {
             const detail = await cache.tryGet(`beating:article:${article.id}`, async (): Promise<BeatingArticleDetail> => {
                 const detailResponse = await fetchApi<DetailResponse>('/content/info', {
@@ -154,7 +137,7 @@ async function handler(ctx) {
             return {
                 title: article.title,
                 link,
-                description: cleanDescription(detail?.body_html || detail?.summary || article.abstract, link),
+                description: cleanDescription(detail?.body_html || detail?.summary || article.abstract),
                 pubDate: parseDate(article.time, 'X'),
                 author: authors?.map((author) => ({
                     name: author.name,
