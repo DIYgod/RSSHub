@@ -3803,6 +3803,7 @@ export type RoutePath =
   | `/wizfile/updates`
   | `/wkjyqh/research/:variety?/:type?`
   | `/wmc-bj/publish/:category{.+}?`
+  | `/wmolc/gscu`
   | `/wmpvp/news/:type`
   | `/wnacg/`
   | `/wnacg/category/:cid`

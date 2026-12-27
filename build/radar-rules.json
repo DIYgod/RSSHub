@@ -61557,6 +61557,19 @@
       }
     ]
   },
+  "wmolc.org": {
+    "_name": "WMO Lead Centre for Long-Range Forecast Multi-Model Ensemble",
+    "www": [
+      {
+        "title": "Global Seasonal Climate Update",
+        "docs": "https://docs.rsshub.app/routes/wmolc",
+        "source": [
+          "/gscuBoard/list"
+        ],
+        "target": "/wmolc/gscu"
+      }
+    ]
+  },
   "wnacg.com": {
     "_name": "紳士漫畫",
     ".": [

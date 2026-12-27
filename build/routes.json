@@ -46218,7 +46218,7 @@
           "mode": "Listing mode: `0` for 意見募集案件 (default), `1` for 結果公示案件, `2` for 過去案件.",
           "routeParams": "Optional search parameters as a URL query string: `husho` (府省/所管省庁 code), `bunya` (分野/カテゴリー code), `keyword` (キーワード), and `keywordOr` (`0` for AND [default], `1` for OR). Codes can be found in the search dropdowns on the list page."
         },
-        "description": "Filter via the upstream search form using `routeParams`:\n\n- Example: `/e-gov/public-comment/0/husho=0000000570` (出入国在留管理庁)\n- Example: `/e-gov/public-comment/0/keyword=空港` (keyword search across all ministries)\n- Example: `/e-gov/public-comment/1` (結果公示案件)\n- Example: `/e-gov/public-comment/0/husho=0000000016&bunya=0000000001` (総務省 & IT社会化推進)",
+        "description": "Filter via the upstream search form using `routeParams`:\n\n- Example: `/e-gov/public-comment/0/husho=0000000570` (出入国在留管理庁)\n- Example: `/e-gov/public-comment/0/keyword=空港` (keyword search across all ministries)\n- Example: `/e-gov/public-comment/1` (結果公示案件)\n- Example: `/e-gov/public-comment/0/husho=0000000016&bunya=0000000001` (総務省 & IT 社会化推進)",
         "features": {
           "requireConfig": false,
           "requirePuppeteer": false,
@@ -167167,6 +167167,35 @@
     "apiRoutes": {},
     "name": "World Meteorological Centre Beijing",
     "url": "wmc-bj.net",
+    "lang": "en"
+  },
+  "wmolc": {
+    "routes": {
+      "/gscu": {
+        "path": "/gscu",
+        "name": "Global Seasonal Climate Update",
+        "categories": [
+          "forecast"
+        ],
+        "example": "/wmolc/gscu",
+        "maintainers": [
+          "zishuQ"
+        ],
+        "radar": [
+          {
+            "source": [
+              "www.wmolc.org/gscuBoard/list"
+            ],
+            "target": "/gscu"
+          }
+        ],
+        "location": "gscu.ts",
+        "module": "() => import('@/routes/wmolc/gscu.ts')"
+      }
+    },
+    "apiRoutes": {},
+    "name": "WMO Lead Centre for Long-Range Forecast Multi-Model Ensemble",
+    "url": "www.wmolc.org",
     "lang": "en"
   },
   "wmpvp": {
