@@ -232,7 +232,7 @@ export const route: Route = {
 - Example: \`/e-gov/public-comment/0/husho=0000000570\` (出入国在留管理庁)
 - Example: \`/e-gov/public-comment/0/keyword=空港\` (keyword search across all ministries)
 - Example: \`/e-gov/public-comment/1\` (結果公示案件)
-- Example: \`/e-gov/public-comment/0/husho=0000000016&bunya=0000000001\` (総務省 & IT社会化推進)`,
+- Example: \`/e-gov/public-comment/0/husho=0000000016&bunya=0000000001\` (総務省 & IT 社会化推進)`,
     features: {
         requireConfig: false,
         requirePuppeteer: false,
