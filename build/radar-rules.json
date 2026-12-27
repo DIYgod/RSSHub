@@ -41044,6 +41044,21 @@
       }
     ]
   },
+  "moj.go.jp": {
+    "_name": "Ministry of Justice 法務省",
+    "www": [
+      {
+        "title": "出入国在留管理庁 更新情報",
+        "docs": "https://docs.rsshub.app/routes/moj",
+        "source": [
+          "/isa/publications/newslist/index.html",
+          "/isa/publications/newslist/",
+          "/isa/"
+        ],
+        "target": "/moj/isa/news"
+      }
+    ]
+  },
   "monsterhunter.com": {
     "_name": "Monster Hunter",
     "www": [

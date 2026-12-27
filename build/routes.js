@@ -106436,6 +106436,78 @@ export default {
     "url": "mohw.gov.tw",
     "lang": "zh-TW"
   },
+  "moj": {
+    "routes": {
+      "/isa/news/:category?": {
+        "path": "/isa/news/:category?",
+        "categories": [
+          "government"
+        ],
+        "example": "/moj/isa/news",
+        "parameters": {
+          "category": {
+            "description": "Category",
+            "default": "all",
+            "options": [
+              {
+                "value": "all",
+                "label": "更新情報（すべて）"
+              },
+              {
+                "value": "procedures",
+                "label": "制度・手続案内"
+              },
+              {
+                "value": "support",
+                "label": "在留支援"
+              },
+              {
+                "value": "press",
+                "label": "報道・公表資料"
+              },
+              {
+                "value": "supply",
+                "label": "調達・採用情報"
+              },
+              {
+                "value": "other",
+                "label": "その他"
+              }
+            ]
+          }
+        },
+        "features": {
+          "requireConfig": false,
+          "requirePuppeteer": false,
+          "antiCrawler": false,
+          "supportBT": false,
+          "supportPodcast": false,
+          "supportScihub": false
+        },
+        "radar": [
+          {
+            "source": [
+              "www.moj.go.jp/isa/publications/newslist/index.html",
+              "www.moj.go.jp/isa/publications/newslist/",
+              "www.moj.go.jp/isa/"
+            ],
+            "target": "/isa/news"
+          }
+        ],
+        "name": "出入国在留管理庁 更新情報",
+        "maintainers": [
+          "Misaka13514"
+        ],
+        "url": "www.moj.go.jp/isa/publications/newslist/index.html",
+        "location": "isa/news.ts",
+        "module": () => import('@/routes/moj/isa/news.ts')
+      }
+    },
+    "apiRoutes": {},
+    "name": "Ministry of Justice 法務省",
+    "url": "www.moj.go.jp",
+    "lang": "ja"
+  },
   "monotype": {
     "routes": {
       "/article": {

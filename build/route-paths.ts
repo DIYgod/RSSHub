@@ -2401,6 +2401,7 @@ export type RoutePath =
   | `/modrinth/project/:id/versions/:routeParams?`
   | `/mofa/`
   | `/mohw/clarification`
+  | `/moj/isa/news/:category?`
   | `/monotype/article`
   | `/monsterhunter/update`
   | `/monsterhunter/world-iceborne/news`
