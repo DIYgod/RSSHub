@@ -46206,6 +46206,51 @@ export default {
     "url": "www.dydytt.net",
     "lang": "zh-CN"
   },
+  "e-gov": {
+    "routes": {
+      "/public-comment/:mode?/:routeParams?": {
+        "path": "/public-comment/:mode?/:routeParams?",
+        "categories": [
+          "government"
+        ],
+        "example": "/e-gov/public-comment/0/husho=0000000570",
+        "parameters": {
+          "mode": "Listing mode: `0` for 意見募集案件 (default), `1` for 結果公示案件, `2` for 過去案件.",
+          "routeParams": "Optional search parameters as a URL query string: `husho` (府省/所管省庁 code), `bunya` (分野/カテゴリー code), `keyword` (キーワード), and `keywordOr` (`0` for AND [default], `1` for OR). Codes can be found in the search dropdowns on the list page."
+        },
+        "description": "Filter via the upstream search form using `routeParams`:\n\n- Example: `/e-gov/public-comment/0/husho=0000000570` (出入国在留管理庁)\n- Example: `/e-gov/public-comment/0/keyword=空港` (keyword search across all ministries)\n- Example: `/e-gov/public-comment/1` (結果公示案件)\n- Example: `/e-gov/public-comment/0/husho=0000000016&bunya=0000000001` (総務省 & IT社会化推進)",
+        "features": {
+          "requireConfig": false,
+          "requirePuppeteer": false,
+          "antiCrawler": false,
+          "supportBT": false,
+          "supportPodcast": false,
+          "supportScihub": false
+        },
+        "radar": [
+          {
+            "source": [
+              "public-comment.e-gov.go.jp/pcm/list",
+              "public-comment.e-gov.go.jp/servlet/Public",
+              "public-comment.e-gov.go.jp/"
+            ],
+            "target": "/public-comment"
+          }
+        ],
+        "name": "パブリック・コメント",
+        "maintainers": [
+          "Misaka13514"
+        ],
+        "url": "public-comment.e-gov.go.jp/pcm/list",
+        "location": "public-comment.ts",
+        "module": () => import('@/routes/e-gov/public-comment.ts')
+      }
+    },
+    "apiRoutes": {},
+    "name": "e-Gov",
+    "url": "www.e-gov.go.jp",
+    "lang": "ja"
+  },
   "e-hentai": {
     "routes": {
       "/category/:category?/:needTorrents?/:needImages?": {

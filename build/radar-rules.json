@@ -17216,6 +17216,21 @@
       }
     ]
   },
+  "e-gov.go.jp": {
+    "_name": "e-Gov",
+    "public-comment": [
+      {
+        "title": "パブリック・コメント",
+        "docs": "https://docs.rsshub.app/routes/e-gov",
+        "source": [
+          "/pcm/list",
+          "/servlet/Public",
+          "/"
+        ],
+        "target": "/e-gov/public-comment"
+      }
+    ]
+  },
   "e-hentai.org": {
     "_name": "E-Hentai",
     ".": [

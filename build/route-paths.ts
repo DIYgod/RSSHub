@@ -1048,6 +1048,7 @@ export type RoutePath =
   | `/dxy/bbs/special/:specialId`
   | `/dykszx/news/:newsType?`
   | `/dytt/:category{.+}?`
+  | `/e-gov/public-comment/:mode?/:routeParams?`
   | `/e-hentai/category/:category?/:needTorrents?/:needImages?`
   | `/e-hentai/search/:keyword?/:needTorrents?/:needImages?`
   | `/e-hentai/tag/:tag?/:needTorrents?/:needImages?`
