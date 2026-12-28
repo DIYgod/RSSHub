@@ -54,7 +54,7 @@ async function readUser($: CheerioAPI, url: string) {
     const userPageData = unwrap(state.user?.userPageData);
     const notes = unwrap(state.user?.notes);
     if (!userPageData?.basicInfo || !Array.isArray(notes)) {
-        const result = userPageData?.result ? `: ${JSON.stringify(userPageData.result)}` : ', which is what its login page looks like';
+        const result = userPageData?.result ? `: ${JSON.stringify(userPageData.result)}` : ', as for accounts that do not exist and on its login page';
         throw new Error(`Xiaohongshu returned no user data for ${url}${result}`);
     }
     return { userPageData, notes };
@@ -65,6 +65,9 @@ const allowedResourceTypes = {
     notes: new Set(['document']),
     collect: new Set(['document', 'script', 'xhr', 'fetch', 'other']),
 };
+
+// The pages open within a few seconds. Give up early on one that does not, because other routes wait for the same browsers.
+const gotoConfig = { waitUntil: 'domcontentloaded', timeout: 15000 } as const;
 
 async function assertNotBlocked(page: Page, url: string) {
     const { pathname } = new URL(page.url());
@@ -109,6 +112,7 @@ const getUser = (url: string, category: 'notes' | 'collect', cache) =>
 
             // Use Playwright
             const { page, destroy } = await getPlaywrightPage(url, {
+                gotoConfig,
                 onBeforeLoad: async (page) => {
                     await page.route('**/*', (route) => (allowedResourceTypes[category].has(route.request().resourceType()) ? route.continue() : route.abort()));
                 },
@@ -148,6 +152,7 @@ const getBoard = (url, cache) =>
 
             // Use Playwright
             const { page, destroy } = await getPlaywrightPage(url, {
+                gotoConfig,
                 onBeforeLoad: async (page) => {
                     await page.route('**/*', (route) => (route.request().resourceType() === 'document' ? route.continue() : route.abort()));
                 },
