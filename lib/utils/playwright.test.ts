@@ -30,6 +30,7 @@ const createBrowserMocks = () => {
     mockBrowser = {
         close: vi.fn(),
         newContext: vi.fn(() => Promise.resolve(mockContext)),
+        version: vi.fn(() => '161.0.8219.4'),
     };
 };
 
@@ -359,6 +360,24 @@ describe('getPlaywrightPage (mocked)', () => {
         );
         const contextOptions = mockBrowser.newContext.mock.calls[0][0];
         expect(contextOptions.userAgent).not.toMatch(/HeadlessChrome/i);
+    });
+
+    it('names the Chrome version that runs, unless UA is set', async () => {
+        resetMocks();
+        launch.mockResolvedValue(mockBrowser);
+
+        const withDefault = await loadPlaywright();
+        await withDefault('https://example.com', { noGoto: true });
+        expect(mockBrowser.newContext.mock.calls[0][0].userAgent).toContain(' Chrome/161.0.0.0 ');
+
+        vi.stubEnv('UA', 'Custom Chrome/100.0.0.0');
+        try {
+            const withCustom = await loadPlaywright();
+            await withCustom('https://example.com', { noGoto: true });
+            expect(mockBrowser.newContext.mock.calls[1][0].userAgent).toBe('Custom Chrome/100.0.0.0');
+        } finally {
+            vi.unstubAllEnvs();
+        }
     });
 
     it('keeps certificate validation enabled for a local browser', async () => {

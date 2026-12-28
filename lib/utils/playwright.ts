@@ -97,9 +97,15 @@ const toBrowserlessCDPLaunchOptions = (proxyOptions: ProxyOptions): BrowserlessC
     };
 };
 
-const getContextOptions = (javaScriptEnabled?: boolean): BrowserContextOptions => ({
+// The default user agent names a fixed Chrome version, and some sites turn old versions away. Name the version that runs.
+const getUserAgent = (browser: Browser) => {
+    const majorVersion = config.isDefaultUA ? browser.version().match(/(\d+)\./)?.[1] : undefined;
+    return majorVersion ? config.ua.replace(/Chrome\/\d+/, () => `Chrome/${majorVersion}`) : config.ua;
+};
+
+const getContextOptions = (browser: Browser, javaScriptEnabled?: boolean): BrowserContextOptions => ({
     ...(javaScriptEnabled !== undefined && { javaScriptEnabled }),
-    userAgent: config.ua,
+    userAgent: getUserAgent(browser),
 });
 
 // CDP > WS > local
@@ -113,7 +119,7 @@ const launchBrowser = async (proxyOptions: ProxyOptions, javaScriptEnabled?: boo
         browser = await chromium.launch(getLaunchOptions(proxyOptions));
     }
     try {
-        const context = await browser.newContext(getContextOptions(javaScriptEnabled));
+        const context = await browser.newContext(getContextOptions(browser, javaScriptEnabled));
         context.on('page', limitContentLength);
         context.on('page', limitNavigation);
         return { browser, context };
