@@ -56,9 +56,9 @@ async function handler(ctx) {
     });
 
     const list: Array<{ title: string; link: string; author: string }> = response.data.results.map((item) => {
-        const link = new URL(item.item_url);
+        const link = new URL(item.itemUrl);
         link.searchParams.delete('from');
-        return { title: item.title, link: link.href, author: item.album_artist || item.band_name };
+        return { title: item.title, link: link.href, author: item.albumArtist || item.bandName };
     });
 
     const items = await pMap(list, async (item) => ({ ...(await getRelease(item.link)), ...item }), { concurrency: 3 });
