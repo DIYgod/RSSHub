@@ -73,7 +73,7 @@ async function handler(ctx: Context) {
             const $item = $(item);
 
             return {
-                title: $item.text().trim(),
+                title: $item.text(),
                 link: new URL($item.attr('href')!, rootUrl).href,
             };
         });
