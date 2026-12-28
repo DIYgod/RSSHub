@@ -7,7 +7,9 @@ on:
         paths:
             - '.github/workflows/docker-test.yml'
             - 'lib/**'
+            - 'scripts/docker/**'
             - 'Dockerfile'
+            - 'tsdown.config.ts'
             - 'package.json'
             - 'pnpm-lock.yaml'
             - 'pnpm-workspace.yaml'
@@ -76,6 +78,9 @@ jobs:
 
             - name: Test Docker image
               run: bash scripts/docker/test-docker.sh
+
+            - name: Check requests and proxies
+              run: docker run --rm -i rsshub:latest node --input-type=module - < scripts/docker/check-runtime.mjs
 
             - name: Export Docker image
               run: docker save rsshub:latest | zstdmt -o rsshub.tar.zst

@@ -32,6 +32,8 @@ const config: KnipConfig = {
         'scripts/workflow/test-route/{identify,test}.mjs',
         // Copied into the image and run by the Dockerfile
         'scripts/docker/minify-docker.js',
+        // Run in the image by .github/workflows/docker-test.yml
+        'scripts/docker/check-runtime.mjs',
     ],
     project: ['lib/**/*.{ts,tsx}!', 'scripts/**/*.{ts,js,mjs}'],
     // Also report unused exports of entry files; scripts/knip-preprocessor.ts drops the ones the route registry reads

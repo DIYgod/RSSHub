@@ -64,6 +64,12 @@ const removeToken = async () => {
     }
 };
 
+// Bun replaces the bare name `undici` with a stand-in that silently ignores proxies and the check of private addresses.
+// The build bundles the real package (see tsdown.config.ts). Refuse to start without it.
+if (typeof undici.Agent.prototype.compose !== 'function') {
+    throw new TypeError('RSSHub got a stand-in for undici that ignores PROXY_URI and the check of private addresses. On Bun, run the build output: bun dist/index.mjs');
+}
+
 undici.setGlobalDispatcher(
     new undici.Agent({
         connect: { preferH2: true, autoSelectFamily: config.requestAutoSelectFamily },
