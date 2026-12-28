@@ -38,7 +38,7 @@ interface UnitPattern {
 const REGEX_JUST_NOW = /^(?:just\s?now|刚刚|剛剛)$/i;
 const REGEX_AGO = /(?<!.)(.*)(?:ago|前)$/i;
 const REGEX_IN = /^in\s*(.*)|(?<!.)(.*)(?:later|after|[后後])$/i;
-const REGEX_STICKY_AMPM = /(?<!\d)(\d+)\s*(a|p)m$/i;
+const REGEX_STICKY_AMPM = /(?<![\d:])(\d+)\s*(a|p)m$/i;
 const REGEX_IS_PM = /下午|晚上|晚|pm|p\.m\./i;
 const REGEX_IS_AM = /上午|凌晨|早|晨|am|a\.m\./i;
 
@@ -225,7 +225,10 @@ const processSemanticKeyword = (baseTime: Temporal.ZonedDateTime, timePart: stri
         const tried = time && fieldsToInstant({ ...time, year: baseTime.year, month: baseTime.month, day: baseTime.day }, baseTime.timeZoneId);
         if (tried) {
             // Manual adjustment if the parser missed 12-hour context (e.g., "下午" stripped earlier)
-            return isPM && time.hour! < 12 ? tried.add({ hours: 12 }) : tried;
+            if (isPM && time.hour! < 12) {
+                return tried.add({ hours: 12 });
+            }
+            return isAM && time.hour === 12 ? tried.subtract({ hours: 12 }) : tried;
         }
     }
 

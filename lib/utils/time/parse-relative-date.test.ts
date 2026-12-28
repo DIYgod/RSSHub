@@ -195,6 +195,18 @@ describe('parseRelativeDate', () => {
             expect(p('Today 12pm')).toBe(TODAY_START + 12 * hour); // Noon
             expect(p('Today 12am')).toBe(TODAY_START); // Midnight
         });
+
+        it('handles hours and minutes with AM/PM', () => {
+            expect(p('Yesterday 10:30am')).toBe(YESTERDAY_START + 10 * hour + 30 * minute);
+            expect(p('Today 9:15 pm')).toBe(TODAY_START + 21 * hour + 15 * minute);
+            expect(p('Today 11:59 PM')).toBe(TODAY_START + 23 * hour + 59 * minute);
+            expect(p('Monday 11:45pm')).toBe(PREVIOUS_MONDAY + 23 * hour + 45 * minute);
+        });
+
+        it('handles 12:xx am / 12:xx pm edge cases', () => {
+            expect(p('Today 12:30pm')).toBe(TODAY_START + 12 * hour + 30 * minute);
+            expect(p('Today 12:05 am')).toBe(TODAY_START + 5 * minute);
+        });
     });
 
     /**
