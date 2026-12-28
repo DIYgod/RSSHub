@@ -410,8 +410,8 @@ importers:
         specifier: 10.1.0
         version: 10.1.0(supports-color@10.2.2)
       teleproto:
-        specifier: 1.237.0
-        version: 1.237.0
+        specifier: 1.237.1
+        version: 1.237.1
       temml:
         specifier: 0.14.1
         version: 0.14.1
@@ -5538,8 +5538,8 @@ packages:
     resolution: {integrity: sha512-to/OxuCk5DeVONcjjODT7aeoRq5NIPPlfPc0tNML+wLlnf6u5BcJz97Uukv3pT3jzorkFhUevylkAiBr+ZmV2w==}
     engines: {node: '>=18'}
 
-  teleproto@1.237.0:
-    resolution: {integrity: sha512-oOCBO4i+DiMOj+budzDk14HZeicCCWrh7nZlPNyz6JhSd/syHvu7sejPEN99UCbduAtetnz4OukE68TMbNTHzg==}
+  teleproto@1.237.1:
+    resolution: {integrity: sha512-0c7akTXXYAcF5nYR9x7sXr4QrfIzycCnkL+pcqsQjJJIw+KC2na/o/872VbxteneL6/OmROVkDbB40ad92jexQ==}
     engines: {node: '>=18'}
 
   temml@0.14.1:
@@ -10675,7 +10675,7 @@ snapshots:
       minizlib: 3.1.0
       yallist: 5.0.0
 
-  teleproto@1.237.0:
+  teleproto@1.237.1:
     dependencies:
       big-integer: 1.6.52
       buffer: 6.0.3
