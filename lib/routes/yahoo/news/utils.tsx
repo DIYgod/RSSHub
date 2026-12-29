@@ -38,6 +38,9 @@ const regionConfig = {
     },
 };
 
+// Yahoo redirects page navigations, which accept text/html, to its consent page in some regions
+const headers = { Accept: '*/*' };
+
 const getArchive = async (region, limit, tags?: string[], providerId?) => {
     const { spaceId, lang } = regionConfig[region];
     const params = new URLSearchParams({
@@ -61,12 +64,12 @@ const getArchive = async (region, limit, tags?: string[], providerId?) => {
         }
     }
 
-    const { data: response } = await got(`https://tw-gw-news.media.yahoo.com/api/v1/gql/saved_query?${params.toString()}`);
+    const { data: response } = await got(`https://tw-gw-news.media.yahoo.com/api/v1/gql/saved_query?${params.toString()}`, { headers });
     return response.data.stream.contents;
 };
 
 const getList = async (region, listId) => {
-    const { data: response } = await got(`https://${region}.news.yahoo.com/_td-news/api/resource/StreamService;category=LISTID%3A${listId};useNCP=true`);
+    const { data: response } = await got(`https://${region}.news.yahoo.com/_td-news/api/resource/StreamService;category=LISTID%3A${listId};useNCP=true`, { headers });
     return response;
 };
 const getProviderList = async (region) => {
@@ -97,7 +100,7 @@ const findStoresObject = (node) => {
 
 const getStores = (region) =>
     cache.tryGet(`yahoo:${region}:stores`, async () => {
-        const { data: response } = await got(`https://${region}.news.yahoo.com/archive`);
+        const { data: response } = await got(`https://${region}.news.yahoo.com/archive`, { headers });
         const $ = load(response);
 
         const script = $('script:contains("pageBenjiConfig")').text();
@@ -142,6 +145,7 @@ function getYoutubeVideoId(value: string | undefined) {
 async function fetchItem(link: string) {
     const { data: response } = await got(link, {
         headers: {
+            ...headers,
             'User-Agent': config.trueUA,
         },
     });
