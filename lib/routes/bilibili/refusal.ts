@@ -10,10 +10,20 @@ const maxAttempts = isWorker ? 1 : 4;
 const minPause = 5000;
 const maxPause = 9000;
 
+// Risk control, a refused request, and two for too many requests
+const refusedCodes = new Set([-352, -412, -509, -799]);
+
 /** An answer that says that the request was refused, without the HTTP status 412 */
-export class RefusedError extends Error {
-    name = 'RefusedError';
-}
+export class RefusedError extends Error {}
+
+/** Throws when an answer has an error code. `task` is what the request was for, as in "fetching the desktop feed". */
+export const assertAnswered = ({ code, message }: { code?: number; message?: string }, task: string) => {
+    if (!code) {
+        return;
+    }
+    const text = `Got error code ${code} while ${task}: ${message}`;
+    throw refusedCodes.has(code) ? new RefusedError(text) : new Error(text);
+};
 
 const isRefusal = (error: unknown) => error instanceof RefusedError || (error instanceof FetchError && error.response?.status === 412);
 
