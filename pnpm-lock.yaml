@@ -389,8 +389,8 @@ importers:
         specifier: 11.9.0
         version: 11.9.0
       re2js:
-        specifier: 2.13.0
-        version: 2.13.0
+        specifier: 2.13.1
+        version: 2.13.1
       rss-parser:
         specifier: 3.13.0
         version: 3.13.0(patch_hash=d3b437d9ea808e15477c5ecaa98ac5d051d806ee6809e75e30d27200308a0a6f)
@@ -5226,8 +5226,8 @@ packages:
   rate-limiter-flexible@11.9.0:
     resolution: {integrity: sha512-7kxOrFLNGe/swVFTuXin247zvEJiTdod19sgKOYEMeFhuj1/MdCQ1fB+uUWbBnc4PvxxeBpMSqAngmVGq+AV+A==}
 
-  re2js@2.13.0:
-    resolution: {integrity: sha512-h0k47YTLehBNpdNqdKHrufKAYnoONVmdJO48AIBKaAzQJDmi2mye7iR2TL/hz9bTuV42zc4LKbGaebJcYZWx0A==}
+  re2js@2.13.1:
+    resolution: {integrity: sha512-fNHfWn57KsnPeIoILk3krO9vp+ss+F4m75yrX6YjvnFfaDGFmwge3Sup78oFDNZxAL/w7BDdKuEQavwm/A3VwQ==}
     engines: {node: '>=20.0.0'}
 
   readable-stream@3.6.2:
@@ -10273,7 +10273,7 @@ snapshots:
 
   rate-limiter-flexible@11.9.0: {}
 
-  re2js@2.13.0: {}
+  re2js@2.13.1: {}
 
   readable-stream@3.6.2:
     dependencies:
