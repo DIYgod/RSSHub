@@ -356,8 +356,8 @@ importers:
         specifier: 2.1.0
         version: 2.1.0
       notion-to-md:
-        specifier: 3.1.10
-        version: 3.1.10
+        specifier: 3.1.12
+        version: 3.1.12
       oauth-1.0a:
         specifier: 2.2.6
         version: 2.2.6
@@ -3206,6 +3206,10 @@ packages:
     resolution: {integrity: sha512-/XrFJgzQQQHpti1raDJC6m4ws6aNktmjBlhk8Fdlk7LwCEuDoieEJJY9OFHjfiFJFFRM2tK+Ky/IsfbbmlMu1w==}
     engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
 
+  abort-controller@3.0.0:
+    resolution: {integrity: sha512-h8lQ8tacZYnR3vNQTgibj+tODHI5/+l06Au2Pcriv/Gmet0eaj4TwWH41sO9wnHDiQsEj19q0drzdWdeAHtweg==}
+    engines: {node: '>=6.5'}
+
   acorn-import-attributes@1.9.5:
     resolution: {integrity: sha512-n02Vykv5uA3eHGM/Z2dQrcD56kL8TyDb2p1+0P83PClMnC/nc+anbQRhIOWnSq4Ke/KvDPrY3C9hDtC/A3eHnQ==}
     peerDependencies:
@@ -3903,6 +3907,10 @@ packages:
   event-emitter@0.3.7:
     resolution: {integrity: sha512-R9h/VgWniW4ZRqx3Pd2/n3aGGbPmWilvHwzgrc6YQcFd2HzwPsIFLbrtfoU0hWorKUowd5Iqr5x3ZNv5H6bP+w==}
     engines: {node: '>=0.12'}
+
+  event-target-shim@5.0.1:
+    resolution: {integrity: sha512-i/2XbnSz/uxRCU6+NdVJgKWDTM427+MqYbkQzD321DuCQJUqOuJKIA0IM2+W2xtYHdKOmZ4dR6fExsd4SXL+WQ==}
+    engines: {node: '>=6'}
 
   execa@8.0.1:
     resolution: {integrity: sha512-VyhnebXciFV2DESc+p6B+y0LjSm0krU4OgJN44qFAhBY0TJ+1V61tYD2+wHusZ6F9n5K+vl8k0sTy7PEfV4qpg==}
@@ -4903,8 +4911,8 @@ packages:
     resolution: {integrity: sha512-JYc0DPlpGWB40kH5g07gGTrYuMqV653k3uBKY6uITPWds3M0ov3GaWGp9lbE3Bzngx8+XkfzgvASb9vk9JDFXQ==}
     engines: {node: '>=14.16'}
 
-  notion-to-md@3.1.10:
-    resolution: {integrity: sha512-xTeELuqFJgbruvGZwP8swGS8jPNTVSpCRqibktiMk/7LB5yQf/2qY7GxdZ97ctRGlT4ovRBhRiVxi9xs5uuA4A==}
+  notion-to-md@3.1.12:
+    resolution: {integrity: sha512-6nx/DWhxwHFE5Kw5gVPcAmU6YtZVffWWaPvCKMRNVQt7k9SJvdXOHrOq1x/JwqqJJuNqF5FhAOPIIJOUTNa8wA==}
     engines: {node: '>=12'}
 
   npm-run-path@5.3.0:
@@ -7907,6 +7915,10 @@ snapshots:
 
   abbrev@5.0.0: {}
 
+  abort-controller@3.0.0:
+    dependencies:
+      event-target-shim: 5.0.1
+
   acorn-import-attributes@1.9.5(acorn@8.19.2):
     dependencies:
       acorn: 8.19.2
@@ -8633,6 +8645,8 @@ snapshots:
       d: 1.0.2
       es5-ext: 0.10.64
       type: 2.7.3
+
+  event-target-shim@5.0.1: {}
 
   execa@8.0.1:
     dependencies:
@@ -9826,8 +9840,9 @@ snapshots:
 
   normalize-url@8.1.1: {}
 
-  notion-to-md@3.1.10:
+  notion-to-md@3.1.12:
     dependencies:
+      abort-controller: 3.0.0
       markdown-table: 2.0.0
       node-fetch: 2.7.0
     transitivePeerDependencies:
