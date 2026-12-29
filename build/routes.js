@@ -34969,6 +34969,114 @@ export default {
     "description": "",
     "lang": "en"
   },
+  "costco": {
+    "routes": {
+      "/cn/exhibition/:status?": {
+        "path": "/cn/exhibition/:status?",
+        "categories": [
+          "shopping"
+        ],
+        "example": "/costco/cn/exhibition",
+        "parameters": {
+          "status": {
+            "description": "活动状态",
+            "options": [
+              {
+                "value": "ing",
+                "label": "活动中"
+              },
+              {
+                "value": "notStarted",
+                "label": "即将开始"
+              }
+            ],
+            "default": "ing"
+          }
+        },
+        "radar": [
+          {
+            "source": [
+              "www.costco.com.cn/"
+            ]
+          }
+        ],
+        "name": "商品特展",
+        "maintainers": [
+          "TonyRL"
+        ],
+        "url": "www.costco.com.cn/#/product/exhibition",
+        "location": "exhibition.ts",
+        "module": () => import('@/routes/costco/exhibition.ts')
+      },
+      "/cn/promotion/:status?": {
+        "path": "/cn/promotion/:status?",
+        "categories": [
+          "shopping"
+        ],
+        "example": "/costco/cn/promotion",
+        "parameters": {
+          "status": {
+            "description": "优惠状态",
+            "options": [
+              {
+                "value": "ing",
+                "label": "活动中"
+              },
+              {
+                "value": "notStarted",
+                "label": "即将开始"
+              }
+            ],
+            "default": "ing"
+          }
+        },
+        "radar": [
+          {
+            "source": [
+              "www.costco.com.cn/"
+            ]
+          }
+        ],
+        "name": "优惠商品",
+        "maintainers": [
+          "TonyRL"
+        ],
+        "url": "www.costco.com.cn/#/product/promotion",
+        "location": "promotion.ts",
+        "module": () => import('@/routes/costco/promotion.ts')
+      },
+      "/cn/story": {
+        "path": "/cn/story",
+        "categories": [
+          "shopping"
+        ],
+        "example": "/costco/cn/story",
+        "radar": [
+          {
+            "source": [
+              "www.costco.com.cn/"
+            ]
+          }
+        ],
+        "name": "品牌故事",
+        "maintainers": [
+          "TonyRL"
+        ],
+        "url": "www.costco.com.cn/#/company/story/list",
+        "location": "story.ts",
+        "module": () => import('@/routes/costco/story.ts')
+      }
+    },
+    "apiRoutes": {},
+    "name": "Costco",
+    "url": "costco.com",
+    "categories": [
+      "shopping"
+    ],
+    "zh": {
+      "name": "开市客"
+    }
+  },
   "counter-strike": {
     "routes": {
       "/news/:category?/:language?": {

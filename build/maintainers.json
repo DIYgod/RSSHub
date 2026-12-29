@@ -2420,6 +2420,15 @@
   "/costar/press-releases/:filter{.+}?": [
     "nczitzk"
   ],
+  "/costco/cn/exhibition/:status?": [
+    "TonyRL"
+  ],
+  "/costco/cn/promotion/:status?": [
+    "TonyRL"
+  ],
+  "/costco/cn/story": [
+    "TonyRL"
+  ],
   "/counter-strike/news/:category?/:language?": [
     "nczitzk"
   ],

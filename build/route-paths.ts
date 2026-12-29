@@ -775,6 +775,9 @@ export type RoutePath =
   | `/cosplaytele/popular/:period`
   | `/cosplaytele/tag/:tag`
   | `/costar/press-releases/:filter{.+}?`
+  | `/costco/cn/exhibition/:status?`
+  | `/costco/cn/promotion/:status?`
+  | `/costco/cn/story`
   | `/counter-strike/news/:category?/:language?`
   | `/cowlevel/element/:id`
   | `/coze/store/:type?`
