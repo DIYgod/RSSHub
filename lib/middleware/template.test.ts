@@ -166,6 +166,16 @@ describe('template middleware', () => {
         });
     });
 
+    it.each(['rss', 'atom', 'json'])('keeps tabs in item content for %s', async (format) => {
+        const description = '<pre><code>func main() {\n\tfmt.Println("hi")\n}</code></pre>';
+        const text = 'name\tvalue';
+        const data = { title: 'Feed', item: [{ title: 'Item', description, content: { text } }] };
+        await template(createCtx({ format }, data), async () => {});
+
+        expect(data.item[0].description).toBe(description);
+        expect(data.item[0].content.text).toBe(text);
+    });
+
     it.each([
         ['', undefined],
         [null, undefined],

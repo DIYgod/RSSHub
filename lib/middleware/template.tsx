@@ -9,10 +9,10 @@ import { parseDuration, toInstant, toISOString, toRFC822 } from '@/utils/time';
 
 // https://stackoverflow.com/questions/2507608/error-input-is-not-proper-utf-8-indicate-encoding-using-phps-simplexml-lo/40552083#40552083
 // https://stackoverflow.com/questions/1497885/remove-control-characters-from-php-string/1497928#1497928
-// remove unicode control characters, escaping does not make them valid in XML
+// remove unicode control characters, escaping does not make them valid in XML (tab, LF and CR are valid)
 // see #14940 #14943 #15262
 // oxlint-disable-next-line no-control-regex
-const controlCharacters = /[\u{0000}-\u{0009}\v\f\u{000E}-\u{001F}\u{007F}\u{200B}\u{FFFE}\u{FFFF}]/gu;
+const controlCharacters = /[\u{0000}-\u{0008}\v\f\u{000E}-\u{001F}\u{007F}\u{200B}\u{FFFE}\u{FFFF}]/gu;
 
 const removeControlCharacters = <T,>(value: T): T => {
     if (typeof value === 'string') {
