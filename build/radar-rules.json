@@ -57590,7 +57590,8 @@
         "title": "Blog",
         "docs": "https://docs.rsshub.app/routes/thebrain",
         "source": [
-          "/blog"
+          "/blog",
+          "/about/whats-new"
         ],
         "target": "/thebrain/blog"
       }

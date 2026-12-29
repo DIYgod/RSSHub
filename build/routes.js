@@ -153498,7 +153498,8 @@ export default {
         "radar": [
           {
             "source": [
-              "www.thebrain.com/blog"
+              "www.thebrain.com/blog",
+              "www.thebrain.com/about/whats-new"
             ],
             "target": "/blog"
           }
