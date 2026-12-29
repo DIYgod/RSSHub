@@ -10,7 +10,7 @@ import ofetch from '@/utils/ofetch';
 import { parseDate } from '@/utils/time';
 
 const origin = 'https://soe.xmu.edu.cn';
-const sections: Record<string, string> = {
+const sections = {
     'djsz/gzdt': '党建思政工作动态',
     'djsz/llxx': '理论学习',
     'djsz/szg': '思政工作',
@@ -54,6 +54,10 @@ const sections: Record<string, string> = {
     'yyzj/yygs': '院友故事',
     'yyzj/yyhd': '院友活动',
 };
+
+function isSection(path: string): path is keyof typeof sections {
+    return Object.hasOwn(sections, path);
+}
 
 function sectionUrl(path: string) {
     switch (path) {
@@ -196,7 +200,7 @@ async function addArticleDetails(entry: DataItem & { link: string }) {
 }
 
 async function getFeed(path: string): Promise<Data> {
-    if (!Object.hasOwn(sections, path)) {
+    if (!isSection(path)) {
         throw new InvalidParameterError(`Unknown section. Supported values: ${Object.keys(sections).join(', ')}`);
     }
     const name = sections[path];
