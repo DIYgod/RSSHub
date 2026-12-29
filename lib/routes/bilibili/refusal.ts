@@ -28,7 +28,7 @@ export const assertAnswered = ({ code, message }: { code?: number; message?: str
     throw refusedCodes.has(code) ? new RefusedError(text) : new Error(text);
 };
 
-const isRefusal = (error: unknown) => error instanceof RefusedError || error instanceof CaptchaError || (error instanceof FetchError && error.response?.status === 412);
+export const isRefusal = (error: unknown) => error instanceof RefusedError || error instanceof CaptchaError || (error instanceof FetchError && error.response?.status === 412);
 
 /** Asks again after a refusal. The pauses differ, so that feeds that were asked for together do not all come back together. */
 export async function retryRefusals<T>(ask: () => Promise<T>, attempt = 1): Promise<T> {
@@ -53,7 +53,7 @@ export async function askUnlessRefused<T>(way: 'video-list' | 'web-feed', ask: (
     }
     const key = `bili-refused-${way}`;
     if (await cache.get(key, false)) {
-        throw new Error('not asked, as Bilibili refused it within the last hour');
+        throw new RefusedError('not asked, as Bilibili refused it within the last hour');
     }
     try {
         return await ask();

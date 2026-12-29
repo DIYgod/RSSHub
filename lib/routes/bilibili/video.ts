@@ -14,7 +14,7 @@ import { parseDate, parseDuration } from '@/utils/time';
 
 import type { BilibiliWebDynamicResponse, Item2 } from './api-interface';
 import cache from './cache';
-import { askUnlessRefused, assertAnswered, retryRefusals } from './refusal';
+import { askUnlessRefused, assertAnswered, isRefusal, retryRefusals } from './refusal';
 import utils, { getVideoUrl } from './utils';
 
 export const route: Route = {
@@ -369,11 +369,14 @@ async function getVideoList(uid: string, remaining = sources, failures: string[]
         return await fetchVideoList(uid);
     } catch (error) {
         const allFailures = [...failures, `${name}: ${getPublicErrorMessage(error)}`];
-        if (rest.length === 0) {
+        // The browser waits for an answer of the video list API, too, and its page sends dozens of requests on the way
+        const isBrowserUseless = !isWorker && name === videoListApi.name && isRefusal(error);
+        const next = isBrowserUseless ? rest.filter((source) => source !== browserMode) : rest;
+        if (next.length === 0) {
             throw new Error(`Failed to fetch the video list of user ${uid}; ${allFailures.join('; ')}`, { cause: error });
         }
-        logger.warn(`[bilibili/video] ${name} failed, trying the ${rest[0].name}: ${error}`);
-        return getVideoList(uid, rest, allFailures);
+        logger.warn(`[bilibili/video] ${name} failed, trying the ${next[0].name}: ${error}`);
+        return getVideoList(uid, next, allFailures);
     }
 }
 
