@@ -1,7 +1,4 @@
-import type { Cheerio, CheerioAPI } from 'cheerio';
 import { load } from 'cheerio';
-import type { Element } from 'domhandler';
-import { isTag } from 'domhandler';
 import type { Context } from 'hono';
 import { raw } from 'hono/html';
 import { renderToString } from 'hono/jsx/dom/server';
@@ -16,167 +13,72 @@ import { parseDate } from '@/utils/time';
 
 const baseUrl = 'https://www.thebrain.com';
 
-interface BlogDetails {
-    item?: Partial<DataItem>;
-    redirect?: { link: string; headlines: string[]; description?: string };
-}
-
-const normalizeHeadline = (headline: string) => headline.replaceAll(/\s+/g, ' ').trim().toLowerCase();
-
-const fetchDetails = async (link: string): Promise<BlogDetails> => {
+const fetchDetails = async (link: string): Promise<Partial<DataItem>> => {
     const response = await ofetch(link);
     const $ = load(response);
-    const refresh = $('meta[http-equiv="refresh" i]').attr('content');
-    const redirectPath = refresh?.split('url=', 2)[1];
-    if (redirectPath) {
-        const destination = new URL(redirectPath, link);
-        if (destination.origin !== baseUrl) {
-            return { redirect: { link: destination.href, headlines: [] } };
-        }
-        const destinationResponse = await ofetch(destination.href);
-        const destinationPage = load(destinationResponse);
-        const main = destinationPage('main .cms-markdown');
-        const headings = main.find('h1, h2').slice(0, 2);
-        const headlines = [
-            destinationPage('title')
-                .text()
-                .replace(/ - TheBrain$/, ''),
-            headings.first().text(),
-            headings
-                .toArray()
-                .map((element) => destinationPage(element).text())
-                .join(' '),
-        ];
-        return {
-            redirect: {
-                link: destination.href,
-                headlines,
-                description: main
-                    .toArray()
-                    .map((element) => destinationPage(element).html())
-                    .join(''),
-            },
-        };
-    }
-
-    const modernBody = $('main .cms-markdown').first().parent();
-    const author = modernBody.children().first().find('a[href^="/blog/authors/"]').last();
+    const article = $('main article');
+    const header = article.children('header');
+    const author = header.find('a[href^="/blog/authors/"]').last();
     const authorHref = author.attr('href');
-    const description = modernBody
-        .children('.cms-markdown, div[class="mb-8"]')
-        .toArray()
-        .map((element) => $(element).html())
-        .join('');
-    return {
-        item: {
-            description,
-            category: modernBody
-                .find('a[href^="/blog/tags/"], a[href^="/blog/categories/"]')
-                .toArray()
-                .map((element) => $(element).text()),
-            author: [{ name: author.text(), url: authorHref ? new URL(authorHref, baseUrl).href : undefined }],
-            content: { html: description },
-        },
-    };
-};
 
-const enrichItem = async (item: DataItem): Promise<DataItem> => {
-    const detail = await cache.tryGet(`thebrain:blog:v2:${item.link}`, () => fetchDetails(item.link!));
-    if (detail.redirect) {
-        const destination = detail.redirect;
-        let description = item.description;
-        if (destination.description && destination.headlines.some((headline) => normalizeHeadline(headline) === normalizeHeadline(item.title))) {
-            const body = load(destination.description, null, false);
-            const headings = body('h1, h2').slice(0, 2);
-            if (normalizeHeadline(headings.first().text()) === normalizeHeadline(item.title)) {
-                headings.first().remove();
-            } else if (
-                normalizeHeadline(
-                    headings
-                        .toArray()
-                        .map((element) => body(element).text())
-                        .join(' ')
-                ) === normalizeHeadline(item.title)
-            ) {
-                headings.remove();
-            }
-            description = body.html();
-        }
-        return {
-            ...item,
-            guid: item.link,
-            link: destination.link,
-            description,
-            content: { html: description },
-        };
-    }
+    // The header carries the title and byline, plus an introduction on some posts.
+    const intro = header.find('.cms-markdown').html() ?? '';
+    article.find('header, footer, button, script').remove();
+    const body = article.html();
+
     return {
-        ...item,
-        ...detail.item,
+        ...(body && { description: intro + body }),
+        ...(authorHref && { author: [{ name: author.text(), url: new URL(authorHref, baseUrl).href }] }),
     };
 };
 
 const handler = async (ctx: Context): Promise<Data> => {
     const limit = getRouteLimit(ctx, 30);
-
-    const targetUrl: string = new URL('blog', baseUrl).href;
+    const targetUrl = `${baseUrl}/about/whats-new?type=blog`;
 
     const response = await ofetch(targetUrl);
-    const $: CheerioAPI = load(response);
+    const $ = load(response);
     const language = ($('html').attr('lang') ?? 'en') as Language;
 
-    let items: DataItem[] = $('h4 > a[href^="/blog/"]')
-        .closest('div.flex.flex-row')
-        .slice(0, limit)
+    const list = $('main a[href]:has(h3)')
         .toArray()
-        .filter((el) => isTag(el))
-        .map((el) => {
-            const $el: Cheerio<Element> = $(el);
-            const $aEl: Cheerio<Element> = $el.find('h4 a');
-
-            const title: string = $aEl.text();
+        .slice(0, limit)
+        .map((el): DataItem => {
+            const $el = $(el);
+            const title = $el.find('h3').text();
             const imageSrc = $el.find('img').attr('src');
             const image = imageSrc ? new URL(imageSrc, baseUrl).href : undefined;
-            const summary = $el.find('.cms-markdown').html();
-            const description: string | undefined = renderToString(
-                <>
-                    {image ? (
-                        <figure>
-                            <img src={image} alt={title} />
-                        </figure>
-                    ) : null}
-                    {summary ? raw(summary) : null}
-                </>
-            );
-            const linkUrl: string | undefined = $aEl.attr('href');
+            const summary = $el.find('h3 + p').html();
+            const date = $el.find('span.tabular-nums').text();
 
-            const processedItem: DataItem = {
+            return {
                 title,
-                description,
-                pubDate: parseDate($el.find('h4 + p').text(), 'MMM D, YYYY', 0),
-                link: linkUrl ? new URL(linkUrl, baseUrl).href : undefined,
-                content: {
-                    html: description,
-                },
+                link: new URL($el.attr('href')!, baseUrl).href,
+                pubDate: date ? parseDate(`${date} +0000`, 'MMM D, YYYY ZZ') : undefined,
+                description: renderToString(
+                    <>
+                        {image ? <img src={image} alt={title} /> : null}
+                        {summary ? <p>{raw(summary)}</p> : null}
+                    </>
+                ),
                 image,
-                banner: image,
-                language,
             };
-
-            return processedItem;
         });
 
-    items = await pMap(items, enrichItem, { concurrency: 3, stopOnError: false });
-
-    const logoSrc: string | undefined = $('img.navbar-logo').attr('src');
+    const items = await pMap(
+        list,
+        async (item) => {
+            const details = await cache.tryGet(`thebrain:blog:v3:${item.link}`, () => fetchDetails(item.link!));
+            return { ...item, ...details };
+        },
+        { concurrency: 3 }
+    );
 
     return {
-        title: $('title').text(),
+        title: 'TheBrain Blog',
         link: targetUrl,
         item: items,
-        image: logoSrc ? new URL(logoSrc, baseUrl).href : undefined,
         language,
-        id: targetUrl,
     };
 };
 
@@ -201,7 +103,7 @@ export const route: Route = {
     },
     radar: [
         {
-            source: ['www.thebrain.com/blog'],
+            source: ['www.thebrain.com/blog', 'www.thebrain.com/about/whats-new'],
             target: '/blog',
         },
     ],
