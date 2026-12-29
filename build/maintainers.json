@@ -4945,6 +4945,9 @@
   "/gov/sichuan/deyang/mztoday/:infoType?": [
     "zytomorrow"
   ],
+  "/gov/spc/:channel/:category": [
+    "zhangsan-xyz"
+  ],
   "/gov/stats/:path{.+}?": [
     "bigfei",
     "nczitzk",

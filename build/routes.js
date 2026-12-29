@@ -68647,6 +68647,47 @@ export default {
     ],
     "lang": "zh-CN"
   },
+  "gov/spc": {
+    "routes": {
+      "/:channel/:category": {
+        "path": "/:channel/:category",
+        "categories": [
+          "government"
+        ],
+        "example": "/gov/spc/zixun/104",
+        "parameters": {
+          "channel": "官网栏目网址中 gengduo 前的频道名，如 shenpan",
+          "category": "gengduo 后的栏目数字 ID，如 77。也支持官网文件名，如 77.html 或 77_2.html"
+        },
+        "name": "通用栏目",
+        "maintainers": [
+          "zhangsan-xyz"
+        ],
+        "features": {
+          "requirePuppeteer": false,
+          "supportRadar": true
+        },
+        "description": "适用于官网路径为 `/:channel/gengduo/:category.html` 的文章列表。建议用数字 ID 订阅。即使从分页页面通过 Radar 订阅，也只读取栏目第一页，每篇文章对应一条订阅记录。\n\n| 栏目示例                                                                 | 路由                  |\n| :----------------------------------------------------------------------- | :-------------------- |\n| [司法解释](https://www.court.gov.cn/fabu/gengduo/16.html)                | `/gov/spc/fabu/16`    |\n| [指导案例](https://www.court.gov.cn/shenpan/gengduo/77.html)             | `/gov/spc/shenpan/77` |\n| [第一巡回法庭工作动态](https://www.court.gov.cn/xunhui1/gengduo/82.html) | `/gov/spc/xunhui1/82` |\n| [典型案例发布](https://www.court.gov.cn/zixun/gengduo/104.html)          | `/gov/spc/zixun/104`  |",
+        "radar": [
+          {
+            "source": [
+              "www.court.gov.cn/:channel/gengduo/:category"
+            ],
+            "target": "/:channel/:category"
+          }
+        ],
+        "location": "index.ts",
+        "module": () => import('@/routes/gov/spc/index.ts')
+      }
+    },
+    "apiRoutes": {},
+    "name": "最高人民法院",
+    "url": "www.court.gov.cn",
+    "categories": [
+      "government"
+    ],
+    "lang": "zh-CN"
+  },
   "gov/stats": {
     "routes": {
       "/:path{.+}?": {
