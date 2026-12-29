@@ -11,48 +11,48 @@ import { parseDate } from '@/utils/time';
 
 const origin = 'https://soe.xmu.edu.cn';
 const sections: Record<string, string> = {
-    'xwzx/xyxw': '学院新闻',
-    'xwzx/mtjy': '媒体经院',
-    'xwzx/tzgg': '学院通知公告',
     'djsz/gzdt': '党建思政工作动态',
     'djsz/llxx': '理论学习',
-    'djsz/zbfc': '支部风采',
     'djsz/szg': '思政工作',
-    'rcpy/bk1/jwxx': '本科教务信息',
-    'rcpy/bk1/xsfc': '本科学生风采',
-    'rcpy/xshbs1/zsxx': '学术硕博招生信息',
-    'rcpy/xshbs1/jwxx': '学术硕博教务信息',
-    'rcpy/xshbs1/cgzs': '学术硕博成果展示',
-    'rcpy/xshbs1/jwhz': '学术硕博境外合作',
-    'rcpy/xshbs1/jpkc': '精品课程',
-    'rcpy/zs2/zsxx1/qrz': '全日制专业硕士招生信息',
-    'rcpy/zs2/zsxx1/fqrz': '非全日制专业硕士招生信息',
-    'rcpy/zs2/jwxx': '专业硕士教务信息',
-    'rcpy/zxxsdxly': '中小学生冬夏令营',
-    'kxyj/kydt': '科研动态',
-    'kxyj/xsrl': '学术日历',
-    'kxyj/xsjz/xsjz': '学术讲座',
-    'kxyj/xshy/xshy': '学术会议',
-    'kxyj/lwfb': '论文发表',
-    'kxyj/gzlw': '工作论文',
-    'kxyj/xzzq': '科研下载专区',
-    'szdw1/jszp': '教师招聘',
+    'djsz/zbfc': '支部风采',
     'jwjl1/jhx': '交换项目',
     'jwjl1/jldt': '交流动态',
-    'xsgz/xsdt': '学生动态',
-    'xsgz/tzgg': '学生工作通知公告',
-    'xsgz/pjpy': '评奖评优',
-    'xsgz/kcxs': '科创学术',
-    'xsgz/shsj': '社会实践',
-    'xsgz/jcsj': '精彩瞬间',
-    'yyzj/yyhd': '院友活动',
-    'yyzj/yygs': '院友故事',
-    'yyzj/hkmy': '回馈母院',
-    'shfw1/zkcg': '智库成果',
-    'shfw1/rcpx': '人才培训',
-    'shfw1/shdy': '社会调研',
+    'kxyj/gzlw': '工作论文',
+    'kxyj/kydt': '科研动态',
+    'kxyj/lwfb': '论文发表',
+    'kxyj/xshy/xshy': '学术会议',
+    'kxyj/xsjz/xsjz': '学术讲座',
+    'kxyj/xsrl': '学术日历',
+    'kxyj/xzzq': '科研下载专区',
+    'rcpy/bk1/jwxx': '本科教务信息',
+    'rcpy/bk1/xsfc': '本科学生风采',
+    'rcpy/xshbs1/cgzs': '学术硕博成果展示',
+    'rcpy/xshbs1/jpkc': '精品课程',
+    'rcpy/xshbs1/jwhz': '学术硕博境外合作',
+    'rcpy/xshbs1/jwxx': '学术硕博教务信息',
+    'rcpy/xshbs1/zsxx': '学术硕博招生信息',
+    'rcpy/zs2/jwxx': '专业硕士教务信息',
+    'rcpy/zs2/zsxx1/fqrz': '非全日制专业硕士招生信息',
+    'rcpy/zs2/zsxx1/qrz': '全日制专业硕士招生信息',
+    'rcpy/zxxsdxly': '中小学生冬夏令营',
     'rwgs/ls': '人物故事 · 老师',
     'rwgs/xs': '人物故事 · 学生',
+    'shfw1/rcpx': '人才培训',
+    'shfw1/shdy': '社会调研',
+    'shfw1/zkcg': '智库成果',
+    'szdw1/jszp': '教师招聘',
+    'xsgz/jcsj': '精彩瞬间',
+    'xsgz/kcxs': '科创学术',
+    'xsgz/pjpy': '评奖评优',
+    'xsgz/shsj': '社会实践',
+    'xsgz/tzgg': '学生工作通知公告',
+    'xsgz/xsdt': '学生动态',
+    'xwzx/mtjy': '媒体经院',
+    'xwzx/tzgg': '学院通知公告',
+    'xwzx/xyxw': '学院新闻',
+    'yyzj/hkmy': '回馈母院',
+    'yyzj/yygs': '院友故事',
+    'yyzj/yyhd': '院友活动',
 };
 
 function sectionUrl(path: string) {
@@ -73,11 +73,14 @@ export const route: Route = {
     name: '经济学院',
     maintainers: ['linsenwang'],
     parameters: { path: '栏目路径，保留官网目录层级并去掉 .htm 后缀，具体见下表' },
-    radar: Object.entries(sections).map(([path, name]) => ({
-        title: `经济学院 · ${name}`,
-        source: [sectionUrl(path).replace('https://', '')],
-        target: `/soe/${path}`,
-    })),
+    radar: Object.entries(sections).map(([path, name]) => {
+        const { host, pathname } = new URL(sectionUrl(path));
+        return {
+            title: `经济学院 · ${name}`,
+            source: [host + pathname],
+            target: `/soe/${path}`,
+        };
+    }),
     description: `学术日历汇总学术讲座和学术会议，按通知发布时间排序。境外合作为单篇项目介绍，交流通知可订阅交换项目和交流动态。微信等站外文章保留原文链接。
 
 | 栏目 | 订阅路径 |
@@ -192,7 +195,7 @@ async function addArticleDetails(entry: DataItem & { link: string }) {
     }
 }
 
-export async function getFeed(path: string): Promise<Data> {
+async function getFeed(path: string): Promise<Data> {
     if (!Object.hasOwn(sections, path)) {
         throw new InvalidParameterError(`Unknown section. Supported values: ${Object.keys(sections).join(', ')}`);
     }
