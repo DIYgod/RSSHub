@@ -152,9 +152,9 @@ async function fetchItem(link: string) {
     const $ = load(response);
     const ldJson = JSON.parse($('script[type="application/ld+json"]:contains(\'"@type":"NewsArticle"\')').text() || '{}');
     const author = ldJson.author?.name;
-    const body = $('.atoms').length ? $('.atoms') : $('.article-detail').length ? $('.article-detail') : $('.bodyItems-wrapper');
+    const body = $('.atoms').length ? $('.atoms') : $('.article-detail').length ? $('.article-detail') : $('[data-article-body]').length ? $('[data-article-body]') : $('.bodyItems-wrapper');
 
-    body.find('noscript, .recommendation-contents, .text-gandalf, [id^="sda-inbody-"], [data-testid="inarticle-ad"]').remove();
+    body.find('noscript, .recommendation-contents, .text-gandalf, [id^="sda-inbody-"], [data-testid="inarticle-ad"], div:has(> div > .ad-container), button, dialog, script, style').remove();
     // remove padding
     body.find('.caas-figure-with-pb, .caas-img-container').each((_, ele) => {
         const $ele = $(ele);
@@ -203,7 +203,7 @@ async function fetchItem(link: string) {
     };
 }
 const parseItem = async (item) => {
-    const details = await cache.tryGet(`yahoo:news:article:v5:${item.link}`, () => fetchItem(item.link));
+    const details = await cache.tryGet(`yahoo:news:article:v6:${item.link}`, () => fetchItem(item.link));
     return {
         ...item,
         description: details.description,
