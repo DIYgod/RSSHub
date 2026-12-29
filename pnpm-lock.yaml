@@ -225,10 +225,10 @@ importers:
         version: 6.17.4
       '@hono/node-server':
         specifier: 2.2.0
-        version: 2.2.0(hono@5.0.5)
+        version: 2.2.0(hono@5.0.6)
       '@hono/zod-openapi':
         specifier: 1.7.0
-        version: 1.7.0(hono@5.0.5)(zod@4.6.7)
+        version: 1.7.0(hono@5.0.6)(zod@4.6.7)
       '@jocmp/mercury-parser':
         specifier: 3.1.2
         version: 3.1.2(supports-color@10.2.2)
@@ -264,7 +264,7 @@ importers:
         version: 0.0.25
       '@scalar/hono-api-reference':
         specifier: 0.12.34
-        version: 0.12.34(hono@5.0.5)
+        version: 0.12.34(hono@5.0.6)
       '@sentry/node':
         specifier: 11.29.0
         version: 11.29.0
@@ -305,8 +305,8 @@ importers:
         specifier: 3.0.0
         version: 3.0.0
       hono:
-        specifier: 5.0.5
-        version: 5.0.5
+        specifier: 5.0.6
+        version: 5.0.6
       html-to-text:
         specifier: 10.0.1
         version: 10.0.1
@@ -4145,8 +4145,8 @@ packages:
   hmacsha1@1.0.0:
     resolution: {integrity: sha512-4FP6J0oI8jqb6gLLl9tSwVdosWJ/AKSGJ+HwYf6Ixe4MUcEkst4uWzpVQrNOCin0fzTRQbXV8ePheU8WiiDYBw==}
 
-  hono@5.0.5:
-    resolution: {integrity: sha512-mvf36xYOsOlniL5LK7y1wyFKoF3YjoMDn82/IXNgTsYy9XXkpgr3/sfasrgo+ezNMwFjdS9uTOIjiHvtSztumw==}
+  hono@5.0.6:
+    resolution: {integrity: sha512-1mYlei4WmYX7vg/+hN1Ok4MLmC2U6quQBOG4xBfwVIuAzmfWMckdF8N7oNqRNZrsGLF7iuhMvvxt660gf/C5SQ==}
     engines: {node: '>=22.12.0'}
 
   hookable@6.1.2:
@@ -6470,21 +6470,21 @@ snapshots:
       '@types/aws-lambda': 8.10.165
       '@types/express': 5.0.6
 
-  '@hono/node-server@2.2.0(hono@5.0.5)':
+  '@hono/node-server@2.2.0(hono@5.0.6)':
     dependencies:
-      hono: 5.0.5
+      hono: 5.0.6
 
-  '@hono/zod-openapi@1.7.0(hono@5.0.5)(zod@4.6.7)':
+  '@hono/zod-openapi@1.7.0(hono@5.0.6)(zod@4.6.7)':
     dependencies:
       '@asteasolutions/zod-to-openapi': 9.2.0(zod@4.6.7)
-      '@hono/zod-validator': 0.9.2(hono@5.0.5)(zod@4.6.7)
-      hono: 5.0.5
+      '@hono/zod-validator': 0.9.2(hono@5.0.6)(zod@4.6.7)
+      hono: 5.0.6
       openapi3-ts: 4.6.3
       zod: 4.6.7
 
-  '@hono/zod-validator@0.9.2(hono@5.0.5)(zod@4.6.7)':
+  '@hono/zod-validator@0.9.2(hono@5.0.6)(zod@4.6.7)':
     dependencies:
-      hono: 5.0.5
+      hono: 5.0.6
       zod: 4.6.7
 
   '@humanfs/core@0.19.2':
@@ -7508,10 +7508,10 @@ snapshots:
 
   '@scalar/helpers@0.21.5': {}
 
-  '@scalar/hono-api-reference@0.12.34(hono@5.0.5)':
+  '@scalar/hono-api-reference@0.12.34(hono@5.0.6)':
     dependencies:
       '@scalar/client-side-rendering': 0.4.33
-      hono: 5.0.5
+      hono: 5.0.6
 
   '@scalar/schemas@0.25.0':
     dependencies:
@@ -8921,7 +8921,7 @@ snapshots:
 
   hmacsha1@1.0.0: {}
 
-  hono@5.0.5: {}
+  hono@5.0.6: {}
 
   hookable@6.1.2: {}
 
