@@ -14,7 +14,7 @@ import { parseDate, parseDuration } from '@/utils/time';
 import type { BilibiliWebDynamicResponse, Item2, Modules } from './api-interface';
 import cacheIn from './cache';
 import { getDesktopFeed } from './desktop-feed';
-import { assertAnswered } from './refusal';
+import { askUnlessRefused, assertAnswered } from './refusal';
 import utils, { getLiveUrl, getVideoUrl } from './utils';
 
 export const route: Route = {
@@ -314,7 +314,7 @@ async function handler(ctx) {
 
     let items: Item2[];
     try {
-        items = await getWebFeed();
+        items = await askUnlessRefused('web-feed', getWebFeed);
     } catch (error) {
         // Workers send a refused request again by their browser (see playwright-fetch.ts), and its answer is final
         if (isWorker) {

@@ -14,7 +14,7 @@ import { parseDate, parseDuration } from '@/utils/time';
 
 import type { BilibiliWebDynamicResponse, Item2 } from './api-interface';
 import cache from './cache';
-import { RefusedError, retryRefusals } from './refusal';
+import { askUnlessRefused, assertAnswered, retryRefusals } from './refusal';
 import utils, { getVideoUrl } from './utils';
 
 export const route: Route = {
@@ -225,7 +225,7 @@ async function fetchVideoListFromApi(uid: string): Promise<VideoListData> {
     const data = await requestVideoListWithRetry(uid, cookie, wbiVerifyString);
     if (data.code) {
         logger.error(JSON.stringify(data.data));
-        throw new Error(`Got error code ${data.code} while fetching: ${data.message}`);
+        assertAnswered(data, 'fetching');
     }
 
     if (!data.data) {
@@ -271,9 +271,7 @@ async function fetchVideoListFromDynamicFeed(uid: string): Promise<VideoListData
         },
     });
     const data: BilibiliWebDynamicResponse = response.data;
-    if (data.code) {
-        throw new Error(`Got error code ${data.code} while fetching the dynamic feed: ${data.message}`);
-    }
+    assertAnswered(data, 'fetching the dynamic feed');
 
     const vlist = (data.data?.items ?? []).map((post) => toVideoItem(post)).filter((item) => item !== undefined);
     if (vlist.length === 0) {
@@ -295,14 +293,9 @@ async function fetchVideoListFromArchiveSearch(uid: string): Promise<VideoListDa
                 Cookie: cookie,
             },
         });
-        if (response.data.code === -412) {
-            throw new RefusedError(`Got error code -412 while searching the uploads: ${response.data.message}`);
-        }
+        assertAnswered(response.data, 'searching the uploads');
         return response.data;
     });
-    if (data.code) {
-        throw new Error(`Got error code ${data.code} while searching the uploads: ${data.message}`);
-    }
 
     const archives = data.data?.archives ?? [];
     return {
@@ -361,8 +354,8 @@ async function fetchVideoListFromBrowser(uid: string): Promise<VideoListData> {
     }
 }
 
-const videoListApi = { name: 'video list API', fetchVideoList: fetchVideoListFromApi };
-const dynamicFeed = { name: 'dynamic feed', fetchVideoList: fetchVideoListFromDynamicFeed };
+const videoListApi = { name: 'video list API', fetchVideoList: (uid: string) => askUnlessRefused('video-list', () => fetchVideoListFromApi(uid)) };
+const dynamicFeed = { name: 'dynamic feed', fetchVideoList: (uid: string) => askUnlessRefused('web-feed', () => fetchVideoListFromDynamicFeed(uid)) };
 const archiveSearch = { name: 'upload search', fetchVideoList: fetchVideoListFromArchiveSearch };
 const browserMode = { name: 'browser mode', fetchVideoList: fetchVideoListFromBrowser };
 // Workers get the dynamic feed at any hour, by their browser if need be. Other servers are more likely to get the upload search.
