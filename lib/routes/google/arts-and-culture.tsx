@@ -1,6 +1,6 @@
 import { load } from 'cheerio';
 import { renderToString } from 'hono/jsx/dom/server';
-import pMap from 'p-map';
+import pMap, { pMapSkip } from 'p-map';
 
 import type { DataItem, Route } from '@/types';
 import cache from '@/utils/cache';
@@ -40,7 +40,12 @@ async function handler() {
             const metadata = await cache.tryGet<Partial<Pick<DataItem, 'title' | 'author' | 'summary'>>>(`google:arts-and-culture:content:${item.link}`, async () => {
                 const response = await ofetch(item.link);
                 const $ = load(response);
-                const structuredData: StoryMetadata = JSON.parse($('script[type="application/ld+json"]:contains("WebPage")').text());
+                const structuredText = $('script[type="application/ld+json"]:contains("WebPage")').text();
+                if (!structuredText) {
+                    // Hub pages such as /project/games are not stories and carry no metadata.
+                    return {};
+                }
+                const structuredData: StoryMetadata = JSON.parse(structuredText);
                 const title = $('h1').text() || structuredData.name;
                 return {
                     ...(title && { title }),
@@ -48,6 +53,9 @@ async function handler() {
                     summary: structuredData.headline || $('meta[name="description"]').attr('content'),
                 };
             });
+            if (!metadata.title) {
+                return pMapSkip;
+            }
             return { ...item, ...metadata, description: renderDescription(image, metadata.summary) };
         },
         { concurrency: 3 }
