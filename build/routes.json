@@ -170103,24 +170103,330 @@
           "supportPodcast": false,
           "supportScihub": false
         },
-        "radar": [
-          {
-            "source": [
-              "soe.xmu.edu.cn/kxyj/kydt.htm"
-            ]
-          }
-        ],
         "name": "科研动态",
         "maintainers": [
           "linsenwang"
         ],
         "location": "kydt.ts",
         "module": "() => import('@/routes/xmu/kydt.ts')"
+      },
+      "/soe/:path{.+}": {
+        "path": "/soe/:path{.+}",
+        "categories": [
+          "university"
+        ],
+        "example": "/xmu/soe/rcpy/xshbs1/cgzs",
+        "name": "经济学院",
+        "maintainers": [
+          "linsenwang"
+        ],
+        "parameters": {
+          "path": "栏目路径，保留官网目录层级并去掉 .htm 后缀，具体见下表"
+        },
+        "radar": [
+          {
+            "title": "经济学院 · 党建思政工作动态",
+            "source": [
+              "soe.xmu.edu.cn/djsz/gzdt.htm"
+            ],
+            "target": "/soe/djsz/gzdt"
+          },
+          {
+            "title": "经济学院 · 理论学习",
+            "source": [
+              "soe.xmu.edu.cn/djsz/llxx.htm"
+            ],
+            "target": "/soe/djsz/llxx"
+          },
+          {
+            "title": "经济学院 · 思政工作",
+            "source": [
+              "soe.xmu.edu.cn/djsz/szg.htm"
+            ],
+            "target": "/soe/djsz/szg"
+          },
+          {
+            "title": "经济学院 · 支部风采",
+            "source": [
+              "soe.xmu.edu.cn/djsz/zbfc.htm"
+            ],
+            "target": "/soe/djsz/zbfc"
+          },
+          {
+            "title": "经济学院 · 交换项目",
+            "source": [
+              "soe.xmu.edu.cn/jwjl1/jhx.htm"
+            ],
+            "target": "/soe/jwjl1/jhx"
+          },
+          {
+            "title": "经济学院 · 交流动态",
+            "source": [
+              "soe.xmu.edu.cn/jwjl1/jldt.htm"
+            ],
+            "target": "/soe/jwjl1/jldt"
+          },
+          {
+            "title": "经济学院 · 工作论文",
+            "source": [
+              "soe.xmu.edu.cn/kxyj/gzlw.htm"
+            ],
+            "target": "/soe/kxyj/gzlw"
+          },
+          {
+            "title": "经济学院 · 科研动态",
+            "source": [
+              "soe.xmu.edu.cn/kxyj/kydt.htm"
+            ],
+            "target": "/soe/kxyj/kydt"
+          },
+          {
+            "title": "经济学院 · 论文发表",
+            "source": [
+              "soe.xmu.edu.cn/kxyj/lwfb.htm"
+            ],
+            "target": "/soe/kxyj/lwfb"
+          },
+          {
+            "title": "经济学院 · 学术会议",
+            "source": [
+              "soe.xmu.edu.cn/kxyj/xshy/xshy.htm"
+            ],
+            "target": "/soe/kxyj/xshy/xshy"
+          },
+          {
+            "title": "经济学院 · 学术讲座",
+            "source": [
+              "soe.xmu.edu.cn/kxyj/xsjz/xsjz.htm"
+            ],
+            "target": "/soe/kxyj/xsjz/xsjz"
+          },
+          {
+            "title": "经济学院 · 学术日历",
+            "source": [
+              "soe.xmu.edu.cn/kxyj/xsrl.htm"
+            ],
+            "target": "/soe/kxyj/xsrl"
+          },
+          {
+            "title": "经济学院 · 科研下载专区",
+            "source": [
+              "soe.xmu.edu.cn/kxyj/xzzq.htm"
+            ],
+            "target": "/soe/kxyj/xzzq"
+          },
+          {
+            "title": "经济学院 · 本科教务信息",
+            "source": [
+              "soe.xmu.edu.cn/rcpy/bk1/jwxx.htm"
+            ],
+            "target": "/soe/rcpy/bk1/jwxx"
+          },
+          {
+            "title": "经济学院 · 本科学生风采",
+            "source": [
+              "soe.xmu.edu.cn/rcpy/bk1/xsfc.htm"
+            ],
+            "target": "/soe/rcpy/bk1/xsfc"
+          },
+          {
+            "title": "经济学院 · 学术硕博成果展示",
+            "source": [
+              "soe.xmu.edu.cn/rcpy/xshbs1/cgzs.htm"
+            ],
+            "target": "/soe/rcpy/xshbs1/cgzs"
+          },
+          {
+            "title": "经济学院 · 精品课程",
+            "source": [
+              "netcourse.xmu.edu.cn/"
+            ],
+            "target": "/soe/rcpy/xshbs1/jpkc"
+          },
+          {
+            "title": "经济学院 · 学术硕博境外合作",
+            "source": [
+              "soe.xmu.edu.cn/rcpy/xshbs1/jwhz.htm"
+            ],
+            "target": "/soe/rcpy/xshbs1/jwhz"
+          },
+          {
+            "title": "经济学院 · 学术硕博教务信息",
+            "source": [
+              "soe.xmu.edu.cn/rcpy/xshbs1/jwxx.htm"
+            ],
+            "target": "/soe/rcpy/xshbs1/jwxx"
+          },
+          {
+            "title": "经济学院 · 学术硕博招生信息",
+            "source": [
+              "soe.xmu.edu.cn/rcpy/xshbs1/zsxx.htm"
+            ],
+            "target": "/soe/rcpy/xshbs1/zsxx"
+          },
+          {
+            "title": "经济学院 · 专业硕士教务信息",
+            "source": [
+              "soe.xmu.edu.cn/rcpy/zs2/jwxx.htm"
+            ],
+            "target": "/soe/rcpy/zs2/jwxx"
+          },
+          {
+            "title": "经济学院 · 非全日制专业硕士招生信息",
+            "source": [
+              "soe.xmu.edu.cn/rcpy/zs2/zsxx1/fqrz.htm"
+            ],
+            "target": "/soe/rcpy/zs2/zsxx1/fqrz"
+          },
+          {
+            "title": "经济学院 · 全日制专业硕士招生信息",
+            "source": [
+              "soe.xmu.edu.cn/rcpy/zs2/zsxx1/qrz.htm"
+            ],
+            "target": "/soe/rcpy/zs2/zsxx1/qrz"
+          },
+          {
+            "title": "经济学院 · 中小学生冬夏令营",
+            "source": [
+              "soe.xmu.edu.cn/rcpy/zxxsdxly.htm"
+            ],
+            "target": "/soe/rcpy/zxxsdxly"
+          },
+          {
+            "title": "经济学院 · 人物故事 · 老师",
+            "source": [
+              "soe.xmu.edu.cn/rwgs/ls.htm"
+            ],
+            "target": "/soe/rwgs/ls"
+          },
+          {
+            "title": "经济学院 · 人物故事 · 学生",
+            "source": [
+              "soe.xmu.edu.cn/rwgs/xs.htm"
+            ],
+            "target": "/soe/rwgs/xs"
+          },
+          {
+            "title": "经济学院 · 人才培训",
+            "source": [
+              "soe.xmu.edu.cn/shfw1/rcpx.htm"
+            ],
+            "target": "/soe/shfw1/rcpx"
+          },
+          {
+            "title": "经济学院 · 社会调研",
+            "source": [
+              "soe.xmu.edu.cn/shfw1/shdy.htm"
+            ],
+            "target": "/soe/shfw1/shdy"
+          },
+          {
+            "title": "经济学院 · 智库成果",
+            "source": [
+              "soe.xmu.edu.cn/shfw1/zkcg.htm"
+            ],
+            "target": "/soe/shfw1/zkcg"
+          },
+          {
+            "title": "经济学院 · 教师招聘",
+            "source": [
+              "soe.xmu.edu.cn/szdw1_jszp.jsp"
+            ],
+            "target": "/soe/szdw1/jszp"
+          },
+          {
+            "title": "经济学院 · 精彩瞬间",
+            "source": [
+              "soe.xmu.edu.cn/xsgz/jcsj.htm"
+            ],
+            "target": "/soe/xsgz/jcsj"
+          },
+          {
+            "title": "经济学院 · 科创学术",
+            "source": [
+              "soe.xmu.edu.cn/xsgz/kcxs.htm"
+            ],
+            "target": "/soe/xsgz/kcxs"
+          },
+          {
+            "title": "经济学院 · 评奖评优",
+            "source": [
+              "soe.xmu.edu.cn/xsgz/pjpy.htm"
+            ],
+            "target": "/soe/xsgz/pjpy"
+          },
+          {
+            "title": "经济学院 · 社会实践",
+            "source": [
+              "soe.xmu.edu.cn/xsgz/shsj.htm"
+            ],
+            "target": "/soe/xsgz/shsj"
+          },
+          {
+            "title": "经济学院 · 学生工作通知公告",
+            "source": [
+              "soe.xmu.edu.cn/xsgz/tzgg.htm"
+            ],
+            "target": "/soe/xsgz/tzgg"
+          },
+          {
+            "title": "经济学院 · 学生动态",
+            "source": [
+              "soe.xmu.edu.cn/xsgz/xsdt.htm"
+            ],
+            "target": "/soe/xsgz/xsdt"
+          },
+          {
+            "title": "经济学院 · 媒体经院",
+            "source": [
+              "soe.xmu.edu.cn/xwzx/mtjy.htm"
+            ],
+            "target": "/soe/xwzx/mtjy"
+          },
+          {
+            "title": "经济学院 · 学院通知公告",
+            "source": [
+              "soe.xmu.edu.cn/xwzx/tzgg.htm"
+            ],
+            "target": "/soe/xwzx/tzgg"
+          },
+          {
+            "title": "经济学院 · 学院新闻",
+            "source": [
+              "soe.xmu.edu.cn/xwzx/xyxw.htm"
+            ],
+            "target": "/soe/xwzx/xyxw"
+          },
+          {
+            "title": "经济学院 · 回馈母院",
+            "source": [
+              "soe.xmu.edu.cn/yyzj/hkmy.htm"
+            ],
+            "target": "/soe/yyzj/hkmy"
+          },
+          {
+            "title": "经济学院 · 院友故事",
+            "source": [
+              "soe.xmu.edu.cn/yyzj/yygs.htm"
+            ],
+            "target": "/soe/yyzj/yygs"
+          },
+          {
+            "title": "经济学院 · 院友活动",
+            "source": [
+              "soe.xmu.edu.cn/yyzj/yyhd.htm"
+            ],
+            "target": "/soe/yyzj/yyhd"
+          }
+        ],
+        "description": "学术日历汇总学术讲座和学术会议，按通知发布时间排序。境外合作为单篇项目介绍，交流通知可订阅交换项目和交流动态。微信等站外文章保留原文链接。\n\n| 栏目 | 订阅路径 |\n| --- | --- |\n| [党建思政工作动态](https://soe.xmu.edu.cn/djsz/gzdt.htm) | /xmu/soe/djsz/gzdt |\n| [理论学习](https://soe.xmu.edu.cn/djsz/llxx.htm) | /xmu/soe/djsz/llxx |\n| [思政工作](https://soe.xmu.edu.cn/djsz/szg.htm) | /xmu/soe/djsz/szg |\n| [支部风采](https://soe.xmu.edu.cn/djsz/zbfc.htm) | /xmu/soe/djsz/zbfc |\n| [交换项目](https://soe.xmu.edu.cn/jwjl1/jhx.htm) | /xmu/soe/jwjl1/jhx |\n| [交流动态](https://soe.xmu.edu.cn/jwjl1/jldt.htm) | /xmu/soe/jwjl1/jldt |\n| [工作论文](https://soe.xmu.edu.cn/kxyj/gzlw.htm) | /xmu/soe/kxyj/gzlw |\n| [科研动态](https://soe.xmu.edu.cn/kxyj/kydt.htm) | /xmu/soe/kxyj/kydt |\n| [论文发表](https://soe.xmu.edu.cn/kxyj/lwfb.htm) | /xmu/soe/kxyj/lwfb |\n| [学术会议](https://soe.xmu.edu.cn/kxyj/xshy/xshy.htm) | /xmu/soe/kxyj/xshy/xshy |\n| [学术讲座](https://soe.xmu.edu.cn/kxyj/xsjz/xsjz.htm) | /xmu/soe/kxyj/xsjz/xsjz |\n| [学术日历](https://soe.xmu.edu.cn/kxyj/xsrl.htm) | /xmu/soe/kxyj/xsrl |\n| [科研下载专区](https://soe.xmu.edu.cn/kxyj/xzzq.htm) | /xmu/soe/kxyj/xzzq |\n| [本科教务信息](https://soe.xmu.edu.cn/rcpy/bk1/jwxx.htm) | /xmu/soe/rcpy/bk1/jwxx |\n| [本科学生风采](https://soe.xmu.edu.cn/rcpy/bk1/xsfc.htm) | /xmu/soe/rcpy/bk1/xsfc |\n| [学术硕博成果展示](https://soe.xmu.edu.cn/rcpy/xshbs1/cgzs.htm) | /xmu/soe/rcpy/xshbs1/cgzs |\n| [精品课程](https://netcourse.xmu.edu.cn/) | /xmu/soe/rcpy/xshbs1/jpkc |\n| [学术硕博境外合作](https://soe.xmu.edu.cn/rcpy/xshbs1/jwhz.htm) | /xmu/soe/rcpy/xshbs1/jwhz |\n| [学术硕博教务信息](https://soe.xmu.edu.cn/rcpy/xshbs1/jwxx.htm) | /xmu/soe/rcpy/xshbs1/jwxx |\n| [学术硕博招生信息](https://soe.xmu.edu.cn/rcpy/xshbs1/zsxx.htm) | /xmu/soe/rcpy/xshbs1/zsxx |\n| [专业硕士教务信息](https://soe.xmu.edu.cn/rcpy/zs2/jwxx.htm) | /xmu/soe/rcpy/zs2/jwxx |\n| [非全日制专业硕士招生信息](https://soe.xmu.edu.cn/rcpy/zs2/zsxx1/fqrz.htm) | /xmu/soe/rcpy/zs2/zsxx1/fqrz |\n| [全日制专业硕士招生信息](https://soe.xmu.edu.cn/rcpy/zs2/zsxx1/qrz.htm) | /xmu/soe/rcpy/zs2/zsxx1/qrz |\n| [中小学生冬夏令营](https://soe.xmu.edu.cn/rcpy/zxxsdxly.htm) | /xmu/soe/rcpy/zxxsdxly |\n| [人物故事 · 老师](https://soe.xmu.edu.cn/rwgs/ls.htm) | /xmu/soe/rwgs/ls |\n| [人物故事 · 学生](https://soe.xmu.edu.cn/rwgs/xs.htm) | /xmu/soe/rwgs/xs |\n| [人才培训](https://soe.xmu.edu.cn/shfw1/rcpx.htm) | /xmu/soe/shfw1/rcpx |\n| [社会调研](https://soe.xmu.edu.cn/shfw1/shdy.htm) | /xmu/soe/shfw1/shdy |\n| [智库成果](https://soe.xmu.edu.cn/shfw1/zkcg.htm) | /xmu/soe/shfw1/zkcg |\n| [教师招聘](https://soe.xmu.edu.cn/szdw1_jszp.jsp?urltype=tree.TreeTempUrl&wbtreeid=6591) | /xmu/soe/szdw1/jszp |\n| [精彩瞬间](https://soe.xmu.edu.cn/xsgz/jcsj.htm) | /xmu/soe/xsgz/jcsj |\n| [科创学术](https://soe.xmu.edu.cn/xsgz/kcxs.htm) | /xmu/soe/xsgz/kcxs |\n| [评奖评优](https://soe.xmu.edu.cn/xsgz/pjpy.htm) | /xmu/soe/xsgz/pjpy |\n| [社会实践](https://soe.xmu.edu.cn/xsgz/shsj.htm) | /xmu/soe/xsgz/shsj |\n| [学生工作通知公告](https://soe.xmu.edu.cn/xsgz/tzgg.htm) | /xmu/soe/xsgz/tzgg |\n| [学生动态](https://soe.xmu.edu.cn/xsgz/xsdt.htm) | /xmu/soe/xsgz/xsdt |\n| [媒体经院](https://soe.xmu.edu.cn/xwzx/mtjy.htm) | /xmu/soe/xwzx/mtjy |\n| [学院通知公告](https://soe.xmu.edu.cn/xwzx/tzgg.htm) | /xmu/soe/xwzx/tzgg |\n| [学院新闻](https://soe.xmu.edu.cn/xwzx/xyxw.htm) | /xmu/soe/xwzx/xyxw |\n| [回馈母院](https://soe.xmu.edu.cn/yyzj/hkmy.htm) | /xmu/soe/yyzj/hkmy |\n| [院友故事](https://soe.xmu.edu.cn/yyzj/yygs.htm) | /xmu/soe/yyzj/yygs |\n| [院友活动](https://soe.xmu.edu.cn/yyzj/yyhd.htm) | /xmu/soe/yyzj/yyhd |",
+        "location": "soe.ts",
+        "module": "() => import('@/routes/xmu/soe.ts')"
       }
     },
     "apiRoutes": {},
     "name": "Xiamen University",
-    "url": "soe.xmu.edu.cn",
+    "url": "www.xmu.edu.cn",
     "zh": {
       "name": "厦门大学"
     }

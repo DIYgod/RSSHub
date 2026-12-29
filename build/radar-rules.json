@@ -62223,12 +62223,342 @@
     "_name": "Xiamen University",
     "soe": [
       {
-        "title": "科研动态",
+        "title": "经济学院 · 党建思政工作动态",
+        "docs": "https://docs.rsshub.app/routes/xmu",
+        "source": [
+          "/djsz/gzdt.htm"
+        ],
+        "target": "/xmu/soe/djsz/gzdt"
+      },
+      {
+        "title": "经济学院 · 理论学习",
+        "docs": "https://docs.rsshub.app/routes/xmu",
+        "source": [
+          "/djsz/llxx.htm"
+        ],
+        "target": "/xmu/soe/djsz/llxx"
+      },
+      {
+        "title": "经济学院 · 思政工作",
+        "docs": "https://docs.rsshub.app/routes/xmu",
+        "source": [
+          "/djsz/szg.htm"
+        ],
+        "target": "/xmu/soe/djsz/szg"
+      },
+      {
+        "title": "经济学院 · 支部风采",
+        "docs": "https://docs.rsshub.app/routes/xmu",
+        "source": [
+          "/djsz/zbfc.htm"
+        ],
+        "target": "/xmu/soe/djsz/zbfc"
+      },
+      {
+        "title": "经济学院 · 交换项目",
+        "docs": "https://docs.rsshub.app/routes/xmu",
+        "source": [
+          "/jwjl1/jhx.htm"
+        ],
+        "target": "/xmu/soe/jwjl1/jhx"
+      },
+      {
+        "title": "经济学院 · 交流动态",
+        "docs": "https://docs.rsshub.app/routes/xmu",
+        "source": [
+          "/jwjl1/jldt.htm"
+        ],
+        "target": "/xmu/soe/jwjl1/jldt"
+      },
+      {
+        "title": "经济学院 · 工作论文",
+        "docs": "https://docs.rsshub.app/routes/xmu",
+        "source": [
+          "/kxyj/gzlw.htm"
+        ],
+        "target": "/xmu/soe/kxyj/gzlw"
+      },
+      {
+        "title": "经济学院 · 科研动态",
         "docs": "https://docs.rsshub.app/routes/xmu",
         "source": [
           "/kxyj/kydt.htm"
         ],
-        "target": "/xmu/kydt"
+        "target": "/xmu/soe/kxyj/kydt"
+      },
+      {
+        "title": "经济学院 · 论文发表",
+        "docs": "https://docs.rsshub.app/routes/xmu",
+        "source": [
+          "/kxyj/lwfb.htm"
+        ],
+        "target": "/xmu/soe/kxyj/lwfb"
+      },
+      {
+        "title": "经济学院 · 学术会议",
+        "docs": "https://docs.rsshub.app/routes/xmu",
+        "source": [
+          "/kxyj/xshy/xshy.htm"
+        ],
+        "target": "/xmu/soe/kxyj/xshy/xshy"
+      },
+      {
+        "title": "经济学院 · 学术讲座",
+        "docs": "https://docs.rsshub.app/routes/xmu",
+        "source": [
+          "/kxyj/xsjz/xsjz.htm"
+        ],
+        "target": "/xmu/soe/kxyj/xsjz/xsjz"
+      },
+      {
+        "title": "经济学院 · 学术日历",
+        "docs": "https://docs.rsshub.app/routes/xmu",
+        "source": [
+          "/kxyj/xsrl.htm"
+        ],
+        "target": "/xmu/soe/kxyj/xsrl"
+      },
+      {
+        "title": "经济学院 · 科研下载专区",
+        "docs": "https://docs.rsshub.app/routes/xmu",
+        "source": [
+          "/kxyj/xzzq.htm"
+        ],
+        "target": "/xmu/soe/kxyj/xzzq"
+      },
+      {
+        "title": "经济学院 · 本科教务信息",
+        "docs": "https://docs.rsshub.app/routes/xmu",
+        "source": [
+          "/rcpy/bk1/jwxx.htm"
+        ],
+        "target": "/xmu/soe/rcpy/bk1/jwxx"
+      },
+      {
+        "title": "经济学院 · 本科学生风采",
+        "docs": "https://docs.rsshub.app/routes/xmu",
+        "source": [
+          "/rcpy/bk1/xsfc.htm"
+        ],
+        "target": "/xmu/soe/rcpy/bk1/xsfc"
+      },
+      {
+        "title": "经济学院 · 学术硕博成果展示",
+        "docs": "https://docs.rsshub.app/routes/xmu",
+        "source": [
+          "/rcpy/xshbs1/cgzs.htm"
+        ],
+        "target": "/xmu/soe/rcpy/xshbs1/cgzs"
+      },
+      {
+        "title": "经济学院 · 学术硕博境外合作",
+        "docs": "https://docs.rsshub.app/routes/xmu",
+        "source": [
+          "/rcpy/xshbs1/jwhz.htm"
+        ],
+        "target": "/xmu/soe/rcpy/xshbs1/jwhz"
+      },
+      {
+        "title": "经济学院 · 学术硕博教务信息",
+        "docs": "https://docs.rsshub.app/routes/xmu",
+        "source": [
+          "/rcpy/xshbs1/jwxx.htm"
+        ],
+        "target": "/xmu/soe/rcpy/xshbs1/jwxx"
+      },
+      {
+        "title": "经济学院 · 学术硕博招生信息",
+        "docs": "https://docs.rsshub.app/routes/xmu",
+        "source": [
+          "/rcpy/xshbs1/zsxx.htm"
+        ],
+        "target": "/xmu/soe/rcpy/xshbs1/zsxx"
+      },
+      {
+        "title": "经济学院 · 专业硕士教务信息",
+        "docs": "https://docs.rsshub.app/routes/xmu",
+        "source": [
+          "/rcpy/zs2/jwxx.htm"
+        ],
+        "target": "/xmu/soe/rcpy/zs2/jwxx"
+      },
+      {
+        "title": "经济学院 · 非全日制专业硕士招生信息",
+        "docs": "https://docs.rsshub.app/routes/xmu",
+        "source": [
+          "/rcpy/zs2/zsxx1/fqrz.htm"
+        ],
+        "target": "/xmu/soe/rcpy/zs2/zsxx1/fqrz"
+      },
+      {
+        "title": "经济学院 · 全日制专业硕士招生信息",
+        "docs": "https://docs.rsshub.app/routes/xmu",
+        "source": [
+          "/rcpy/zs2/zsxx1/qrz.htm"
+        ],
+        "target": "/xmu/soe/rcpy/zs2/zsxx1/qrz"
+      },
+      {
+        "title": "经济学院 · 中小学生冬夏令营",
+        "docs": "https://docs.rsshub.app/routes/xmu",
+        "source": [
+          "/rcpy/zxxsdxly.htm"
+        ],
+        "target": "/xmu/soe/rcpy/zxxsdxly"
+      },
+      {
+        "title": "经济学院 · 人物故事 · 老师",
+        "docs": "https://docs.rsshub.app/routes/xmu",
+        "source": [
+          "/rwgs/ls.htm"
+        ],
+        "target": "/xmu/soe/rwgs/ls"
+      },
+      {
+        "title": "经济学院 · 人物故事 · 学生",
+        "docs": "https://docs.rsshub.app/routes/xmu",
+        "source": [
+          "/rwgs/xs.htm"
+        ],
+        "target": "/xmu/soe/rwgs/xs"
+      },
+      {
+        "title": "经济学院 · 人才培训",
+        "docs": "https://docs.rsshub.app/routes/xmu",
+        "source": [
+          "/shfw1/rcpx.htm"
+        ],
+        "target": "/xmu/soe/shfw1/rcpx"
+      },
+      {
+        "title": "经济学院 · 社会调研",
+        "docs": "https://docs.rsshub.app/routes/xmu",
+        "source": [
+          "/shfw1/shdy.htm"
+        ],
+        "target": "/xmu/soe/shfw1/shdy"
+      },
+      {
+        "title": "经济学院 · 智库成果",
+        "docs": "https://docs.rsshub.app/routes/xmu",
+        "source": [
+          "/shfw1/zkcg.htm"
+        ],
+        "target": "/xmu/soe/shfw1/zkcg"
+      },
+      {
+        "title": "经济学院 · 教师招聘",
+        "docs": "https://docs.rsshub.app/routes/xmu",
+        "source": [
+          "/szdw1_jszp.jsp"
+        ],
+        "target": "/xmu/soe/szdw1/jszp"
+      },
+      {
+        "title": "经济学院 · 精彩瞬间",
+        "docs": "https://docs.rsshub.app/routes/xmu",
+        "source": [
+          "/xsgz/jcsj.htm"
+        ],
+        "target": "/xmu/soe/xsgz/jcsj"
+      },
+      {
+        "title": "经济学院 · 科创学术",
+        "docs": "https://docs.rsshub.app/routes/xmu",
+        "source": [
+          "/xsgz/kcxs.htm"
+        ],
+        "target": "/xmu/soe/xsgz/kcxs"
+      },
+      {
+        "title": "经济学院 · 评奖评优",
+        "docs": "https://docs.rsshub.app/routes/xmu",
+        "source": [
+          "/xsgz/pjpy.htm"
+        ],
+        "target": "/xmu/soe/xsgz/pjpy"
+      },
+      {
+        "title": "经济学院 · 社会实践",
+        "docs": "https://docs.rsshub.app/routes/xmu",
+        "source": [
+          "/xsgz/shsj.htm"
+        ],
+        "target": "/xmu/soe/xsgz/shsj"
+      },
+      {
+        "title": "经济学院 · 学生工作通知公告",
+        "docs": "https://docs.rsshub.app/routes/xmu",
+        "source": [
+          "/xsgz/tzgg.htm"
+        ],
+        "target": "/xmu/soe/xsgz/tzgg"
+      },
+      {
+        "title": "经济学院 · 学生动态",
+        "docs": "https://docs.rsshub.app/routes/xmu",
+        "source": [
+          "/xsgz/xsdt.htm"
+        ],
+        "target": "/xmu/soe/xsgz/xsdt"
+      },
+      {
+        "title": "经济学院 · 媒体经院",
+        "docs": "https://docs.rsshub.app/routes/xmu",
+        "source": [
+          "/xwzx/mtjy.htm"
+        ],
+        "target": "/xmu/soe/xwzx/mtjy"
+      },
+      {
+        "title": "经济学院 · 学院通知公告",
+        "docs": "https://docs.rsshub.app/routes/xmu",
+        "source": [
+          "/xwzx/tzgg.htm"
+        ],
+        "target": "/xmu/soe/xwzx/tzgg"
+      },
+      {
+        "title": "经济学院 · 学院新闻",
+        "docs": "https://docs.rsshub.app/routes/xmu",
+        "source": [
+          "/xwzx/xyxw.htm"
+        ],
+        "target": "/xmu/soe/xwzx/xyxw"
+      },
+      {
+        "title": "经济学院 · 回馈母院",
+        "docs": "https://docs.rsshub.app/routes/xmu",
+        "source": [
+          "/yyzj/hkmy.htm"
+        ],
+        "target": "/xmu/soe/yyzj/hkmy"
+      },
+      {
+        "title": "经济学院 · 院友故事",
+        "docs": "https://docs.rsshub.app/routes/xmu",
+        "source": [
+          "/yyzj/yygs.htm"
+        ],
+        "target": "/xmu/soe/yyzj/yygs"
+      },
+      {
+        "title": "经济学院 · 院友活动",
+        "docs": "https://docs.rsshub.app/routes/xmu",
+        "source": [
+          "/yyzj/yyhd.htm"
+        ],
+        "target": "/xmu/soe/yyzj/yyhd"
+      }
+    ],
+    "netcourse": [
+      {
+        "title": "经济学院 · 精品课程",
+        "docs": "https://docs.rsshub.app/routes/xmu",
+        "source": [
+          "/"
+        ],
+        "target": "/xmu/soe/rcpy/xshbs1/jpkc"
       }
     ]
   },

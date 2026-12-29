@@ -12393,6 +12393,9 @@
   "/xmu/kydt": [
     "linsenwang"
   ],
+  "/xmu/soe/:path{.+}": [
+    "linsenwang"
+  ],
   "/xmut/jwc/bkjw/:category?": [
     "icecliffs"
   ],

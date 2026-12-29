@@ -3890,6 +3890,7 @@ export type RoutePath =
   | `/xmnn/news/:category{.+}?`
   | `/xmu/aero/:type`
   | `/xmu/kydt`
+  | `/xmu/soe/:path{.+}`
   | `/xmut/jwc/bkjw/:category?`
   | `/xmut/jwc/yjjw/:category?`
   | `/xoyo/jx3/:caty?`
