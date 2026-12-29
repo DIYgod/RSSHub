@@ -10,71 +10,82 @@ import ofetch from '@/utils/ofetch';
 import { parseDate } from '@/utils/time';
 
 const origin = 'https://soe.xmu.edu.cn';
-const sections: Record<string, [name: string, path: string]> = {
-    xyxw: ['学院新闻', '/xwzx/xyxw.htm'],
-    mtjy: ['媒体经院', '/xwzx/mtjy.htm'],
-    tzgg: ['学院通知公告', '/xwzx/tzgg.htm'],
-    gzdt: ['党建思政工作动态', '/djsz/gzdt.htm'],
-    llxx: ['理论学习', '/djsz/llxx.htm'],
-    zbfc: ['支部风采', '/djsz/zbfc.htm'],
-    szg: ['思政工作', '/djsz/szg.htm'],
-    bkjwxx: ['本科教务信息', '/rcpy/bk1/jwxx.htm'],
-    xsfc: ['本科学生风采', '/rcpy/bk1/xsfc.htm'],
-    zsxx: ['学术硕博招生信息', '/rcpy/xshbs1/zsxx.htm'],
-    jwxx: ['学术硕博教务信息', '/rcpy/xshbs1/jwxx.htm'],
-    cgzs: ['学术硕博成果展示', '/rcpy/xshbs1/cgzs.htm'],
-    jwhz: ['学术硕博境外合作', '/rcpy/xshbs1/jwhz.htm'],
-    jpkc: ['精品课程', 'https://netcourse.xmu.edu.cn/'],
-    qrz: ['全日制专业硕士招生信息', '/rcpy/zs2/zsxx1/qrz.htm'],
-    fqrz: ['非全日制专业硕士招生信息', '/rcpy/zs2/zsxx1/fqrz.htm'],
-    zsjwxx: ['专业硕士教务信息', '/rcpy/zs2/jwxx.htm'],
-    zxxsdxly: ['中小学生冬夏令营', '/rcpy/zxxsdxly.htm'],
-    kydt: ['科研动态', '/kxyj/kydt.htm'],
-    xsrl: ['学术日历', '/kxyj/xsrl.htm'],
-    xsjz: ['学术讲座', '/kxyj/xsjz/xsjz.htm'],
-    xshy: ['学术会议', '/kxyj/xshy/xshy.htm'],
-    lwfb: ['论文发表', '/kxyj/lwfb.htm'],
-    gzlw: ['工作论文', '/kxyj/gzlw.htm'],
-    xzzq: ['科研下载专区', '/kxyj/xzzq.htm'],
-    jszp: ['教师招聘', '/szdw1_jszp.jsp?urltype=tree.TreeTempUrl&wbtreeid=6591'],
-    jhx: ['交换项目', '/jwjl1/jhx.htm'],
-    jldt: ['交流动态', '/jwjl1/jldt.htm'],
-    xsdt: ['学生动态', '/xsgz/xsdt.htm'],
-    xstzgg: ['学生工作通知公告', '/xsgz/tzgg.htm'],
-    pjpy: ['评奖评优', '/xsgz/pjpy.htm'],
-    kcxs: ['科创学术', '/xsgz/kcxs.htm'],
-    shsj: ['社会实践', '/xsgz/shsj.htm'],
-    jcsj: ['精彩瞬间', '/xsgz/jcsj.htm'],
-    yyhd: ['院友活动', '/yyzj/yyhd.htm'],
-    yygs: ['院友故事', '/yyzj/yygs.htm'],
-    hkmy: ['回馈母院', '/yyzj/hkmy.htm'],
-    zkcg: ['智库成果', '/shfw1/zkcg.htm'],
-    rcpx: ['人才培训', '/shfw1/rcpx.htm'],
-    shdy: ['社会调研', '/shfw1/shdy.htm'],
-    ls: ['人物故事 · 老师', '/rwgs/ls.htm'],
-    xs: ['人物故事 · 学生', '/rwgs/xs.htm'],
+const sections: Record<string, string> = {
+    'xwzx/xyxw': '学院新闻',
+    'xwzx/mtjy': '媒体经院',
+    'xwzx/tzgg': '学院通知公告',
+    'djsz/gzdt': '党建思政工作动态',
+    'djsz/llxx': '理论学习',
+    'djsz/zbfc': '支部风采',
+    'djsz/szg': '思政工作',
+    'rcpy/bk1/jwxx': '本科教务信息',
+    'rcpy/bk1/xsfc': '本科学生风采',
+    'rcpy/xshbs1/zsxx': '学术硕博招生信息',
+    'rcpy/xshbs1/jwxx': '学术硕博教务信息',
+    'rcpy/xshbs1/cgzs': '学术硕博成果展示',
+    'rcpy/xshbs1/jwhz': '学术硕博境外合作',
+    'rcpy/xshbs1/jpkc': '精品课程',
+    'rcpy/zs2/zsxx1/qrz': '全日制专业硕士招生信息',
+    'rcpy/zs2/zsxx1/fqrz': '非全日制专业硕士招生信息',
+    'rcpy/zs2/jwxx': '专业硕士教务信息',
+    'rcpy/zxxsdxly': '中小学生冬夏令营',
+    'kxyj/kydt': '科研动态',
+    'kxyj/xsrl': '学术日历',
+    'kxyj/xsjz/xsjz': '学术讲座',
+    'kxyj/xshy/xshy': '学术会议',
+    'kxyj/lwfb': '论文发表',
+    'kxyj/gzlw': '工作论文',
+    'kxyj/xzzq': '科研下载专区',
+    'szdw1/jszp': '教师招聘',
+    'jwjl1/jhx': '交换项目',
+    'jwjl1/jldt': '交流动态',
+    'xsgz/xsdt': '学生动态',
+    'xsgz/tzgg': '学生工作通知公告',
+    'xsgz/pjpy': '评奖评优',
+    'xsgz/kcxs': '科创学术',
+    'xsgz/shsj': '社会实践',
+    'xsgz/jcsj': '精彩瞬间',
+    'yyzj/yyhd': '院友活动',
+    'yyzj/yygs': '院友故事',
+    'yyzj/hkmy': '回馈母院',
+    'shfw1/zkcg': '智库成果',
+    'shfw1/rcpx': '人才培训',
+    'shfw1/shdy': '社会调研',
+    'rwgs/ls': '人物故事 · 老师',
+    'rwgs/xs': '人物故事 · 学生',
 };
 
+function sectionUrl(path: string) {
+    switch (path) {
+        case 'rcpy/xshbs1/jpkc':
+            return 'https://netcourse.xmu.edu.cn/';
+        case 'szdw1/jszp':
+            return `${origin}/szdw1_jszp.jsp?urltype=tree.TreeTempUrl&wbtreeid=6591`;
+        default:
+            return `${origin}/${path}.htm`;
+    }
+}
+
 export const route: Route = {
-    path: '/soe/:type',
+    path: '/soe/:path{.+}',
     categories: ['university'],
-    example: '/xmu/soe/cgzs',
+    example: '/xmu/soe/rcpy/xshbs1/cgzs',
     name: '经济学院',
     maintainers: ['linsenwang'],
-    parameters: { type: '栏目代码，见下表' },
-    radar: Object.entries(sections).map(([type, [name, path]]) => ({
+    parameters: { path: '栏目路径，保留官网目录层级并去掉 .htm 后缀，具体见下表' },
+    radar: Object.entries(sections).map(([path, name]) => ({
         title: `经济学院 · ${name}`,
-        source: [new URL(path, origin).href.replace('https://', '')],
-        target: `/soe/${type}`,
+        source: [sectionUrl(path).replace('https://', '')],
+        target: `/soe/${path}`,
     })),
     description: `学术日历汇总学术讲座和学术会议，按通知发布时间排序。境外合作为单篇项目介绍，交流通知可订阅交换项目和交流动态。微信等站外文章保留原文链接。
 
-| 栏目 | 代码 |
+| 栏目 | 订阅路径 |
 | --- | --- |
 ${Object.entries(sections)
-    .map(([type, [name, path]]) => `| [${name}](${new URL(path, origin).href}) | ${type} |`)
+    .map(([path, name]) => `| [${name}](${sectionUrl(path)}) | /xmu/soe/${path} |`)
     .join('\n')}`,
-    handler: (ctx) => getFeed(ctx.req.param().type),
+    handler: (ctx) => getFeed(ctx.req.param().path),
 };
 
 async function fetchArticle(link: string) {
@@ -181,19 +192,19 @@ async function addArticleDetails(entry: DataItem & { link: string }) {
     }
 }
 
-export async function getFeed(type: string): Promise<Data> {
-    if (!Object.hasOwn(sections, type)) {
+export async function getFeed(path: string): Promise<Data> {
+    if (!Object.hasOwn(sections, path)) {
         throw new InvalidParameterError(`Unknown section. Supported values: ${Object.keys(sections).join(', ')}`);
     }
-    const [name, path] = sections[type];
-    const link = new URL(path, origin).href;
+    const name = sections[path];
+    const link = sectionUrl(path);
     const title = `厦门大学经济学院 - ${name}`;
     const feed = { title, link, language: 'zh-CN' as const };
-    if (type === 'jpkc' || type === 'jwhz') {
+    if (path === 'rcpy/xshbs1/jpkc' || path === 'rcpy/xshbs1/jwhz') {
         const response = await ofetch(link);
         const $ = load(response);
         const item =
-            type === 'jpkc'
+            path === 'rcpy/xshbs1/jpkc'
                 ? getCourses($, link)
                 : $('#vsb_content')
                       .toArray()
@@ -202,7 +213,7 @@ export async function getFeed(type: string): Promise<Data> {
     }
 
     // Combine the two current lists instead of downloading the entire calendar archive.
-    const list = type === 'xsrl' ? (await Promise.all([getArticles(origin + sections.xsjz[1]), getArticles(origin + sections.xshy[1])])).flat() : await getArticles(link);
+    const list = path === 'kxyj/xsrl' ? (await Promise.all([getArticles(sectionUrl('kxyj/xsjz/xsjz')), getArticles(sectionUrl('kxyj/xshy/xshy'))])).flat() : await getArticles(link);
     const item = await pMap(list, addArticleDetails, { concurrency: 3 });
     return { ...feed, item };
 }
