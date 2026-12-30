@@ -380,8 +380,8 @@ importers:
         specifier: 1.66.1
         version: 1.66.1
       postal-mime:
-        specifier: 4.3.0
-        version: 4.3.0
+        specifier: 4.3.1
+        version: 4.3.1
       query-string:
         specifier: 10.0.1
         version: 10.0.1
@@ -5126,8 +5126,8 @@ packages:
     resolution: {integrity: sha512-Nc3IT5yHzflTfbjgqWcCPpo7DaKy4FnpB0l/zCAW0Tc7jxAiuqSxHasntB3D7887LSrA93kDJ9IXovxJYxyLCA==}
     engines: {node: '>=4'}
 
-  postal-mime@4.3.0:
-    resolution: {integrity: sha512-RWFFAuKoC0VT8o13xIEwZSUO96xF3/H0Ig1rZ9hJX/RVU4BTWihTYrSR7zGbZHzIfEJPutFb6ideC7n+w3oA+A==}
+  postal-mime@4.3.1:
+    resolution: {integrity: sha512-O254tjdWcKUUEtZ6M0/PlXnxIoPMjDMfOnxiKS6Ag8/BPqPQUFuZ7O6HJRG8/0fItz6pZH5pwL/2w28osfe2fQ==}
     engines: {node: '>=20'}
 
   postcss@8.5.35:
@@ -10166,7 +10166,7 @@ snapshots:
 
   pluralize@8.0.0: {}
 
-  postal-mime@4.3.0: {}
+  postal-mime@4.3.1: {}
 
   postcss@8.5.35:
     dependencies:
