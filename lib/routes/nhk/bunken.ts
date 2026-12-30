@@ -61,7 +61,7 @@ async function handler() {
                 const $body = $detail('#articleBody');
                 const author = $body.find('#name').text().trim();
                 // On some pages #subArea wraps the whole article, so only its category buttons are dropped
-                $body.find('#subArea a.btn, .article__date, #name, .article__subcont').remove();
+                $body.find('#subArea a.btn, .article__date, #name, .article__subcont, style').remove();
                 return { author, description: $body.html() };
             })),
         }),
@@ -72,6 +72,7 @@ async function handler() {
         title: `${$('h1.mainCont__ttl').text()} | NHK放送文化研究所`,
         description: $('#lead').text(),
         link: listUrl,
+        language: 'ja' as const,
         item: items,
     };
 }
