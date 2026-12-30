@@ -45,7 +45,7 @@ async function handler(ctx: Context) {
     });
 
     const items = await Promise.all(
-        response.data.dataList.map((item) => {
+        (response.data.dataList ?? []).map((item) => {
             const link = `${cnBaseUrl}/#/product/detail/promotion/${item.id}`;
 
             return cache.tryGet(link, async () => {
@@ -78,5 +78,6 @@ async function handler(ctx: Context) {
         link: `${cnBaseUrl}/#/product/promotion`,
         image: `${cnBaseUrl}/static/favicon.ico`,
         item: items as DataItem[],
+        allowEmpty: true,
     };
 }

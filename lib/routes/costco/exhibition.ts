@@ -43,7 +43,7 @@ async function handler(ctx: Context) {
         },
     });
 
-    const items = response.data.dataList.map((item) => ({
+    const items = (response.data.dataList ?? []).map((item) => ({
         title: item.name,
         link: `${cnBaseUrl}/#/product/detail/exhibition/${item.id}`,
         description: `<img src="${item.pcImagePath}">${item.showContent}${renderWarehouses(item.list)}`,
@@ -55,5 +55,6 @@ async function handler(ctx: Context) {
         link: `${cnBaseUrl}/#/product/exhibition`,
         image: `${cnBaseUrl}/static/favicon.ico`,
         item: items,
+        allowEmpty: true,
     };
 }
