@@ -1,6 +1,7 @@
 import querystring from 'node:querystring';
 
 import { load } from 'cheerio';
+import { escapeAttribute } from 'entities';
 
 import { config } from '@/config';
 import cache from '@/utils/cache';
@@ -315,9 +316,15 @@ const weiboUtils = {
             }
         }
 
-        // drop live photo
+        // Live Photos with video are rendered separately. Keep the still when the video is missing.
         const livePhotoCount = status.pics ? status.pics.filter((pic) => pic.type === 'livephoto').length : 0;
-        const pics = status.pics && status.pics.filter((pic) => pic.type !== 'livephoto');
+        const pics = status.pics?.flatMap((pic) => {
+            if (pic.type !== 'livephoto') {
+                return [pic];
+            }
+            const url = pic.large?.url || pic.url;
+            return pic.videoSrc || !url ? [] : [{ large: { ...pic.large, url: escapeAttribute(url) } }];
+        });
 
         // 添加微博配图
         if (pics) {
@@ -513,10 +520,12 @@ const weiboUtils = {
                 if (videoLd) {
                     video += `<source src="${videoLd}">`;
                 }
-                if (pageUrl) {
-                    video += `<p>视频无法显示，请前往<a href="${pageUrl}" target="_blank" rel="noopener noreferrer">微博视频</a>观看。</p>`;
-                }
                 video += '</video>';
+                anyVideo = true;
+            }
+            // Browsers that support <video> hide its fallback content even when every source fails.
+            if (pageUrl && /^(?:https?:)?\/\//i.test(pageUrl)) {
+                video += `<p><a href="${escapeAttribute(pageUrl)}" target="_blank" rel="noopener noreferrer">在微博观看视频</a></p>`;
                 anyVideo = true;
             }
         }
