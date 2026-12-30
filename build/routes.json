@@ -111559,6 +111559,37 @@
   },
   "nhk": {
     "routes": {
+      "/bunken/kotoba": {
+        "path": "/bunken/kotoba",
+        "categories": [
+          "traditional-media"
+        ],
+        "example": "/nhk/bunken/kotoba",
+        "features": {
+          "requireConfig": false,
+          "requirePuppeteer": false,
+          "antiCrawler": false,
+          "supportBT": false,
+          "supportPodcast": false,
+          "supportScihub": false
+        },
+        "radar": [
+          {
+            "source": [
+              "www.nhk.or.jp/bunken/d/research/kotoba/page/:page",
+              "www.nhk.or.jp/bunken/d/research/kotoba"
+            ],
+            "target": "/bunken/kotoba"
+          }
+        ],
+        "name": "放送文化研究所 - ことばの研究",
+        "maintainers": [
+          "jacksmith3888"
+        ],
+        "url": "www.nhk.or.jp/bunken/d/research/kotoba/page/1/",
+        "location": "bunken.ts",
+        "module": "() => import('@/routes/nhk/bunken.ts')"
+      },
       "/news_web_easy": {
         "path": "/news_web_easy",
         "categories": [

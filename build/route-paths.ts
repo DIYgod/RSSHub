@@ -2523,6 +2523,7 @@ export type RoutePath =
   | `/ngocn2/:category?`
   | `/nhentai/index/:key/:keyword/:mode?`
   | `/nhentai/search/:keyword/:mode?`
+  | `/nhk/bunken/kotoba`
   | `/nhk/news_web_easy`
   | `/nhk/news/:lang?`
   | `/niaogebiji/`
