@@ -30,11 +30,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1798234402,
-        "narHash": "sha256-1bq3Q7tZlUKNzL9eimbG/0oJT12KM0GgBEqbztUBO+Q=",
+        "lastModified": 1798347348,
+        "narHash": "sha256-ybuMaJlOnh6nNrCmeVgQ/HKj4LrlGMVGm90Hz6RD66k=",
         "owner": "cachix",
         "repo": "devenv",
-        "rev": "eec3258b57deeac0b9014323814dea9b7a3a1f68",
+        "rev": "0b103b281a7ee18b803e5df1ac0a3c0fe70916ac",
         "type": "github"
       },
       "original": {
@@ -244,11 +244,11 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1798133650,
-        "narHash": "sha256-2rvXFYkA23euPm2t5DRYd3QPDFRqZ29gRciOCJCUpuU=",
+        "lastModified": 1798271609,
+        "narHash": "sha256-RyqXT19cGiIB62mtaHsO+FqelbvC+LbF0q211xQyCxY=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "cdaea047fcab9e534ffff5011e32872ec500665d",
+        "rev": "08188e72276848880a783b2a36619fe3766f3173",
         "type": "github"
       },
       "original": {
