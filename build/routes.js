@@ -68796,6 +68796,156 @@ export default {
     ],
     "lang": "zh-CN"
   },
+  "gov/spp": {
+    "routes": {
+      "/": {
+        "path": "/",
+        "categories": [
+          "government"
+        ],
+        "example": "/gov/spp",
+        "name": "栏目合集",
+        "maintainers": [
+          "zhangsan-xyz"
+        ],
+        "features": {
+          "requirePuppeteer": false,
+          "antiCrawler": true,
+          "supportRadar": true
+        },
+        "radar": [
+          {
+            "source": [
+              "www.spp.gov.cn/"
+            ]
+          }
+        ],
+        "description": "汇总典型案例、指导性案例、最高检新闻、网上发布厅、地方动态、通知公告、法律规章、权威发布、图片和新闻发布会的首页内容。相同链接只保留一条，标题取最先列出的栏目，合并栏目标签。不同锚点分别保留。默认取各栏目合并后最新的 30 篇文章，另附新闻发布会，可用 `?limit=` 调整。只需要单个栏目时，请使用对应的单栏目路由。",
+        "location": "all.ts",
+        "module": () => import('@/routes/gov/spp/all.ts')
+      },
+      "/:category": {
+        "path": "/:category",
+        "categories": [
+          "government"
+        ],
+        "example": "/gov/spp/zgjdxal",
+        "parameters": {
+          "category": "官网 /spp/ 与 /index.shtml 之间的单级栏目代码，如 gjybs"
+        },
+        "name": "通用栏目",
+        "maintainers": [
+          "zhangsan-xyz"
+        ],
+        "features": {
+          "requirePuppeteer": false,
+          "antiCrawler": true,
+          "supportRadar": true
+        },
+        "description": "适用于官网 `/spp/:category/index.shtml` 下的文章和图片列表。只读取首页，按年份分组时只取当前选中的年份。每篇文章对应一条订阅记录，同一批次中的案例不拆分。不适用于专题、外站链接或多级栏目。\n\n网上发布厅的多页稿件按原链接中的数字锚点（如 `#2`）提取指定页。无锚点时显示第一页正文，末尾附其余各页的链接。`#allContent` 保留全部稿件。\n\n| 栏目 | 路由 |\n| --- | --- |\n| [典型案例](https://www.spp.gov.cn/spp/zgjdxal/index.shtml) | `/gov/spp/zgjdxal` |\n| [指导性案例](https://www.spp.gov.cn/spp/jczdal/index.shtml) | `/gov/spp/jczdal` |\n| [最高检新闻](https://www.spp.gov.cn/spp/gjybs/index.shtml) | `/gov/spp/gjybs` |\n| [网上发布厅](https://www.spp.gov.cn/spp/wsfbt/index.shtml) | `/gov/spp/wsfbt` |\n| [地方动态](https://www.spp.gov.cn/spp/dfjcdt/index.shtml) | `/gov/spp/dfjcdt` |\n| [通知公告](https://www.spp.gov.cn/spp/tzgg1/index.shtml) | `/gov/spp/tzgg1` |\n| [法律规章](https://www.spp.gov.cn/spp/flfg/index.shtml) | `/gov/spp/flfg` |\n| [权威发布](https://www.spp.gov.cn/spp/qwfb/index.shtml) | `/gov/spp/qwfb` |\n| [图片](https://www.spp.gov.cn/spp/tpxw/index.shtml) | `/gov/spp/tpxw` |",
+        "radar": [
+          {
+            "title": "典型案例",
+            "source": [
+              "www.spp.gov.cn/spp/zgjdxal/index.shtml"
+            ],
+            "target": "/zgjdxal"
+          },
+          {
+            "title": "指导性案例",
+            "source": [
+              "www.spp.gov.cn/spp/jczdal/index.shtml"
+            ],
+            "target": "/jczdal"
+          },
+          {
+            "title": "最高检新闻",
+            "source": [
+              "www.spp.gov.cn/spp/gjybs/index.shtml"
+            ],
+            "target": "/gjybs"
+          },
+          {
+            "title": "网上发布厅",
+            "source": [
+              "www.spp.gov.cn/spp/wsfbt/index.shtml"
+            ],
+            "target": "/wsfbt"
+          },
+          {
+            "title": "地方动态",
+            "source": [
+              "www.spp.gov.cn/spp/dfjcdt/index.shtml"
+            ],
+            "target": "/dfjcdt"
+          },
+          {
+            "title": "通知公告",
+            "source": [
+              "www.spp.gov.cn/spp/tzgg1/index.shtml"
+            ],
+            "target": "/tzgg1"
+          },
+          {
+            "title": "法律规章",
+            "source": [
+              "www.spp.gov.cn/spp/flfg/index.shtml"
+            ],
+            "target": "/flfg"
+          },
+          {
+            "title": "权威发布",
+            "source": [
+              "www.spp.gov.cn/spp/qwfb/index.shtml"
+            ],
+            "target": "/qwfb"
+          },
+          {
+            "title": "图片",
+            "source": [
+              "www.spp.gov.cn/spp/tpxw/index.shtml"
+            ],
+            "target": "/tpxw"
+          }
+        ],
+        "location": "index.tsx",
+        "module": () => import('@/routes/gov/spp/index.tsx')
+      },
+      "/xwfbh": {
+        "path": "/xwfbh",
+        "categories": [
+          "government"
+        ],
+        "example": "/gov/spp/xwfbh",
+        "name": "新闻发布会",
+        "maintainers": [
+          "zhangsan-xyz"
+        ],
+        "radar": [
+          {
+            "source": [
+              "www.spp.gov.cn/spp/xwfbh/index.shtml"
+            ]
+          }
+        ],
+        "features": {
+          "requirePuppeteer": false,
+          "antiCrawler": true,
+          "supportRadar": true
+        },
+        "description": "订阅[新闻发布会](https://www.spp.gov.cn/spp/xwfbh/index.shtml)首页，每场一条，包含发布会介绍和按发言先后排列的文字实录。订阅网上发布厅的单篇稿件请使用 `/gov/spp/wsfbt`。",
+        "location": "xwfbh.ts",
+        "module": () => import('@/routes/gov/spp/xwfbh.ts')
+      }
+    },
+    "apiRoutes": {},
+    "name": "最高人民检察院",
+    "url": "www.spp.gov.cn",
+    "categories": [
+      "government"
+    ],
+    "lang": "zh-CN"
+  },
   "gov/stats": {
     "routes": {
       "/:path{.+}?": {

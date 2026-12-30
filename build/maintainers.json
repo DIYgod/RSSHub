@@ -4957,6 +4957,15 @@
   "/gov/spc/:channel/:category": [
     "zhangsan-xyz"
   ],
+  "/gov/spp/": [
+    "zhangsan-xyz"
+  ],
+  "/gov/spp/:category": [
+    "zhangsan-xyz"
+  ],
+  "/gov/spp/xwfbh": [
+    "zhangsan-xyz"
+  ],
   "/gov/stats/:path{.+}?": [
     "bigfei",
     "nczitzk",

@@ -1563,6 +1563,9 @@ export type RoutePath =
   | `/gov/sichuan/deyang/govpublicinfo/:countyName/:infoType?`
   | `/gov/sichuan/deyang/mztoday/:infoType?`
   | `/gov/spc/:channel/:category`
+  | `/gov/spp/`
+  | `/gov/spp/:category`
+  | `/gov/spp/xwfbh`
   | `/gov/stats/:path{.+}?`
   | `/gov/suzhou/doc`
   | `/gov/suzhou/fg/:category{.+}?`
