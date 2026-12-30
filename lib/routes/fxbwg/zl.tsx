@@ -11,10 +11,10 @@ import { namespace } from './namespace';
 
 const baseUrl = 'https://www.fxbwg.cn';
 
-const typeMap: Record<string, { path: string; name: string }> = {
-    jptz: { path: '/zl-jptz/', name: '当前展览' },
-    zlhg: { path: '/zl-zlhg/', name: '展览回顾' },
-};
+const typeMap = new Map([
+    ['jptz', { path: '/zl-jptz/', name: '当前展览' }],
+    ['zlhg', { path: '/zl-zlhg/', name: '展览回顾' }],
+]);
 
 export const route: Route = {
     path: '/zl/:type',
@@ -37,9 +37,9 @@ export const route: Route = {
     maintainers: ['magazian'],
     handler: async (ctx: Context): Promise<Data> => {
         const type = ctx.req.param('type');
-        const typeConfig = type ? typeMap[type] : undefined;
+        const typeConfig = type ? typeMap.get(type) : undefined;
         if (!typeConfig) {
-            throw new InvalidParameterError(`Invalid exhibition type: ${type}. Supported values: ${Object.keys(typeMap).join(', ')}`);
+            throw new InvalidParameterError(`Invalid exhibition type: ${type}. Supported values: ${typeMap.keys().toArray().join(', ')}`);
         }
 
         const museumName = namespace.zh?.name || namespace.name;
