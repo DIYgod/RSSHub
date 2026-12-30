@@ -16,7 +16,7 @@ export const route: Route = {
     maintainers: ['zhangsan-xyz'],
     handler,
     radar: [{ source: ['www.spp.gov.cn/spp/xwfbh/index.shtml'] }],
-    features: { requirePuppeteer: false, supportRadar: true },
+    features: { requirePuppeteer: false, antiCrawler: true, supportRadar: true },
     description: '订阅[新闻发布会](https://www.spp.gov.cn/spp/xwfbh/index.shtml)首页，每场一条，包含发布会介绍和按发言先后排列的文字实录。订阅网上发布厅的单篇稿件请使用 `/gov/spp/wsfbt`。',
 };
 

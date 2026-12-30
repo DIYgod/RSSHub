@@ -32,7 +32,7 @@ export const route: Route = {
     name: '通用栏目',
     maintainers: ['zhangsan-xyz'],
     handler,
-    features: { requirePuppeteer: false, supportRadar: true },
+    features: { requirePuppeteer: false, antiCrawler: true, supportRadar: true },
     description: `适用于官网 \`/spp/:category/index.shtml\` 下的文章和图片列表。只读取首页，按年份分组时只取当前选中的年份。每篇文章对应一条订阅记录，同一批次中的案例不拆分。不适用于专题、外站链接或多级栏目。
 
 网上发布厅的多页稿件按原链接中的数字锚点（如 \`#2\`）提取指定页。无锚点时显示第一页正文，末尾附其余各页的链接。\`#allContent\` 保留全部稿件。
@@ -52,6 +52,12 @@ ${Object.entries(columns)
 function articleDate(text: string) {
     const match = /(\d{4})[-年](\d{1,2})[-月](\d{1,2})/.exec(text);
     return match ? `${match[1]}-${match[2].padStart(2, '0')}-${match[3].padStart(2, '0')}` : undefined;
+}
+
+// Photo columns list no dates, but article URLs end in /tYYYYMMDD_<id>.shtml.
+function linkDate(url: URL) {
+    const match = /\/t(\d{4})(\d{2})(\d{2})_/.exec(url.pathname);
+    return match ? `${match[1]}-${match[2]}-${match[3]}` : undefined;
 }
 
 function hasContent(body: Cheerio<AnyNode>) {
@@ -138,7 +144,7 @@ export async function getColumn(category: string) {
                 code: category,
                 title: anchor.find('.title').text() || anchor.text(),
                 link: url.href,
-                date: articleDate(anchor.find('.data').text() || anchor.siblings('span').text()),
+                date: articleDate(anchor.find('.data').text() || anchor.siblings('span').text()) ?? linkDate(url),
             };
         });
     if (!entries.length) {
@@ -147,8 +153,7 @@ export async function getColumn(category: string) {
     return { column, link, entries };
 }
 
-export function getArticles(ctx: Context, entries: Awaited<ReturnType<typeof getColumn>>['entries']) {
-    const limit = getRouteLimit(ctx);
+export function getArticles(ctx: Context, entries: Awaited<ReturnType<typeof getColumn>>['entries'], limit?: number) {
     let candidates = entries.slice(0, limit);
     if (limit && ctx.req.query('sorted') !== 'false') {
         // Undated list entries need their detail date before the global limit is applied.
@@ -180,5 +185,5 @@ async function handler(ctx: Context) {
         throw new InvalidParameterError('Use a single SPP column code, e.g. /gov/spp/gjybs.');
     }
     const { column, link, entries } = await getColumn(category);
-    return { title: `最高人民检察院 - ${column}`, link, item: await getArticles(ctx, entries) };
+    return { title: `最高人民检察院 - ${column}`, link, item: await getArticles(ctx, entries, getRouteLimit(ctx)) };
 }
