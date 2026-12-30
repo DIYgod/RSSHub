@@ -1275,6 +1275,8 @@ export type RoutePath =
   | `/fx-markets/:channel`
   | `/fx57/series/:path{.+}`
   | `/fx678/kx`
+  | `/fxbwg/zl/:type`
+  | `/fxbwg/zx`
   | `/fxiaoke/crm/:type`
   | `/fzmtr/announcements`
   | `/fzu/:type`
