@@ -314,8 +314,8 @@ importers:
         specifier: 9.0.0
         version: 9.0.0(tough-cookie@6.1.1)(undici@8.14.1)
       https-proxy-agent:
-        specifier: 9.1.0
-        version: 9.1.0(supports-color@10.2.2)
+        specifier: 9.1.1
+        version: 9.1.1(supports-color@10.2.2)
       iconv-lite:
         specifier: 0.7.3
         version: 0.7.3
@@ -374,8 +374,8 @@ importers:
         specifier: 7.1.2
         version: 7.1.2
       pac-proxy-agent:
-        specifier: 9.1.1
-        version: 9.1.1(supports-color@10.2.2)
+        specifier: 9.1.2
+        version: 9.1.2(supports-color@10.2.2)
       patchright:
         specifier: 1.66.1
         version: 1.66.1
@@ -407,8 +407,8 @@ importers:
         specifier: 1.9.1
         version: 1.9.1
       socks-proxy-agent:
-        specifier: 10.1.0
-        version: 10.1.0(supports-color@10.2.2)
+        specifier: 10.1.1
+        version: 10.1.1(supports-color@10.2.2)
       teleproto:
         specifier: 1.237.1
         version: 1.237.1
@@ -3237,6 +3237,10 @@ packages:
     resolution: {integrity: sha512-TQf59BsZnytt8GdJKLPfUZ54g/iaUL2OWDSFCCvMOhsHduDQxO8xC4PNeyIkVcA5KwL2phPSv0douC0fgWzmnA==}
     engines: {node: '>= 20'}
 
+  agent-base@9.0.1:
+    resolution: {integrity: sha512-X+DyIGm74CngI4yfZLr3L5Ck5SoH2ItAXirT5iqP92UckAY4pCeTwRDTX+RclaCtO7WkTMP+OcHIHQ4qcDxPeA==}
+    engines: {node: '>= 20'}
+
   ajv@6.15.0:
     resolution: {integrity: sha512-fgFx7Hfoq60ytK2c7DhnF8jIvzYgOMxfugjLOSMHjLIPgenqa7S7oaagATUq99mV6IYvN2tRmC0wnTYX6iPbMw==}
 
@@ -3561,8 +3565,8 @@ packages:
     resolution: {integrity: sha512-0R9ikRb668HB7QDxT1vkpuUBtqc53YyAwMwGeUFKRojY/NWKvdZ+9UYtRfGmhqNbRkTSVpMbmyhXipFFv2cb/A==}
     engines: {node: '>= 12'}
 
-  data-uri-to-buffer@8.0.0:
-    resolution: {integrity: sha512-6UHfyCux51b8PTGDgveqtz1tvphBku5DrMKKJbFAZAJOI2zsjDpDoYE1+QGj7FOMS4BdTFNJsJiR3zEB0xH0yQ==}
+  data-uri-to-buffer@8.0.1:
+    resolution: {integrity: sha512-uQpz2DxniOjAe35bl540vz44jsMwmcVN5Spn3b7/GlvZIo1jZRp6nCmk7cPzn2xDkhEZC5RYb0ffAuwlXRjyuw==}
     engines: {node: '>= 20'}
 
   data-urls@8.0.0:
@@ -3621,11 +3625,11 @@ packages:
   defu@6.1.7:
     resolution: {integrity: sha512-7z22QmUWiQ/2d0KkdYmANbRUVABpZ9SNYyH5vx6PZ+nE5bcC0l7uFvEfHlyld/HcGBFTL536ClDt3DEcSlEJAQ==}
 
-  degenerator@7.0.2:
-    resolution: {integrity: sha512-j47S7YEAqh4U3UR355ts14Ipq0Zgn+AaMRdJuoyF7Ry2eSazevFvaviLMp0iOXAq7/FiBs3/33UIkE7rWRoLWQ==}
+  degenerator@7.0.3:
+    resolution: {integrity: sha512-S8H4B93G4WUY8TR1P1AlQoie4Ar7CJKCvPjj+c9RXIq3XbIIqstBHNjTz4Go1uyBVXz/hZMhvhpWCFx6cdWiqQ==}
     engines: {node: '>= 20'}
     peerDependencies:
-      quickjs-wasi: ^3.0.0
+      quickjs-wasi: ^3.11.0
 
   delayed-stream@1.0.0:
     resolution: {integrity: sha512-ZySD7Nf91aLB0RxL4KGrKHBXl7Eds1DAmEdcoVawXnLD7SDhpNgtuII2aAkg7a7QS41jxPSZ17p4VdGnMHk3MQ==}
@@ -4075,8 +4079,8 @@ packages:
     resolution: {integrity: sha512-GJFyXMzBJ0PsoY25fwFlo/M8emO5n0w5U6GO3bCFD/5mwuxxOwptAacGM4seBPEe3A7pATofYDbdjB/xNtXTFw==}
     engines: {node: '>=20.20.0'}
 
-  get-uri@8.0.2:
-    resolution: {integrity: sha512-H1sU7ppM+Hdb+FJgOTaQ7SHiV7ogUgnb+VgZ55Dz3YzLqZ4bMAClcdveHYt56npM9M7eclEg1j92ZnmSOP9uhA==}
+  get-uri@8.0.3:
+    resolution: {integrity: sha512-23DSFL9GKYZvpXaRCNR2toUKlp3Qc8pUo0qcfC12QwGTOZkA3xlEDgg+9RjCyF9LMK4+GQ0CjRii3PkIFCCByg==}
     engines: {node: '>= 20'}
 
   getpass@0.1.7:
@@ -4194,8 +4198,8 @@ packages:
       undici:
         optional: true
 
-  http-proxy-agent@9.1.0:
-    resolution: {integrity: sha512-2NxoveTT58mjYT4n3RPTEfCZGLMbidoO8XEieXfpSYxu+PQJ1qpx4ypwH6N+uF9twBPIvRRgvkvW5HUTYWENig==}
+  http-proxy-agent@9.1.1:
+    resolution: {integrity: sha512-8P1y4FT7Tu4IN+4xFiFS1tHsT5sT+jRL/RxFvNLc/Jj3fhLH195UOav5CwdzC9VGgOvjxa88yPbzrkmE+sQaAQ==}
     engines: {node: '>= 20'}
 
   http-signature@1.4.0:
@@ -4210,8 +4214,8 @@ packages:
     resolution: {integrity: sha512-vK9P5/iUfdl95AI+JVyUuIcVtd4ofvtrOr3HNtM2yxC9bnMbEdp3x01OhQNnjb8IJYi38VlTE3mBXwcfvywuSw==}
     engines: {node: '>= 14'}
 
-  https-proxy-agent@9.1.0:
-    resolution: {integrity: sha512-ag87y7cJJ9/3+GxFr8Oy4O5faDsGRGnBGsJj/YjOSsSx/5eadKLYTMPlzuR6obgoCDDm0abAAZitXXQkMOPSpA==}
+  https-proxy-agent@9.1.1:
+    resolution: {integrity: sha512-igOoinoVsf0R90H1SLF8wGERwPU316wY84YtLle2F1qJWt+syUowbhM2mEfuum0mrkKjhmv8Z0Nr9QWtXAyh+Q==}
     engines: {node: '>= 20'}
 
   human-signals@5.0.0:
@@ -5033,15 +5037,15 @@ packages:
     resolution: {integrity: sha512-pwkZBFsy3HUZPeQjWLqYeSxW7tZS+3sCitdRIaEgnib19IJOsZIlNfsKr7yHr9pYpJQTbTkzboRLvngjgjv7ag==}
     engines: {node: '>=18'}
 
-  pac-proxy-agent@9.1.1:
-    resolution: {integrity: sha512-P30j9cFU4vcu9TKjSVAwdzb+tY8ktfAwsVvxFSXmsoe09I4yZV52JAO8Z/Fptpi9VWxFTluDgqzGfgvYJlTzjg==}
+  pac-proxy-agent@9.1.2:
+    resolution: {integrity: sha512-YmyyYjvYAWmnGP9LIVlcxnipL0rh67inxBH+lnN5a8zdC5d7IIRe/gVGK7TA00h6pZAJOCGLvFc7Uwx98GpnOg==}
     engines: {node: '>= 20'}
 
-  pac-resolver@9.0.2:
-    resolution: {integrity: sha512-FyLebKd2X1SzQAc6P+AAgWRGnAgEAYEwn1oJucBIdQivJ50dV3Lndjqso4mebnHiLaYeHtVaDfSL33BJYLi7QA==}
+  pac-resolver@9.0.3:
+    resolution: {integrity: sha512-FNgpdyy3fB4+rZDAXDP9Yoxvh1aIvy0rMswxWeIJVDzR73OT7w917WVykgbTZc+TDJUr1Ow4eK/RPoVXdmrufg==}
     engines: {node: '>= 20'}
     peerDependencies:
-      quickjs-wasi: ^3.0.0
+      quickjs-wasi: ^3.11.0
 
   package-manager-detector@1.10.0:
     resolution: {integrity: sha512-FlC7wr4YYRfVyk1E3u3qwi7Vh6qVvPowYkHQSDEoSKCN0o0F7w0TzNfJSBb/1rwEQbU3c96Exx/2vMYiCIx+wQ==}
@@ -5152,8 +5156,8 @@ packages:
     resolution: {integrity: sha512-dYDWdjSl5RNb7SgPxGQcRU+GtvP7s2fpkrY0r432PcOIaZ0/rBcxEZnQN67iJhFuQiVw754JDoPruPCNdGsbjg==}
     engines: {node: '>=12.0.0'}
 
-  proxy-agent-negotiate@1.1.0:
-    resolution: {integrity: sha512-N8IBcM3UgCVzz2L2Lqv8DVntDnnC8/hiV4nEDUPkqq72TPUgYWjQc+bdZlBPZK9LzPAvOY//gAt0S0DApoOXWQ==}
+  proxy-agent-negotiate@1.1.1:
+    resolution: {integrity: sha512-fkaDmvPmDRIOfY4K0yL8fa/o+Cs1OtPN6TL9W/vRB69Ez5X4Mi3oqAMAv0ZgMRx/dEU3Jj2du5B40lodq14IKA==}
     engines: {node: '>= 20'}
     peerDependencies:
       kerberos: ^2.0.0
@@ -5213,8 +5217,9 @@ packages:
     resolution: {integrity: sha512-k9lSsjl36EJdK7I06v7APZCbyGT2vMTsYSRX1Q2nbYmnkBqgUhRkAuzH08Ciotteu/PLJmIF2+tti7o3C/ts2g==}
     engines: {node: '>=18'}
 
-  quickjs-wasi@3.7.1:
-    resolution: {integrity: sha512-AvvDOUb3vKb58DvoR3CdzbstkgKyJEnIbGWSACDfN/2KoSGIGnqEVC2/7XNF4erCPs3i6sHtJO9xFWzIMb8R/Q==}
+  quickjs-wasi@3.11.0:
+    resolution: {integrity: sha512-LGEyQtRQvE9d0gJAoQaHnuh3jIPjbosgkexFuJVqN4Yj5yNtRyIHGnTiifnXL0IIGMu9Ejf3dcO9CNPFIs1YlQ==}
+    engines: {node: '>=20'}
 
   quote-js-string@0.1.0:
     resolution: {integrity: sha512-Y3NoRtprEEZQD8RfxMCfS0ZTqc4e+i18OrXEXAvpM6TfC/3y+0L5rNbZiSnbBBEkDfFzbpd8o+cE8q3/anjMGA==}
@@ -5407,8 +5412,8 @@ packages:
     resolution: {integrity: sha512-j7WyPdf0CJoutMzMoPLF/bVXHtKZIT9Rb4eGeEbWw8X2t5oirjPgpL+OpaENZrILYaXqYwnVH+qgUwVbl+pUJQ==}
     engines: {node: '>= 18'}
 
-  socks-proxy-agent@10.1.0:
-    resolution: {integrity: sha512-WlMj/67cEJ6MDI1OcsnjuYKDNDoyPCCYZ249kuuXPiMDw9F8PXkVaQ7YWu3siTydfQ/4BEZcvGzu+aYvz7dDCQ==}
+  socks-proxy-agent@10.1.1:
+    resolution: {integrity: sha512-Sbsscs5vHujX9m1nPku9C9sXy6/qgFtBB2EI48Fi5+EAnvFCa643OEWoK9huMNSAG4ZBGkmRdIBUVLWGJY6Lqw==}
     engines: {node: '>= 20'}
 
   socks-proxy-agent@8.0.5:
@@ -7935,6 +7940,8 @@ snapshots:
 
   agent-base@9.0.0: {}
 
+  agent-base@9.0.1: {}
+
   ajv@6.15.0:
     dependencies:
       fast-deep-equal: 3.1.3
@@ -8248,7 +8255,7 @@ snapshots:
 
   data-uri-to-buffer@4.0.1: {}
 
-  data-uri-to-buffer@8.0.0: {}
+  data-uri-to-buffer@8.0.1: {}
 
   data-urls@8.0.0(@noble/hashes@2.5.0):
     dependencies:
@@ -8298,12 +8305,12 @@ snapshots:
 
   defu@6.1.7: {}
 
-  degenerator@7.0.2(quickjs-wasi@3.7.1):
+  degenerator@7.0.3(quickjs-wasi@3.11.0):
     dependencies:
       ast-types: 0.13.4
       escodegen: 2.1.0
       esprima: 4.0.1
-      quickjs-wasi: 3.7.1
+      quickjs-wasi: 3.11.0
 
   delayed-stream@1.0.0: {}
 
@@ -8822,10 +8829,10 @@ snapshots:
     dependencies:
       resolve-pkg-maps: 1.0.0
 
-  get-uri@8.0.2(supports-color@10.2.2):
+  get-uri@8.0.3(supports-color@10.2.2):
     dependencies:
       basic-ftp: 6.2.6
-      data-uri-to-buffer: 8.0.0
+      data-uri-to-buffer: 8.0.1
       debug: 4.4.3(supports-color@10.2.2)
     transitivePeerDependencies:
       - supports-color
@@ -8975,11 +8982,11 @@ snapshots:
     optionalDependencies:
       undici: 8.14.1
 
-  http-proxy-agent@9.1.0(supports-color@10.2.2):
+  http-proxy-agent@9.1.1(supports-color@10.2.2):
     dependencies:
-      agent-base: 9.0.0
+      agent-base: 9.0.1
       debug: 4.4.3(supports-color@10.2.2)
-      proxy-agent-negotiate: 1.1.0
+      proxy-agent-negotiate: 1.1.1
     transitivePeerDependencies:
       - kerberos
       - supports-color
@@ -9002,11 +9009,11 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  https-proxy-agent@9.1.0(supports-color@10.2.2):
+  https-proxy-agent@9.1.1(supports-color@10.2.2):
     dependencies:
-      agent-base: 9.0.0
+      agent-base: 9.0.1
       debug: 4.4.3(supports-color@10.2.2)
-      proxy-agent-negotiate: 1.1.0
+      proxy-agent-negotiate: 1.1.1
     transitivePeerDependencies:
       - kerberos
       - supports-color
@@ -10066,25 +10073,25 @@ snapshots:
 
   p-map@7.1.2: {}
 
-  pac-proxy-agent@9.1.1(supports-color@10.2.2):
+  pac-proxy-agent@9.1.2(supports-color@10.2.2):
     dependencies:
-      agent-base: 9.0.0
+      agent-base: 9.0.1
       debug: 4.4.3(supports-color@10.2.2)
-      get-uri: 8.0.2(supports-color@10.2.2)
-      http-proxy-agent: 9.1.0(supports-color@10.2.2)
-      https-proxy-agent: 9.1.0(supports-color@10.2.2)
-      pac-resolver: 9.0.2(quickjs-wasi@3.7.1)
-      quickjs-wasi: 3.7.1
-      socks-proxy-agent: 10.1.0(supports-color@10.2.2)
+      get-uri: 8.0.3(supports-color@10.2.2)
+      http-proxy-agent: 9.1.1(supports-color@10.2.2)
+      https-proxy-agent: 9.1.1(supports-color@10.2.2)
+      pac-resolver: 9.0.3(quickjs-wasi@3.11.0)
+      quickjs-wasi: 3.11.0
+      socks-proxy-agent: 10.1.1(supports-color@10.2.2)
     transitivePeerDependencies:
       - kerberos
       - supports-color
 
-  pac-resolver@9.0.2(quickjs-wasi@3.7.1):
+  pac-resolver@9.0.3(quickjs-wasi@3.11.0):
     dependencies:
-      degenerator: 7.0.2(quickjs-wasi@3.7.1)
+      degenerator: 7.0.3(quickjs-wasi@3.11.0)
       netmask: 2.1.2
-      quickjs-wasi: 3.7.1
+      quickjs-wasi: 3.11.0
 
   package-manager-detector@1.10.0: {}
 
@@ -10219,7 +10226,7 @@ snapshots:
       '@types/node': 26.6.12
       long: 5.3.2
 
-  proxy-agent-negotiate@1.1.0: {}
+  proxy-agent-negotiate@1.1.1: {}
 
   psl@1.15.0:
     dependencies:
@@ -10265,7 +10272,7 @@ snapshots:
 
   quick-lru@7.3.0: {}
 
-  quickjs-wasi@3.7.1: {}
+  quickjs-wasi@3.11.0: {}
 
   quote-js-string@0.1.0: {}
 
@@ -10505,9 +10512,9 @@ snapshots:
 
   smol-toml@1.9.1: {}
 
-  socks-proxy-agent@10.1.0(supports-color@10.2.2):
+  socks-proxy-agent@10.1.1(supports-color@10.2.2):
     dependencies:
-      agent-base: 9.0.0
+      agent-base: 9.0.1
       debug: 4.4.3(supports-color@10.2.2)
       socks: 2.8.11
     transitivePeerDependencies:
