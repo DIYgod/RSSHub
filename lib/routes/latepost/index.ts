@@ -12,11 +12,11 @@ import { isOnSite } from '@/utils/valid-host';
 const rootUrl = 'https://latepost.com';
 
 // The ids come from the previous version of the site, which redirects them to these pages.
-const columns: Record<string, { title: string; path: string }> = {
-    '1': { title: '晚点独家', path: 'zh/type/exclusive/' },
-    '2': { title: '人物访谈', path: 'zh/type/interview/' },
-    '4': { title: '普通报道', path: 'zh/type/article/' },
-};
+const columns = new Map([
+    ['1', { title: '晚点独家', path: 'zh/type/exclusive/' }],
+    ['2', { title: '人物访谈', path: 'zh/type/interview/' }],
+    ['4', { title: '普通报道', path: 'zh/type/article/' }],
+]);
 const latest = { title: '最新报道', path: 'zh/news/' };
 
 export const route: Route = {
@@ -44,10 +44,10 @@ async function handler(ctx): Promise<Data> {
     const proma = ctx.req.param('proma');
     const limit = getRouteLimit(ctx, 5);
 
-    if (proma && !Object.hasOwn(columns, proma)) {
-        throw new InvalidParameterError(`LatePost has no column ${proma}. Choose ${Object.keys(columns).join(', ')}, or leave it out for the latest reports.`);
+    const column = proma ? columns.get(proma) : latest;
+    if (!column) {
+        throw new InvalidParameterError(`LatePost has no column ${proma}. Choose ${columns.keys().toArray().join(', ')}, or leave it out for the latest reports.`);
     }
-    const column = proma ? columns[proma] : latest;
     const currentUrl = new URL(column.path, rootUrl).href;
 
     const response = await ofetch(currentUrl);
