@@ -347,8 +347,8 @@ importers:
         specifier: 15.2.2
         version: 15.2.2
       markdown-it-footnote:
-        specifier: 4.1.0
-        version: 4.1.0
+        specifier: 4.2.0
+        version: 4.2.0
       mixi2:
         specifier: 0.2.2
         version: 0.2.2
@@ -4603,8 +4603,8 @@ packages:
     resolution: {integrity: sha512-PwDvwt/tK70+luLw5k9ySLtzLAzwf7tZTY9GBj63Y010nHRPjwHcQTpTd5JwQqITC2ty7prtxBo71iwyYY0TAg==}
     engines: {node: '>=20'}
 
-  markdown-it-footnote@4.1.0:
-    resolution: {integrity: sha512-k8Te+gc5NZgjTJvJQ9P26gGNaGD3YBmFdfJPdvvgLW5S4yoBAOH2FkLUzXkZQRLYi+5A+NnR2fCrv0w4Ozl4kQ==}
+  markdown-it-footnote@4.2.0:
+    resolution: {integrity: sha512-2Tc0V5GZH8zee/jbSBDYVhGpaLzpU2YEjA6+FnRRV4uSmTphiJxRB7WyTPPqIpSqCVVA52/3XsBx2S7ZdPfEqQ==}
 
   markdown-it@15.2.2:
     resolution: {integrity: sha512-pGN/uzpFJntXypDJ9SCeQaeDqppePXLyoXEjLWG1d0M5HEkMWCXyAG41SDoWZN80alIzb7HnbURo4ixRWiV32A==}
@@ -9372,7 +9372,7 @@ snapshots:
 
   map-obj@6.0.0: {}
 
-  markdown-it-footnote@4.1.0: {}
+  markdown-it-footnote@4.2.0: {}
 
   markdown-it@15.2.2:
     dependencies:
