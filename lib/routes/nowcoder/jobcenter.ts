@@ -1,8 +1,9 @@
-import { load } from 'cheerio';
+import type { Route } from '@/types';
+import ofetch from '@/utils/ofetch';
+import { parseDate } from '@/utils/time';
 
-import type { DataItem, Route } from '@/types';
-import cache from '@/utils/cache';
-import got from '@/utils/got';
+// Indexed by the documented type code
+const jobTypes = ['其他', '研发', '测试', '数据', '算法', '前端', '产品', '运营'];
 
 export const route: Route = {
     path: '/jobcenter/:recruitType?/:city?/:type?/:order?/:latest?',
@@ -10,9 +11,9 @@ export const route: Route = {
     example: '/nowcoder/jobcenter/1/北京/1/1/true',
     parameters: {
         recruitType: '招聘分类，`1` 指 实习广场，`2` 指 社招广场，默认为 `1`',
-        city: '所在城市，可选城市见下表，若空则为 `全国`',
-        type: '职位类型，可选职位代码见下表，若空则为 `全部`',
-        order: '排序参数，可选排序参数代码见下表，若空则为 `默认`',
+        city: '所在城市，如 `北京`，若空则为 `全国`',
+        type: '职位类型，可选职位代码见下表，也可直接填写关键词，如 `测试开发`，若空则为 `全部`',
+        order: '排序参数，`1` 指 最新发布，若空则为 `默认`',
         latest: '是否仅查看最近一周，可选 `true` 和 `false`，默认为 `false`',
     },
     features: {
@@ -33,71 +34,63 @@ export const route: Route = {
     maintainers: ['nczitzk'],
     handler,
     url: 'nowcoder.com/',
-    description: `可选城市有：北京、上海、广州、深圳、杭州、南京、成都、厦门、武汉、西安、长沙、哈尔滨、合肥、其他
+    description: `职位类型代码见下表：
 
-职位类型代码见下表：
-
-| 研发 | 测试 | 数据 | 算法 | 前端 | 产品 | 运营 | 其他 |
-| ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- |
-| 1    | 2    | 3    | 4    | 5    | 6    | 7    | 0    |
-
-排序参数见下表：
-
-| 最新发布 | 最快处理 | 处理率最高 |
-| -------- | -------- | ---------- |
-| 1        | 2        | 3          |`,
+| 研发 | 测试 | 数据 | 算法 | 前端 | 产品 | 运营 |
+| ---- | ---- | ---- | ---- | ---- | ---- | ---- |
+| 1    | 2    | 3    | 4    | 5    | 6    | 7    |`,
 };
 
 async function handler(ctx) {
-    const rootUrl = 'https://www.nowcoder.com/job/center/';
-    const currentUrl = `${rootUrl}?${ctx.req.param('type') ? 'type=' + ctx.req.param('type') : ''}${ctx.req.param('city') ? '&city=' + ctx.req.param('city') : ''}${ctx.req.param('order') ? '&order=' + ctx.req.param('order') : ''}${
-        ctx.req.param('recruitType') ? '&recruitType=' + ctx.req.param('recruitType') : ''
-    }${ctx.req.param('latest') ? '&latest=' + ctx.req.param('latest') : ''}`;
-    const response = await got({
-        method: 'get',
-        url: currentUrl,
-    });
-    const $ = load(response.data);
-    const list = $('ul.reco-job-list li')
-        .slice(0, 30)
-        .toArray()
-        .map((item): DataItem => {
-            const $item = $(item);
-            const title = $item.find('a.reco-job-title');
-            const company = $item.find('div.reco-job-com a');
-            const time = $item.find('div.reco-job-detail span').eq(1).text();
-            let date = Temporal.Now.zonedDateTimeISO('UTC');
-            if (time.includes('天')) {
-                const day = time.split('天', 1)[0];
-                date = date.subtract({ days: Number(day) });
-            } else if (time.includes('小时')) {
-                const hour = time.split('小时', 1)[0];
-                date = date.subtract({ hours: Number(hour) });
-            }
-            return {
-                title: `${company.text()} | ${title.text()}`,
-                link: new URL(title.attr('href')!, rootUrl).href,
-                pubDate: date.toInstant(),
-            };
-        });
+    const { recruitType, city, type, order, latest } = ctx.req.param();
+    const isSocial = recruitType === '2';
+    const onlyLatest = latest === 'true';
+    const newestFirst = onlyLatest || Boolean(order && order !== '0');
 
-    const items = await Promise.all(
-        list.map((item) =>
-            cache.tryGet(item.link!, async () => {
-                const detailResponse = await got({
-                    method: 'get',
-                    url: item.link,
-                });
-                const content = load(detailResponse.data);
-                item.description = content('div.rec-job').html();
-                return item;
-            })
-        )
-    );
+    const response = await ofetch('https://www.nowcoder.com/np-api/u/job/square-search', {
+        method: 'POST',
+        body: new URLSearchParams({
+            recruitType: isSocial ? '3' : '2',
+            jobCity: city ?? '',
+            query: jobTypes[type] ?? type ?? '',
+            order: newestFirst ? '1' : '0',
+            page: '1',
+            // The API does not strictly sort by publish time, so get all it offers (300 at most) to find the newest
+            pageSize: newestFirst ? '300' : '50',
+        }),
+    });
+    if (response.code !== 0) {
+        throw new Error(`接口错误，错误代码:${response.code},错误原因:${response.msg}`);
+    }
+
+    const oneWeekAgo = Temporal.Now.instant().subtract({ hours: 24 * 7 }).epochMilliseconds;
+    const jobs = (response.data.datas ?? [])
+        .map(({ data }) => data)
+        // Results may be mixed with external postings that have no job page
+        .filter((job) => job.jobName && (!onlyLatest || job.createTime > oneWeekAgo));
+    if (newestFirst) {
+        jobs.sort((a, b) => b.createTime - a.createTime);
+    }
+
+    const items = jobs.slice(0, 50).map((job) => {
+        const company = job.recommendInternCompany?.companyName;
+        const { infos, requirements } = JSON.parse(job.ext || '{}');
+        return {
+            title: company ? `${company} | ${job.jobName}` : job.jobName,
+            link: `https://www.nowcoder.com/jobs/detail/${job.id}`,
+            author: company,
+            category: [job.jobCity, ...(job.jobKeys?.split(',') ?? [])].filter(Boolean),
+            pubDate: parseDate(job.createTime),
+            description: [infos, requirements]
+                .filter(Boolean)
+                .map((text) => `<p>${text.replaceAll('\n', '<br>')}</p>`)
+                .join(''),
+        };
+    });
 
     return {
-        title: `${ctx.req.param('recruitType') && ctx.req.param('recruitType') === '2' ? '社招广场' : '实习广场'} - 牛客网`,
-        link: rootUrl,
+        title: `${isSocial ? '社招广场' : '实习广场'} - 牛客网`,
+        link: `https://www.nowcoder.com/jobs/${isSocial ? 'fulltime' : 'intern'}/center`,
         item: items,
     };
 }
