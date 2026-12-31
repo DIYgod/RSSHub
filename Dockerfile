@@ -115,6 +115,46 @@ RUN \
 
 # ---------------------------------------------------------------------------------------------------------------------
 
+FROM docker-minifier AS bun-minifier
+# This stage and the next one are only built for the image that runs on Bun: docker build --target app-bun .
+
+COPY ./scripts/docker/drop-bun-exports.mjs /minifier/
+# Unlike Node.js, Bun downloads a package that is missing from npm and runs it, unless it is told not to
+RUN \
+    set -ex && \
+    node /minifier/drop-bun-exports.mjs /app && \
+    printf '[install]\nauto = "disable"\n' > /app/bunfig.toml
+
+# ---------------------------------------------------------------------------------------------------------------------
+
+FROM oven/bun:1-slim AS app-bun
+# On x86-64 this image has Bun's baseline build, which also runs on processors without AVX2.
+
+LABEL org.opencontainers.image.authors="https://github.com/DIYgod/RSSHub"
+
+ENV NODE_ENV=production
+ENV TZ=Asia/Shanghai
+
+WORKDIR /app
+
+RUN \
+    set -ex && \
+    apt-get update && \
+    apt-get install -yq --no-install-recommends \
+        dumb-init git curl \
+    && \
+    rm -rf /var/lib/apt/lists/*
+
+COPY --from=bun-minifier /app /app
+
+EXPOSE 1200
+ENTRYPOINT ["dumb-init", "--"]
+
+CMD ["bun", "--max-http-header-size=32768", "dist/index.mjs"]
+
+# ---------------------------------------------------------------------------------------------------------------------
+
+# The default image has to stay the last stage
 FROM node:26-trixie-slim AS app
 
 LABEL org.opencontainers.image.authors="https://github.com/DIYgod/RSSHub"

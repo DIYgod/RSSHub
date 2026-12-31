@@ -69,6 +69,8 @@ Deploy RSSHub with a single click on Hostinger – pre-configured and ready to r
 
 Refer to [Deployment](https://docs.rsshub.app/deploy/)
 
+The Docker images run on Node.js. The tag `bun` (also `bun-<date>` and `bun-<commit>`) is an experimental image that runs on [Bun](https://bun.com) instead and takes less processor time. It has no bundled Chromium.
+
 ## Special Thanks
 
 <div align="center">

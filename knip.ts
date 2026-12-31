@@ -31,7 +31,7 @@ const config: KnipConfig = {
         'scripts/workflow/test-issue/{call-maintainer,check-issue}.mjs',
         'scripts/workflow/test-route/{identify,test}.mjs',
         // Copied into the image and run by the Dockerfile
-        'scripts/docker/minify-docker.js',
+        'scripts/docker/{minify-docker.js,drop-bun-exports.mjs}',
         // Run in the image by .github/workflows/docker-test.yml
         'scripts/docker/check-runtime.mjs',
     ],
