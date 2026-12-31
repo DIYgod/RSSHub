@@ -94636,7 +94636,7 @@ export default {
         "maintainers": [
           "nczitzk"
         ],
-        "description": "| 最新报道 | 晚点独家 | 人物访谈 | 晚点早知道 | 长报道 |\n| -------- | -------- | -------- | ---------- | ------ |\n|          | 1        | 2        | 3          | 4      |",
+        "description": "| 最新报道 | 晚点独家 | 人物访谈 | 普通报道 |\n| -------- | -------- | -------- | -------- |\n|          | 1        | 2        | 4        |",
         "location": "index.ts",
         "module": () => import('@/routes/latepost/index.ts')
       }
