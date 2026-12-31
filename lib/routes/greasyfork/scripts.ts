@@ -58,7 +58,8 @@ async function handler(ctx) {
         item: scripts.map((script) => ({
             title: script.name,
             description: script.description,
-            link: script.url,
+            // Keep the language prefix of the web page links, because the link is also the guid
+            link: `https://greasyfork.org/${language}${new URL(script.url).pathname}`,
             pubDate: parseDate(script.created_at),
             updated: parseDate(script.code_updated_at),
             author: script.users.map((user) => user.name).join(', '),
