@@ -1,4 +1,6 @@
+import { load } from 'cheerio';
 import { Context } from 'hono';
+import { renderToString } from 'hono/jsx/dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
 import { config } from '@/config';
@@ -119,6 +121,25 @@ describe('template middleware', () => {
         expect(data.item[0].itunes_duration).toBe(65);
 
         config.titleLengthLimit = originalLimit;
+    });
+
+    it.each([
+        { names: ['Xibo Wan', 'Yau-Huo (Jimmy) Shr', 'Wendong Zhang'], doi: undefined },
+        { names: ['Xibo Wan', 'Shr, Yau-Huo (Jimmy)', 'Wendong Zhang'], doi: '10.1016/j.jeem.2026.103464' },
+    ])('renders one RSS creator per author and only the supplied DOI ($doi)', async ({ names, doi }) => {
+        const item = { title: 'Article', author: names.map((name) => ({ name })), doi };
+        const ctx = createCtx({ format: 'rss' }, { title: 'JEEM', item: [item] });
+        await template(ctx, async () => {});
+
+        const $ = load(renderToString(ctx.render.mock.calls[0][0]), { xml: true });
+        const creators = $(String.raw`item > dc\:creator`)
+            .toArray()
+            .map((node) => $(node).text());
+        expect(creators).toEqual(names);
+        const identifiers = $(String.raw`item > dc\:identifier`)
+            .toArray()
+            .map((node) => $(node).text());
+        expect(identifiers).toEqual(doi ? [doi] : []);
     });
 
     it('still flattens authors for Atom', async () => {
