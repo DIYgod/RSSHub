@@ -1,14 +1,68 @@
 import { load } from 'cheerio';
+import { escapeText } from 'entities';
 import pMap from 'p-map';
 
+import InvalidParameterError from '@/errors/types/invalid-parameter';
 import type { DataItem, Language, Route } from '@/types';
 import cache from '@/utils/cache';
+import { journalFeed } from '@/utils/journal-feed';
 import logger from '@/utils/logger';
+import ofetch from '@/utils/ofetch';
 import type { Page } from '@/utils/playwright';
 import { getPlaywrightPage } from '@/utils/playwright';
 import { getCookies, setCookies } from '@/utils/playwright-utils';
 import { parseDate } from '@/utils/time';
 import { isOnSite } from '@/utils/valid-host';
+
+const titleKey = (title: string) =>
+    title
+        .normalize('NFKD')
+        .toLowerCase()
+        .replaceAll(/[^\p{L}\p{N}]/gu, '');
+
+type AbstractRecord = {
+    doi?: string;
+    title?: string;
+    abstract_inverted_index?: Record<string, number[]>;
+};
+
+async function abstractBatch(dois: string[]) {
+    try {
+        return await cache.tryGet(`journal:openalex:${dois.join(',')}`, async () => {
+            const response = await ofetch<{ results: AbstractRecord[] }>('https://api.openalex.org/works', {
+                query: { filter: `doi:${dois.join('|')}`, select: 'doi,title,abstract_inverted_index', per_page: dois.length },
+                timeout: 9000,
+                retry: 0,
+            });
+            return response.results;
+        });
+    } catch {
+        logger.warn('OpenAlex abstracts unavailable, retaining the issue metadata');
+        return [];
+    }
+}
+
+async function addMissingAbstracts(items: DataItem[]) {
+    const dois = items.flatMap((item) => (!item.description && item.doi && item.author?.length ? [item.doi.toLowerCase()] : [])).toSorted();
+    const batches = Array.from({ length: Math.ceil(dois.length / 25) }, (_, i) => dois.slice(i * 25, i * 25 + 25));
+    const works = (await pMap(batches, abstractBatch, { concurrency: 1 })).flat();
+    const records = new Map(works.map((work) => [work.doi?.toLowerCase().replace(/^https:\/\/doi\.org\//, ''), work]));
+    return items.map((item) => {
+        const work = item.doi && records.get(item.doi.toLowerCase());
+        if (item.description || !work || !work.title || !work.abstract_inverted_index || titleKey(work.title) !== titleKey(item.title)) {
+            return item;
+        }
+        const text = Object.entries(work.abstract_inverted_index)
+            .flatMap(([word, positions]) => positions.map((position) => ({ word, position })))
+            .toSorted((a, b) => a.position - b.position)
+            .map(({ word }) => word)
+            .join(' ')
+            .replace(/^abstract\b[:.\s]*/i, '');
+        return text && !/(?:\.{3}|…)$/.test(text) ? { ...item, description: escapeText(text) } : item;
+    });
+}
+
+const baseUrl = 'https://www.journals.uchicago.edu';
 
 const configurePage = async (page: Page) => {
     await page.route('**/*', async (route) => {
@@ -37,14 +91,31 @@ export const route: Route = {
     ],
     name: 'Current Issue',
     maintainers: ['TonyRL'],
+    description: 'When the browser cannot load the current issue, the publisher’s RSS catalogue and DOI metadata are used instead.',
     handler,
 };
 
 async function handler(ctx) {
     const journal = ctx.req.param('journal');
-    const baseUrl = 'https://www.journals.uchicago.edu';
+    if (!/^[\w-]+$/.test(journal)) {
+        throw new InvalidParameterError('Use a Chicago journal abbreviation such as jpe.');
+    }
+
     const link = `${baseUrl}/toc/${journal}/current`;
 
+    try {
+        const issue = await browserIssue(link);
+        if (issue.item.length && issue.item.every((item) => item.title)) {
+            return issue;
+        }
+    } catch {
+        logger.warn('Chicago issue page unavailable, using the publisher feed');
+    }
+    const feed = await journalFeed(`${baseUrl}/action/showFeed?type=etoc&feed=rss&jc=${journal}`, link, 'The University of Chicago Press: ');
+    return { ...feed, item: await addMissingAbstracts(feed.item) };
+}
+
+async function browserIssue(link: string) {
     logger.http(`Requesting ${link}`);
     const { context, page, destroy } = await getPlaywrightPage(link, {
         closeTimeout: 0,
@@ -72,7 +143,7 @@ async function handler(ctx) {
                 if (!isOnSite(item.link, 'journals.uchicago.edu')) {
                     return item;
                 }
-                return cache.tryGet(item.link, async () => {
+                return cache.tryGet(`uchicago:article:v2:${item.link}`, async () => {
                     const page = await context.newPage();
                     try {
                         await setCookies(page, cookies, 'journals.uchicago.edu');
@@ -90,8 +161,8 @@ async function handler(ctx) {
                         item.doi = $('head meta[scheme="doi"]').attr('content');
                         item.author = $('.author-name span')
                             .toArray()
-                            .map((author) => $(author).text())
-                            .join(', ');
+                            .map((author) => ({ name: $(author).text().trim() }))
+                            .filter((author) => author.name);
 
                         $('.figure__image').each((_, elem) => {
                             if (!elem.attribs['data-lg-src']) {
