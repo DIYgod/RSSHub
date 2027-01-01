@@ -23,7 +23,7 @@ export const route: Route = {
 };
 
 async function handler() {
-    const newsUrl = 'https://www.gzmtr.com/ygwm/xwzx/gsxw/';
+    const newsUrl = 'https://www.gzmtr.com/gywm/xwzx/gsxw.htm';
     const response = await got(newsUrl);
     const data = response.data;
 
@@ -32,9 +32,9 @@ async function handler() {
         .toArray()
         .map((item) => {
             const $item = $(item);
-            const url = newsUrl + $item.find('a').attr('href')!.slice(2);
+            const url = new URL($item.find('a').attr('href')!, newsUrl).href;
             const title = $item.find('a').text();
-            const publishTime = parseDate($item.find('span').text());
+            const publishTime = parseDate($item.find('span').text().trim(), 8);
             return {
                 title,
                 link: url,
