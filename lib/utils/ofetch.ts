@@ -46,7 +46,9 @@ declare module 'ofetch' {
         credentialHeaders?: string[];
         /**
          * Set to true to refuse loopback, private and other non-public addresses, including redirects to them.
-         * For URLs taken from upstream content. No effect when `ALLOW_USER_SUPPLY_UNSAFE_DOMAIN` is enabled
+         * For URLs taken from upstream content. No effect when `ALLOW_USER_SUPPLY_UNSAFE_DOMAIN` is enabled.
+         * With `ALLOW_USER_SUPPLY_PUBLIC_DOMAIN`, this is on for every request, and only `false` turns it off:
+         * for services whose address comes from the configuration and from nowhere else
          * @default false
          */
         publicOnly?: boolean;

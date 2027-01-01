@@ -48,11 +48,28 @@ const upstream = await listen((req, res) => {
         res.end(`<html><body><article><h1>Private</h1><p>${articleText}</p><p>${articleText}</p></article></body></html>`);
     }
 });
+// The remote browser. It is enough to see that it is asked for a connection.
+upstream.server.on('upgrade', (req, socket) => {
+    requests.push({ to: 'browser', url: req.url });
+    socket.destroy();
+});
 
 const proxy = await listen((req, res) => {
-    requests.push({ to: 'proxy', url: req.url });
+    requests.push({ to: 'proxy', url: new URL(req.url, `http://${req.headers.host}`).href });
+    const target = { name: `localhost:${upstream.port}`, address: '10.0.0.1' }[req.url.match(/\/redirect-to-(name|address)\//)?.[1]];
+    if (target) {
+        res.writeHead(302, { location: `http://${target}/posts.rss` }).end();
+        return;
+    }
     res.setHeader('content-type', 'application/rss+xml');
-    res.end('<rss version="2.0"><channel><title>Proxied</title><link>http://example.com/</link><item><title>One</title><link>http://example.com/1</link></item></channel></rss>');
+    res.end('<rss version="2.0"><channel><title>Proxied</title><link>http://example.com/</link><item><title>One</title><link>http://example.com/1</link><content:encoded>One</content:encoded></item></channel></rss>');
+});
+
+// Requests of node:http arrive through a tunnel, and are answered like the others
+proxy.server.on('connect', (req, socket) => {
+    requests.push({ to: 'proxy', url: req.url });
+    socket.write('HTTP/1.1 200 OK\r\n\r\n');
+    proxy.server.emit('connection', socket);
 });
 
 const start = async (port, env) => {
@@ -100,6 +117,16 @@ const get = async (port, path) => {
     const response = await fetch(`http://127.0.0.1:${port}${path}`);
     return { status: response.status, body: await response.text(), requests: [...requests] };
 };
+const getAll = async (port, paths) => {
+    const results = [];
+    for (const path of paths) {
+        // oxlint-disable-next-line no-await-in-loop
+        results.push(await get(port, path));
+    }
+    return results;
+};
+// Refused for its address, and nothing but the public 192.0.2.1 was requested, which only the proxy answers for
+const isRefused = ({ status, body, requests }) => status >= 500 && body.includes('non-public address') && requests.every(({ to, url }) => to === 'proxy' && url.includes('192.0.2.1'));
 
 // Bun downloads a missing package from npm and runs it, but only for files with no node_modules above them, as private routes can
 // be. Without network this passes in any case.
@@ -159,6 +186,48 @@ try {
         'the same pages are requested and read once private addresses are allowed',
         unguarded.status === 200 && unguarded.requests.filter(({ url }) => url.startsWith('/private')).length === 2 && unguarded.body.includes(articleText.slice(0, 40)),
         unguarded
+    );
+
+    // Any domain, but no private address, also with both settings. The WordPress route asks with fetch first and then with node:http.
+    const privateFeeds = [`http://127.0.0.1:${upstream.port}`, `http://localhost:${upstream.port}`].flatMap((origin) => [`/rss/${encodeURIComponent(`${origin}/posts.rss`)}`, `/wordpress/${encodeURIComponent(origin)}`]);
+    const publicPort = 21204;
+    children.push(await start(publicPort, { ALLOW_USER_SUPPLY_PUBLIC_DOMAIN: 'true', ALLOW_USER_SUPPLY_UNSAFE_DOMAIN: 'true', PLAYWRIGHT_WS_ENDPOINT: `ws://127.0.0.1:${upstream.port}/browser` }));
+    const allowed = await getAll(unguardedPort, privateFeeds);
+    check(
+        'any address is requested when any domain is allowed',
+        allowed.every(({ requests }, i) => requests.length === (i % 2 ? 2 : 1)),
+        allowed
+    );
+    const refusals = await getAll(publicPort, privateFeeds);
+    check(
+        'private addresses are refused to every request when only public ones are allowed',
+        refusals.every((refusal) => isRefused(refusal)),
+        refusals
+    );
+    const browser = await get(publicPort, '/uestc/auto');
+    check(
+        'the remote browser may still have a private address',
+        browser.requests.some(({ to, url }) => to === 'browser' && url.startsWith('/browser')),
+        browser
+    );
+
+    const publicProxiedPort = 21205;
+    children.push(await start(publicProxiedPort, { ALLOW_USER_SUPPLY_PUBLIC_DOMAIN: 'true', PROXY_URI: `http://127.0.0.1:${proxy.port}` }));
+    // 192.0.2.1 is reserved for documentation: public for the check, and nothing is there without the proxy
+    const proxiedPublic = await getAll(publicProxiedPort, [`/rss/${encodeURIComponent('http://192.0.2.1/posts.rss')}`, `/wordpress/${encodeURIComponent('http://192.0.2.1')}`]);
+    check(
+        'the proxy is asked for public addresses',
+        proxiedPublic.every(({ status, body, requests }) => status === 200 && body.includes('Proxied') && requests.some(({ url }) => url.includes('192.0.2.1'))),
+        proxiedPublic
+    );
+    const proxiedPrivate = await getAll(publicProxiedPort, [
+        ...privateFeeds,
+        ...['http://10.0.0.1', 'http://192.0.2.1/redirect-to-name', 'http://192.0.2.1/redirect-to-address'].flatMap((url) => [`/rss/${encodeURIComponent(`${url}/posts.rss`)}`, `/wordpress/${encodeURIComponent(url)}`]),
+    ]);
+    check(
+        'neither the proxy nor a redirect leads to a private address',
+        proxiedPrivate.every((refusal) => isRefused(refusal)),
+        proxiedPrivate
     );
 
     const debugPort = 21203;

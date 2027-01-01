@@ -12,7 +12,7 @@ import { waitForHostRateLimit } from '@/utils/host-rate-limit';
 import logger from '@/utils/logger';
 import proxy from '@/utils/proxy';
 import limitResponseSize from '@/utils/request-rewriter/limit-response-size';
-import { publicLookup, publicOnly as publicOnlyInterceptor } from '@/utils/request-rewriter/public-only';
+import { connectToConfiguredService, isPublicOnly, publicLookup, publicOnly as publicOnlyInterceptor } from '@/utils/request-rewriter/public-only';
 
 const limiter = new RateLimiterMemory({
     points: config.requestMaxPerSecond,
@@ -120,7 +120,7 @@ const wrappedFetch: typeof undici.fetch = async (
 ) => {
     const request = new Request(input, init);
     const options: RequestInit = {};
-    const publicOnly = !!init?.publicOnly && !config.feature.allow_user_supply_unsafe_domain;
+    const publicOnly = isPublicOnly(init?.publicOnly);
 
     logger.debug(`Outgoing request: ${request.method} ${request.url}`);
 
@@ -169,7 +169,8 @@ const wrappedFetch: typeof undici.fetch = async (
         }
 
         if (proxyRegex.test(request.url) && request.url.startsWith('http') && !(urlHandler && urlHandler.host === proxy.proxyUrlHandler?.host)) {
-            const dispatcher = await proxy.getDispatcher(request.url, init?.minVersion, init?.ecdhCurve);
+            // may load the file at PAC_URI
+            const dispatcher = await connectToConfiguredService(() => proxy.getDispatcher(request.url, init?.minVersion, init?.ecdhCurve));
             if (dispatcher) {
                 options.dispatcher = dispatcher;
                 logger.debug(`Proxying request: ${request.url}`);

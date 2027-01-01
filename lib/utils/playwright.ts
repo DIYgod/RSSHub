@@ -6,6 +6,7 @@ import { config } from '@/config';
 import logger from './logger';
 import { limitContentLength, limitNavigation } from './playwright-utils';
 import proxy from './proxy';
+import { connectToConfiguredService } from './request-rewriter/public-only';
 
 type GotoOptions = Parameters<Page['goto']>[1];
 
@@ -112,9 +113,11 @@ const getContextOptions = (browser: Browser, javaScriptEnabled?: boolean): Brows
 const launchBrowser = async (proxyOptions: ProxyOptions, javaScriptEnabled?: boolean) => {
     let browser: Browser;
     if (config.playwrightCDPEndpoint) {
-        browser = await chromium.connectOverCDP(getBrowserlessEndpoint(config.playwrightCDPEndpoint, toBrowserlessCDPLaunchOptions(proxyOptions)));
+        const endpoint = getBrowserlessEndpoint(config.playwrightCDPEndpoint, toBrowserlessCDPLaunchOptions(proxyOptions));
+        browser = await connectToConfiguredService(() => chromium.connectOverCDP(endpoint));
     } else if (config.playwrightWSEndpoint) {
-        browser = await chromium.connect(getBrowserlessEndpoint(config.playwrightWSEndpoint, toBrowserlessLaunchOptions(proxyOptions)));
+        const endpoint = getBrowserlessEndpoint(config.playwrightWSEndpoint, toBrowserlessLaunchOptions(proxyOptions));
+        browser = await connectToConfiguredService(() => chromium.connect(endpoint));
     } else {
         browser = await chromium.launch(getLaunchOptions(proxyOptions));
     }

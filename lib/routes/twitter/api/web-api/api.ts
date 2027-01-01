@@ -68,6 +68,7 @@ const getUserData = async (id: string) => {
                       headers: {
                           'accept-encoding': 'gzip',
                       },
+                      publicOnly: false,
                   })
                 : await twitterGot(`${baseUrl}${id.startsWith('+') ? gqlMap.UserByRestId : gqlMap.UserByScreenName}`, params, {
                       allowNoAuth: !id.startsWith('+'),

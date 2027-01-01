@@ -277,6 +277,7 @@ export const paginationTweets = async (endpoint: string, userId: number | undefi
                 headers: {
                     'accept-encoding': 'gzip',
                 },
+                publicOnly: false,
             });
         }
         return await twitterGot(baseUrl + gqlMap[endpoint], params);

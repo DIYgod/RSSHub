@@ -70,6 +70,7 @@ type ConfigEnvKeys =
     | 'HOTLINK_EXCLUDE_PATHS'
     | 'ALLOW_USER_HOTLINK_TEMPLATE'
     | 'FILTER_REGEX_ENGINE'
+    | 'ALLOW_USER_SUPPLY_PUBLIC_DOMAIN'
     | 'ALLOW_USER_SUPPLY_UNSAFE_DOMAIN'
     | 'DISABLE_NSFW'
     | 'SUFFIX'
@@ -362,6 +363,7 @@ export type Config = {
         allow_user_hotlink_template: boolean;
         filter_regex_engine: string;
         allow_user_supply_unsafe_domain: boolean;
+        public_addresses_only: boolean;
         disable_nsfw: boolean;
     };
     suffix?: string;
@@ -919,7 +921,9 @@ const calculateValue = () => {
         feature: {
             allow_user_hotlink_template: toBoolean(envs.ALLOW_USER_HOTLINK_TEMPLATE, false),
             filter_regex_engine: envs.FILTER_REGEX_ENGINE || 're2',
-            allow_user_supply_unsafe_domain: toBoolean(envs.ALLOW_USER_SUPPLY_UNSAFE_DOMAIN, false),
+            allow_user_supply_unsafe_domain: toBoolean(envs.ALLOW_USER_SUPPLY_UNSAFE_DOMAIN, false) || toBoolean(envs.ALLOW_USER_SUPPLY_PUBLIC_DOMAIN, false),
+            // ALLOW_USER_SUPPLY_PUBLIC_DOMAIN allows any domain as well, but refuses private addresses for every request, also when both are set
+            public_addresses_only: toBoolean(envs.ALLOW_USER_SUPPLY_PUBLIC_DOMAIN, false),
             disable_nsfw: toBoolean(envs.DISABLE_NSFW, false),
         },
         suffix: envs.SUFFIX,
@@ -1359,6 +1363,7 @@ void (async () => {
             headers: {
                 Authorization: `Basic ${envs.REMOTE_CONFIG_AUTH}`,
             },
+            publicOnly: false,
         });
         if (data) {
             envs = Object.assign(envs, data);
