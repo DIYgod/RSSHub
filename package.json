@@ -101,7 +101,7 @@
         "html-to-text": "10.0.1",
         "http-cookie-agent": "9.0.0",
         "https-proxy-agent": "9.1.2",
-        "iconv-lite": "0.7.3",
+        "iconv-lite": "1.1.0",
         "imapflow": "2.15.3",
         "ioredis": "6.2.0",
         "ip-regex": "5.0.0",
