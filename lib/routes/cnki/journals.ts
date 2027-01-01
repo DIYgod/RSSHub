@@ -36,15 +36,16 @@ async function handler(ctx): Promise<Data> {
     }
 
     const xxh = await xxhash();
-    const results = await Promise.allSettled(
-        [`https://rss.cnki.net/knavi/rss/${name}`, `https://oversea.cnki.net/knavi/rss/${name}?uniplatform=OVERSEA&language=CHS`].map(async (url) => {
-            const xml = await ofetch(url);
-            return parser.parseString(xml);
-        })
-    );
-    const feed = results.find((result) => result.status === 'fulfilled')?.value;
-    if (!feed) {
-        throw new Error(`No CNKI RSS feed is available for journal ${name}. Check the journal code in the CNKI journal URL.`);
+    let feed: Awaited<ReturnType<typeof parser.parseString>>;
+    try {
+        feed = await Promise.any(
+            [`https://rss.cnki.net/knavi/rss/${name}`, `https://oversea.cnki.net/knavi/rss/${name}?uniplatform=OVERSEA&language=CHS`].map(async (url) => {
+                const xml = await ofetch(url);
+                return parser.parseString(xml);
+            })
+        );
+    } catch (error) {
+        throw new Error(`No CNKI RSS feed is available for journal ${name}. Check the journal code in the CNKI journal URL.`, { cause: error });
     }
 
     return {
