@@ -317,8 +317,8 @@ importers:
         specifier: 9.1.2
         version: 9.1.2(supports-color@10.2.2)
       iconv-lite:
-        specifier: 0.7.3
-        version: 0.7.3
+        specifier: 1.1.0
+        version: 1.1.0
       imapflow:
         specifier: 2.15.3
         version: 2.15.3
@@ -4233,6 +4233,10 @@ packages:
   iconv-lite@0.7.4:
     resolution: {integrity: sha512-JIWRI772uq3lLY2dGXobofJrNapseScFiTWtnDpC4PP+QnoFjP6AFx0xgTofV5NWnK8U3ZxapTj7HV6jOumurA==}
     engines: {node: '>=0.10.0'}
+
+  iconv-lite@1.1.0:
+    resolution: {integrity: sha512-HCqqdKMAEvEAuqJlIZumBnJpQrwbcp3i9c0CkyZ7O+o8JZtgcAUKaKQ9/JpCNF/IMrxPPiESDA0WIzRVxfDnqg==}
+    engines: {node: '>=20'}
 
   identifier-regex@1.1.0:
     resolution: {integrity: sha512-SLX4H/vtcYlYnL7XqnuJKHU7Z8517TgsW9nmQiGOgMCjQ8V/deLYu6bEmbGoXe7WMMhc9+EUGyFFneHja8KabA==}
@@ -9039,6 +9043,8 @@ snapshots:
   iconv-lite@0.7.4:
     dependencies:
       safer-buffer: '@nolyfill/safer-buffer@1.0.44'
+
+  iconv-lite@1.1.0: {}
 
   identifier-regex@1.1.0:
     dependencies:
