@@ -95,14 +95,12 @@ async function handler(ctx) {
         if (!content || !Array.isArray(content)) {
             return content;
         }
-        return (
-            content
-                .map((e) => e.content)
-                .filter(Boolean)
-                // some content may not be wrapped in tag, it will cause error when parsing
-                .map((e) => `<div>${e}</div>`)
-                .join('')
-        );
+        return content
+            .map((e) => e.content)
+            .filter(Boolean)
+            // some content may not be wrapped in tag, it will cause error when parsing
+            .map((e) => `<div>${e}</div>`)
+            .join('');
     };
 
     const buildItem = (e) => {

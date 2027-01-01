@@ -11,14 +11,14 @@ async function getPage(id) {
         url: `http://www.cst.zju.edu.cn/${id}/list.htm`,
     });
     const $ = load(res.data);
-    const content = $('.lm_new ul li');
+    const content = $('.col_news_list li.news');
 
     return content.toArray().map((item) => {
         const $item = $(item);
 
-        const title = $item.find('a').text();
-        const pubDate = parseDate($item.find('.fr').text());
-        const link = $item.find('a').attr('href');
+        const title = $item.find('.news_title').text();
+        const pubDate = parseDate($item.find('.news_date').text(), 'YYYY.MM.DD', 8);
+        const link = new URL($item.find('a.news_link').attr('href')!, 'http://www.cst.zju.edu.cn/').href;
 
         return {
             title,

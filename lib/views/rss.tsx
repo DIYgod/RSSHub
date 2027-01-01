@@ -7,13 +7,13 @@ import { getMediaAttributes } from '@/utils/attachments';
 const RSS: FC<{ data: Data }> = ({ data }) => {
     const hasItunes = data.itunes_author || data.itunes_category || (data.item && data.item.some((i) => i.itunes_item_image || i.itunes_duration !== undefined));
     const hasMedia = data.item?.some((i) => i.media);
-    const hasAuthor = data.item?.some((i) => i.author);
+    const hasDublinCore = data.item?.some((i) => i.author || i.doi);
     const isTelegramLink = data.link?.startsWith('https://t.me/s/');
 
     return (
         <rss
             xmlns:atom="http://www.w3.org/2005/Atom"
-            xmlns:dc={hasAuthor ? 'http://purl.org/dc/elements/1.1/' : undefined}
+            xmlns:dc={hasDublinCore ? 'http://purl.org/dc/elements/1.1/' : undefined}
             xmlns:itunes={hasItunes ? 'http://www.itunes.com/dtds/podcast-1.0.dtd' : undefined}
             xmlns:media={hasMedia ? 'http://search.yahoo.com/mrss/' : undefined}
             version="2.0"
@@ -51,7 +51,8 @@ const RSS: FC<{ data: Data }> = ({ data }) => {
                         {html`<link>${item.link}</link>`}
                         <guid isPermaLink="false">{item.guid || item.link || item.title}</guid>
                         {item.pubDate && <pubDate>{item.pubDate}</pubDate>}
-                        {item.author && <dc:creator>{item.author}</dc:creator>}
+                        {Array.isArray(item.author) ? item.author.map(({ name }) => name && <dc:creator>{name}</dc:creator>) : item.author && <dc:creator>{item.author}</dc:creator>}
+                        {item.doi && <dc:identifier>{item.doi}</dc:identifier>}
                         {item.image && !item.enclosure_url && !item.attachments?.length && <enclosure url={item.image} type={item.enclosure_type} />}
                         {item.itunes_item_image && <itunes:image href={item.itunes_item_image} />}
                         {item.enclosure_url && <enclosure url={item.enclosure_url} length={item.enclosure_length} type={item.enclosure_type} />}

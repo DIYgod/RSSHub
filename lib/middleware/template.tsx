@@ -80,9 +80,6 @@ const middleware: MiddlewareHandler = async (ctx, next) => {
                     for (const a of item.author) {
                         a.name = collapseWhitespace(a.name) || '';
                     }
-                    if (outputType !== 'json') {
-                        item.author = item.author.map((a) => a.name).join(', ');
-                    }
                 } else if (item.author) {
                     item.author = collapseWhitespace(item.author) || '';
                 }

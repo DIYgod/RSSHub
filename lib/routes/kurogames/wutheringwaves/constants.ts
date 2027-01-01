@@ -17,7 +17,7 @@ export enum Parameter {
 }
 
 /** The languages supported by the API. */
-export const SUPPORTED_LANGUAGES = Object.values(Language);
+export const SUPPORTED_LANGUAGES: string[] = Object.values(Language);
 
 export interface Article {
     articleContent?: string;

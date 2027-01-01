@@ -45,10 +45,13 @@ const RSS: FC<{ data: Data }> = ({ data }) => (
                 {item.pubDate && <published>{toISO(item.pubDate)}</published>}
                 <updated>{toISO(item.updated || item.pubDate)}</updated>
                 {item.summary && <summary>{item.summary}</summary>}
-                {item.author && (
-                    <author>
-                        <name>{item.author}</name>
-                    </author>
+                {(Array.isArray(item.author) ? item.author : [{ name: item.author }]).map(
+                    ({ name }) =>
+                        name && (
+                            <author>
+                                <name>{name}</name>
+                            </author>
+                        )
                 )}
                 {item.category !== undefined && (Array.isArray(item.category) ? item.category : [item.category]).map((c) => <category term={c}></category>)}
                 {item.media &&

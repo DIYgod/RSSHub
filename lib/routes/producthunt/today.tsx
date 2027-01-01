@@ -153,17 +153,15 @@ const renderDescription = ({ tagline, description, media }: DescriptionProps): s
     );
 
 function parseTransport(html: string) {
-    return (
-        html
-            .matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\b[^>]*>/gi)
-            .toArray()
-            .map((script) => script[1])
-            .filter((text) => text.includes('ApolloSSRDataTransport'))
-            .map((text) => text.match(/\.push\(([\s\S]+)\)\s*;?$/)?.[1])
-            .filter((json) => json !== undefined)
-            // The transport is JSON with occasional unquoted undefined values.
-            .map((json) => JSON.parse(json.replaceAll(/"(?:[^"\\]|\\.)*"|undefined/g, (token) => (token === 'undefined' ? 'null' : token))))
-    );
+    return html
+        .matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\b[^>]*>/gi)
+        .toArray()
+        .map((script) => script[1])
+        .filter((text) => text.includes('ApolloSSRDataTransport'))
+        .map((text) => text.match(/\.push\(([\s\S]+)\)\s*;?$/)?.[1])
+        .filter((json) => json !== undefined)
+        // The transport is JSON with occasional unquoted undefined values.
+        .map((json) => JSON.parse(json.replaceAll(/"(?:[^"\\]|\\.)*"|undefined/g, (token) => (token === 'undefined' ? 'null' : token))));
 }
 
 function findPost(value, slug: string): (DescriptionProps & { user: { name: string } }) | undefined {
