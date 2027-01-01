@@ -104,11 +104,11 @@ async function handler(ctx) {
                 return item;
             });
 
-            // JEL can list articles whose detail pages are missing. Never cache a 404.
+            // Handle missing pages outside the cache so the next refresh can retry them.
             try {
                 return await detail;
             } catch (error) {
-                if (id === 'jel' && error instanceof FetchError && error.statusCode === 404) {
+                if (error instanceof FetchError && error.statusCode === 404) {
                     return null;
                 }
                 throw error;
@@ -118,7 +118,7 @@ async function handler(ctx) {
 
     const articles = details.filter((item) => item !== null);
     if (details.length && !articles.length) {
-        throw new Error('All JEL article pages returned HTTP 404');
+        throw new Error('All AEA article pages returned HTTP 404');
     }
 
     return {
