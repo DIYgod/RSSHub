@@ -314,8 +314,8 @@ importers:
         specifier: 9.0.0
         version: 9.0.0(tough-cookie@6.1.1)(undici@8.14.1)
       https-proxy-agent:
-        specifier: 9.1.1
-        version: 9.1.1(supports-color@10.2.2)
+        specifier: 9.1.2
+        version: 9.1.2(supports-color@10.2.2)
       iconv-lite:
         specifier: 0.7.3
         version: 0.7.3
@@ -374,8 +374,8 @@ importers:
         specifier: 7.1.2
         version: 7.1.2
       pac-proxy-agent:
-        specifier: 9.1.2
-        version: 9.1.2(supports-color@10.2.2)
+        specifier: 9.1.4
+        version: 9.1.4(supports-color@10.2.2)
       patchright:
         specifier: 1.66.1
         version: 1.66.1
@@ -4079,8 +4079,8 @@ packages:
     resolution: {integrity: sha512-GJFyXMzBJ0PsoY25fwFlo/M8emO5n0w5U6GO3bCFD/5mwuxxOwptAacGM4seBPEe3A7pATofYDbdjB/xNtXTFw==}
     engines: {node: '>=20.20.0'}
 
-  get-uri@8.0.3:
-    resolution: {integrity: sha512-23DSFL9GKYZvpXaRCNR2toUKlp3Qc8pUo0qcfC12QwGTOZkA3xlEDgg+9RjCyF9LMK4+GQ0CjRii3PkIFCCByg==}
+  get-uri@8.0.4:
+    resolution: {integrity: sha512-3hrrHmQCU5IxMBn+gSnGS5CG8xniUpolTFzldTv/ucNWCfoxiYt0uxdr/u2PeSw+cHP3teDMiywTqQDQevXXJw==}
     engines: {node: '>= 20'}
 
   getpass@0.1.7:
@@ -4214,8 +4214,8 @@ packages:
     resolution: {integrity: sha512-vK9P5/iUfdl95AI+JVyUuIcVtd4ofvtrOr3HNtM2yxC9bnMbEdp3x01OhQNnjb8IJYi38VlTE3mBXwcfvywuSw==}
     engines: {node: '>= 14'}
 
-  https-proxy-agent@9.1.1:
-    resolution: {integrity: sha512-igOoinoVsf0R90H1SLF8wGERwPU316wY84YtLle2F1qJWt+syUowbhM2mEfuum0mrkKjhmv8Z0Nr9QWtXAyh+Q==}
+  https-proxy-agent@9.1.2:
+    resolution: {integrity: sha512-cYk565KB7W670JX2z21B5gMFQv7I01Rhv5yY6RcZSY6Zbv/D0mLkFKuB2meQw0yDfZdQyQLPZWRhgstUmhICPw==}
     engines: {node: '>= 20'}
 
   human-signals@5.0.0:
@@ -5037,12 +5037,12 @@ packages:
     resolution: {integrity: sha512-pwkZBFsy3HUZPeQjWLqYeSxW7tZS+3sCitdRIaEgnib19IJOsZIlNfsKr7yHr9pYpJQTbTkzboRLvngjgjv7ag==}
     engines: {node: '>=18'}
 
-  pac-proxy-agent@9.1.2:
-    resolution: {integrity: sha512-YmyyYjvYAWmnGP9LIVlcxnipL0rh67inxBH+lnN5a8zdC5d7IIRe/gVGK7TA00h6pZAJOCGLvFc7Uwx98GpnOg==}
+  pac-proxy-agent@9.1.4:
+    resolution: {integrity: sha512-RvS0OIG6f1UO/gUsxsmaDkwNQ18Nwi3nra0yCCO/AmDW3qeg23eVtEKXAUhGAeZtDASun83/bFvy2KeuJB7R7A==}
     engines: {node: '>= 20'}
 
-  pac-resolver@9.0.3:
-    resolution: {integrity: sha512-FNgpdyy3fB4+rZDAXDP9Yoxvh1aIvy0rMswxWeIJVDzR73OT7w917WVykgbTZc+TDJUr1Ow4eK/RPoVXdmrufg==}
+  pac-resolver@9.0.4:
+    resolution: {integrity: sha512-sEIoC63XxrVgcvfYaTKz8sFBeyBIIPcavp2QO1/F0+rp8hoTGaHFIyXCLGDK28cl3bw3Z+UJdSEX21m5BgxuBw==}
     engines: {node: '>= 20'}
     peerDependencies:
       quickjs-wasi: ^3.11.0
@@ -8833,7 +8833,7 @@ snapshots:
     dependencies:
       resolve-pkg-maps: 1.0.0
 
-  get-uri@8.0.3(supports-color@10.2.2):
+  get-uri@8.0.4(supports-color@10.2.2):
     dependencies:
       basic-ftp: 6.2.6
       data-uri-to-buffer: 8.0.1
@@ -9013,7 +9013,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  https-proxy-agent@9.1.1(supports-color@10.2.2):
+  https-proxy-agent@9.1.2(supports-color@10.2.2):
     dependencies:
       agent-base: 9.0.1
       debug: 4.4.3(supports-color@10.2.2)
@@ -10077,21 +10077,21 @@ snapshots:
 
   p-map@7.1.2: {}
 
-  pac-proxy-agent@9.1.2(supports-color@10.2.2):
+  pac-proxy-agent@9.1.4(supports-color@10.2.2):
     dependencies:
       agent-base: 9.0.1
       debug: 4.4.3(supports-color@10.2.2)
-      get-uri: 8.0.3(supports-color@10.2.2)
+      get-uri: 8.0.4(supports-color@10.2.2)
       http-proxy-agent: 9.1.1(supports-color@10.2.2)
-      https-proxy-agent: 9.1.1(supports-color@10.2.2)
-      pac-resolver: 9.0.3(quickjs-wasi@3.11.0)
+      https-proxy-agent: 9.1.2(supports-color@10.2.2)
+      pac-resolver: 9.0.4(quickjs-wasi@3.11.0)
       quickjs-wasi: 3.11.0
       socks-proxy-agent: 10.1.1(supports-color@10.2.2)
     transitivePeerDependencies:
       - kerberos
       - supports-color
 
-  pac-resolver@9.0.3(quickjs-wasi@3.11.0):
+  pac-resolver@9.0.4(quickjs-wasi@3.11.0):
     dependencies:
       degenerator: 7.0.3(quickjs-wasi@3.11.0)
       netmask: 2.1.2
