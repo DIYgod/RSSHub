@@ -23,7 +23,10 @@ const limitResponseSize = <T extends Response | UndiciResponse>(response: T, max
             },
         })
     );
-    const limited = new Response(body, { headers: response.headers as Headers });
+    // The class of the response itself. By now the global one may be the class that @hono/node-server answers with, whose methods
+    // are read-only, while gaxios, for one, replaces those of the responses it gets.
+    const ResponseClass = response.constructor as typeof Response;
+    const limited = new ResponseClass(body, { headers: response.headers as Headers });
     // not constructor options or, like the status 999 some sites answer with, refused by the constructor
     Object.defineProperties(limited, {
         status: { value: response.status },

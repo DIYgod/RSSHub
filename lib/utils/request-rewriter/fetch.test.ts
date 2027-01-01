@@ -3,6 +3,7 @@ import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import zlib from 'node:zlib';
 
+import { getRequestListener } from '@hono/node-server';
 import { Hono } from 'hono';
 import { contextStorage } from 'hono/context-storage';
 import undici from 'undici';
@@ -153,6 +154,22 @@ describe('wrappedFetch maxResponseSize', () => {
         expect(response.type).toBe('basic');
         expect(response.headers.getSetCookie()).toEqual(['a=1', 'b=2']);
         expect(await response.text()).toHaveLength(limit);
+    });
+
+    test('lets a client library replace methods after the HTTP server has replaced the global Response', async () => {
+        const original = { Request, Response };
+        getRequestListener(() => new Response());
+        expect(Response).not.toBe(original.Response);
+
+        try {
+            const response = await wrappedFetch(`${origin}/?size=2`);
+            Object.assign(response, { text: () => Promise.resolve('replaced') });
+
+            expect(response).toBeInstanceOf(undici.Response);
+            expect(await response.text()).toBe('replaced');
+        } finally {
+            Object.assign(globalThis, original);
+        }
     });
 
     test.each([404, 999])('keeps the status %d', async (status) => {

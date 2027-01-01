@@ -2,6 +2,7 @@ import { auth as googleAuth, youtube as googleYoutube } from '@googleapis/youtub
 
 import { config } from '@/config';
 import { isWorker } from '@/utils/is-worker';
+import logger from '@/utils/logger';
 
 const { OAuth2 } = googleAuth;
 const workerFetch: typeof fetch = (input, init) => fetch(input, init);
@@ -51,9 +52,14 @@ const exec = async (func) => {
     // Every key failed. When that is because the quota is gone, returning undefined only
     // moves the failure to the caller's `.data` access ("Cannot read properties of
     // undefined"), which hides the actual cause. Surface it instead. Other failures keep
-    // returning undefined so callers that treat it as "not found" behave as before.
-    if (result === undefined && isQuotaError(lastError)) {
-        throw lastError;
+    // returning undefined so callers that treat it as "not found" behave as before, but are
+    // logged, as the routes quietly fall back to a source with fewer videos.
+    if (result === undefined && lastError) {
+        if (isQuotaError(lastError)) {
+            throw lastError;
+        }
+        // the message of a failed connection has the URL with the API key
+        logger.warn(`YouTube API request failed: ${String(lastError.message).replaceAll(/([?&]key=)[^&\s]+/g, '$1***')}`);
     }
     return result;
 };
