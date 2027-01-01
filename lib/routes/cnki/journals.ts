@@ -67,27 +67,42 @@ function journalItem(item: JournalItem, code: string): DataItem[] {
     return [{ title: item.title, description: item.content, link: item.link, author, pubDate, doi, guid: identity ? `cnki:${code}:${identity}` : undefined }];
 }
 
-async function handler(ctx): Promise<Data> {
-    const name = ctx.req.param('name').toUpperCase();
-    if (!/^[A-Z0-9_-]+$/.test(name)) {
-        throw new InvalidParameterError('Use the journal code from the CNKI journal URL.');
-    }
-    const journalUrl = `${rootUrl}/knavi/journals/${name}/detail`;
+async function journalRss(name: string, host: string, link: string, query: Record<string, string>): Promise<Data | undefined> {
     try {
-        const xml = await ofetch(`https://rss.cnki.net/knavi/rss/${name}`, { query: { pcode: 'CJFD,CCJD' }, responseType: 'text' });
+        const xml = await ofetch(`https://${host}/knavi/rss/${name}`, { query, responseType: 'text', retry: 0, timeout: 8000 });
         const feed = await parser.parseString(xml);
         const items = feed.items.flatMap((item) => journalItem(item, name));
         if (feed.title && items.length) {
             return {
                 title: feed.title,
-                link: journalUrl,
+                link,
                 description: feed.description,
                 language: feed.language || 'zh-CN',
                 item: items,
             };
         }
     } catch {
-        logger.warn(`CNKI RSS unavailable for ${name}, using the journal catalogue`);
+        logger.warn(`CNKI RSS unavailable for ${name} on ${host}`);
+    }
+}
+
+async function handler(ctx): Promise<Data> {
+    const name = ctx.req.param('name').toUpperCase();
+    if (!/^[A-Z0-9_-]+$/.test(name)) {
+        throw new InvalidParameterError('Use the journal code from the CNKI journal URL.');
+    }
+    const journalUrl = `${rootUrl}/knavi/journals/${name}/detail`;
+    // The domestic RSS host is not reachable from all regions. The international
+    // site includes affiliations in the author field unless we request Chinese.
+    const feed =
+        (await journalRss(name, 'rss.cnki.net', journalUrl, { pcode: 'CJFD,CCJD' })) ??
+        (await journalRss(name, 'oversea.cnki.net', `https://oversea.cnki.net/knavi/journals/${name}/detail?uniplatform=OVERSEA&language=CHS`, {
+            pcode: 'CJFD,CCJD',
+            uniplatform: 'OVERSEA',
+            language: 'CHS',
+        }));
+    if (feed) {
+        return feed;
     }
 
     const titleRes = await got.get(journalUrl);
