@@ -60,7 +60,7 @@ function abstractText(index: Record<string, number[]>) {
     const text = words
         .map(({ word }) => word)
         .join(' ')
-        .replace(/^abstract\b[:.\s]*/i, '');
+        .replace(/^(?:abstract\b[:.\s]*|:\s+)/i, '');
     if (text && !/(?:\.\.\.|…)$/.test(text)) {
         return escapeText(text);
     }
