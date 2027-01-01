@@ -89,8 +89,8 @@ async function handler(ctx) {
                 item.title = content('meta[name="citation_title"]').attr('content')!;
                 item.author = content('.author')
                     .toArray()
-                    .map((a) => content(a).text().trim())
-                    .join(', ');
+                    .map((author) => ({ name: content(author).text().trim() }))
+                    .filter((author) => author.name);
                 item.pubDate = parseDate(content('meta[name="citation_publication_date"]').attr('content')!, 'YYYY/MM');
                 item.description = renderToString(
                     <AeawebDescription
