@@ -1,9 +1,12 @@
 import { load } from 'cheerio';
 
-import type { Route } from '@/types';
+import InvalidParameterError from '@/errors/types/invalid-parameter';
+import type { Data, DataItem, Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
+import { sha256 } from '@/utils/hash';
 import logger from '@/utils/logger';
+import ofetch from '@/utils/ofetch';
 import parser from '@/utils/rss-parser';
 import { parseDate } from '@/utils/time';
 
@@ -34,35 +37,59 @@ export const route: Route = {
     handler,
 };
 
-async function handler(ctx) {
-    const name = ctx.req.param('name');
-    const rssUrl = `https://rss.cnki.net/kns/rss.aspx?Journal=${name}&Virtual=knavi`;
+type JournalItem = Awaited<ReturnType<typeof parser.parseString>>['items'][number];
 
+function journalItem(item: JournalItem, code: string): DataItem[] {
+    if (!item.title || !item.link || !URL.canParse(item.link)) {
+        return [];
+    }
+    const url = new URL(item.link);
+    if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password || !(url.hostname === 'cnki.net' || url.hostname.endsWith('.cnki.net'))) {
+        return [];
+    }
+    // CNKI separates authors with semicolons, including a trailing delimiter.
+    // A comma can be part of an individual author's name.
+    const byline = item.author ?? item.creator;
+    const author =
+        typeof byline === 'string'
+            ? byline
+                  .split(/[;；]/)
+                  .map((name) => name.trim())
+                  .filter(Boolean)
+                  .map((name) => ({ name }))
+            : byline;
+    const date = item.pubDate ?? item.isoDate;
+    const pubDate = date ? parseDate(date) : undefined;
+    // The v parameter changes between requests. Keep it on the clickable link only.
+    const id = url.searchParams.get('filename') || url.searchParams.get('articleid');
+    const doi = url.searchParams.get('doi')?.match(/^10\.\d{4,9}\/[^\s?#]+$/)?.[0];
+    const identity = doi || id || (url.searchParams.has('v') && pubDate ? sha256(JSON.stringify([item.title, author?.map(({ name }) => name), pubDate.toString()])) : undefined);
+    return [{ title: item.title, description: item.content, link: item.link, author, pubDate, doi, guid: identity ? `cnki:${code}:${identity}` : undefined }];
+}
+
+async function handler(ctx): Promise<Data> {
+    const name = ctx.req.param('name').toUpperCase();
+    if (!/^[A-Z0-9_-]+$/.test(name)) {
+        throw new InvalidParameterError('Use the journal code from the CNKI journal URL.');
+    }
+    const journalUrl = `${rootUrl}/knavi/journals/${name}/detail`;
     try {
-        const rssResponse = await got.get(rssUrl);
-        const feed = await parser.parseString(rssResponse.data);
-
-        if (feed.items && feed.items.length !== 0) {
-            const items = feed.items.map((item) => ({
-                title: item.title!,
-                description: item.content,
-                pubDate: parseDate(item.pubDate!),
-                link: item.link,
-                author: item.author,
-            }));
-
+        const xml = await ofetch(`https://rss.cnki.net/knavi/rss/${name}`, { query: { pcode: 'CJFD,CCJD' }, responseType: 'text' });
+        const feed = await parser.parseString(xml);
+        const items = feed.items.flatMap((item) => journalItem(item, name));
+        if (feed.title && items.length) {
             return {
-                title: feed.title!,
-                link: feed.link,
+                title: feed.title,
+                link: journalUrl,
                 description: feed.description,
+                language: feed.language || 'zh-CN',
                 item: items,
             };
         }
-    } catch (error) {
-        logger.error(error);
+    } catch {
+        logger.warn(`CNKI RSS unavailable for ${name}, using the journal catalogue`);
     }
 
-    const journalUrl = `${rootUrl}/knavi/journals/${name}/detail`;
     const titleRes = await got.get(journalUrl);
     const title = load(titleRes.data)('head > title').text();
 
@@ -95,6 +122,7 @@ async function handler(ctx) {
 
     return {
         title,
+        language: 'zh-CN',
         link: journalUrl,
         item: items,
     };
