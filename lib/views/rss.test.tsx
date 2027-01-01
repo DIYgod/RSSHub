@@ -16,7 +16,7 @@ describe('RSS view', () => {
         const item = { title: 'Article', doi: '10.1234/ab&cd' };
         const html = renderToString(<RSS data={{ title: 'Feed', item: [item] }} />);
         expect(html).toContain('xmlns:dc="http://purl.org/dc/elements/1.1/"');
-        expect(html).toContain('<dc:identifier>10.1234/ab&amp;cd</dc:identifier>');
+        expect(html).toContain('<dc:identifier>doi:10.1234/ab&amp;cd</dc:identifier>');
         expect(html).not.toContain('<dc:creator>');
     });
 

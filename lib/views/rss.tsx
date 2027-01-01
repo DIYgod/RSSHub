@@ -52,7 +52,7 @@ const RSS: FC<{ data: Data }> = ({ data }) => {
                         <guid isPermaLink="false">{item.guid || item.link || item.title}</guid>
                         {item.pubDate && <pubDate>{item.pubDate}</pubDate>}
                         {Array.isArray(item.author) ? item.author.map(({ name }) => name && <dc:creator>{name}</dc:creator>) : item.author && <dc:creator>{item.author}</dc:creator>}
-                        {item.doi && <dc:identifier>{item.doi}</dc:identifier>}
+                        {item.doi && <dc:identifier>doi:{item.doi}</dc:identifier>}
                         {item.image && !item.enclosure_url && !item.attachments?.length && <enclosure url={item.image} type={item.enclosure_type} />}
                         {item.itunes_item_image && <itunes:image href={item.itunes_item_image} />}
                         {item.enclosure_url && <enclosure url={item.enclosure_url} length={item.enclosure_length} type={item.enclosure_type} />}
