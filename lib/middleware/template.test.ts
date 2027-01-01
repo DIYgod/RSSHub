@@ -115,10 +115,17 @@ describe('template middleware', () => {
         await template(ctx, async () => {});
 
         expect(data.item[0].title).toBe('ABC...');
-        expect(data.item[0].author).toBe('Alice, Bob');
+        expect(data.item[0].author).toEqual([{ name: 'Alice' }, { name: 'Bob' }]);
         expect(data.item[0].itunes_duration).toBe(65);
 
         config.titleLengthLimit = originalLimit;
+    });
+
+    it('still flattens authors for Atom', async () => {
+        const data = { item: [{ title: 'Article', author: [{ name: ' Alice ' }, { name: 'Bob ' }] }] };
+        const ctx = createCtx({ format: 'atom' }, data);
+        await template(ctx, async () => {});
+        expect(data.item[0].author).toBe('Alice, Bob');
     });
 
     it('removes control characters from every field', async () => {
