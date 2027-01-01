@@ -229,7 +229,8 @@ export function getEntryDetails(item: DataItem): Promise<DataItem> {
     if (!item.link) {
         return Promise.resolve(item);
     }
-    return cache.tryGet(item.link, async () => {
+    // Some routes give a thread a guid and others leave it at the link, so they must not share the cached item
+    return cache.tryGet(`hupu:${item.guid ? 'guid' : 'link'}:${item.link}`, async () => {
         try {
             const detailResponse = await got({
                 method: 'get',
