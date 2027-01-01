@@ -88,7 +88,7 @@ const handler = async (ctx: Context): Promise<Data> => {
                 return item;
             }
 
-            return cache.tryGet(item.link, async (): Promise<DataItem> => {
+            return cache.tryGet(`6v123:category:${item.link}`, async (): Promise<DataItem> => {
                 const detailResponse = await ofetch(item.link!, {
                     responseType: 'arrayBuffer',
                 });

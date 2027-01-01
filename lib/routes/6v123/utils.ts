@@ -45,7 +45,7 @@ export async function processItems(_context, baseURL, exclude) {
             const pubDate = parseDate($(item).find('span').text().replaceAll(/[[\]]/g, ''), 'MM-DD', 8);
             const itemUrl = new URL(link.attr('href')!, baseURL).href;
 
-            return cache.tryGet(itemUrl, async () => {
+            return cache.tryGet(`6v123:latest:${itemUrl}`, async () => {
                 const detailInfo = await loadDetailPage(itemUrl);
 
                 if (detailInfo.enclosure_urls.length > 1) {
