@@ -12,7 +12,7 @@ const host = 'http://www.cst.zju.edu.cn/';
 class ArticleUnavailableError extends Error {}
 
 const map = new Map([
-    [0, { id: '', title: '浙大软件学院-全部通知' }],
+    [0, { id: '91071/list.htm', title: '浙大软件学院-全部通知' }],
     [1, { id: '32178/list.htm', title: '浙大软件学院-招生信息' }],
     [2, { id: '36216/list.htm', title: '浙大软件学院-教务管理' }],
     [3, { id: '36217/list.htm', title: '浙大软件学院-论文管理' }],
@@ -32,14 +32,14 @@ async function getPage(id) {
     });
 
     const $ = load(res.data);
-    const list = $('.lm_new').find('li');
+    const list = $('.col_news_list li.news');
 
     return list.toArray().map((item) => {
         const $item = $(item);
         return {
-            title: $item.find('a').text(),
-            pubDate: parseDate($item.find('.fr').text()),
-            link: new URL($item.find('a').attr('href')!, host).href,
+            title: $item.find('.news_title').text(),
+            pubDate: parseDate($item.find('.news_date').text(), 'YYYY.MM.DD', 8),
+            link: new URL($item.find('a.news_link').attr('href')!, host).href,
         };
     });
 }
@@ -89,7 +89,7 @@ async function handler(ctx) {
                         },
                     });
                     const $ = load(response.data);
-                    const description = $(new URL(item.link).hostname === 'www.idi.zju.edu.cn' ? 'article.article-content' : '.vid_wz').html();
+                    const description = $(new URL(item.link).hostname === 'www.idi.zju.edu.cn' ? 'article.article-content' : '.wp_articlecontent').html();
                     if (!description) {
                         throw new ArticleUnavailableError('Article content is unavailable at this source page.');
                     }
