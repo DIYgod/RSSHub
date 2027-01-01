@@ -18342,6 +18342,16 @@
         ],
         "target": "/sciencedirect/journal/:id"
       }
+    ],
+    "rss": [
+      {
+        "title": "Publication by ISSN",
+        "docs": "https://docs.rsshub.app/routes/sciencedirect",
+        "source": [
+          "/publication/science/:issn"
+        ],
+        "target": "/sciencedirect/publication/:issn"
+      }
     ]
   },
   "emi-nitta.net": {

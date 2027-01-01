@@ -3061,6 +3061,7 @@ export type RoutePath =
   | `/sciencedirect/call-for-paper/:subject`
   | `/sciencedirect/journal/:id`
   | `/sciencedirect/journal/:id/current`
+  | `/sciencedirect/publication/:issn`
   | `/sciencenet/blog/:type?/:time?/:sort?`
   | `/sciencenet/user/:id`
   | `/scientificamerican/podcast/:id?`

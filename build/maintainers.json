@@ -9765,6 +9765,9 @@
   "/sciencedirect/journal/:id": [
     "nczitzk"
   ],
+  "/sciencedirect/publication/:issn": [
+    "skymagician"
+  ],
   "/sciencenet/blog/:type?/:time?/:sort?": [
     "nczitzk"
   ],

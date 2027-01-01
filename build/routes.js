@@ -133809,6 +133809,39 @@ export default {
         ],
         "location": "journal.ts",
         "module": () => import('@/routes/sciencedirect/journal.ts')
+      },
+      "/publication/:issn": {
+        "path": "/publication/:issn",
+        "categories": [
+          "journal"
+        ],
+        "example": "/sciencedirect/publication/00950696",
+        "parameters": {
+          "issn": "Journal ISSN from the ScienceDirect RSS link, with or without the hyphen."
+        },
+        "features": {
+          "requireConfig": false,
+          "requirePuppeteer": false,
+          "antiCrawler": false,
+          "supportBT": false,
+          "supportPodcast": false,
+          "supportScihub": false
+        },
+        "radar": [
+          {
+            "source": [
+              "rss.sciencedirect.com/publication/science/:issn"
+            ],
+            "target": "/publication/:issn"
+          }
+        ],
+        "name": "Publication by ISSN",
+        "maintainers": [
+          "skymagician"
+        ],
+        "description": "Follows the publisher’s RSS selection, including articles available online. The feed retains ScienceDirect authors when Crossref metadata is unavailable. Abstracts are included when available from OpenAlex.",
+        "location": "publication.ts",
+        "module": () => import('@/routes/sciencedirect/publication.ts')
       }
     },
     "apiRoutes": {},
