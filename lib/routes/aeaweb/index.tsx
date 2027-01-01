@@ -1,5 +1,6 @@
 import { load } from 'cheerio';
 import { renderToString } from 'hono/jsx/dom/server';
+import { FetchError } from 'ofetch';
 
 import type { DataItem, Language, Route } from '@/types';
 import cache from '@/utils/cache';
@@ -35,7 +36,7 @@ More jounals can be found in [AEA Journals](https://www.aeaweb.org/journals).
 };
 
 async function handler(ctx) {
-    let id = ctx.req.param('id');
+    const id = ctx.req.param('id');
 
     const rootUrl = 'https://www.aeaweb.org';
     const currentUrl = `${rootUrl}/journals/${id}`;
@@ -49,11 +50,11 @@ async function handler(ctx) {
 
     $('.read-more').remove();
 
-    id = $('input[name="journal"]').attr('value');
+    const journalId = $('input[name="journal"]').attr('value');
 
     const title = $('.journal-title-url h1').text();
     const description = $('.intro-copy').text();
-    const searchUrl = `${rootUrl}/journals/search-results?journal=${id}&ArticleSearch[current]=1`;
+    const searchUrl = `${rootUrl}/journals/search-results?journal=${journalId}&ArticleSearch[current]=1`;
 
     response = await got({
         method: 'get',
@@ -62,7 +63,7 @@ async function handler(ctx) {
 
     $ = load(response.data);
 
-    let items = $('h4.title a')
+    const items = $('h4.title a')
         .toArray()
         .map((item): DataItem => {
             const $item = $(item);
@@ -73,9 +74,9 @@ async function handler(ctx) {
             };
         });
 
-    items = await Promise.all(
-        items.map((item) =>
-            cache.tryGet(item.link!, async () => {
+    const details = await Promise.all(
+        items.map(async (item) => {
+            const detail = cache.tryGet(item.link!, async () => {
                 const detailResponse = await got({
                     method: 'get',
                     url: item.link,
@@ -101,15 +102,30 @@ async function handler(ctx) {
                 );
 
                 return item;
-            })
-        )
+            });
+
+            // JEL can list articles whose detail pages are missing. Never cache a 404.
+            try {
+                return await detail;
+            } catch (error) {
+                if (id === 'jel' && error instanceof FetchError && error.statusCode === 404) {
+                    return null;
+                }
+                throw error;
+            }
+        })
     );
+
+    const articles = details.filter((item) => item !== null);
+    if (details.length && !articles.length) {
+        throw new Error('All JEL article pages returned HTTP 404');
+    }
 
     return {
         title,
         description,
         link: currentUrl,
-        item: items,
+        item: articles,
         language: $('html').attr('lang') as Language,
     };
 }
