@@ -1,16 +1,14 @@
 import type { MiddlewareHandler } from 'hono';
 
-import { getDebugInfo, setDebugInfo } from '@/utils/debug-info';
+import { countPath, getDebugInfo, setDebugInfo } from '@/utils/debug-info';
 import { getMatchedRoutePath } from '@/utils/helpers';
 
 const middleware: MiddlewareHandler = async (ctx, next) => {
     {
         const debug = getDebugInfo();
-        const pathCount = debug.paths[ctx.req.path];
-        if (!pathCount) {
-            debug.paths[ctx.req.path] = 0;
-        }
-        debug.paths[ctx.req.path]++;
+        countPath(debug.paths, ctx.req.path);
+        // Requests that access control refuses do not get here, and the error handler leaves out their paths
+        ctx.set('isAccessAllowed', true);
 
         debug.request++;
         setDebugInfo(debug);

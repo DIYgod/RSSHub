@@ -70,7 +70,7 @@ const start = async (port, env) => {
     while (performance.now() < deadline && child.exitCode === null) {
         try {
             // oxlint-disable-next-line no-await-in-loop
-            const response = await fetch(`http://127.0.0.1:${port}/healthz`);
+            const response = await fetch(`http://127.0.0.1:${port}/healthz?key=${env.ACCESS_KEY ?? ''}`);
             if (response.ok) {
                 return child;
             }
@@ -159,6 +159,22 @@ try {
         'the same pages are requested and read once private addresses are allowed',
         unguarded.status === 200 && unguarded.requests.filter(({ url }) => url.startsWith('/private')).length === 2 && unguarded.body.includes(articleText.slice(0, 40)),
         unguarded
+    );
+
+    const debugPort = 21203;
+    children.push(await start(debugPort, { ACCESS_KEY: 'key' }));
+    const paths = ['/listed', '/listed', '/first', `/${'x'.repeat(512)}`, ...Array.from({ length: 1200 }, (_, i) => `/later/${i}`)];
+    for (const path of paths) {
+        // oxlint-disable-next-line no-await-in-loop
+        await get(debugPort, `${path}?key=key`);
+    }
+    const refused = await get(debugPort, '/refused');
+    const debugPage = await get(debugPort, '/?key=key');
+    const isListed = (path) => new RegExp(String.raw`\d ${path}<br`).test(debugPage.body);
+    check(
+        'the debug page keeps the paths with the most requests, and leaves out refused, long and rare ones',
+        refused.status === 403 && isListed('/listed') && !isListed('/refused') && !debugPage.body.includes('xxxx') && !isListed('/first'),
+        debugPage
     );
 
     const proxiedPort = 21201;
