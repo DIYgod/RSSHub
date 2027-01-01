@@ -227,8 +227,8 @@ importers:
         specifier: 2.2.0
         version: 2.2.0(hono@5.0.6)
       '@hono/zod-openapi':
-        specifier: 1.7.1
-        version: 1.7.1(hono@5.0.6)(zod@4.6.7)
+        specifier: 1.7.2
+        version: 1.7.2(hono@5.0.6)(zod@4.6.7)
       '@jocmp/mercury-parser':
         specifier: 3.1.2
         version: 3.1.2(supports-color@10.2.2)
@@ -1138,8 +1138,8 @@ packages:
     peerDependencies:
       hono: ^4 || ^5.0.0-0
 
-  '@hono/zod-openapi@1.7.1':
-    resolution: {integrity: sha512-gUPCziW7Aq+t2W1axxj4q6KtJGTiRCuNVEf0WIofAbgFKmyorBWXxpgxfbaHosbWkQZDGmXJ0Rd53swdD1lvkA==}
+  '@hono/zod-openapi@1.7.2':
+    resolution: {integrity: sha512-1a+1zbc+QOG+oTqyHcG/WYz62p4nV9AWJgCAfx2m0WgACX1ZzIMztTNVk3LzcwboNF6gjkumwDNbEnfA2jUJ5w==}
     engines: {node: '>=16.0.0'}
     peerDependencies:
       hono: '>=4.13.18'
@@ -6491,7 +6491,7 @@ snapshots:
     dependencies:
       hono: 5.0.6
 
-  '@hono/zod-openapi@1.7.1(hono@5.0.6)(zod@4.6.7)':
+  '@hono/zod-openapi@1.7.2(hono@5.0.6)(zod@4.6.7)':
     dependencies:
       '@asteasolutions/zod-to-openapi': 9.2.0(zod@4.6.7)
       '@hono/zod-validator': 0.9.3(hono@5.0.6)(zod@4.6.7)
