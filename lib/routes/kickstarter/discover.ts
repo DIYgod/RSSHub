@@ -1,10 +1,11 @@
+import { load } from 'cheerio';
 import type { Context } from 'hono';
-import type { Page } from 'patchright';
 
 import { renderDescription } from '@/routes/kickstarter/templates/description';
 import type { Data, DataItem, Route } from '@/types';
 import { ViewType } from '@/types';
 import cache from '@/utils/cache';
+import ofetch from '@/utils/ofetch';
 import { getPlaywrightPage } from '@/utils/playwright';
 import { getRouteLimit } from '@/utils/route-limit';
 import { parseDate } from '@/utils/time';
@@ -33,8 +34,6 @@ const states = {
     started: 'Upcoming',
 } satisfies Record<string, string>;
 
-const isState = (value: string): value is keyof typeof states => Object.hasOwn(states, value);
-
 interface KickstarterCategory {
     id: number;
     name: string;
@@ -43,19 +42,19 @@ interface KickstarterCategory {
 interface Project {
     id: number;
     name: string;
-    blurb?: string;
+    blurb: string;
     goal: number;
     pledged: number;
-    state: string;
+    state: keyof typeof states;
     currency: string;
     deadline?: number;
     launched_at?: number;
-    backers_count?: number;
-    percent_funded?: number;
+    backers_count: number;
+    percent_funded: number;
     staff_pick?: boolean;
-    photo?: { full?: string };
+    photo: { full: string };
     creator?: { name?: string };
-    location?: { displayable_name?: string };
+    location: { displayable_name: string };
     category?: { name?: string; parent_name?: string };
     urls: { web: { project: string } };
 }
@@ -112,23 +111,47 @@ const formatDay = (timestamp: number) =>
         .toString()
         .slice(0, 10);
 
-const readAttribute = async (page: Page, attribute: string) => {
-    const element = page.locator(`[${attribute}]`).first();
-    return (await element.count()) ? element.getAttribute(attribute) : null;
+const allowedResourceTypes = new Set(['document', 'script', 'xhr', 'fetch']);
+
+const requester = () => {
+    let browser: Awaited<ReturnType<typeof getPlaywrightPage>> | undefined;
+    const get = async (url: string) => {
+        if (!browser) {
+            const response = await ofetch.raw(url, { minVersion: 'TLSv1.3', responseType: 'text', ignoreResponseError: true });
+            if (response.status !== 403) {
+                return { status: response.status, body: response._data ?? '' };
+            }
+            browser = await getPlaywrightPage(rootUrl, {
+                closeTimeout: 0,
+                noGoto: true,
+                onBeforeLoad: async (page) => {
+                    await page.route('**/*', (request) => (allowedResourceTypes.has(request.request().resourceType()) ? request.continue() : request.abort()));
+                },
+            });
+        }
+        let response = await browser.page.goto(url, { waitUntil: 'domcontentloaded' });
+        if (response?.status() === 403) {
+            await browser.page.turnstile();
+            response = await browser.page.goto(url, { waitUntil: 'domcontentloaded' });
+        }
+        return { status: response?.status(), body: (await response?.text()) ?? '' };
+    };
+    return { get, destroy: () => browser?.destroy() };
 };
 
-const resolveCategory = (page: Page, slug: string) =>
+const request = (get: ReturnType<typeof requester>['get'], slug: string) =>
     cache.tryGet(`kickstarter:category:${slug}`, async () => {
         const path = slug
             .split('/')
             .map((part) => encodeURIComponent(part))
             .join('/');
-        const response = await page.goto(`${rootUrl}/discover/categories/${path}`, { waitUntil: 'domcontentloaded' });
-        const status = response?.status();
+        const { status, body } = await get(`${rootUrl}/discover/categories/${path}`);
         if (status !== 200 && status !== 404) {
             throw new Error(`Kickstarter category request failed with status ${status ?? 'unknown'}.`);
         }
-        const [categoryData, parentData] = await Promise.all([readAttribute(page, 'data-category'), readAttribute(page, 'data-parent-category')]);
+        const $ = load(body);
+        const categoryData = $('[data-category]').attr('data-category');
+        const parentData = $('[data-parent-category]').attr('data-parent-category');
         if (!categoryData) {
             throw new Error(`Unknown Kickstarter category "${slug}". Use a slug from www.kickstarter.com/discover/categories, such as "technology" or "technology/software".`);
         }
@@ -138,36 +161,28 @@ const resolveCategory = (page: Page, slug: string) =>
     }) as Promise<{ id: number; name: string }>;
 
 const renderProject = (project: Project): DataItem => {
-    const facts: Array<{ label: string; value: string }> = [
+    const facts = [
         {
             label: 'Pledged',
-            value: `${formatMoney(project.pledged, project.currency)} of ${formatMoney(project.goal, project.currency)} goal${project.percent_funded === undefined ? '' : ` (${Math.round(project.percent_funded)}% funded)`}`,
+            value: `${formatMoney(project.pledged, project.currency)} of ${formatMoney(project.goal, project.currency)} goal (${Math.round(project.percent_funded)}% funded)`,
         },
+        { label: 'Backers', value: project.backers_count.toLocaleString('en-US') },
+        { label: 'Status', value: states[project.state] },
+        ...(project.deadline ? [{ label: project.state === 'live' ? 'Ends' : 'Ended', value: formatDay(project.deadline) }] : []),
+        { label: 'Location', value: project.location.displayable_name },
+        ...(project.staff_pick ? [{ label: 'Collection', value: 'Projects We Love' }] : []),
     ];
-    if (project.backers_count !== undefined) {
-        facts.push({ label: 'Backers', value: project.backers_count.toLocaleString('en-US') });
-    }
-    facts.push({ label: 'Status', value: isState(project.state) ? states[project.state] : project.state });
-    if (project.deadline) {
-        facts.push({ label: project.state === 'live' ? 'Ends' : 'Ended', value: formatDay(project.deadline) });
-    }
-    if (project.location?.displayable_name) {
-        facts.push({ label: 'Location', value: project.location.displayable_name });
-    }
-    if (project.staff_pick) {
-        facts.push({ label: 'Collection', value: 'Projects We Love' });
-    }
 
     const category = [project.category?.parent_name, project.category?.name].filter((name): name is string => Boolean(name));
 
     return {
         title: project.name,
         link: project.urls.web.project,
-        description: renderDescription({ image: project.photo?.full, imageAlt: project.name, blurb: project.blurb, facts }),
+        description: renderDescription({ image: project.photo.full, imageAlt: project.name, blurb: project.blurb, facts }),
         pubDate: project.launched_at ? parseDate(project.launched_at * 1000) : undefined,
         author: project.creator?.name,
-        category: [...new Set(category)],
-        image: project.photo?.full,
+        category,
+        image: project.photo.full,
     };
 };
 
@@ -179,16 +194,10 @@ async function handler(ctx: Context): Promise<Data> {
     const sortConfig = sorts[sort];
     const limit = getRouteLimit(ctx, 20);
 
-    const { page, destroy } = await getPlaywrightPage(rootUrl, {
-        closeTimeout: 0,
-        noGoto: true,
-        onBeforeLoad: async (page) => {
-            await page.route('**/*', (request) => (request.request().resourceType() === 'document' ? request.continue() : request.abort()));
-        },
-    });
+    const req = requester();
 
     try {
-        const resolved = category ? await resolveCategory(page, category) : undefined;
+        const resolved = category ? await request(req.get, category) : undefined;
 
         const query = new URLSearchParams(sortConfig.query);
         if (resolved) {
@@ -198,17 +207,11 @@ async function handler(ctx: Context): Promise<Data> {
 
         query.set('format', 'json');
         query.set('per_page', String(limit));
-        const response = await page.goto(`${rootUrl}/discover/advanced?${query}`, { waitUntil: 'domcontentloaded' });
-        if (!response?.ok() || !response.headers()['content-type']?.includes('application/json')) {
-            throw new Error(`Kickstarter discover request failed with status ${response?.status() ?? 'unknown'}.`);
+        const { status, body } = await req.get(`${rootUrl}/discover/advanced?${query}`);
+        if (status !== 200) {
+            throw new Error(`Kickstarter discover request failed with status ${status ?? 'unknown'}.`);
         }
-        const { projects } = (await response.json()) as { projects: Project[] };
-
-        const items = new Map<string, DataItem>();
-        for (const project of projects) {
-            const item = renderProject(project);
-            items.set(item.link!, item);
-        }
+        const { projects } = JSON.parse(body) as { projects: Project[] };
 
         return {
             title: `Kickstarter - ${resolved ? `${resolved.name} - ` : ''}${sortConfig.label}`,
@@ -216,9 +219,9 @@ async function handler(ctx: Context): Promise<Data> {
             description: `${sortConfig.label} Kickstarter projects${resolved ? ` in ${resolved.name}` : ''}.`,
             image: 'https://www.kickstarter.com/favicon.ico',
             language: 'en',
-            item: items.values().toArray().slice(0, limit),
+            item: projects.map((project) => renderProject(project)),
         };
     } finally {
-        await destroy();
+        await req.destroy();
     }
 }
