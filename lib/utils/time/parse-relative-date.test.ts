@@ -81,6 +81,9 @@ describe('parseRelativeDate', () => {
      */
     describe('Relative Duration', () => {
         it('handles past (ago / 前)', () => {
+            expect(p('1週前')).toBe(NOW_TIMESTAMP - 1 * week);
+            expect(p('2個禮拜前')).toBe(NOW_TIMESTAMP - 2 * week);
+            expect(p('兩天前')).toBe(NOW_TIMESTAMP - 2 * day);
             expect(p('10m ago')).toBe(NOW_TIMESTAMP - 10 * minute);
             expect(p('2 hours ago')).toBe(NOW_TIMESTAMP - 2 * hour);
             expect(p('10秒前')).toBe(NOW_TIMESTAMP - 10 * second);
@@ -125,7 +128,10 @@ describe('parseRelativeDate', () => {
             // Strict past rule: If input weekday is Same as today, go back 1 week.
             expect(p('Monday')).toBe(PREVIOUS_MONDAY);
             expect(p('周一')).toBe(PREVIOUS_MONDAY);
+            expect(p('週一')).toBe(PREVIOUS_MONDAY);
             expect(p('星期一')).toBe(PREVIOUS_MONDAY);
+            expect(p('礼拜一')).toBe(PREVIOUS_MONDAY);
+            expect(p('禮拜一')).toBe(PREVIOUS_MONDAY);
         });
 
         it('handles "Monday 3pm" (Strict Past)', () => {
