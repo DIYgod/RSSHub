@@ -1,24 +1,20 @@
 import { load } from 'cheerio';
 import pMap from 'p-map';
 
-import InvalidParameterError from '@/errors/types/invalid-parameter';
 import type { DataItem, Language, Route } from '@/types';
 import cache from '@/utils/cache';
 import logger from '@/utils/logger';
 import type { Page } from '@/utils/playwright';
 import { getPlaywrightPage } from '@/utils/playwright';
-import { getCookies, setCookies } from '@/utils/playwright-utils';
 import { parseDate } from '@/utils/time';
 import { isOnSite } from '@/utils/valid-host';
 
-import { publisherIssue } from './feed';
-
-const baseUrl = 'https://www.journals.uchicago.edu';
+const allowedTypes = new Set(['document', 'script', 'xhr', 'fetch']);
 
 const configurePage = async (page: Page) => {
     await page.route('**/*', async (route) => {
         const request = route.request();
-        await (request.resourceType() === 'document' ? route.continue() : route.abort());
+        await (allowedTypes.has(request.resourceType()) ? route.continue() : route.abort());
     });
 };
 
@@ -42,30 +38,14 @@ export const route: Route = {
     ],
     name: 'Current Issue',
     maintainers: ['TonyRL'],
-    description: 'If the issue page is unavailable, the publisher’s table of contents feed is used. It may include ahead-of-print articles. Author names are matched using Crossref.',
     handler,
 };
 
 async function handler(ctx) {
     const journal = ctx.req.param('journal');
-    if (!/^[\w-]+$/.test(journal)) {
-        throw new InvalidParameterError('Use a Chicago journal abbreviation such as jpe.');
-    }
-
+    const baseUrl = 'https://www.journals.uchicago.edu';
     const link = `${baseUrl}/toc/${journal}/current`;
 
-    try {
-        const issue = await browserIssue(link);
-        if (issue.item.length && issue.item.every((item) => item.title)) {
-            return issue;
-        }
-    } catch {
-        logger.warn('Chicago issue page unavailable, using the publisher feed');
-    }
-    return publisherIssue(journal, link);
-}
-
-async function browserIssue(link: string) {
     logger.http(`Requesting ${link}`);
     const { context, page, destroy } = await getPlaywrightPage(link, {
         closeTimeout: 0,
@@ -74,8 +54,8 @@ async function browserIssue(link: string) {
     });
     let tasks: Promise<DataItem[]> | undefined;
     try {
-        const response = await page.evaluate(() => document.documentElement.getHTML());
-        const cookies = await getCookies(page);
+        await page.turnstile();
+        const response = await page.content();
         await page.close();
         const $ = load(response);
 
@@ -93,37 +73,31 @@ async function browserIssue(link: string) {
                 if (!isOnSite(item.link, 'journals.uchicago.edu')) {
                     return item;
                 }
-                return cache.tryGet(`uchicago:article:v2:${item.link}`, async () => {
+                return cache.tryGet(item.link, async () => {
                     const page = await context.newPage();
                     try {
-                        await setCookies(page, cookies, 'journals.uchicago.edu');
                         await configurePage(page);
                         logger.http(`Requesting ${item.link}`);
                         await page.goto(item.link, {
                             waitUntil: 'domcontentloaded',
                             referer: link,
                         });
-                        const response = await page.evaluate(() => document.documentElement.getHTML());
+                        await page.turnstile();
+                        const response = await page.content();
                         const $ = load(response);
 
                         item.title = $('head title').text();
                         item.pubDate = parseDate($('head meta[name="dc.Date"]').attr('content')!);
                         item.doi = $('head meta[scheme="doi"]').attr('content');
-                        item.author = $('.author-name span')
+                        item.author = $('.contributors [property="author"]')
                             .toArray()
-                            .map((author) => ({ name: $(author).text().trim() }))
-                            .filter((author) => author.name);
+                            .map((author) => ({ name: $(author).text() }));
 
-                        $('.figure__image').each((_, elem) => {
-                            if (!elem.attribs['data-lg-src']) {
-                                return;
-                            }
-
-                            $(elem).attr('src', `${baseUrl}${elem.attribs['data-lg-src']}`);
-                            delete elem.attribs['data-lg-src'];
-                        });
-
-                        item.description = $('.article__body').html();
+                        $('.denial-block').remove();
+                        item.description = $('#abstracts, #bodymatter')
+                            .toArray()
+                            .map((section) => $(section).html())
+                            .join('');
 
                         return item;
                     } finally {

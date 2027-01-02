@@ -5,7 +5,7 @@ import type { BrowserContext, Page } from 'patchright';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import playwright from '@/utils/playwright';
-import { constructCookieArray, getCookies, limitContentLength, limitNavigation, parseCookieArray, setCookies } from '@/utils/playwright-utils';
+import { constructCookieArray, getCookies, limitContentLength, limitNavigation, parseCookieArray, setCookies } from '@/utils/playwright/utils';
 
 let context: BrowserContext | null = null;
 

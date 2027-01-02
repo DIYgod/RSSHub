@@ -6,7 +6,7 @@ import cache from '@/utils/cache';
 import logger from '@/utils/logger';
 import ofetch from '@/utils/ofetch';
 import playwright from '@/utils/playwright';
-import { getCookies } from '@/utils/playwright-utils';
+import { getCookies } from '@/utils/playwright/utils';
 import { parseDate } from '@/utils/time';
 
 const baseUrl = 'https://www.caict.ac.cn';

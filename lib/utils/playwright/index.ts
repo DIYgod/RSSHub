@@ -2,11 +2,12 @@ import type { Browser, BrowserContext, BrowserContextOptions, LaunchOptions, Pag
 import { chromium } from 'patchright';
 
 import { config } from '@/config';
+import logger from '@/utils/logger';
+import proxy from '@/utils/proxy';
+import { connectToConfiguredService } from '@/utils/request-rewriter/public-only';
 
-import logger from './logger';
-import { limitContentLength, limitNavigation } from './playwright-utils';
-import proxy from './proxy';
-import { connectToConfiguredService } from './request-rewriter/public-only';
+import { _turnstile } from './turnstile';
+import { limitContentLength, limitNavigation } from './utils';
 
 type GotoOptions = Parameters<Page['goto']>[1];
 
@@ -66,9 +67,9 @@ const COMMON_LAUNCH_ARGS = ['--no-sandbox', '--disable-setuid-sandbox', '--windo
 
 const getLaunchOptions = (proxyOptions: ProxyOptions): LaunchOptions => ({
     args: [...COMMON_LAUNCH_ARGS, ...proxyOptions.args],
-    channel: proxy.proxyIsPAC ? 'chromium' : undefined,
+    channel: proxy.proxyIsPAC || !config.chromiumExecutablePath ? 'chromium' : undefined,
     executablePath: config.chromiumExecutablePath || undefined,
-    headless: true,
+    headless: config.playwrightHeadless,
     proxy: proxyOptions.proxy,
 });
 
@@ -106,7 +107,7 @@ const getUserAgent = (browser: Browser) => {
 
 const getContextOptions = (browser: Browser, javaScriptEnabled?: boolean): BrowserContextOptions => ({
     ...(javaScriptEnabled !== undefined && { javaScriptEnabled }),
-    userAgent: getUserAgent(browser),
+    userAgent: config.isDefaultUA && !config.playwrightHeadless && !config.playwrightCDPEndpoint && !config.playwrightWSEndpoint ? undefined : getUserAgent(browser),
 });
 
 // CDP > WS > local
@@ -125,6 +126,7 @@ const launchBrowser = async (proxyOptions: ProxyOptions, javaScriptEnabled?: boo
         const context = await browser.newContext(getContextOptions(browser, javaScriptEnabled));
         context.on('page', limitContentLength);
         context.on('page', limitNavigation);
+        context.on('page', _turnstile);
         return { browser, context };
     } catch (error) {
         await browser.close();

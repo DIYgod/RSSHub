@@ -5,12 +5,13 @@ import type { DurableObjectNamespace, DurableObjectStub } from '@cloudflare/work
 import type { Browser, Page } from 'patchright';
 
 import { config } from '@/config';
+import logger from '@/utils/logger';
 
-import logger from './logger';
-import { connectRemotePlaywright } from './playwright-remote.worker';
-import { limitContentLength, limitNavigation } from './playwright-utils';
+import { connectRemotePlaywright } from './remote.worker';
+import { _turnstile } from './turnstile';
+import { limitContentLength, limitNavigation } from './utils';
 
-export { setPlaywrightServiceBinding } from './playwright-remote.worker';
+export { setPlaywrightServiceBinding } from './remote.worker';
 
 type GotoOptions = Parameters<Page['goto']>[1];
 let browserBinding: any;
@@ -76,6 +77,7 @@ const launchBrowser = async (options: { javaScriptEnabled?: boolean; useConfigur
         });
         context.on('page', limitContentLength);
         context.on('page', limitNavigation);
+        context.on('page', _turnstile);
         return { browser, context };
     } catch (error) {
         await browser.close();

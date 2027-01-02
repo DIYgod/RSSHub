@@ -37,7 +37,7 @@ interface ProcessedJobData {
     readonly job_category: string;
     readonly role_activities: readonly string[];
     readonly formatted_workplace_location?: string;
-    readonly estimated_publish_date_millis: number;
+    readonly estimated_publish_date: string;
 }
 
 interface JobResult {
@@ -75,8 +75,9 @@ const validateSearchParams = ({ keywords, page = 0, size = CONFIG.DEFAULT_PAGE_S
 async function getSearchPage(url: string) {
     const { page, destroy } = await getPlaywrightPage(url, { noGoto: true, closeTimeout: 0 });
     try {
-        await page.route('**/*', (route) => (route.request().resourceType() === 'document' ? route.continue() : route.abort()));
+        await page.route('**/*', (route) => (['document', 'script', 'xhr', 'fetch'].includes(route.request().resourceType()) ? route.continue() : route.abort()));
         await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
+        await page.turnstile();
         return await page.locator('script#__NEXT_DATA__').evaluate((script: HTMLScriptElement) => script.text, undefined, { timeout: 10000 });
     } finally {
         await destroy();
@@ -96,7 +97,7 @@ const fetchJobs = async (searchParams: SearchParams): Promise<ApiResponse> => {
         throw new Error(`HiringCafe public search is unavailable: ${pageProps.ssrError}`);
     }
     const results = [...pageProps.ssrHits];
-    results.sort((a, b) => b.v5_processed_job_data.estimated_publish_date_millis - a.v5_processed_job_data.estimated_publish_date_millis);
+    results.sort((a, b) => Temporal.Instant.compare(b.v5_processed_job_data.estimated_publish_date, a.v5_processed_job_data.estimated_publish_date));
     return { results: results.slice(0, searchParams.size || CONFIG.DEFAULT_PAGE_SIZE), total: pageProps.ssrTotalCount };
 };
 
@@ -143,7 +144,7 @@ const transformJobItem = (item: JobResult) => {
         title: `${jobInfo.title} - ${processedData.company_name}`,
         description: renderJobDescription(jobInfo, processedData),
         link: applyUrl,
-        pubDate: parseDate(processedData.estimated_publish_date_millis),
+        pubDate: parseDate(processedData.estimated_publish_date),
         category: [processedData.job_category, ...processedData.role_activities, processedData.workplace_type].filter((x): x is string => !!x),
         author: processedData.company_name,
         guid: id,

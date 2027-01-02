@@ -44,6 +44,11 @@ function workerAliasPlugin(): Plugin {
                     if (fs.existsSync(workerPath)) {
                         return workerPath;
                     }
+
+                    const indexWorkerPath = path.join(libPath, 'index') + ext;
+                    if (fs.existsSync(indexWorkerPath)) {
+                        return indexWorkerPath;
+                    }
                 }
             }
 

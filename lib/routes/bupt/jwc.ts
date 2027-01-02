@@ -4,7 +4,7 @@ import type { Context } from 'hono';
 import type { DataItem, Route } from '@/types';
 import cache from '@/utils/cache';
 import { getPlaywrightPage } from '@/utils/playwright';
-import { fetchWithPage } from '@/utils/playwright-request';
+import { fetchWithPage } from '@/utils/playwright/request';
 import { parseDate } from '@/utils/time';
 
 export const route: Route = {

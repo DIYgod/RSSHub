@@ -4,8 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { config } from '@/config';
 import logger from '@/utils/logger';
 
-import type { PausedRequest } from './playwright-fetch';
-import fetchWithPlaywrightRetry from './playwright-fetch';
+import type { PausedRequest } from './fetch';
+import fetchWithPlaywrightRetry from './fetch';
 
 const { getPage } = vi.hoisted(() => ({ getPage: vi.fn() }));
 const { playwrightWSEndpoint, requestTimeout } = config;
