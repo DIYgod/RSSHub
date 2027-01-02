@@ -23,46 +23,80 @@ export const getPlaylistItems = (id, part, cache) =>
         config.cache.routeExpire,
         false
     );
+// Each request costs a unit of the daily quota, so what hardly ever changes is kept for long. These are not renewed when they are
+// read, or a feed that is polled would never see a change.
+const WEEK = 7 * 24 * 60 * 60;
+const MONTH = 30 * 24 * 60 * 60;
+
 export const getPlaylist = (id, part, cache) =>
-    cache.tryGet(`youtube:getPlaylist:${id}`, async () => {
-        const res = await exec((youtube) =>
-            youtube.playlists.list({
-                part,
-                id,
-            })
-        );
-        return res;
-    });
-export const getChannelWithId = (id, part, cache) =>
-    cache.tryGet(`youtube:getChannelWithId:${id}`, async () => {
-        const res = await exec((youtube) =>
-            youtube.channels.list({
-                part,
-                id,
-            })
-        );
-        return res;
-    });
+    cache.tryGet(
+        `youtube:getPlaylist:${id}`,
+        async () => {
+            const res = await exec((youtube) =>
+                youtube.playlists.list({
+                    part,
+                    id,
+                })
+            );
+            // it can be private for now, so only remember what was found
+            return res?.data.items?.length ? res : undefined;
+        },
+        WEEK,
+        false
+    );
 export const getChannelWithUsername = (username, part, cache) =>
-    cache.tryGet(`youtube:getChannelWithUsername:${username}`, async () => {
-        const res = await exec((youtube) =>
-            youtube.channels.list({
-                part,
-                forUsername: username,
-            })
-        );
-        return res;
-    });
-export const getVideos = (id, part, cache) =>
-    cache.tryGet(`youtube:getVideos:${id}`, async () => {
-        const res = await exec((youtube) =>
-            youtube.videos.list({
-                part,
-                id,
-            })
-        );
-        return res;
-    });
+    cache.tryGet(
+        `youtube:getChannelWithUsername:${username}`,
+        async () => {
+            const res = await exec((youtube) =>
+                youtube.channels.list({
+                    part,
+                    forUsername: username,
+                })
+            );
+            // it can be suspended for now, so only remember what was found
+            return res?.data.items?.length ? res : undefined;
+        },
+        MONTH,
+        false
+    );
+
+// The length of a live or scheduled stream, which gets a real one when it is over
+const NO_LENGTH_YET = 'P0D';
+const LENGTH_RECHECK_INTERVAL = 6 * 60 * 60 * 1000;
+
+type Durations = Record<string, string | null | undefined>;
+
+/**
+ * Lengths of the videos of a playlist as ISO 8601 durations, `null` for videos that are not available.
+ * Only asks for those it does not know yet. They are kept together, as a cache entry for each video would take up to fifty reads.
+ */
+export const getDurations = async (playlistId: string, videoIds: string[], cache): Promise<Durations> => {
+    const key = `youtube:getDurations:${playlistId}`;
+    const cached = await cache.get(key, false);
+    const { durations, checkedAt }: { durations: Durations; checkedAt: number } = cached ? JSON.parse(cached) : { durations: {}, checkedAt: 0 };
+
+    const now = Temporal.Now.instant().epochMilliseconds;
+    const open = new Set(videoIds.filter((id) => (durations[id] ?? NO_LENGTH_YET) === NO_LENGTH_YET));
+    const hasNew = videoIds.some((id) => !Object.hasOwn(durations, id));
+    if (!hasNew && (open.size === 0 || now - checkedAt < LENGTH_RECHECK_INTERVAL)) {
+        return durations;
+    }
+
+    const res = await exec((youtube) =>
+        youtube.videos.list({
+            part: 'contentDetails',
+            id: [...open].join(','),
+        })
+    );
+    if (!res) {
+        return durations;
+    }
+    const answered = new Map<string, string>(res.data.items?.map((item) => [item.id, item.contentDetails.duration]));
+    const current = Object.fromEntries(videoIds.map((id) => [id, open.has(id) ? (answered.get(id) ?? null) : durations[id]]));
+    await cache.set(key, JSON.stringify({ durations: current, checkedAt: now }), MONTH);
+    return current;
+};
 export const getThumbnail = (thumbnails) => thumbnails.maxres || thumbnails.standard || thumbnails.high || thumbnails.medium || thumbnails.default;
 export const formatDescription = (description) => description && escapeText(description).replaceAll(/\r\n|\r|\n/g, '<br>');
 export const renderYoutube = (embed, videoId, img?, description?) =>
@@ -119,6 +153,8 @@ async function getSubscriptionsRecusive(part, nextPageToken?) {
 // taken from https://webapps.stackexchange.com/a/101153
 export const isYouTubeChannelId = (id) => /^UC[\w-]{21}[AQgw]$/.test(id);
 export const getVideoUrl = (id: string) => `https://www.youtube-nocookie.com/embed/${id}?controls=1&autoplay=1&mute=0`;
+
+export const getUploadsPlaylistId = (channelId: string): string => `UU${channelId.slice(2)}`;
 
 // Get the appropriate playlist ID with or without shorts
 export const getPlaylistWithShortsFilter = (id: string, filterShorts = true): string => {

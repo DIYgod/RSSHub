@@ -7,7 +7,7 @@ import cache from '@/utils/cache';
 import got from '@/utils/got';
 import { parseDate } from '@/utils/time';
 
-import { formatDescription, getChannelWithId, getPlaylistItems, getThumbnail, renderYoutube } from './utils';
+import { formatDescription, getPlaylistItems, getThumbnail, getUploadsPlaylistId, renderYoutube } from './utils';
 
 export const route: Route = {
     path: '/c/:username/:embed?',
@@ -53,7 +53,7 @@ async function handler(ctx) {
             .match(/ytInitialData = (\{.*?\});/)?.[1] || '{}'
     );
     const externalId = ytInitialData.metadata.channelMetadataRenderer.externalId;
-    const playlistId = (await getChannelWithId(externalId, 'contentDetails', cache)).data.items[0].contentDetails.relatedPlaylists.uploads;
+    const playlistId = getUploadsPlaylistId(externalId);
 
     const data = (await getPlaylistItems(playlistId, 'snippet', cache)).data.items;
 
