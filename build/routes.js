@@ -92245,6 +92245,94 @@ export default {
     "url": "keylol.com",
     "lang": "zh-CN"
   },
+  "kickstarter": {
+    "routes": {
+      "/discover/:sort?/:category{.+}?": {
+        "path": "/discover/:sort?/:category{.+}?",
+        "name": "Discover Projects",
+        "url": "www.kickstarter.com/discover",
+        "example": "/kickstarter/discover/newest/technology",
+        "parameters": {
+          "sort": {
+            "description": "Sort order or collection",
+            "default": "magic",
+            "options": [
+              {
+                "value": "magic",
+                "label": "Magic"
+              },
+              {
+                "value": "pwl",
+                "label": "Projects We Love"
+              },
+              {
+                "value": "popularity",
+                "label": "Trending"
+              },
+              {
+                "value": "newest",
+                "label": "Newest"
+              },
+              {
+                "value": "end_date",
+                "label": "Ending Soon"
+              },
+              {
+                "value": "most_funded",
+                "label": "Most Funded"
+              },
+              {
+                "value": "most_backed",
+                "label": "Most Backed"
+              }
+            ]
+          },
+          "category": {
+            "description": "Category slug as it appears in `www.kickstarter.com/discover/categories/…`, either a top-level category such as `technology` or a subcategory such as `technology/software`. All categories when omitted."
+          }
+        },
+        "description": "Projects from Kickstarter's discover page, optionally narrowed to a category or subcategory.\n\n| Magic | Projects We Love | Trending   | Newest | Ending Soon | Most Funded | Most Backed |\n| ----- | ---------------- | ---------- | ------ | ----------- | ----------- | ----------- |\n| magic | pwl              | popularity | newest | end_date    | most_funded | most_backed |\n\nEach item carries the project's cover image, blurb and funding progress (pledged, goal, backers, status and deadline). The full campaign story is not included, because Kickstarter only loads it through an authenticated GraphQL request.",
+        "categories": [
+          "shopping"
+        ],
+        "features": {
+          "requirePuppeteer": true
+        },
+        "radar": [
+          {
+            "source": [
+              "www.kickstarter.com/discover/categories/:category",
+              "www.kickstarter.com/discover/categories/:category/:subcategory"
+            ]
+          },
+          {
+            "source": [
+              "www.kickstarter.com/discover/pwl"
+            ],
+            "target": "/kickstarter/discover/pwl"
+          },
+          {
+            "source": [
+              "www.kickstarter.com/discover",
+              "www.kickstarter.com/discover/advanced"
+            ],
+            "target": "/kickstarter/discover"
+          }
+        ],
+        "maintainers": [
+          "Rjnishant530"
+        ],
+        "view": 0,
+        "location": "discover.ts",
+        "module": () => import('@/routes/kickstarter/discover.ts')
+      }
+    },
+    "apiRoutes": {},
+    "name": "Kickstarter",
+    "url": "www.kickstarter.com",
+    "description": "Kickstarter is a crowdfunding platform for creative projects in art, design, film, games, music, publishing, technology and more.",
+    "lang": "en"
+  },
   "kimi": {
     "routes": {
       "/blog": {

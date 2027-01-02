@@ -2081,6 +2081,7 @@ export type RoutePath =
   | `/keyakizaka46/blog`
   | `/keyakizaka46/news`
   | `/keylol/:path`
+  | `/kickstarter/discover/:sort?/:category{.+}?`
   | `/kimi/blog`
   | `/kimlaw/thesis`
   | `/kiro/blog`

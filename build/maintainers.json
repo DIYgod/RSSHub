@@ -6629,6 +6629,9 @@
     "nczitzk",
     "kennyfong19931"
   ],
+  "/kickstarter/discover/:sort?/:category{.+}?": [
+    "Rjnishant530"
+  ],
   "/kimi/blog": [
     "ljh12138164"
   ],
