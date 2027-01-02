@@ -45,7 +45,7 @@ const REGEX_IS_AM = /上午|凌晨|早|晨|am|a\.m\./i;
 const UNIT_PATTERNS: UnitPattern[] = [
     { unit: 'years', regExp: /(?<!\d)(\d+)\s*(?:年|y(?:(?:ea)?rs?)?)/i },
     { unit: 'months', regExp: /(?<!\d)(\d+)\s*(?:[个個]?月|mo(?:n(?:th)?s?)?)/i },
-    { unit: 'weeks', regExp: /(?<!\d)(\d+)\s*(?:周|[个個]?星期|w(?:(?:ee)?ks?)?)/i },
+    { unit: 'weeks', regExp: /(?<!\d)(\d+)\s*(?:[周週]|[个個]?星期|w(?:(?:ee)?ks?)?)/i },
     { unit: 'days', regExp: /(?<!\d)(\d+)\s*(?:天|日|d(?:ay)?s?)/i },
     { unit: 'hours', regExp: /(?<!\d)(\d+)\s*(?:[个個]?(?:小?[时時]|[点點])|h(?:(?:ou)?r)?s?)/i },
     // The lookahead keeps the bare `m` from also matching the `mo` of a month
@@ -57,6 +57,7 @@ const CN_NUM_MAP = new Map([
     ['一', '1'],
     ['二', '2'],
     ['两', '2'],
+    ['兩', '2'],
     ['三', '3'],
     ['四', '4'],
     ['五', '5'],
@@ -107,13 +108,13 @@ const KEYWORDS: KeywordDefinition[] = [
         calc: () => 2,
     },
     // Weekdays (English + Chinese)
-    { regExp: /^(?:mon(?:day)?|(?:周|星期)[1一])/i, calc: lastWeekday(1) },
-    { regExp: /^(?:tue(?:sday)?|(?:周|星期)[2二两])/i, calc: lastWeekday(2) },
-    { regExp: /^(?:wed(?:nesday)?|(?:周|星期)[3三])/i, calc: lastWeekday(3) },
-    { regExp: /^(?:thu(?:rsday)?|(?:周|星期)[4四])/i, calc: lastWeekday(4) },
-    { regExp: /^(?:fri(?:day)?|(?:周|星期)[5五])/i, calc: lastWeekday(5) },
-    { regExp: /^(?:sat(?:urday)?|(?:周|星期)[6六])/i, calc: lastWeekday(6) },
-    { regExp: /^(?:sun(?:day)?|(?:周|星期)[7日天])/i, calc: lastWeekday(7) },
+    { regExp: /^(?:mon(?:day)?|(?:[周週]|星期)[1一])/i, calc: lastWeekday(1) },
+    { regExp: /^(?:tue(?:sday)?|(?:[周週]|星期)[2二两])/i, calc: lastWeekday(2) },
+    { regExp: /^(?:wed(?:nesday)?|(?:[周週]|星期)[3三])/i, calc: lastWeekday(3) },
+    { regExp: /^(?:thu(?:rsday)?|(?:[周週]|星期)[4四])/i, calc: lastWeekday(4) },
+    { regExp: /^(?:fri(?:day)?|(?:[周週]|星期)[5五])/i, calc: lastWeekday(5) },
+    { regExp: /^(?:sat(?:urday)?|(?:[周週]|星期)[6六])/i, calc: lastWeekday(6) },
+    { regExp: /^(?:sun(?:day)?|(?:[周週]|星期)[7日天])/i, calc: lastWeekday(7) },
 ];
 
 /**
@@ -148,7 +149,7 @@ const normalize = (date: string): string => {
     str = str.replace(/^半[个個]?小[时時]/, '30分钟');
 
     // 5. Chinese numerals
-    str = str.replaceAll(/[一二两三四五六七八九十]/g, (match) => CN_NUM_MAP.get(match) ?? match);
+    str = str.replaceAll(/[一二两兩三四五六七八九十]/g, (match) => CN_NUM_MAP.get(match) ?? match);
 
     // 6. Remove commas
     str = str.replaceAll(',', '');

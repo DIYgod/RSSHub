@@ -67,6 +67,15 @@ describe('parseRelativeDate', () => {
             expect(p('1小時30分鐘前')).toBe(NOW_TIMESTAMP - 1 * hour - 30 * minute);
         });
 
+        it('handles traditional weeks and two (週 / 兩)', () => {
+            expect(p('1週前')).toBe(NOW_TIMESTAMP - 1 * week);
+            expect(p('2 週前')).toBe(NOW_TIMESTAMP - 2 * week);
+            expect(p('3 週後')).toBe(NOW_TIMESTAMP + 3 * week);
+            expect(p('兩天前')).toBe(NOW_TIMESTAMP - 2 * day);
+            expect(p('兩小時前')).toBe(NOW_TIMESTAMP - 2 * hour);
+            expect(p('兩週前')).toBe(NOW_TIMESTAMP - 2 * week);
+        });
+
         it('handles half an hour (半小时)', () => {
             expect(p('半小时前')).toBe(NOW_TIMESTAMP - 30 * minute);
             expect(p('半個小時前')).toBe(NOW_TIMESTAMP - 30 * minute);
@@ -138,6 +147,14 @@ describe('parseRelativeDate', () => {
             // Today is Mon Feb 02. Wed is Feb 04 (Future) -> Back 1 week -> Jan 28.
             expect(p('Wednesday')).toBe(PREVIOUS_WEDNESDAY);
             expect(p('周三')).toBe(PREVIOUS_WEDNESDAY);
+        });
+
+        it('handles traditional weekdays (週)', () => {
+            expect(p('週一')).toBe(PREVIOUS_MONDAY);
+            expect(p('週三')).toBe(PREVIOUS_WEDNESDAY);
+            expect(p('週日')).toBe(LAST_SUNDAY);
+            expect(p('週五下午3點')).toBe(LAST_FRIDAY + 15 * hour);
+            expect(p('週五 15:30')).toBe(LAST_FRIDAY + 15 * hour + 30 * minute);
         });
 
         it.each([
