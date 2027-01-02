@@ -160499,6 +160499,7 @@ export default {
         "maintainers": [
           "TonyRL"
         ],
+        "description": "If the issue page is unavailable, the publisher’s table of contents feed is used. It may include ahead-of-print articles. Author names are matched using Crossref.",
         "location": "current.ts",
         "module": () => import('@/routes/uchicago/current.ts')
       }
