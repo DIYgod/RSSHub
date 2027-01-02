@@ -42,7 +42,7 @@ export const route: Route = {
     ],
     name: 'Current Issue',
     maintainers: ['TonyRL'],
-    description: 'If the issue page is unavailable, the publisher’s table of contents feed is used. It may also include ahead-of-print articles. Authors and abstracts are included when available.',
+    description: 'If the issue page is unavailable, the publisher’s table of contents feed is used. It may include ahead-of-print articles. Author names are matched using Crossref.',
     handler,
 };
 
