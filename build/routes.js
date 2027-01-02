@@ -161150,6 +161150,189 @@ export default {
     "url": "hr.uibe.edu.cn",
     "lang": "zh-CN"
   },
+  "uindex": {
+    "routes": {
+      "/search/:category?/:query?": {
+        "path": "/search/:category?/:query?",
+        "categories": [
+          "multimedia"
+        ],
+        "example": "/uindex/search/1",
+        "parameters": {
+          "category": {
+            "description": "Category",
+            "default": "0",
+            "options": [
+              {
+                "value": "0",
+                "label": "All"
+              },
+              {
+                "value": "1",
+                "label": "Movies"
+              },
+              {
+                "value": "2",
+                "label": "TV"
+              },
+              {
+                "value": "3",
+                "label": "Games"
+              },
+              {
+                "value": "4",
+                "label": "Music"
+              },
+              {
+                "value": "5",
+                "label": "Apps"
+              },
+              {
+                "value": "6",
+                "label": "XXX"
+              },
+              {
+                "value": "7",
+                "label": "Anime"
+              },
+              {
+                "value": "8",
+                "label": "Other"
+              }
+            ]
+          },
+          "query": "Search keyword, all torrents when empty"
+        },
+        "features": {
+          "requirePuppeteer": true,
+          "antiCrawler": true,
+          "supportBT": true,
+          "nsfw": true
+        },
+        "radar": [
+          {
+            "source": [
+              "uindex.org/search.php"
+            ]
+          }
+        ],
+        "name": "Latest Torrents",
+        "maintainers": [
+          "TonyRL"
+        ],
+        "url": "uindex.org/search.php",
+        "location": "search.ts",
+        "module": () => import('@/routes/uindex/search.ts')
+      },
+      "/top/:category?/:period?": {
+        "path": "/top/:category?/:period?",
+        "categories": [
+          "multimedia"
+        ],
+        "example": "/uindex/top/1",
+        "parameters": {
+          "category": {
+            "description": "Category",
+            "default": "0",
+            "options": [
+              {
+                "value": "0",
+                "label": "All"
+              },
+              {
+                "value": "1",
+                "label": "Movies"
+              },
+              {
+                "value": "2",
+                "label": "TV"
+              },
+              {
+                "value": "3",
+                "label": "Games"
+              },
+              {
+                "value": "4",
+                "label": "Music"
+              },
+              {
+                "value": "5",
+                "label": "Apps"
+              },
+              {
+                "value": "6",
+                "label": "XXX"
+              },
+              {
+                "value": "7",
+                "label": "Anime"
+              },
+              {
+                "value": "8",
+                "label": "Other"
+              }
+            ]
+          },
+          "period": {
+            "description": "Time range in which the torrents were added",
+            "default": "7d",
+            "options": [
+              {
+                "value": "24h",
+                "label": "24 hours"
+              },
+              {
+                "value": "7d",
+                "label": "7 days"
+              },
+              {
+                "value": "30d",
+                "label": "30 days"
+              },
+              {
+                "value": "3m",
+                "label": "3 months"
+              },
+              {
+                "value": "6m",
+                "label": "6 months"
+              },
+              {
+                "value": "1y",
+                "label": "1 year"
+              },
+              {
+                "value": "all",
+                "label": "All time"
+              }
+            ]
+          }
+        },
+        "features": {
+          "supportBT": true,
+          "nsfw": true
+        },
+        "radar": [
+          {
+            "source": [
+              "uindex.org/top.php"
+            ]
+          }
+        ],
+        "name": "Top 100",
+        "maintainers": [
+          "TonyRL"
+        ],
+        "url": "uindex.org/top.php",
+        "location": "top.ts",
+        "module": () => import('@/routes/uindex/top.ts')
+      }
+    },
+    "apiRoutes": {},
+    "name": "UIndex",
+    "url": "uindex.org",
+    "lang": "en"
+  },
   "uisdc": {
     "routes": {
       "/hangye/:caty?": {

@@ -60222,6 +60222,27 @@
       }
     ]
   },
+  "uindex.org": {
+    "_name": "UIndex",
+    ".": [
+      {
+        "title": "Latest Torrents",
+        "docs": "https://docs.rsshub.app/routes/uindex",
+        "source": [
+          "/search.php"
+        ],
+        "target": "/uindex/search/:category?/:query?"
+      },
+      {
+        "title": "Top 100",
+        "docs": "https://docs.rsshub.app/routes/uindex",
+        "source": [
+          "/top.php"
+        ],
+        "target": "/uindex/top/:category?/:period?"
+      }
+    ]
+  },
   "ulapia.com": {
     "_name": "乌拉邦",
     "www": [

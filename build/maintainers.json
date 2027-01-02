@@ -11625,6 +11625,12 @@
   "/uibe/hr/:category?/:type?": [
     "nczitzk"
   ],
+  "/uindex/search/:category?/:query?": [
+    "TonyRL"
+  ],
+  "/uindex/top/:category?/:period?": [
+    "TonyRL"
+  ],
   "/uisdc/hangye/:caty?": [
     "nczitzk"
   ],

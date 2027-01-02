@@ -3646,6 +3646,8 @@ export type RoutePath =
   | `/ui.cn/article`
   | `/ui.cn/user/:id`
   | `/uibe/hr/:category?/:type?`
+  | `/uindex/search/:category?/:query?`
+  | `/uindex/top/:category?/:period?`
   | `/uisdc/hangye/:caty?`
   | `/ulapia/reports/:category?`
   | `/ulapia/research/latest`
