@@ -120764,6 +120764,7 @@ export default {
           }
         ],
         "name": "Oxford Academic - Journal",
+        "description": "QJE, RFS and ReStud use the publisher’s current issue feed if the issue or article pages are unavailable. Authors for these feeds are matched using Crossref.",
         "maintainers": [
           "Fatpandac"
         ],
