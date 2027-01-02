@@ -115,6 +115,12 @@ describe('RSS view', () => {
         expect(html).toContain(`<itunes:duration>${duration}</itunes:duration>`);
     });
 
+    it.each([true, false])('renders the boolean itunes explicit value %s', (explicit) => {
+        const html = renderToString(<RSS data={{ title: 'Podcast', itunes_author: 'Host', itunes_explicit: explicit }} />);
+
+        expect(html).toContain(`<itunes:explicit>${explicit}</itunes:explicit>`);
+    });
+
     it('uses the first attachment when no explicit enclosure is provided', () => {
         const html = renderToString(
             <RSS
