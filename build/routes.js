@@ -125559,6 +125559,44 @@ export default {
     "url": "pnas.org",
     "lang": "en"
   },
+  "podchaser": {
+    "routes": {
+      "/podcasts/:id": {
+        "path": "/podcasts/:id",
+        "categories": [
+          "multimedia"
+        ],
+        "view": 4,
+        "example": "/podchaser/podcasts/the-daily-243479",
+        "parameters": {
+          "id": "Podcast ID, the last part of the podcast page URL. The number at the end is also sufficient, e.g. `243479`"
+        },
+        "features": {
+          "supportPodcast": true
+        },
+        "radar": [
+          {
+            "source": [
+              "www.podchaser.com/podcasts/:id",
+              "www.podchaser.com/podcasts/:id/episodes/recent"
+            ],
+            "target": "/podcasts/:id"
+          }
+        ],
+        "name": "Podcast",
+        "maintainers": [
+          "TonyRL"
+        ],
+        "url": "www.podchaser.com/podcasts",
+        "location": "podcast.ts",
+        "module": () => import('@/routes/podchaser/podcast.ts')
+      }
+    },
+    "apiRoutes": {},
+    "name": "Podchaser",
+    "url": "www.podchaser.com",
+    "lang": "en"
+  },
   "podwise": {
     "routes": {
       "/explore": {

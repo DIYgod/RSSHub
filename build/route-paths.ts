@@ -2830,6 +2830,7 @@ export type RoutePath =
   | `/plurk/topic/:topic`
   | `/plurk/user/:user`
   | `/pnas/:topicPath{.+}?`
+  | `/podchaser/podcasts/:id`
   | `/podwise/explore`
   | `/podwise/explore/:type`
   | `/polimi/news/:language?`
