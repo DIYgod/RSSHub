@@ -109,7 +109,7 @@ const KEYWORDS: KeywordDefinition[] = [
     },
     // Weekdays (English + Chinese)
     { regExp: /^(?:mon(?:day)?|(?:[周週]|星期)[1一])/i, calc: lastWeekday(1) },
-    { regExp: /^(?:tue(?:sday)?|(?:[周週]|星期)[2二两])/i, calc: lastWeekday(2) },
+    { regExp: /^(?:tue(?:sday)?|(?:[周週]|星期)[2二])/i, calc: lastWeekday(2) },
     { regExp: /^(?:wed(?:nesday)?|(?:[周週]|星期)[3三])/i, calc: lastWeekday(3) },
     { regExp: /^(?:thu(?:rsday)?|(?:[周週]|星期)[4四])/i, calc: lastWeekday(4) },
     { regExp: /^(?:fri(?:day)?|(?:[周週]|星期)[5五])/i, calc: lastWeekday(5) },
