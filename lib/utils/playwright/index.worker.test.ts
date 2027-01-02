@@ -2,12 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { config } from '@/config';
 
-import { getPlaywrightPage, setBrowserBinding, setBrowserSessionBinding } from './playwright.worker';
+import { getPlaywrightPage, setBrowserBinding, setBrowserSessionBinding } from './index.worker';
 
 const { playwrightWSEndpoint } = config;
 const mocks = vi.hoisted(() => ({ launch: vi.fn(), newContext: vi.fn(), newPage: vi.fn(), goto: vi.fn(), close: vi.fn(), contextClose: vi.fn(), connect: vi.fn(), cloudConnect: vi.fn(), sessionFetch: vi.fn() }));
 vi.mock('@cloudflare/playwright', () => ({ launch: mocks.launch, connect: mocks.cloudConnect }));
-vi.mock('./playwright-remote.worker', () => ({ connectRemotePlaywright: mocks.connect, setPlaywrightServiceBinding: vi.fn() }));
+vi.mock('./remote.worker', () => ({ connectRemotePlaywright: mocks.connect, setPlaywrightServiceBinding: vi.fn() }));
 
 beforeEach(() => {
     vi.useFakeTimers();

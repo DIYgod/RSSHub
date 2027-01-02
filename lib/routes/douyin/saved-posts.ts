@@ -7,7 +7,7 @@ import type { DataItem } from '@/types';
 import cache from '@/utils/cache';
 import { md5 } from '@/utils/hash';
 import { getPlaywrightPage } from '@/utils/playwright';
-import { setCookies } from '@/utils/playwright-utils';
+import { setCookies } from '@/utils/playwright/utils';
 import { parseDate } from '@/utils/time';
 
 import type { PostData } from './types';

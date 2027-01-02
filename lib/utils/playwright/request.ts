@@ -1,7 +1,7 @@
 import type { Page } from 'patchright';
 
 import ofetch from '@/utils/ofetch';
-import { parseCookieArray } from '@/utils/playwright-utils';
+import { parseCookieArray } from '@/utils/playwright/utils';
 
 /**
  * Request a page with the cookies and user agent of a browser page, through the request rewriter instead of the

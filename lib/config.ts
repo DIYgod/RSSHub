@@ -16,7 +16,7 @@ type ConfigEnvKeys =
     | 'PUPPETEER_WS_ENDPOINT'
     | 'PLAYWRIGHT_CDP_ENDPOINT'
     | 'CHROMIUM_EXECUTABLE_PATH'
-    | 'CI_EN_COOKIE'
+    | 'PLAYWRIGHT_HEADLESS'
     // Network
     | 'PORT'
     | 'SOCKET'
@@ -105,6 +105,7 @@ type ConfigEnvKeys =
     | 'BUKENAVI_PASSWORD'
     | 'CAIXIN_COOKIE'
     | 'CARA_COOKIE'
+    | 'CI_EN_COOKIE'
     | 'CIVITAI_COOKIE'
     | 'COOMER_ASSETS_URL'
     | 'COOMER_ROOT_URL'
@@ -289,6 +290,7 @@ export type Config = {
     playwrightWSEndpoint?: string;
     playwrightCDPEndpoint?: string;
     chromiumExecutablePath?: string;
+    playwrightHeadless: boolean;
     // network
     connect: {
         port: number;
@@ -846,6 +848,7 @@ const calculateValue = () => {
         playwrightWSEndpoint: envs.PLAYWRIGHT_WS_ENDPOINT ?? envs.PUPPETEER_WS_ENDPOINT,
         playwrightCDPEndpoint: envs.PLAYWRIGHT_CDP_ENDPOINT,
         chromiumExecutablePath: envs.CHROMIUM_EXECUTABLE_PATH,
+        playwrightHeadless: toBoolean(envs.PLAYWRIGHT_HEADLESS, true),
         // network
         connect: {
             port: toInt(envs.PORT, 1200), // 监听端口

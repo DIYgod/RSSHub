@@ -41,7 +41,6 @@ WORKDIR /ver
 COPY ./package.json /app/
 RUN \
     set -ex && \
-    grep -Po '(?<="patchright": ")[^\s"]*(?=")' /app/package.json | tee /ver/.patchright_version && \
     grep -Po '(?<="@vercel/nft": ")[^\s"]*(?=")' /app/package.json | tee /ver/.nft_version && \
     grep -Po '(?<="fs-extra": ")[^\s"]*(?=")' /app/package.json | tee /ver/.fs_extra_version
 
@@ -83,34 +82,29 @@ RUN \
 
 # ---------------------------------------------------------------------------------------------------------------------
 
-FROM node:26-trixie-slim AS chromium-downloader
+FROM debian:trixie-slim AS chromium-downloader
 # This stage is necessary to improve build concurrency and minimize the image size.
-# Yeah, downloading Chromium never needs those dependencies below.
 
-WORKDIR /app
-COPY --from=dep-version-parser /ver/.patchright_version /app/.patchright_version
+ADD https://brave-browser-apt-release.s3.brave.com/dists/stable/InRelease /tmp/InRelease
 
-ARG TARGETPLATFORM
-ARG USE_CHINA_NPM_REGISTRY=0
 ARG PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
-# The official recommended way to use Patchright on x86(_64) is to use the bundled browser.
+
 RUN \
     set -ex ; \
-    if [ "$PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD" = 0 ] && [ "$TARGETPLATFORM" = 'linux/amd64' ]; then \
-        npm install -g corepack@latest && \
-        corepack enable pnpm && \
-        if [ "$USE_CHINA_NPM_REGISTRY" = 1 ]; then \
-            npm config set registry https://registry.npmmirror.com && \
-            pnpm config set registry https://registry.npmmirror.com ; \
-        fi; \
-        echo 'Downloading Chromium...' && \
-        unset PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD && \
-        export PLAYWRIGHT_BROWSERS_PATH=/app/node_modules/.cache/ms-playwright && \
-        pnpm --allow-build=patchright --allow-build=patchright-core add patchright@$(cat /app/.patchright_version) --save-prod && \
-        pnpm rb && \
-        pnpm exec patchright install chromium ; \
-    else \
-        mkdir -p /app/node_modules/.cache/ms-playwright ; \
+    mkdir -p /opt/brave.com/brave-origin ; \
+    if [ "$PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD" = 0 ]; then \
+        apt-get update && \
+        apt-get install -yq --no-install-recommends ca-certificates curl && \
+        curl -fsSLo /usr/share/keyrings/brave-browser-archive-keyring.gpg https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg && \
+        curl -fsSLo /etc/apt/sources.list.d/brave-browser.sources https://brave-browser-apt-release.s3.brave.com/brave-browser.sources && \
+        apt-get update && \
+        cd /tmp && \
+        apt-get download brave-origin && \
+        dpkg-deb -x brave-origin_*.deb / && \
+        cd /opt/brave.com/brave-origin && \
+        find locales -type f ! -name en-US.pak -delete && \
+        find resources/brave_extension/_locales -mindepth 1 -maxdepth 1 ! -name en_US -exec rm -rf {} + && \
+        rm -rf MEIPreload apparmor.d chrome-management-service cron default-app-block libqt*_shim.so product_logo_* *_200_percent.pak ; \
     fi;
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -161,15 +155,12 @@ LABEL org.opencontainers.image.authors="https://github.com/DIYgod/RSSHub"
 
 ENV NODE_ENV=production
 ENV TZ=Asia/Shanghai
-ENV PLAYWRIGHT_BROWSERS_PATH=/app/node_modules/.cache/ms-playwright
 
 WORKDIR /app
 
 # install deps first to avoid cache miss or disturbing buildkit to build concurrently
-ARG TARGETPLATFORM
 ARG PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
-# https://playwright.dev/docs/library#browser-downloads
-# On arm/arm64, install Chromium from the distribution repositories.
+
 RUN \
     set -ex && \
     apt-get update && \
@@ -177,44 +168,45 @@ RUN \
         dumb-init git curl libjemalloc2 \
     ; \
     if [ "$PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD" = 0 ]; then \
-        if [ "$TARGETPLATFORM" = 'linux/amd64' ]; then \
-            apt-get install -yq --no-install-recommends \
-                ca-certificates fonts-liberation wget xdg-utils \
-                libasound2t64 libatk-bridge2.0-0t64 libatk1.0-0t64 libatspi2.0-0t64 libcairo2 libcups2t64 libdbus-1-3 libdrm2 \
-                libexpat1 libgbm1 libglib2.0-0t64 libnspr4 libnss3 libpango-1.0-0 libx11-6 libxcb1 libxcomposite1 \
-                libxdamage1 libxext6 libxfixes3 libxkbcommon0 libxrandr2 \
-            ; \
-        else \
-            apt-get install -yq --no-install-recommends \
-                chromium \
-            && \
-            echo "CHROMIUM_EXECUTABLE_PATH=$(which chromium)" | tee /app/.env ; \
-        fi; \
+        apt-get install -yq --no-install-recommends \
+            ca-certificates fonts-liberation \
+            libasound2t64 libatk-bridge2.0-0t64 libatk1.0-0t64 libatspi2.0-0t64 libcairo2 libcups2t64 libdbus-1-3 libdrm2 \
+            libexpat1 libgbm1 libglib2.0-0t64 libnspr4 libnss3 libpango-1.0-0 libx11-6 libxcb1 libxcomposite1 \
+            libxdamage1 libxext6 libxfixes3 libxkbcommon0 libxrandr2 \
+            xvfb \
+        && \
+        rm -f /usr/lib/*/libLLVM*.so* /usr/lib/*/libgallium*.so /usr/lib/*/libz3.so* ; \
     fi; \
     rm -rf /var/lib/apt/lists/*
 
-COPY --from=chromium-downloader /app/node_modules/.cache/ms-playwright /app/node_modules/.cache/ms-playwright
+COPY --from=chromium-downloader /opt/brave.com /opt/brave.com
 
 RUN \
     set -ex && \
-    if [ "$PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD" = 0 ] && [ "$TARGETPLATFORM" = 'linux/amd64' ]; then \
-        echo 'Verifying Chromium installation...' && \
-        _chrome_path=$(find /app/node_modules/.cache/ms-playwright/ -name chrome -xtype f -executable | head -n1) && \
-        echo "CHROMIUM_EXECUTABLE_PATH=$_chrome_path" | tee /app/.env && \
-        if ldd "$_chrome_path" | grep "not found"; then \
-            echo "!!! Chromium has unmet shared libs !!!" && \
+    if [ "$PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD" = 0 ]; then \
+        echo 'Verifying browser installation...' && \
+        _chrome_path=/opt/brave.com/brave-origin/brave && \
+        printf '%s\n' '#!/bin/sh' \
+            'for a; do shift; case $a in --enable-features=*) a=$a,WebGLBalancedFingerprintingProtection ;; esac; set -- "$@" "$a"; done' \
+            "exec $_chrome_path --use-angle=swiftshader --webrtc-ip-handling-policy=disable_non_proxied_udp \"\$@\"" | tee /usr/local/bin/brave && \
+        chmod +x /usr/local/bin/brave && \
+        printf 'CHROMIUM_EXECUTABLE_PATH=/usr/local/bin/brave\nPLAYWRIGHT_HEADLESS=false\nDISPLAY=:99\n' | tee /app/.env && \
+        if ldd "$_chrome_path" /usr/bin/Xvfb | grep "not found"; then \
+            echo "!!! The browser has unmet shared libs !!!" && \
             exit 1 ; \
         else \
-            echo "Awesome! All shared libs are met!" ; \
+            echo "Awesome! All shared libs are met!" && \
+            brave --version ; \
         fi; \
     fi;
 
+COPY ./scripts/docker/xvfb.sh /usr/local/bin/xvfb.sh
 COPY --from=docker-minifier /app /app
 
 ENV LD_PRELOAD=libjemalloc.so.2
 
 EXPOSE 1200
-ENTRYPOINT ["dumb-init", "--"]
+ENTRYPOINT ["dumb-init", "--", "xvfb.sh"]
 
 CMD ["npm", "run", "start"]
 
@@ -229,7 +221,7 @@ CMD ["npm", "run", "start"]
 #     apt-file \
 # && \
 # apt-file update && \
-# ldd $(find /app/node_modules/.cache/ms-playwright/ -name chrome -type f) | grep -Po "\S+(?= => not found)" | \
+# ldd /opt/brave.com/brave-origin/brave | grep -Po "\S+(?= => not found)" | \
 # sed 's/\./\\./g' | awk '{print $1"$"}' | apt-file search -xlf - | grep ^lib | \
 # xargs -d '\n' -- \
 #     apt-get install -yq --no-install-recommends \

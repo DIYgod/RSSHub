@@ -9,7 +9,7 @@ import cache from '@/utils/cache';
 import got from '@/utils/got';
 import logger from '@/utils/logger';
 import playwright from '@/utils/playwright';
-import { setCookies } from '@/utils/playwright-utils';
+import { setCookies } from '@/utils/playwright/utils';
 import { parseDate } from '@/utils/time';
 import { isOnSite } from '@/utils/valid-host';
 

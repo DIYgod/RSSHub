@@ -5,7 +5,7 @@ import type { AddressInfo } from 'node:net';
 import type { Page } from 'patchright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { fetchWithPage } from '@/utils/playwright-request';
+import { fetchWithPage } from '@/utils/playwright/request';
 
 const fakePage = (cookies: Array<{ name: string; value: string; domain: string; path: string }>) =>
     ({

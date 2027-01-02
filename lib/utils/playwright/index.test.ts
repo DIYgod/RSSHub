@@ -1,7 +1,7 @@
 import type { Browser, BrowserContext } from 'patchright';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import wait from './wait';
+import wait from '@/utils/wait';
 
 const connect = vi.fn<(endpoint: string) => Promise<Browser>>();
 const connectOverCDP = vi.fn<(endpoint: string) => Promise<Browser>>();
@@ -105,7 +105,7 @@ afterEach(async () => {
 
 describe('playwright', () => {
     it('playwright run', async () => {
-        const { default: playwright } = await import('./playwright');
+        const { default: playwright } = await import('./index');
         context = await playwright();
         const browser = context.browser();
         const page = await context.newPage();
@@ -122,7 +122,7 @@ describe('playwright', () => {
     }, 30000);
 
     it('getPlaywrightPage', async () => {
-        const { getPlaywrightPage } = await import('./playwright');
+        const { getPlaywrightPage } = await import('./index');
         const playwright = await getPlaywrightPage('https://www.google.com');
         const page = playwright.page;
         context = playwright.context;
@@ -142,7 +142,7 @@ describe('playwright', () => {
     }, 45000);
 
     it('limits the length of page.content()', async () => {
-        const { default: playwright } = await import('./playwright');
+        const { default: playwright } = await import('./index');
         context = await playwright();
         const page = await context.newPage();
 
@@ -193,6 +193,29 @@ describe('getPlaywrightPage (mocked)', () => {
             expect(browserClose).toHaveBeenCalledTimes(1);
         } finally {
             vi.useRealTimers();
+        }
+    });
+
+    it.each([
+        { name: 'keeps the user agent of a local browser with a window', endpoint: undefined, userAgent: undefined },
+        { name: 'sets a user agent on a remote browser, which is always headless', endpoint: 'ws://localhost:3000/?token=abc', userAgent: expect.any(String) },
+    ])('$name', async ({ endpoint, userAgent }) => {
+        resetMocks();
+        connect.mockResolvedValue(mockBrowser);
+        launch.mockResolvedValue(mockBrowser);
+        if (endpoint) {
+            process.env.PLAYWRIGHT_WS_ENDPOINT = endpoint;
+        }
+        process.env.PLAYWRIGHT_HEADLESS = 'false';
+        try {
+            const getPlaywrightPage = await loadPlaywright();
+            const result = await getPlaywrightPage('https://example.com', { noGoto: true });
+            const launchOptions = endpoint ? JSON.parse(new URL(connect.mock.calls[0][0]).searchParams.get('launch')!) : launch.mock.calls[0][0];
+            expect(launchOptions.headless).toBe(Boolean(endpoint));
+            expect(mockBrowser.newContext.mock.calls[0][0].userAgent).toEqual(userAgent);
+            await result.destroy();
+        } finally {
+            delete process.env.PLAYWRIGHT_HEADLESS;
         }
     });
 

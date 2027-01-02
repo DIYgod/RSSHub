@@ -20,7 +20,7 @@ import trace from '@/middleware/trace';
 import registry from '@/registry';
 import { setKVNamespace } from '@/utils/cache/index.worker';
 import { setBrowserBinding } from '@/utils/playwright';
-import { setBrowserSessionBinding, setPlaywrightServiceBinding } from '@/utils/playwright.worker';
+import { setBrowserSessionBinding, setPlaywrightServiceBinding } from '@/utils/playwright/index.worker';
 
 // Define Worker environment bindings
 type Bindings = {

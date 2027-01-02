@@ -1,8 +1,8 @@
 import type { BrowserType } from 'patchright';
 
-import { getPlaywrightCore } from '../../assets/build/playwright-worker.mjs';
-import type { TransportFetch } from './playwright-transport.worker';
-import { installNativeTransport, withTransportFetch } from './playwright-transport.worker';
+import { getPlaywrightCore } from '../../../assets/build/playwright-worker.mjs';
+import type { TransportFetch } from './transport.worker';
+import { installNativeTransport, withTransportFetch } from './transport.worker';
 
 export type PlaywrightService = { fetch: TransportFetch };
 let playwrightService: PlaywrightService | undefined;

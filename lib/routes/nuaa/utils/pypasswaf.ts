@@ -1,5 +1,5 @@
 import playwright from '@/utils/playwright';
-import { getCookies } from '@/utils/playwright-utils';
+import { getCookies } from '@/utils/playwright/utils';
 
 // Read the public page cookies for subsequent requests.
 export default async function getCookie(host) {
