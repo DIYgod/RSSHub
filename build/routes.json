@@ -132937,6 +132937,47 @@
     "url": "ryo.lu",
     "lang": "en"
   },
+  "sagepub": {
+    "routes": {
+      "/current/:journal": {
+        "path": "/current/:journal",
+        "categories": [
+          "journal"
+        ],
+        "example": "/sagepub/current/enj",
+        "parameters": {
+          "journal": "Journal code from the Sage journal URL, e.g. enj for The Energy Journal."
+        },
+        "features": {
+          "requireConfig": false,
+          "requirePuppeteer": false,
+          "antiCrawler": false,
+          "supportBT": false,
+          "supportPodcast": false,
+          "supportScihub": false
+        },
+        "radar": [
+          {
+            "source": [
+              "journals.sagepub.com/toc/:journal/current"
+            ],
+            "target": "/current/:journal"
+          }
+        ],
+        "name": "Current Issue",
+        "description": "Uses the publisher’s table of contents, which can include online-first articles. Byline data comes from Crossref when available. Truncated previews are omitted.",
+        "maintainers": [
+          "skymagician"
+        ],
+        "location": "current.ts",
+        "module": "() => import('@/routes/sagepub/current.ts')"
+      }
+    },
+    "apiRoutes": {},
+    "name": "Sage Journals",
+    "url": "journals.sagepub.com",
+    "lang": "en"
+  },
   "sakurazaka46": {
     "routes": {
       "/blog/:id?/:page?": {

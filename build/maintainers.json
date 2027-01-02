@@ -9694,6 +9694,9 @@
   "/ryo.lu/journal/:lang?": [
     "TonyRL"
   ],
+  "/sagepub/current/:journal": [
+    "skymagician"
+  ],
   "/sakurazaka46/blog/:id?/:page?": [
     "victor21813",
     "nczitzk",

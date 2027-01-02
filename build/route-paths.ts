@@ -3039,6 +3039,7 @@ export type RoutePath =
   | `/rustcc/jobs`
   | `/rustcc/news`
   | `/ryo.lu/journal/:lang?`
+  | `/sagepub/current/:journal`
   | `/sakurazaka46/blog/:id?/:page?`
   | `/sakurazaka46/news`
   | `/samd/news/:typeId`
