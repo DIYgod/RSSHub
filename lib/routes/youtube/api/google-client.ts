@@ -42,8 +42,11 @@ const exec = async (func) => {
     for (let i = 0; i < count; i++) {
         index++;
         try {
+            // Only the data, as callers cache the result as JSON. The response itself also has the API key in its `config`,
+            // and on Bun a `body` which gaxios has read already and which throws when it is turned into JSON.
             // eslint-disable-next-line no-await-in-loop
-            result = await func(youtube[index % count]);
+            const { data } = await func(youtube[index % count]);
+            result = { data };
             break;
         } catch (error) {
             lastError = error;

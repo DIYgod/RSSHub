@@ -100,7 +100,7 @@ export const getSubscriptions = async (part, cache) => {
     return cache.tryGet('youtube:getSubscriptions', () => getSubscriptionsRecusive(part), config.cache.routeExpire, false);
 };
 async function getSubscriptionsRecusive(part, nextPageToken?) {
-    const res = await googleYoutube('v3').subscriptions.list({
+    const { data } = await googleYoutube('v3').subscriptions.list({
         auth: youtubeOAuth2Client,
         part,
         mine: true,
@@ -108,13 +108,13 @@ async function getSubscriptionsRecusive(part, nextPageToken?) {
         pageToken: nextPageToken ?? undefined,
     });
     // recursively get next page
-    if (res.data.nextPageToken) {
-        const next = await getSubscriptionsRecusive(part, res.data.nextPageToken);
+    if (data.nextPageToken) {
+        const next = await getSubscriptionsRecusive(part, data.nextPageToken);
         if (next.data.items) {
-            res.data.items = [...(res.data.items || []), ...next.data.items];
+            data.items = [...(data.items || []), ...next.data.items];
         }
     }
-    return res;
+    return { data };
 }
 // taken from https://webapps.stackexchange.com/a/101153
 export const isYouTubeChannelId = (id) => /^UC[\w-]{21}[AQgw]$/.test(id);
