@@ -1,6 +1,4 @@
 import { load } from 'cheerio';
-import { raw } from 'hono/html';
-import { renderToString } from 'hono/jsx/dom/server';
 
 import { config } from '@/config';
 import type { Route } from '@/types';
@@ -48,7 +46,8 @@ async function handler(ctx) {
             });
             let html: string;
             try {
-                await page.waitForSelector('.toc', { timeout: config.requestTimeout });
+                await page.turnstile();
+                await page.waitForSelector('.al-article-box', { timeout: config.requestTimeout });
                 html = await page.content();
             } finally {
                 await destroy();
@@ -56,28 +55,28 @@ async function handler(ctx) {
 
             const $ = load(html);
 
-            const title = $('meta[property="og:title"]').attr('content')!;
+            const title = $('head title').text();
 
-            const items = $('.issue-item')
+            const items = $('.al-article-box')
                 .toArray()
                 .map((item) => {
                     const $item = $(item);
 
-                    const a = $item.find('.issue-item_title a');
-                    const doi = $item.find('input[name="doi"]').attr('value');
+                    const a = $item.find('.al-title a');
+                    const doi = $item.find('.article-pdfLink').attr('data-doi');
 
                     return {
                         doi,
                         guid: doi,
                         title: a.text(),
                         link: `${rootUrl}${a.attr('href')}`,
-                        pubDate: parseDate($item.find('.pub-date-value').text(), 'MMMM D, YYYY'),
+                        pubDate: parseDate($item.find('.al-pub-date').text(), 'MMMM D, YYYY'),
                         author: $item
-                            .find('.issue-item_loa li')
+                            .find('.al-authors-list .wi-fullname')
                             .toArray()
                             .map((a) => $(a).text())
                             .join(', '),
-                        description: renderDescription($item.find('.issue-item_img').html(), $item.find('.hlFld-Abstract').html()),
+                        description: $item.find('.featured-img-wrapper a').html(),
                     };
                 });
             return { title, items };
@@ -92,11 +91,3 @@ async function handler(ctx) {
         item: items,
     };
 }
-
-const renderDescription = (image: string | null, description: string | null): string =>
-    renderToString(
-        <>
-            {image ? raw(image) : null}
-            {description ? raw(description) : null}
-        </>
-    );

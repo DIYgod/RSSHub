@@ -2,16 +2,20 @@ import { load } from 'cheerio';
 import { raw } from 'hono/html';
 import { renderToString } from 'hono/jsx/dom/server';
 import pMap from 'p-map';
-import { CookieJar } from 'tough-cookie';
 
 import type { Data, DataItem, Route } from '@/types';
 import cache from '@/utils/cache';
-import got from '@/utils/got';
 import logger from '@/utils/logger';
-import playwright from '@/utils/playwright';
-import { setCookies } from '@/utils/playwright/utils';
+import type { Page } from '@/utils/playwright';
+import { getPlaywrightPage } from '@/utils/playwright';
 import { parseDate } from '@/utils/time';
 import { isOnSite } from '@/utils/valid-host';
+
+const allowedTypes = new Set(['document', 'script', 'xhr', 'fetch']);
+
+const configurePage = async (page: Page) => {
+    await page.route('**/*', (route) => (allowedTypes.has(route.request().resourceType()) ? route.continue() : route.abort()));
+};
 
 export const route: Route = {
     path: '/:topicPath{.+}?',
@@ -45,35 +49,28 @@ async function handler(ctx): Promise<Data> {
     const topicPath = ctx.req.param('topicPath');
     const link = `${baseUrl}/${topicPath ?? 'latest'}`;
 
-    let cookieJar: any = await cache.get('pnas:cookieJar');
-    const cacheMiss = !cookieJar;
-    cookieJar = cacheMiss ? new CookieJar() : CookieJar.fromJSON(cookieJar);
-    const { data: res } = await got(link, {
-        cookieJar,
+    const { context, page, destroy } = await getPlaywrightPage(link, {
+        closeTimeout: 0,
+        onBeforeLoad: configurePage,
     });
-    if (cacheMiss) {
-        await cache.set('pnas:cookieJar', cookieJar.toJSON());
-    }
-
-    const $ = load(res);
-    const list = $('.card--row-reversed .card-content')
-        .toArray()
-        .map((item): DataItem & { link: string } => {
-            const $item = $(item);
-            const a = $item.find('.article-title a');
-            return {
-                title: a.text(),
-                link: new URL(a.attr('href')!, baseUrl).href,
-                pubDate: parseDate($item.find('.card__meta__date').text()),
-            };
-        });
-
-    const context = await playwright();
-
-    const browser = context.browser();
-    let out: DataItem[];
     try {
-        out = await pMap(
+        await page.turnstile();
+        const response = await page.content();
+        const $ = load(response);
+        await page.close();
+        const list = $('.card--row-reversed .card-content')
+            .toArray()
+            .map((item): DataItem & { link: string } => {
+                const $item = $(item);
+                const a = $item.find('.article-title a');
+                return {
+                    title: a.text(),
+                    link: new URL(a.attr('href')!, baseUrl).href,
+                    pubDate: parseDate($item.find('.card__meta__date').text()),
+                };
+            });
+
+        const items = await pMap(
             list,
             (item) => {
                 // only follow links on the site itself
@@ -84,16 +81,13 @@ async function handler(ctx): Promise<Data> {
                     const page = await context.newPage();
                     let res: string;
                     try {
-                        await setCookies(page, await cookieJar.getCookieString(item.link), '.pnas.org');
-                        await page.route('**/*', (route) => {
-                            const request = route.request();
-                            return request.resourceType() === 'document' ? route.continue() : route.abort();
-                        });
+                        await configurePage(page);
                         logger.http(`Requesting ${item.link}`);
                         await page.goto(item.link, {
                             waitUntil: 'domcontentloaded',
                             referer: link,
                         });
+                        await page.turnstile();
                         await page.waitForSelector('.core-container');
 
                         res = await page.evaluate(() => document.documentElement.getHTML());
@@ -139,20 +133,16 @@ async function handler(ctx): Promise<Data> {
             },
             { concurrency: 3, stopOnError: false }
         );
-    } finally {
-        try {
-            await context.close();
-        } finally {
-            await browser?.close();
-        }
-    }
 
-    return {
-        title: `${$('.banner-widget__content h1').text()} - PNAS`,
-        description: $('.banner-widget__content p').text(),
-        image: 'https://www.pnas.org/favicon.ico',
-        language: 'en-us',
-        link,
-        item: out,
-    };
+        return {
+            title: `${$('.banner-widget__content h1').text()} - PNAS`,
+            description: $('.banner-widget__content p').text(),
+            image: 'https://www.pnas.org/favicon.ico',
+            language: 'en-us',
+            link,
+            item: items,
+        };
+    } finally {
+        await destroy();
+    }
 }
