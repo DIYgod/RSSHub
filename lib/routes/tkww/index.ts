@@ -13,9 +13,9 @@ type Story = DataItem & { url: string; jsonUrl: string; publishTime?: string; su
 export const route: Route = {
     path: '/:column{.+}?',
     categories: ['traditional-media'],
-    example: '/tkww/hong_kong',
+    example: '/tkww/top_news',
     parameters: {
-        column: '欄目，默認為 home (首頁)',
+        column: '欄目，默認為 top_news (新聞精選)',
     },
     features: {
         requirePuppeteer: false,
@@ -39,13 +39,13 @@ export const route: Route = {
     handler,
     description: `::: tip
 欄目可用完整的名稱路徑或網頁路徑。
-如 \`https://www.tkww.hk/top_news/hong_kong\` 對應 \`top_news/hong_kong\` 或 \`新聞/香港\`。
-唯一的目錄名稱也可以單獨使用，例如 \`hong_kong\`；名稱重複時，請使用完整路徑。
+如 \`https://www.tkww.hk/top_news/Exclusive\` 對應 \`top_news/Exclusive\` 或 \`新聞精選/大文獨家\`。
+唯一的目錄名稱也可以單獨使用，例如 \`Exclusive\`；名稱重複時，請使用完整路徑。
 :::`,
 };
 
 async function handler(ctx) {
-    const column: string = ctx.req.param('column') ?? 'home';
+    const column: string = ctx.req.param('column') ?? 'top_news';
 
     const columns = await cache.tryGet('https://www.tkww.hk/columns.json', async () => await got('https://www.tkww.hk/columns.json'), config.cache.routeExpire, false);
 
