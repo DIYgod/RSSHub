@@ -39,7 +39,7 @@ async function handler(ctx) {
     const apiUrl = `https://gitee.com/api/v5/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/commits`;
     const limit = getRouteLimit(ctx, 100);
     const response = await cache.tryGet(
-        `${apiUrl}:${limit}`,
+        `gitee:commits:${apiUrl}:${limit}`,
         async () =>
             (
                 await got(apiUrl, {
@@ -49,7 +49,9 @@ async function handler(ctx) {
                         direction: 'desc',
                     },
                 })
-            ).data
+            ).data,
+        config.cache.routeExpire,
+        false
     );
 
     const items = response.map((item) => ({
