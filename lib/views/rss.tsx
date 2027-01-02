@@ -27,7 +27,7 @@ const RSS: FC<{ data: Data }> = ({ data }) => {
                 <webMaster>contact@rsshub.app (RSSHub)</webMaster>
                 {data.itunes_author && <itunes:author>{data.itunes_author}</itunes:author>}
                 {data.itunes_category && <itunes:category text={data.itunes_category} />}
-                {data.itunes_author && <itunes:explicit>{data.itunes_explicit || 'false'}</itunes:explicit>}
+                {data.itunes_author && <itunes:explicit>{String(data.itunes_explicit || false)}</itunes:explicit>}
                 <language>{data.language || 'en'}</language>
                 {data.image && (
                     <image>
