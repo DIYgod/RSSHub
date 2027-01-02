@@ -1,7 +1,7 @@
 import { load } from 'cheerio';
 import type { Context } from 'hono';
 
-import { renderDescription } from '@/routes/kickstarter/templates/description';
+import InvalidParameterError from '@/errors/types/invalid-parameter';
 import type { Data, DataItem, Route } from '@/types';
 import { ViewType } from '@/types';
 import cache from '@/utils/cache';
@@ -9,6 +9,8 @@ import ofetch from '@/utils/ofetch';
 import { getPlaywrightPage } from '@/utils/playwright';
 import { getRouteLimit } from '@/utils/route-limit';
 import { parseDate } from '@/utils/time';
+
+import { renderDescription } from './templates/description';
 
 const rootUrl = 'https://www.kickstarter.com';
 
@@ -63,7 +65,7 @@ export const route: Route = {
     path: '/discover/:sort?/:category{.+}?',
     name: 'Discover Projects',
     url: 'www.kickstarter.com/discover',
-    example: '/kickstarter/discover/pwl/technology/software',
+    example: '/kickstarter/discover/newest/technology',
     parameters: {
         sort: {
             description: 'Sort order or collection',
@@ -153,7 +155,7 @@ const request = (get: ReturnType<typeof requester>['get'], slug: string) =>
         const categoryData = $('[data-category]').attr('data-category');
         const parentData = $('[data-parent-category]').attr('data-parent-category');
         if (!categoryData) {
-            throw new Error(`Unknown Kickstarter category "${slug}". Use a slug from www.kickstarter.com/discover/categories, such as "technology" or "technology/software".`);
+            throw new InvalidParameterError(`Unknown Kickstarter category "${slug}". Use a slug from www.kickstarter.com/discover/categories, such as "technology" or "technology/software".`);
         }
         const category = JSON.parse(categoryData).category as KickstarterCategory;
         const parent = parentData ? (JSON.parse(parentData).category as KickstarterCategory | null) : null;
@@ -189,7 +191,7 @@ const renderProject = (project: Project): DataItem => {
 async function handler(ctx: Context): Promise<Data> {
     const { sort = 'magic', category } = ctx.req.param();
     if (!isSort(sort)) {
-        throw new Error(`Unknown sort "${sort}". Use one of: ${Object.keys(sorts).join(', ')}.`);
+        throw new InvalidParameterError(`Unknown sort "${sort}". Use one of: ${Object.keys(sorts).join(', ')}.`);
     }
     const sortConfig = sorts[sort];
     const limit = getRouteLimit(ctx, 20);
