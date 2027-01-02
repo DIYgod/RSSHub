@@ -131113,6 +131113,44 @@ export default {
     "url": "remnote.com",
     "lang": "en"
   },
+  "replaio": {
+    "routes": {
+      "/podcasts/:id": {
+        "path": "/podcasts/:id",
+        "categories": [
+          "multimedia"
+        ],
+        "view": 4,
+        "example": "/replaio/podcasts/global-news-podcast-skexBv",
+        "parameters": {
+          "id": "Podcast ID, the last part of the podcast page URL"
+        },
+        "features": {
+          "supportPodcast": true
+        },
+        "radar": [
+          {
+            "source": [
+              "replaio.com/podcasts/:id",
+              "replaio.com/:lang/podcasts/:id"
+            ],
+            "target": "/podcasts/:id"
+          }
+        ],
+        "name": "Podcast",
+        "maintainers": [
+          "TonyRL"
+        ],
+        "url": "replaio.com/podcasts",
+        "location": "podcast.ts",
+        "module": () => import('@/routes/replaio/podcast.ts')
+      }
+    },
+    "apiRoutes": {},
+    "name": "Replaio",
+    "url": "replaio.com",
+    "lang": "en"
+  },
   "rescuetime": {
     "routes": {
       "/release-notes/:os?": {

@@ -49831,6 +49831,20 @@
       }
     ]
   },
+  "replaio.com": {
+    "_name": "Replaio",
+    ".": [
+      {
+        "title": "Podcast",
+        "docs": "https://docs.rsshub.app/routes/replaio",
+        "source": [
+          "/podcasts/:id",
+          "/:lang/podcasts/:id"
+        ],
+        "target": "/replaio/podcasts/:id"
+      }
+    ]
+  },
   "researchgate.net": {
     "_name": "ResearchGate",
     ".": [

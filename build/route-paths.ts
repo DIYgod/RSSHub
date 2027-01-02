@@ -2993,6 +2993,7 @@ export type RoutePath =
   | `/rebase/geekdaily`
   | `/reinet/publications`
   | `/remnote/changelog`
+  | `/replaio/podcasts/:id`
   | `/rescuetime/release-notes/:os?`
   | `/researchgate/publications/:id`
   | `/resetera/thread/:id`
