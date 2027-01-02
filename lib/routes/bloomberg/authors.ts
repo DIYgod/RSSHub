@@ -75,6 +75,7 @@ async function handler(ctx): Promise<Data> {
     if (source === 'rss' || list.length === 0) {
         list = (await rssParser.parseURL(`${link}.rss`)).items;
     }
+
     const item = await pMap(list, (item) => parseArticle(item), { concurrency: 1 });
     const authorName = item.find((i) => i.author)?.author ?? slug;
 

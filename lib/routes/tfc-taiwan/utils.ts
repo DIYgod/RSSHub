@@ -1,5 +1,6 @@
 import { load } from 'cheerio';
 
+import { config } from '@/config';
 import cache from '@/utils/cache';
 import ofetch from '@/utils/ofetch';
 import { parseDate } from '@/utils/time';
@@ -39,11 +40,15 @@ const parsePostItem = (item) => {
 export const parseItem = (postsResponse) => postsResponse.map((item) => parsePostItem(item));
 
 export const parsePost = (limit, categoryId) =>
-    cache.tryGet(`tfc-taiwan:posts:${categoryId ?? 'latest'}:${limit}`, () =>
-        ofetch(`${baseUrl}/wp-json/wp/v2/posts`, {
-            query: {
-                categories: categoryId,
-                per_page: limit,
-            },
-        })
+    cache.tryGet(
+        `tfc-taiwan:posts:v2:${categoryId ?? 'latest'}:${limit}`,
+        () =>
+            ofetch(`${baseUrl}/wp-json/wp/v2/posts`, {
+                query: {
+                    categories: categoryId,
+                    per_page: limit,
+                },
+            }),
+        config.cache.routeExpire,
+        false
     );

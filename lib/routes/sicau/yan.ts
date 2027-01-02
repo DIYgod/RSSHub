@@ -8,8 +8,8 @@ import { parseDate } from '@/utils/time';
 export const route: Route = {
     path: '/yan/:category?',
     categories: ['university'],
-    example: '/sicau/yan/xwgg',
-    parameters: { category: '分类，见下表，默认为新闻公告' },
+    example: '/sicau/yan/tzgg',
+    parameters: { category: '分类，见下表，默认为通知公告' },
     features: {
         requireConfig: false,
         requirePuppeteer: false,
@@ -27,16 +27,16 @@ export const route: Route = {
     maintainers: ['nczitzk'],
     handler,
     url: 'yan.sicau.edu.cn/',
-    description: `| 新闻公告 | 学术报告 |
+    description: `| 通知公告 | 新闻动态 |
 | -------- | -------- |
-| xwgg     | xsbg     |`,
+| tzgg     | xwdt     |`,
 };
 
 async function handler(ctx) {
-    const category = ctx.req.param('category') ?? 'xwgg';
+    const category = ctx.req.param('category') ?? 'tzgg';
 
     const rootUrl = 'https://yan.sicau.edu.cn';
-    const currentUrl = `${rootUrl}/index/${category}.htm`;
+    const currentUrl = `${rootUrl}/${category === 'tzgg' ? '' : 'index/'}${category}.htm`;
     const response = await got({
         method: 'get',
         url: currentUrl,
@@ -44,15 +44,16 @@ async function handler(ctx) {
 
     const $ = load(response.data);
 
-    const list = $('.list-4 a[title]')
+    const list = $('li[id^="line_u"] a')
         .slice(0, 10)
         .toArray()
         .map((item): DataItem & { link: string } => {
             const $item = $(item);
 
             return {
-                title: $item.text(),
-                link: `${rootUrl}${$item.attr('href')!.replace(/^\.\./, '/')}`,
+                title: $item.find('.title').text().trim(),
+                link: new URL($item.attr('href')!, currentUrl).href,
+                pubDate: parseDate($item.find('.leftDate').text(), 8),
             };
         });
 
@@ -66,7 +67,6 @@ async function handler(ctx) {
                 const content = load(detailResponse.data);
 
                 item.description = content('.v_news_content').html();
-                item.pubDate = parseDate(detailResponse.data.match(/发布时间: (\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})/)[1], 'YYYY-MM-DD HH:mm:ss', 8);
 
                 return item;
             })

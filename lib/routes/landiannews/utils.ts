@@ -1,3 +1,4 @@
+import { load } from 'cheerio';
 import sanitizeHtml from 'sanitize-html';
 
 import cache from '@/utils/cache';
@@ -27,12 +28,23 @@ const fetchTaxonomy = async (slug: string, type: 'categories' | 'tags') => {
 const fetchCategory = async (categorySlug: string) => await fetchTaxonomy(categorySlug, 'categories');
 const fetchTag = async (tagSlug: string) => await fetchTaxonomy(tagSlug, 'tags');
 
+/** Replaces every `article.post-card` with a plain `<p><a>` link built from its `a.title`. */
+const replacePostCards = (html: string) => {
+    const $ = load(html, null, false);
+    $('article.post-card').each((_, card) => {
+        const title = $(card).find('a.title');
+        const link = $('<a>').attr('href', title.attr('href')).text(title.text());
+        $(card).replaceWith($('<p>').append(link));
+    });
+    return $.html();
+};
+
 async function fetchNewsItems(apiUrl: string) {
     const data = await ofetch(apiUrl);
 
     return data.map((item) => ({
         title: getRenderedText(item.title.rendered),
-        description: item.content.rendered,
+        description: replacePostCards(item.content?.rendered ?? ''),
         link: item.link,
         pubDate: getPubDate(item.date_gmt, item.date),
         author: item._embedded.author[0].name,

@@ -29,13 +29,16 @@ export const route: Route = {
     maintainers: ['LogicJake'],
     handler,
 };
+
 async function handler(ctx) {
     const id = ctx.req.param('id');
     const limit = getRouteLimit(ctx, 12);
     const link = `${baseUrl}/u/${id}`;
+
     const data = (await got(link)).data;
     const $ = load(data);
     const name = $('.author--meta .name').text() || $('title').text().split(' | ', 1)[0];
+
     const list = $('.post--card')
         .slice(0, limit)
         .toArray()
@@ -48,7 +51,9 @@ async function handler(ctx) {
                 pubDate: parseArticleDate($item.find('time').text()),
             };
         });
+
     const items = await pMap(list, parseUserArticle, { concurrency: 3 });
+
     return {
         title: `${name}的文章-人人都是产品经理`,
         description: $('.author--meta .description').text(),

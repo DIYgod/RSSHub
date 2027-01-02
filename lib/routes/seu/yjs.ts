@@ -4,6 +4,7 @@ import pMap from 'p-map';
 import type { DataItem, Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
+import { replacePlayers } from '@/utils/sudy-cms';
 import { parseDate } from '@/utils/time';
 
 const url = 'https://seugs.seu.edu.cn/26671/list.htm';
@@ -53,6 +54,7 @@ async function handler() {
             ...(await cache.tryGet(item.link!, async () => {
                 const response = await got(item.link);
                 const $ = load(response.data);
+                replacePlayers($);
                 return { description: $('.wp_articlecontent').html() };
             })),
         }),

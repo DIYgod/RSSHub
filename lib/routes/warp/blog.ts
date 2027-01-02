@@ -38,6 +38,7 @@ async function handler() {
     if (!feed.title) {
         throw new Error('Warp blog feed has no title');
     }
+
     const items = await pMap(
         feed.items,
         async (item) => {
@@ -59,6 +60,7 @@ async function handler() {
                 main.find('[preload]').removeAttr('preload');
                 return { description: main.html() };
             });
+
             return {
                 title,
                 link,
@@ -70,6 +72,7 @@ async function handler() {
         },
         { concurrency: 3 }
     );
+
     return {
         title: feed.title,
         link: feed.link,

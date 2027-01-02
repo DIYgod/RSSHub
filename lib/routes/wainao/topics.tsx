@@ -45,6 +45,9 @@ type Story = {
         };
     };
     last_updated_date: number | string;
+    description?: {
+        basic?: string;
+    };
 };
 function renderDescription(elements: ContentElement[] | undefined, title: string): Pick<DataItem, 'description' | 'content'> {
     const html = renderToString(
@@ -77,6 +80,10 @@ export async function fetchEmbeddedStory(url: string): Promise<Pick<DataItem, 'd
     const $ = load(response);
     const article = $('article');
     if (!article.length) {
+        // Interactive specials are React apps rendered in the browser
+        if ($('div#root').length) {
+            return {};
+        }
         throw new Error(`Wainao embedded story has no article: ${url}`);
     }
     article.prepend(
@@ -116,6 +123,7 @@ const handler = async (ctx: Context): Promise<Data> => {
     const baseUrl = 'https://www.wainao.me';
     const targetUrl: string = new URL(`topics/${id}`, baseUrl).href;
     const apiUrl: string = new URL('pf/api/v3/content/fetch/story-feed-sections', baseUrl).href;
+
     const response = await ofetch<{
         content_elements: Story[];
     }>(apiUrl, {
@@ -128,9 +136,11 @@ const handler = async (ctx: Context): Promise<Data> => {
             _website: 'wainao',
         },
     });
+
     const targetResponse = await ofetch(targetUrl);
     const $: CheerioAPI = load(targetResponse);
     const language = ($('html').attr('lang') ?? 'zh-CN') as Language;
+
     const items = await pMap(
         response.content_elements.slice(0, limit),
         async (item): Promise<DataItem> => {
@@ -147,8 +157,10 @@ const handler = async (ctx: Context): Promise<Data> => {
             const guid: string = item.website_url;
             const image = item.promo_items.basic.url;
             const updated = item.last_updated_date;
+
             const processedItem: DataItem = {
                 title,
+                description: item.description?.basic,
                 ...details,
                 pubDate: parseDate(pubDate),
                 link: linkUrl ? new URL(linkUrl, baseUrl).href : undefined,
@@ -161,10 +173,12 @@ const handler = async (ctx: Context): Promise<Data> => {
                 updated: parseDate(updated),
                 language,
             };
+
             return processedItem;
         },
         { concurrency: 3 }
     );
+
     return {
         title: $('title').text(),
         description: $('meta[property="og:title"]').attr('content'),
@@ -176,6 +190,7 @@ const handler = async (ctx: Context): Promise<Data> => {
         id: targetUrl,
     };
 };
+
 export const route: Route = {
     path: '/topics/:id?',
     name: '主题',

@@ -7,6 +7,7 @@ import type { DataItem, Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
 import ofetch from '@/utils/ofetch';
+import { replacePlayers } from '@/utils/sudy-cms';
 import { parseDate } from '@/utils/time';
 
 export const route: Route = {
@@ -61,6 +62,7 @@ async function handler() {
                     const response = await ofetch.raw(item.link!);
                     const html = response._data;
                     const $ = load(html);
+                    replacePlayers($);
                     const content = external ? $('#js_content') : $('.wp_articlecontent');
                     if (external) {
                         if (new URL(response.url).pathname === '/mp/wappoc_appmsgcaptcha' || (!content.length && $('script[src="https://captcha.gtimg.com/TCaptcha.js"]').length)) {

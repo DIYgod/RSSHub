@@ -3,7 +3,7 @@ import { html, raw } from 'hono/html';
 
 import type { Route } from '@/types';
 import got from '@/utils/got';
-import { PRESETS } from '@/utils/header-generator';
+import { generateHeaders, PRESETS } from '@/utils/header-generator';
 
 export const route: Route = {
     path: '/forum/:id',
@@ -33,7 +33,9 @@ async function handler(ctx) {
 
     // Reason: forum.qidian.com redirects and PC site has anti-bot JS challenge;
     // mobile book page embeds forum posts via seoBookCirclePost
-    const response = await got(`https://m.qidian.com/book/${id}.html`, { headerGeneratorOptions: PRESETS.MODERN_IOS });
+    // Book pages answer desktop browsers with a captcha, and the Worker ignores headerGeneratorOptions
+    const headers = { 'user-agent': generateHeaders(PRESETS.MODERN_IOS)['user-agent'] };
+    const response = await got(`https://m.qidian.com/book/${id}.html`, { headers });
     const $ = load(response.data);
     const { pageContext } = JSON.parse($('#vite-plugin-ssr_pageContext').text());
     const pageData = pageContext.pageProps.pageData;

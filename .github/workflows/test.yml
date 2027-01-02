@@ -46,7 +46,7 @@ jobs:
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
             - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-            - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
               with:
                   node-version: ${{ matrix.node-version }}
                   cache: 'pnpm'
@@ -68,7 +68,7 @@ jobs:
             - parallel:
                   - name: Upload coverage to Codecov
                     if: ${{ matrix.node-version == 'lts/*' }}
-                    uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+                    uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
                     with:
                         token: ${{ secrets.CODECOV_TOKEN }} # not required for public repos as documented, but seems broken
                   - name: Upload coverage to GitHub
@@ -89,16 +89,16 @@ jobs:
                 node-version: [latest, lts/*]
                 # The bundled Chromium is covered by the vitest job, which installs it and runs these tests on the same Node versions
                 # Ubuntu's chromium-browser is not tested: on noble it only installs the Chromium snap, so the job failed whenever
-                # the snap store timed out, and the Chromium-bundled Docker image uses Debian's native package, not the snap
+                # the snap store timed out, and the Chromium-bundled Docker image uses Brave Origin, not the snap
                 chromium:
-                    - name: Chrome from Google
-                      dependency: google-chrome-stable
+                    - name: Brave Origin
+                      dependency: brave-origin
                       environment: '{ "PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD": "1" }'
         name: Vitest Playwright on Node ${{ matrix.node-version }} with ${{ matrix.chromium.name }}
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
             - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-            - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
               with:
                   node-version: ${{ matrix.node-version }}
                   cache: 'pnpm'
@@ -111,19 +111,17 @@ jobs:
             - name: Install Chromium
               run: |
                   set -eux
-                  curl -s "https://dl.google.com/linux/linux_signing_key.pub" | gpg --dearmor |
-                    sudo tee /etc/apt/trusted.gpg.d/google-chrome.gpg > /dev/null
-                  echo "deb [arch=amd64] https://dl.google.com/linux/chrome/deb/ stable main" |
-                    sudo tee /etc/apt/sources.list.d/google-chrome.list > /dev/null
+                  sudo curl -fsSLo /usr/share/keyrings/brave-browser-archive-keyring.gpg https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg
+                  sudo curl -fsSLo /etc/apt/sources.list.d/brave-browser.sources https://brave-browser-apt-release.s3.brave.com/brave-browser.sources
                   sudo apt-get update
-                  sudo apt-get install -yq --no-install-recommends ${{ matrix.chromium.dependency }}
+                  sudo apt-get install -yq --no-install-recommends ${{ matrix.chromium.dependency }} xvfb
             - name: Test Playwright
               run: |
                   set -eux
                   if [ -n "${{ matrix.chromium.dependency }}" ]; then
                     export CHROMIUM_EXECUTABLE_PATH="$(which ${{ matrix.chromium.dependency }})"
                   fi
-                  pnpm run vitest playwright
+                  PLAYWRIGHT_HEADLESS=false xvfb-run pnpm run vitest playwright
 
     all:
         runs-on: ubuntu-latest
@@ -139,7 +137,7 @@ jobs:
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
             - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-            - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
               with:
                   node-version: ${{ matrix.node-version }}
                   cache: 'pnpm'

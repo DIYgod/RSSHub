@@ -149,6 +149,7 @@ export async function handler(ctx) {
                                 });
 
                                 const image = load(imageResponse.data);
+
                                 const imageUrl = image('#img').attr('src');
                                 if (!imageUrl) {
                                     throw new Error(`No public image was found on ${imagePage}. Please check the original image page.`);

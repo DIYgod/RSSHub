@@ -114,6 +114,7 @@ async function handler(ctx) {
 
             const pageUrls = await cache.tryGet(`${chapterUrl}:pages`, async () => {
                 const chapterResponse = await ofetch<ChapterDetailResponse>(chapterUrl, { headers });
+
                 return chapterResponse.data.chapterInfo.page_url || [];
             });
 

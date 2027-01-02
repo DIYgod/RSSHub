@@ -5,6 +5,12 @@ export const namespace: Namespace = {
     url: 'weibo.com',
     description: `::: warning
 微博会针对请求的来源地区返回不同的结果。一个已知的例子为：部分视频因未知原因仅限中国大陆境内访问 (CDN 域名为 \`locallimit.us.sinaimg.cn\` 而非 \`f.video.weibocdn.com\`)。若一条微博含有这种视频且 RSSHub 实例部署在境外，抓取到的微博可能不含视频。将 RSSHub 部署在境内有助于抓取这种视频，但阅读器也必须处于境内网络环境以加载视频。
+
+若阅读器中已显示视频但无法播放，请检查浏览器的网络请求：
+
+- 普通视频：若 \`f.video.weibocdn.com\` 返回 403，请检查阅读器是否省略了 \`Referer\`。微博可能要求请求来自微博页面。自建实例可参考[多媒体处理](https://docs.rsshub.app/zh/guide/parameters#多媒体处理)，通过 \`multimedia_hotlink_template\` 将视频请求转发给能设置微博 \`Referer\` 的代理。
+- Live Photo：若 \`.mov\` 文件能下载但无法在阅读器中播放，请检查浏览器是否支持该视频格式，或用本地播放器打开。
+
 :::
 
 ::: warning

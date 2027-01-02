@@ -77,6 +77,7 @@ async function handler(ctx) {
             });
             {
                 const details = resolvedValue1;
+
                 return {
                     title: item.title,
                     link: `https://sspai.com/post/${item.id}`,

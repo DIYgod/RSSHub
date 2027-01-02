@@ -128,6 +128,7 @@ async function handler(ctx) {
 
     const items = itemsPerDate.flatMap((currentItems) => {
         const currentFullItems = isFull ? currentItems.filter((item) => /（\d{4}(?:\.\d{2}){2}）/.test(item.title)) : [];
+
         return currentFullItems.length === 0 ? currentItems : currentFullItems;
     });
 

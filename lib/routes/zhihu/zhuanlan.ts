@@ -27,6 +27,7 @@ export const route: Route = {
     maintainers: ['DIYgod'],
     handler,
 };
+
 async function handler(ctx) {
     const id = ctx.req.param('id');
     // 知乎专栏链接存在两种格式, 一种以 'zhuanlan.' 开头, 另一种新增的以 'c_' 结尾
@@ -34,18 +35,22 @@ async function handler(ctx) {
     if (id.startsWith('c_')) {
         url = `https://www.zhihu.com/column/${id}`;
     }
+
     const get = (path = '') => ofetch(`https://zhuanlan.zhihu.com/api/columns/${id}${path}`, { parseResponse: JSON.parse });
     const [column, listRes, pinnedRes] = await Promise.all([get(), get('/items'), get('/pinned-items/v2')]);
     const list = [...listRes.data, ...pinnedRes.data];
+
     const item = list.map((item) => {
         if (item.type === 'pin') {
             return generatePinData([item])[0];
         }
+
         // 当专栏内文章内容不含任何文字时, 返回空字符, 以免直接报错
         let description = '';
         if (item.content) {
             description = processImage(item.content);
         }
+
         let title: string;
         let link: string;
         let author: string;
@@ -56,13 +61,17 @@ async function handler(ctx) {
                 author = item.question.author ? item.question.author.name : '';
                 link = `https://www.zhihu.com/question/${item.question.id}/answer/${item.id}`;
                 pubDate = parseDate(item.created_time, 'X');
+
                 break;
+
             case 'article':
                 title = item.title;
                 link = item.url;
                 author = item.author.name;
                 pubDate = parseDate(item.created, 'X');
+
                 break;
+
             case 'zvideo':
                 // 如果类型是zvideo，id即为视频地址参数
                 title = item.title;
@@ -71,7 +80,9 @@ async function handler(ctx) {
                 pubDate = parseDate(item.created_at, 'X');
                 // 判断是否存在视频简介
                 description = item.description ? `${item.description} <br> <br> <a href="${link}">视频内容请跳转至原页面观看</a>` : `<a href="${link}">视频内容请跳转至原页面观看</a>`;
+
                 break;
+
             default:
                 throw new Error(`Unknown type: ${item.type}`);
         }
@@ -85,6 +96,7 @@ async function handler(ctx) {
             image: item.title_image,
         };
     });
+
     return {
         description: column.description,
         item,

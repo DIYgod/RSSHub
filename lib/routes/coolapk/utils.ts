@@ -16,7 +16,7 @@ const get_app_token = () => {
     const DEVICE_ID = getRandomDEVICE_ID();
     const now = Math.round(Temporal.Now.instant().epochMilliseconds / 1000);
     const hex_now = '0x' + now.toString(16);
-    const md5_now = md5(now.toString());
+    const md5_now = md5(String(now));
     const s = 'token://com.coolapk.market/c67ef5943784d09750dcfbb31020f0ab?' + md5_now + '$' + DEVICE_ID + '&com.coolapk.market';
     const md5_s = md5(Buffer.from(s).toBase64());
     const token = md5_s + DEVICE_ID + hex_now;

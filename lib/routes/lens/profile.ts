@@ -68,6 +68,7 @@ export const route: Route = {
 
 async function handler(ctx) {
     const handle = ctx.req.param('handle');
+
     const { account } = await request<{ account?: Account }>(profileQuery, { request: { username: { localName: handle, namespace: lensNamespace } } });
     if (!account) {
         throw new Error(`Lens profile "${handle}" was not found. Check the Lens handle.`);

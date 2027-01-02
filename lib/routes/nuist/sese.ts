@@ -1,6 +1,7 @@
 import { load } from 'cheerio';
 import pMap from 'p-map';
 
+import InvalidParameterError from '@/errors/types/invalid-parameter';
 import type { DataItem, Route } from '@/types';
 import cache from '@/utils/cache';
 
@@ -12,7 +13,7 @@ const baseUrl = 'https://sese.nuist.edu.cn';
 export const route: Route = {
     path: '/sese/:category?',
     categories: ['university'],
-    example: '/nuist/sese/tzgg1',
+    example: '/nuist/sese/tzgg',
     parameters: { category: '默认为通知公告' },
     features: {
         requireConfig: false,
@@ -25,26 +26,37 @@ export const route: Route = {
     name: 'NUIST ESE（南信大环科院）',
     maintainers: ['gylidian'],
     handler,
-    description: `| 通知公告 | 新闻快讯 | 学术动态 | 学生工作 | 研究生教育 | 本科教育 |
-| -------- | -------- | -------- | -------- | ---------- | -------- |
-| tzgg1    | xwkx     | xsdt1    | xsgz1    | yjsjy1     | bkjy1    |`,
+    description: `| 通知公告 | 学院动态 | 学术动态 | 学生工作 | 研究生教育 | 本科生教育 |
+| -------- | -------- | -------- | -------- | ---------- | ---------- |
+| tzgg     | xydt     | xsdt     | xsgz     | yjsjy      | bksjy      |`,
+};
+
+const categories = {
+    tzgg: 'tzgg',
+    xydt: 'index/xydt',
+    xsdt: 'xsdt',
+    xsgz: 'rcpy/xsgz1',
+    yjsjy: 'rcpy/yjsjy1',
+    bksjy: 'rcpy/bksjy',
 };
 
 async function handler(ctx) {
-    const { category = 'tzgg1' } = ctx.req.param();
-    const link = `${baseUrl}/${category}.htm`;
+    const { category = 'tzgg' } = ctx.req.param();
+    if (!Object.hasOwn(categories, category)) {
+        throw new InvalidParameterError(`Unknown category: ${category}. Choose ${Object.keys(categories).join(', ')}.`);
+    }
+    const link = `${baseUrl}/${categories[category]}.htm`;
 
     const response = await got(link);
     const $ = load(response.data);
-    const list = $('#ctl00_ctl00_mainbody_rightbody_listcontent_NewsList .gridline')
+    const list = $('.text-list li')
         .toArray()
         .map((item): DataItem & { link: string } => {
             const $item = $(item);
             return {
-                title: $item.find('a').eq(1).attr('title') || $item.find('a').eq(1).text(),
-                link: new URL($item.find('a').eq(1).attr('href')!, baseUrl).href,
-                category: $item.find('a').eq(0).text(),
-                pubDate: parseCampusDate($($item).find('.gridlinedate').text()),
+                title: $item.find('a').text(),
+                link: new URL($item.find('a').attr('href')!, link).href,
+                pubDate: parseCampusDate($item.find('.dat').text()),
             };
         });
 
@@ -62,7 +74,7 @@ async function handler(ctx) {
     );
 
     return {
-        title: baseTitle + '：' + $('.lmtitle').text(),
+        title: baseTitle + '：' + $('.position h3').text().trim(),
         description: $('meta[name=description]').attr('content'),
         link,
         item: items,

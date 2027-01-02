@@ -56,7 +56,9 @@ async function handler(ctx: Context): Promise<Data> {
             if (!href) {
                 return;
             }
+
             const date = cddm === '02' ? `${$item.find('.year').text()}-${$item.find('.day').text()}` : $item.find('i').text().replaceAll('.', '-');
+
             return {
                 title: $link.find('p, h5').text(),
                 link: new URL(href, currentUrl).href,

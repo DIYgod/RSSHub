@@ -99,6 +99,7 @@ async function handler(): Promise<Data> {
                 throw new Error('VS Code blog feed item has no link or title');
             }
             const detail = await cache.tryGet(`vscode:article:v4:${link}`, () => fetchArticle(link));
+
             return {
                 title,
                 link,

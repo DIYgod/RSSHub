@@ -43,7 +43,8 @@ const request = async (url: string, init: Omit<RequestInit, 'headers'>, headers:
                 ...headers,
             },
             signal: requestSignal(),
-        });
+            publicOnly: false,
+        } as RequestInit);
     } catch (error) {
         logger.error('HTTP cache request failed:', error);
         return null;

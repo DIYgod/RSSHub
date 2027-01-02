@@ -40,12 +40,14 @@ async function handler(ctx) {
     if (categoryTitles[category] === undefined) {
         category = 'xxxw';
     }
+
     const response = await got({
         method: 'get',
         url: 'http://www.xaut.edu.cn/index/' + categoryPaths[category],
     });
     const data = response.body;
     const $ = load(data);
+
     const list = $('div.nlist ul li')
         .toArray()
         .map((item): DataItem => {
@@ -53,12 +55,14 @@ async function handler(ctx) {
             const link = new URL($item.find('a').attr('href')!, 'http://www.xaut.edu.cn/index/' + categoryPaths[category]).href;
             const pubDate = parseDateStrict($item.find('div.time').text(), 'YYYY-MM-DD', 8);
             const title = $item.find('h5').text();
+
             return {
                 title,
                 link,
                 pubDate,
             };
         });
+
     return {
         title: '西安理工大学官网-' + categoryTitles[category],
         link: 'http://www.xaut.edu.cn',

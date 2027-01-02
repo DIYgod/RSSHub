@@ -21,6 +21,7 @@ export const route: Route = {
     maintainers: ['nczitzk'],
     handler,
 };
+
 async function handler() {
     const rootUrl = 'https://xueba.youdao.com';
     const apiUrl = `${rootUrl}/yws/mapi/xueba/library?method=realTimeCollect&count=10`;
@@ -32,6 +33,7 @@ async function handler() {
         },
         parseResponse: JSON.parse,
     });
+
     const list = response.Clt.map((item) => ({
         type: item.type,
         title: `${item.name} 保存了 ${item.title}`,
@@ -39,6 +41,7 @@ async function handler() {
         link: `https://note.youdao.com/publicshare/?id=${item.shareKey}`,
         guid: `${item.shareKey}:${item.time}:${item.name}`,
     }));
+
     const items = await pMap(
         list,
         async (item) => {
@@ -59,6 +62,7 @@ async function handler() {
         },
         { concurrency: 3, stopOnError: false }
     );
+
     return {
         title: '笔记最新动态 - 有道云笔记',
         link: `${rootUrl}/web/index.html`,

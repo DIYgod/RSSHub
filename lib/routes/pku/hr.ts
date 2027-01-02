@@ -40,6 +40,7 @@ const rootUrl = 'https://hr.pku.edu.cn/';
 async function getArticle(item: DataItem) {
     const article = await cache.tryGet(`pku:hr:article:v2:${item.link}`, async () => {
         const response = await got(item.link!);
+
         const $ = load(response.data);
         return {
             description: $('.gp-article').html(),

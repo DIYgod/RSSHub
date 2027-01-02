@@ -90,7 +90,7 @@ export async function handler(ctx) {
 
     items = await Promise.all(
         items.map((item) =>
-            cache.tryGet(item.link!, async () => {
+            cache.tryGet(`gov:zhengce:${item.link}`, async () => {
                 const { data: detailResponse } = await got(item.link);
 
                 const content = load(detailResponse);

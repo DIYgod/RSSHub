@@ -96,6 +96,7 @@ async function handler(ctx) {
                 description: await cache.tryGet(item.guid + ':body', async () => {
                     const response = await ofetch(item.guid!);
                     const $ = load(response);
+
                     return md.render($('div#torrent-description.panel-body[markdown-text]').text());
                 }),
             }),

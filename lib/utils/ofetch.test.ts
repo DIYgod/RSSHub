@@ -65,7 +65,7 @@ describe('ofetch', () => {
         });
 
         await new Promise<void>((resolve) => {
-            server.listen(0, resolve);
+            server.listen(0, '127.0.0.1', resolve);
         });
         const address = server.address();
         if (!isAddressInfo(address)) {

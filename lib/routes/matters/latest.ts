@@ -72,7 +72,7 @@ export const route: Route = {
     handler,
     radar: [
         {
-            source: ['matters.town'],
+            source: ['matters.icu'],
         },
     ],
     description: `| 最新   | 热门 | 精华    |

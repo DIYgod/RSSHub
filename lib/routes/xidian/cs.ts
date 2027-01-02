@@ -7,6 +7,7 @@ import got from '@/utils/got';
 import { parseDate } from '@/utils/time';
 
 const baseUrl = 'https://cs.xidian.edu.cn';
+
 const struct = {
     xyxw: {
         selector: {
@@ -58,6 +59,7 @@ const struct = {
         path: 'jyzhaop',
     },
 };
+
 export const route: Route = {
     path: '/cs/:category?',
     categories: ['university'],
@@ -90,11 +92,14 @@ export const route: Route = {
         },
     ],
 };
+
 async function handler(ctx) {
     const { category = 'xyxw' } = ctx.req.param();
     const url = `${baseUrl}/${struct[category].path}.htm`;
     const response = await got(url);
+
     const $ = load(response.data);
+
     let items = $(struct[category].selector.list)
         .toArray()
         .map((item): DataItem => {
@@ -105,6 +110,7 @@ async function handler(ctx) {
                 pubDate: parseDate($item.find('span').text()),
             };
         });
+
     items = await pMap(
         items,
         async (item) => {
@@ -127,6 +133,7 @@ async function handler(ctx) {
         },
         { concurrency: 3, stopOnError: false }
     );
+
     return {
         title: $('title').text(),
         link: url,

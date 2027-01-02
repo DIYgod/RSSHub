@@ -1,4 +1,5 @@
 import { load } from 'cheerio';
+import pMap from 'p-map';
 
 import type { DataItem, Route } from '@/types';
 import cache from '@/utils/cache';
@@ -6,6 +7,11 @@ import got from '@/utils/got';
 import { parseDate, parseRelativeDate } from '@/utils/time';
 
 const host = 'https://guangdiu.com';
+
+function parsePublishTime(text: string) {
+    const value = text.trim();
+    return parseRelativeDate(value, 8) ?? parseDate(value, 'MM-DD HH:mm', 8);
+}
 
 export const route: Route = {
     path: '/search/:query?',
@@ -34,23 +40,39 @@ async function handler(ctx) {
         .toArray()
         .map((item): DataItem => ({
             title: $(item).find('a.goodname').text(),
-            link: `${host}/${$(item).find('a.goodname').attr('href')}`,
+            link: `${host}/m/mdetail.php?id=${new URL($(item).find('a.goodname').attr('href')!, host).searchParams.get('id')!}`,
         }));
 
-    const items = await Promise.all(
-        list.map(async (item) => {
+    const items = await pMap(
+        list,
+        async (item) => {
             const article = await cache.tryGet(`guangdiu:search:article:${item.link}`, async () => {
-                const detailResponse = await got(item.link);
+                const id = new URL(item.link!).searchParams.get('id');
+                if (!id) {
+                    throw new Error(`逛丢详情链接缺少 id, url=${item.link}`);
+                }
+
+                const detailUrl = `${host}/m/loadsingle.php?id=${id}`;
+                const detailResponse = await got(detailUrl);
                 const $ = load(detailResponse.data);
 
-                const description = $('#dabstract').html()! + $('a.dgotobutton').html('前往购买');
-                const publishTime = $('.dinfoweibo').children(':not(.latesttime)').remove().end().text().trim();
-                const pubDate = /^\d{4}-\d{2}-\d{2}/.test(publishTime) ? parseDate(publishTime, 8) : publishTime && !/^\d{1,2}-\d{1,2}\s/.test(publishTime) ? parseRelativeDate(publishTime) : undefined;
+                if ($('.verify-wrap').length > 0 || $('.verify-title').length > 0 || detailResponse.data.includes('请完成安全验证')) {
+                    throw new Error(`逛丢详情触发安全验证, id=${id}, url=${detailUrl}; 请稍后重试或检查出口 IP`);
+                }
+
+                const abstract = $('.remoteabstract').html();
+                if (!abstract) {
+                    throw new Error(`逛丢详情正文缺失, id=${id}, url=${detailUrl}; .remoteabstract 未命中`);
+                }
+
+                const description = abstract + ($('.buyframe').html() ?? '');
+                const pubDate = parsePublishTime($('.info').first().text());
 
                 return { description, pubDate };
             });
             return { ...item, ...article };
-        })
+        },
+        { concurrency: 3 }
     );
 
     const keyword = new URLSearchParams(query).get('q');

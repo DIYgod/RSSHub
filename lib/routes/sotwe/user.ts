@@ -85,9 +85,15 @@ async function handler(ctx) {
             });
             try {
                 logger.http(`Requesting ${apiUrl}`);
-                const browserResponse = await page.goto(apiUrl, {
+                let browserResponse = await page.goto(apiUrl, {
                     waitUntil: 'domcontentloaded',
                 });
+                if (browserResponse?.status() === 403) {
+                    await page.turnstile();
+                    browserResponse = await page.goto(apiUrl, {
+                        waitUntil: 'domcontentloaded',
+                    });
+                }
                 if (!browserResponse?.ok()) {
                     throw new Error(`Sotwe API request failed with HTTP ${browserResponse?.status() ?? 'no response'}. Check whether ${apiUrl} is accessible from this RSSHub instance.`);
                 }

@@ -3,6 +3,7 @@ interface BoardPerm {
 }
 interface PostPerm {
     errCode: number;
+    errMsg?: string;
 }
 
 export interface BoardInfo {

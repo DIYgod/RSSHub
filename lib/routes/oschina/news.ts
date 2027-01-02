@@ -62,7 +62,7 @@ const configs = {
         name: '网络技术',
     },
     7: {
-        name: '信息安全',
+        name: '行业趋势',
     },
     1: {
         name: '开源治理',

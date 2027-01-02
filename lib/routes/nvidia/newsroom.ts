@@ -35,37 +35,25 @@ export const route: Route = {
             language: 'en',
             item: await pMap(
                 feed.items.slice(0, getRouteLimit(ctx)),
-                async (item) => {
-                    const article = await cache.tryGet(item.link!, () => fetchArticle(item.link!));
-                    return {
-                        title: item.title!,
-                        link: item.link,
-                        description: article.description,
-                        image: article.image,
-                        pubDate: item.pubDate ? parseDate(item.pubDate) : undefined,
-                        author: item.creator ?? item.author,
-                        category: [...new Set([...article.category, ...(item.categories ?? [])])],
-                    };
-                },
+                (item) =>
+                    cache.tryGet(item.link!, async () => {
+                        const response = await ofetch(item.link!);
+                        const $ = load(response);
+                        const category = $('.nvidia-category-item a, .nvidia-tag-item a, .full-width-layout__terms a')
+                            .toArray()
+                            .map((element) => $(element).text());
+                        return {
+                            title: item.title!,
+                            link: item.link,
+                            description: $('.article-body, .entry-content, .full-width-layout__sections').html()!,
+                            image: $('meta[property="og:image"]').attr('content'),
+                            pubDate: parseDate(item.pubDate!),
+                            author: item.creator,
+                            category: [...new Set([...category, ...(item.categories ?? [])])],
+                        };
+                    }),
                 { concurrency: 3 }
             ),
         };
     },
 };
-
-async function fetchArticle(link: string) {
-    const response = await ofetch(link);
-    const $ = load(response);
-    const article = $('.article-body, .entry-content, .full-width-layout__sections');
-    if (!article.length) {
-        throw new Error(`NVIDIA article content not found: ${link}`);
-    }
-
-    return {
-        description: article.html()!,
-        image: $('meta[property="og:image"]').attr('content'),
-        category: $('.nvidia-category-item a, .nvidia-tag-item a, .full-width-layout__terms a')
-            .toArray()
-            .map((element) => $(element).text()),
-    };
-}

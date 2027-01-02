@@ -88,6 +88,7 @@ async function handler() {
     const baseUrl = 'https://monitor.mozilla.org';
     const response = await got(`${baseUrl}/en/breaches`, { headers: { 'user-agent': 'RSSHub' } });
     const $ = load(response.data);
+
     const { breaches, payload } = getBreaches($);
     const categories = new Map(
         $('ul[class$="_breachList"] a[href*="/breach-details/"]')

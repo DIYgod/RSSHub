@@ -25,11 +25,14 @@ export const route: Route = {
     maintainers: ['shinmohuang'],
     handler,
 };
+
 async function handler() {
     const rootUrl = 'https://transformer-circuits.pub';
+
     // Fetch the main page
     const response = await ofetch(rootUrl);
     const $ = load(response);
+
     // Get all article links and basic info
     const articlesWithContent = (
         await pMap(
@@ -64,6 +67,7 @@ async function handler() {
             { concurrency: 3, stopOnError: false }
         )
     ).filter((article) => article !== null);
+
     return {
         title: 'Transformer Circuits Thread',
         link: rootUrl,
@@ -71,6 +75,7 @@ async function handler() {
         description: 'Research on reverse engineering transformer language models into human-understandable programs',
     };
 }
+
 function extractArticleAuthors($: CheerioAPI) {
     const byline = $('.d-byline-container .author');
     const names = byline.length
@@ -134,10 +139,12 @@ async function fetchArticleDetails(url: string): Promise<Pick<DataItem, 'descrip
         $('.article-header, .tooltip, modal, style, d-front-matter, .visual-toc, .d-byline-container, .section-authors').remove();
         // Get the main content - d-article is the custom tag used by this site
         let content = $('d-article').html();
+
         // If d-article not found, try more specific fallback selectors
         if (!content) {
             // Try to find content in common article containers, but avoid selecting the entire body
             content = $('main article, .article-content, .post-content, .content-area').html() || $('.content, .article, .post').html() || $('main').html();
+
             // If still no content found, log a warning
             if (!content) {
                 logger.warn(`No suitable content container found for ${url}`);

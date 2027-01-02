@@ -27,12 +27,14 @@ export const route: Route = {
     handler,
     url: 'zotero.org/',
 };
+
 async function handler() {
     const url = 'https://www.zotero.org/support/changelog';
     const response = await got(url);
     const data = response.data;
     const $ = load(data);
     const list = $('h2');
+
     return {
         title: 'Zotero - Version History',
         link: url,

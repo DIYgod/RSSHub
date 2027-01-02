@@ -186,7 +186,7 @@ async function handler(ctx) {
 
     const items = await Promise.all(
         list.map((item) =>
-            cache.tryGet(item.link, async () => {
+            cache.tryGet(`gov:zhengce:govall:${item.link}`, async () => {
                 let description = item.description;
                 try {
                     const contentData = await got(item.link);

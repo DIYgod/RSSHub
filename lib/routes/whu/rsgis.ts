@@ -25,6 +25,7 @@ function requiresArticleAuthentication($: CheerioAPI) {
             .some((element) => /^\s*window\.location\.href\s*=\s*['"]https:\/\/cas\.whu\.edu\.cn\/authserver\/login\?service=/.test($(element).text()))
     );
 }
+
 const baseUrl = 'https://rsgis.whu.edu.cn';
 const categoryMap = {
     index: {
@@ -98,6 +99,7 @@ const categoryMap = {
         },
     },
 };
+
 /**
  * Get information from a list of paired link and date.
  *
@@ -155,6 +157,7 @@ async function getDetail(item: Post): Promise<Post> {
         throw error;
     }
 }
+
 /**
  * Process index type.
  */
@@ -190,6 +193,7 @@ async function handleIndex(): Promise<Post[]> {
     const fullList = await pMap([...xyxwList, ...tzggList, ...xsdtList, ...xsjzList, ...jxdtList, ...xgdtList], async (item) => await getDetail(item), { concurrency: 3 });
     return fullList;
 }
+
 /**
  * Process non-index types.
  *
@@ -235,6 +239,7 @@ async function handlePostList(type: string, sub: string): Promise<DataItem[]> {
     const fullList = await pMap(urlPosts.flat(), async (item) => await getDetail(item), { concurrency: 3 });
     return fullList;
 }
+
 export const route: Route = {
     path: '/rsgis/:type/:sub?',
     categories: ['university'],
@@ -284,6 +289,7 @@ export const route: Route = {
             default:
                 throw new Error('No such type');
         }
+
         return {
             title: `${categoryMap[type].name} - 武汉大学遥感信息工程学院`,
             link: baseUrl,

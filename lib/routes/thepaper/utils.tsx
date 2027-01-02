@@ -26,6 +26,7 @@ const defaultRssItem = (item) => ({
         },
     },
 });
+
 async function processItem(item, ctx) {
     const useOldMode = ctx.req.query('old') === 'yes';
     if (item.link) {
@@ -82,10 +83,11 @@ async function processItem(item, ctx) {
 }
 export default {
     ProcessItem: processItem,
-    ChannelIdToName: (nodeId, nextData) => nextData.props.appProps.menu.channelList.find((c) => c.nodeId.toString() === nodeId.toString()).name,
+    ChannelIdToName: (nodeId, nextData) => nextData.props.appProps.menu.channelList.flatMap((c) => [c, ...(c.childNodeList || [])]).find((c) => c.nodeId.toString() === nodeId.toString())?.name,
     ListIdToName: (listId, nextData) => nextData.props.appProps.menu.channelList.flatMap((c) => c.childNodeList || []).find((l) => l.nodeId.toString() === listId.toString())?.name,
     ExtractLogo: ($: CheerioAPI) => 'https://m.thepaper.cn' + $('img.imageCover').attr('src'),
 };
+
 const ThepaperVideoDetail = ({
     videos,
 }: {
@@ -108,6 +110,7 @@ const ThepaperVideoDetail = ({
         poster={videos.coverUrl}
     ></video>
 );
+
 const ThepaperImageDetail = ({
     images,
 }: {

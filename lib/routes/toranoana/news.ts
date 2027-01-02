@@ -62,6 +62,7 @@ function getCategories(content: string) {
 async function handler(ctx): Promise<Data> {
     const { category = '' } = ctx.req.param();
     let apiUrl = 'https://news.toranoana.jp/wp-json/wp/v2/posts';
+
     if (category) {
         const categoryResponse = await ofetch(`https://news.toranoana.jp/wp-json/wp/v2/categories?slug=${category}`);
         if (categoryResponse && categoryResponse.length > 0) {
@@ -71,6 +72,7 @@ async function handler(ctx): Promise<Data> {
         // exclude category-joshi to get result of general
         apiUrl += '?categories_exclude=1598';
     }
+
     const posts = await ofetch<
         Array<{
             title: {
@@ -93,9 +95,11 @@ async function handler(ctx): Promise<Data> {
             _embed: 'author',
         },
     });
+
     if (!posts || !posts.length) {
         throw new Error('No posts found');
     }
+
     const items = await pMap(
         posts,
         async (post) => ({
@@ -119,6 +123,7 @@ async function handler(ctx): Promise<Data> {
         }),
         { concurrency: 3 }
     );
+
     return {
         title: category ? `とらのあな総合インフォメーション - ${category}` : 'とらのあな総合インフォメーション',
         link: category ? `https://news.toranoana.jp/category/${category}` : 'https://news.toranoana.jp/',

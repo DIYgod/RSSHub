@@ -16,12 +16,15 @@ const baseUrl = 'https://x410.dev';
 function getDate(value?: string) {
     return value ? parseDate(value) : undefined;
 }
+
 async function fetchDetail(link: string) {
     const detailResponse = await ofetch(link);
     const $$: CheerioAPI = load(detailResponse);
+
     $$('img').each((_, imgEl) => {
         const $$imgEl: Cheerio<Element> = $$(imgEl);
         const src: string | undefined = $$imgEl.attr('data-orig-src');
+
         if (src && src.startsWith('/')) {
             $$imgEl.attr('src', new URL(src, baseUrl).href);
         }
@@ -35,6 +38,7 @@ async function fetchDetail(link: string) {
     const authorEls: Element[] = $$('meta[name="author"]').toArray();
     const authors: DataItem['author'] = authorEls.map((authorEl) => {
         const $$authorEl: Cheerio<Element> = $$(authorEl);
+
         return {
             name: $$authorEl.attr('content') || '',
             url: undefined,
@@ -93,6 +97,7 @@ const handler = async (ctx: Context): Promise<Data> => {
                 updated: parseDate(updatedStr),
                 language,
             };
+
             return processedItem;
         });
     items = await pMap(
@@ -113,7 +118,9 @@ const handler = async (ctx: Context): Promise<Data> => {
         },
         { concurrency: 3, stopOnError: false }
     );
+
     const tileImage: string | undefined = $('meta[name="msapplication-TileImage"]').attr('content');
+
     return {
         title: $('title').text(),
         description: $('meta[property="og:description"]').attr('content'),
@@ -125,6 +132,7 @@ const handler = async (ctx: Context): Promise<Data> => {
         id: targetUrl,
     };
 };
+
 export const route: Route = {
     path: '/news',
     name: 'News',

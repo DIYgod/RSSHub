@@ -38,7 +38,7 @@ interface UnitPattern {
 const REGEX_JUST_NOW = /^(?:just\s?now|刚刚|剛剛)$/i;
 const REGEX_AGO = /(?<!.)(.*)(?:ago|前)$/i;
 const REGEX_IN = /^in\s*(.*)|(?<!.)(.*)(?:later|after|[后後])$/i;
-const REGEX_STICKY_AMPM = /(?<!\d)(\d+)\s*(a|p)m$/i;
+const REGEX_STICKY_AMPM = /(?<![\d:])(\d+)\s*(a|p)m$/i;
 const REGEX_IS_PM = /下午|晚上|晚|pm|p\.m\./i;
 const REGEX_IS_AM = /上午|凌晨|早|晨|am|a\.m\./i;
 
@@ -47,7 +47,7 @@ const UNIT_PATTERNS: UnitPattern[] = [
     { unit: 'months', regExp: /(?<!\d)(\d+)\s*(?:[个個]?月|mo(?:n(?:th)?s?)?)/i },
     { unit: 'weeks', regExp: /(?<!\d)(\d+)\s*(?:周|[个個]?星期|w(?:(?:ee)?ks?)?)/i },
     { unit: 'days', regExp: /(?<!\d)(\d+)\s*(?:天|日|d(?:ay)?s?)/i },
-    { unit: 'hours', regExp: /(?<!\d)(\d+)\s*(?:[个個]?(?:小?时|[時点點])|h(?:(?:ou)?r)?s?)/i },
+    { unit: 'hours', regExp: /(?<!\d)(\d+)\s*(?:[个個]?(?:小?[时時]|[点點])|h(?:(?:ou)?r)?s?)/i },
     // The lookahead keeps the bare `m` from also matching the `mo` of a month
     { unit: 'minutes', regExp: /(?<!\d)(\d+)\s*(?:分[鐘钟]?|m(?:in(?:ute)?)?s?(?![a-z]))/i },
     { unit: 'seconds', regExp: /(?<!\d)(\d+)\s*(?:秒[鐘钟]?|s(?:ec(?:ond)?)?s?)/i },
@@ -144,10 +144,13 @@ const normalize = (date: string): string => {
     // 3. Vague Chinese '几/数' (No boundary needed)
     str = str.replaceAll(/[几幾数]/g, '3');
 
-    // 4. Chinese numerals
+    // 4. Half an hour '半小时' (Start only, '1个半小时' is longer)
+    str = str.replace(/^半[个個]?小[时時]/, '30分钟');
+
+    // 5. Chinese numerals
     str = str.replaceAll(/[一二两三四五六七八九十]/g, (match) => CN_NUM_MAP.get(match) ?? match);
 
-    // 5. Remove commas
+    // 6. Remove commas
     str = str.replaceAll(',', '');
 
     return str;
@@ -222,7 +225,10 @@ const processSemanticKeyword = (baseTime: Temporal.ZonedDateTime, timePart: stri
         const tried = time && fieldsToInstant({ ...time, year: baseTime.year, month: baseTime.month, day: baseTime.day }, baseTime.timeZoneId);
         if (tried) {
             // Manual adjustment if the parser missed 12-hour context (e.g., "下午" stripped earlier)
-            return isPM && time.hour! < 12 ? tried.add({ hours: 12 }) : tried;
+            if (isPM && time.hour! < 12) {
+                return tried.add({ hours: 12 });
+            }
+            return isAM && time.hour === 12 ? tried.subtract({ hours: 12 }) : tried;
         }
     }
 

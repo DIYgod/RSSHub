@@ -7,14 +7,16 @@ import cache from '@/utils/cache';
 import ofetch from '@/utils/ofetch';
 import { parseDate } from '@/utils/time';
 
-import type { Album, MobileTrack, RichIntro, TrackInfoResponse } from './types';
+import type { MobileTrack, RichIntro, TrackInfoResponse } from './types';
 import { decryptUrl, getRandom16, getXmSign } from './utils';
 
 const baseUrl = 'https://www.ximalaya.com';
+
 type TrackPayInfo = {
     playPathAacv224?: string;
     desc?: string;
 };
+
 // Find category from: https://help.apple.com/itc/podcasts_connect/?lang=en#/itc9267a2f12
 const categoryDict = {
     人文: 'Society & Culture',
@@ -24,21 +26,6 @@ const categoryDict = {
     音乐: 'Music',
     IT科技: 'Technology',
 };
-function getAlbumData(albumId) {
-    return cache.tryGet(`ximalaya:albumInfo:${albumId}`, async () => {
-        const response = await ofetch<{
-            data: {
-                albumPageMainInfo: Album;
-            };
-        }>(`${baseUrl}/revision/album/v1/simple`, {
-            query: {
-                albumId,
-            },
-            parseResponse: JSON.parse,
-        });
-        return response.data.albumPageMainInfo;
-    });
-}
 function judgeTrue(str, ...validStrings) {
     if (!str) {
         return false;
@@ -54,6 +41,7 @@ function judgeTrue(str, ...validStrings) {
     }
     return false;
 }
+
 export const route: Route = {
     path: '/:type/:id/:all?/:shownote?',
     categories: ['multimedia'],
@@ -89,47 +77,51 @@ export const route: Route = {
 **付费内容需要配置好已购买账户的 token 才能收听，详情见部署页面的配置模块**
 :::`,
 };
+
 async function handler(ctx) {
     const type = ctx.req.param('type'); // Album category
     const id = ctx.req.param('id'); // Album ID
     const shouldAll = judgeTrue(ctx.req.param('all'), 'all');
     const shouldShowNote = judgeTrue(ctx.req.param('shownote'), 'shownote');
     const pageSize = shouldAll ? 200 : 30;
-    const albumData = await getAlbumData(id);
+    const getTracks = (albumOrder: boolean) =>
+        ofetch<TrackInfoResponse>(`https://mobile.ximalaya.com/mobile/others/ca/album/track/${id}/${albumOrder}/1/${pageSize}`, {
+            parseResponse: JSON.parse,
+        });
+    // `true` lists the tracks in the album's own order, which is oldest first unless `isRecordDesc` is set
+    let trackInfoResponse = await getTracks(true);
+    if (!trackInfoResponse.album.isRecordDesc) {
+        trackInfoResponse = await getTracks(false);
+    }
+    const albumData = trackInfoResponse.album;
     const isPaid = albumData.isPaid;
-    const author = albumData.anchorName;
-    const albumTitle = albumData.albumTitle; // Album title
-    const albumCover = 'https:' + albumData.cover;
-    const albumIntro = sanitizeHtml(albumData.detailRichIntro, { allowedTags: [], allowedAttributes: {} }); // Album introduction
-    const albumCategory = albumData.categoryTitle; // Album category name
-    // A sort value of 1 means descending order
-    // const isAsc = albumData.store.AlbumDetailTrackList.sort === 0;
-    // The API uses isAsc=0 for ascending order and defaults to descending order.
-    const trackInfoApi = `https://mobile.ximalaya.com/mobile/v1/album/track/?albumId=${id}&pageSize=${pageSize}&pageId=`;
-    const trackInfoResponse = await ofetch<TrackInfoResponse>(trackInfoApi + '1', {
-        parseResponse: JSON.parse,
-    });
-    const playList = trackInfoResponse.data.list;
+    const author = albumData.nickname;
+    const albumTitle = albumData.title; // Album title
+    const albumCover = albumData.coverLarge.split('!', 1)[0];
+    const albumIntro = sanitizeHtml(albumData.introRich, { allowedTags: [], allowedAttributes: {} }); // Album introduction
+    const albumCategory = albumData.categoryName; // Album category name
+    const playList = trackInfoResponse.tracks.list;
     await pMap(
         playList,
         async (item) => {
-            item.desc = item.intro;
+            const trackInfo = await cache.tryGet(`ximalaya:track:v2:${item.trackId}`, async () => {
+                const track = await ofetch<MobileTrack>(`https://m.ximalaya.com/tracks/${item.trackId}.json`);
+                return { url: track.play_path_64 ?? track.play_path_32 ?? track.play_path ?? '', intro: track.intro ?? '' };
+            });
+            item.desc = trackInfo.intro;
             if (shouldShowNote) {
                 const detail = await cache.tryGet(`ximalaya:trackRichInfo:v2:${item.trackId}`, async () => {
                     const trackRichInfoApi = `https://mobile.ximalaya.com/mobile-track/richIntro?trackId=${item.trackId}`;
                     const trackRichInfoResponse = await ofetch<RichIntro>(trackRichInfoApi);
                     return { richIntro: trackRichInfoResponse.richIntro };
                 });
-                item.desc = detail.richIntro || item.intro;
+                item.desc = detail.richIntro || trackInfo.intro;
             }
-            const playPath = await cache.tryGet(`ximalaya:track:${item.trackId}`, async () => {
-                const track = await ofetch<MobileTrack>(`https://m.ximalaya.com/tracks/${item.trackId}.json`);
-                return { url: track.play_path_64 ?? track.play_path_32 ?? track.play_path ?? '' };
-            });
-            item.playPathAacv224 = playPath.url;
+            item.playPathAacv224 = trackInfo.url;
         },
         { concurrency: 3, stopOnError: false }
     );
+
     const token = config.ximalaya.token;
     if (isPaid && token) {
         const randomToken = getRandom16(8) + '-' + getRandom16(4) + '-' + getRandom16(4) + '-' + getRandom16(4) + '-' + getRandom16(12);
@@ -154,6 +146,7 @@ async function handler(ctx) {
                     _item.playPathAacv224 = decryptUrl(trackInfo.playUrlList[0].url);
                     return _item;
                 });
+
                 if (data.playPathAacv224) {
                     item.playPathAacv224 = data.playPathAacv224;
                 }
@@ -164,6 +157,7 @@ async function handler(ctx) {
             { concurrency: 3, stopOnError: false }
         );
     }
+
     const resultItems = playList.map((item) => {
         const title = item.title;
         const trackId = item.trackId;
@@ -172,6 +166,7 @@ async function handler(ctx) {
         const pubDate = parseDate(item.createdAt, 'x');
         const duration = item.duration; // Duration in seconds
         const enclosureUrl = item.playPathAacv224 || item.playPathAacv164;
+
         let resultItem: DataItem = {
             title,
             link,
@@ -179,6 +174,7 @@ async function handler(ctx) {
             pubDate,
             itunes_item_image: itunesItemImage,
         };
+
         if (enclosureUrl) {
             if (isPaid) {
                 resultItem.description = '[该内容需付费] ' + resultItem.description;
@@ -192,15 +188,17 @@ async function handler(ctx) {
         } else if (isPaid) {
             resultItem.description = '[该内容需付费] ' + resultItem.description;
         }
+
         return resultItem;
     });
+
     return {
         title: albumTitle,
         link: `${baseUrl}/${type}/${id}`,
         description: albumIntro,
         image: albumCover,
         itunes_author: author,
-        itunes_category: categoryDict[albumCategory] || albumCategory,
+        itunes_category: albumCategory && (categoryDict[albumCategory] || albumCategory),
         item: resultItems,
     };
 }

@@ -105,6 +105,7 @@ const handler = async (ctx: Context): Promise<Data> => {
         items,
         async (item) => {
             const details = await cache.tryGet<ArticleDetails>(`ynet:article:v3:${item.link}`, () => fetchArticleDetails(item.link!));
+
             return {
                 ...item,
                 ...details,

@@ -20,14 +20,10 @@ const fetchDesc = (list: Array<DataItem & { link: string }>, page: Page) =>
                 return item;
             }
             const description = await cache.tryGet<string>(`science:body:v2:${item.link}`, async () => {
-                await page.route('**/*', (route) => {
-                    const request = route.request();
-                    return request.resourceType() === 'document' || request.resourceType() === 'script' ? route.continue() : route.abort();
-                });
-
                 await page.goto(item.link, {
                     waitUntil: 'domcontentloaded',
                 });
+                await page.turnstile();
                 await page.waitForSelector('section#bodymatter, .news-article-content, .news-article-content--featured');
                 const res = await page.evaluate(() => document.documentElement.getHTML());
 
@@ -51,7 +47,7 @@ const fetchDesc = (list: Array<DataItem & { link: string }>, page: Page) =>
 const getItem = (item, $) => {
     const $item = $(item);
     return {
-        title: $item.find('.article-title a').attr('title'),
+        title: $item.find('.article-title a').text(),
         link: new URL($item.find('.article-title a').attr('href'), baseUrl).href,
         doi: $item.find('.article-title a').attr('href').replace('/doi/', ''),
         pubDate: parseDate($item.find('.card-meta__item time').text()),

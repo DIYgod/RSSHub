@@ -41,7 +41,7 @@ async function handler(ctx) {
             .text()
             .match(/window\.__PRELOADED_STATE__ = (.*);/)?.[1] ?? '{}'
     );
-    const list: Array<{ url: string; dangerousHed: string; pubDate?: DataItem['pubDate'] }> = preloadedState.transformed.bundle.containers[0].items;
+    const list: Array<{ url: string; dangerousHed: string; pubDate?: DataItem['pubDate'] }> = preloadedState.transformed.bundle.containers.flatMap((container) => container.items ?? []).filter((item) => item.pubDate);
     const items = await pMap(
         list,
         async (item) => {
@@ -61,7 +61,7 @@ async function handler(ctx) {
                     author: metadata.author.map((author) => ({ name: author.name, url: author.sameAs || undefined })),
                 };
             });
-            return { title: item.dangerousHed, pubDate: item.pubDate, link: url, ...details };
+            return { title: load(item.dangerousHed).text(), pubDate: item.pubDate, link: url, ...details };
         },
         { concurrency: 3 }
     );

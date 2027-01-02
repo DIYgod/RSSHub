@@ -8,6 +8,7 @@ const apiBaseUrl = 'https://api.myfans.jp';
 export const baseUrl = 'https://myfans.jp';
 
 const headers = {
+    'accept-language': 'ja',
     'google-ga-data': 'event328',
 };
 

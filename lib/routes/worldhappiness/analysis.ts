@@ -16,12 +16,14 @@ export const route: Route = {
     maintainers: ['nczitzk'],
     handler,
 };
+
 async function handler(ctx: Context) {
     const limit = getRouteLimit(ctx, 20);
     const rootUrl = 'https://www.worldhappiness.report';
     const currentUrl = `${rootUrl}/analysis/`;
     const response = await ofetch(currentUrl);
     const $ = load(response);
+
     const list = $('li.chapter')
         .toArray()
         .map((item) => {
@@ -41,6 +43,7 @@ async function handler(ctx: Context) {
             const detail = await cache.tryGet(`worldhappiness:analysis:detail:v2:${item.link}`, async () => {
                 const detailResponse = await ofetch(item.link);
                 const content = load(detailResponse);
+
                 return {
                     author: content('.author')
                         .toArray()
@@ -52,6 +55,7 @@ async function handler(ctx: Context) {
         },
         { concurrency: 3 }
     );
+
     return {
         title: $('head title').text(),
         link: currentUrl,

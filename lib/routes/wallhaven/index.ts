@@ -68,7 +68,9 @@ async function handler(ctx) {
                         method: 'get',
                         url: item.link,
                     });
+
                     const content = load(detailResponse.data);
+
                     return {
                         title: content('meta[name="title"]').attr('content')!,
                         author: content('.username').text(),

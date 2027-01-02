@@ -76,7 +76,7 @@ async function handler(ctx) {
                     $ele.removeAttr('class');
                     $ele.removeAttr('data-original');
                 });
-                return { description: article.html(), author: content('span.author_baidu > strong').text() };
+                return { description: article.html(), author: content('span#author_baidu > strong').text() };
             });
             return details ? { ...item, ...details } : undefined;
         },

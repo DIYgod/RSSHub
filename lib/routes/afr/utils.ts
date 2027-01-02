@@ -118,6 +118,7 @@ const renderArticle = (asset, link: string) => {
                 $el.replaceWith(`<a href="${placeholder.data.url}" target="_blank" rel="noopener">View on Scribd</a>`);
                 break;
 
+            case 'instagram':
             case 'twitter':
                 $el.replaceWith(`<a href="${placeholder.data.url}">${placeholder.data.url}</a>`);
                 break;

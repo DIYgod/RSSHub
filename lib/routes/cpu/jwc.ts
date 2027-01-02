@@ -21,16 +21,16 @@ async function handler(ctx): Promise<Data> {
     const response = await ofetch(url);
     const $ = load(response);
 
-    let list: DataItem[] = $('div#wp_news_w6 ul.news_list li')
+    let list: DataItem[] = $('ul.news_list li.news')
         .slice(0, 10)
         .toArray()
         .map((item) => {
             const $item = $(item);
-            const $link = $item.find('a');
+            const $link = $item.find('.news_title a').last();
             return {
                 title: $link.attr('title')!,
                 link: new URL($link.attr('href')!, baseUrl).href,
-                pubDate: parseDate($item.find('span.news_meta').text(), 'YYYY-MM-DD', 8),
+                pubDate: parseDate($item.find('.news_date').text(), 'YYYY.MM.DD', 8),
             };
         });
 

@@ -18,11 +18,13 @@ export const route: Route = {
     features: { antiCrawler: true },
     handler,
 };
+
 async function handler() {
     const baseUrl = 'https://www.umass.edu';
     const link = `${baseUrl}/engineering/events?field_event__departments_target_id%5B296%5D=296`;
     const response = await ofetch(link, { minVersion: 'TLSv1.3' });
     const $ = load(response);
+
     const items = await pMap(
         $('.listing__row article.event').toArray(),
         async (item) => {
@@ -47,6 +49,7 @@ async function handler() {
         },
         { concurrency: 1 }
     );
+
     return {
         title: 'UMAmherst-ECESeminar',
         link,

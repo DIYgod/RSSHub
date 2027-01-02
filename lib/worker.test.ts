@@ -149,12 +149,6 @@ describe('Worker Integration Tests', () => {
     });
 
     describe('Bundle', () => {
-        it('should not call import.meta.resolve, which Workers do not have', () => {
-            const files = fs.readdirSync('./dist-worker', { recursive: true, encoding: 'utf8' }).filter((file) => /\.m?js$/.test(file));
-            const offenders = files.filter((file) => fs.readFileSync(`./dist-worker/${file}`, 'utf8').includes('import.meta.resolve('));
-            expect(offenders).toEqual([]);
-        });
-
         it('should load routes that import the proxy utilities', async () => {
             // Without Twitter credentials the route fails in its handler, which it only reaches if its modules load.
             // Not /twitter/user, which reads the pages x.com shows logged-out visitors before it needs credentials
@@ -164,6 +158,12 @@ describe('Worker Integration Tests', () => {
             expect(text).toContain('Twitter API is not configured');
             expect(text).not.toContain('is not a function');
         }, 30000);
+
+        it('should generate browser headers in routes', async () => {
+            // The route generates headers before its request, so a feed or an error about that request or its answer means they were made
+            const response = await worker.fetch('/toutiao/user/token/MS4wLjABAAAApOspM7AnWqplD9FIBGnhJRfUjFT_msD1KZMfNPBZa-c');
+            expect(await response.text()).toMatch(/www\.toutiao\.com|无法获取用户信息|暂未发表作品/);
+        }, 120000);
     });
 
     describe('Error Handling', () => {

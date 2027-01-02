@@ -6,14 +6,15 @@ import cache from '@/utils/cache';
 import logger from '@/utils/logger';
 import type { Page } from '@/utils/playwright';
 import { getPlaywrightPage } from '@/utils/playwright';
-import { getCookies, setCookies } from '@/utils/playwright-utils';
 import { parseDate } from '@/utils/time';
 import { isOnSite } from '@/utils/valid-host';
+
+const allowedTypes = new Set(['document', 'script', 'xhr', 'fetch']);
 
 const configurePage = async (page: Page) => {
     await page.route('**/*', async (route) => {
         const request = route.request();
-        await (request.resourceType() === 'document' ? route.continue() : route.abort());
+        await (allowedTypes.has(request.resourceType()) ? route.continue() : route.abort());
     });
 };
 
@@ -53,8 +54,8 @@ async function handler(ctx) {
     });
     let tasks: Promise<DataItem[]> | undefined;
     try {
-        const response = await page.evaluate(() => document.documentElement.getHTML());
-        const cookies = await getCookies(page);
+        await page.turnstile();
+        const response = await page.content();
         await page.close();
         const $ = load(response);
 
@@ -75,34 +76,29 @@ async function handler(ctx) {
                 return cache.tryGet(item.link, async () => {
                     const page = await context.newPage();
                     try {
-                        await setCookies(page, cookies, 'journals.uchicago.edu');
                         await configurePage(page);
                         logger.http(`Requesting ${item.link}`);
                         await page.goto(item.link, {
                             waitUntil: 'domcontentloaded',
                             referer: link,
                         });
-                        const response = await page.evaluate(() => document.documentElement.getHTML());
+                        await page.turnstile();
+                        const response = await page.content();
                         const $ = load(response);
 
                         item.title = $('head title').text();
                         item.pubDate = parseDate($('head meta[name="dc.Date"]').attr('content')!);
                         item.doi = $('head meta[scheme="doi"]').attr('content');
-                        item.author = $('.author-name span')
+                        item.author = $('.contributors [property="author"]')
                             .toArray()
-                            .map((author) => $(author).text())
-                            .join(', ');
+                            .map((author) => ({ name: $(author).text() }));
 
-                        $('.figure__image').each((_, elem) => {
-                            if (!elem.attribs['data-lg-src']) {
-                                return;
-                            }
+                        $('.denial-block').remove();
+                        item.description = $('#abstracts, #bodymatter')
+                            .toArray()
+                            .map((section) => $(section).html())
+                            .join('');
 
-                            $(elem).attr('src', `${baseUrl}${elem.attribs['data-lg-src']}`);
-                            delete elem.attribs['data-lg-src'];
-                        });
-
-                        item.description = $('.article__body').html();
                         return item;
                     } finally {
                         await page.close();

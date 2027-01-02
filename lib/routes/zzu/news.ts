@@ -43,9 +43,11 @@ async function handler(ctx) {
         jcdt: ['基层动态', 'https://news.zzu.edu.cn/jcdt.htm'],
         mtzd: ['媒体郑大', 'https://news.zzu.edu.cn/mtzd.htm'],
     };
+
     // Fetch the listing page
     const response = await got(typeDict[type][1]);
     const $ = load(response.data);
+
     // Extract article metadata from the listing
     const list: Array<
         DataItem & {
@@ -61,8 +63,10 @@ async function handler(ctx) {
             const title = $link.attr('title') || $link.text();
             // Read the publication date
             const pubDateText = $element.find('.new-date').text();
+
             // Read the listing summary
             const description = $element.find('p a').text().trim();
+
             return {
                 title,
                 link,
@@ -70,6 +74,7 @@ async function handler(ctx) {
                 pubDate: parseDate(pubDateText),
             };
         });
+
     const items = await pMap(
         list,
         (item) =>
@@ -87,6 +92,7 @@ async function handler(ctx) {
             }),
         { concurrency: 3 }
     );
+
     return {
         title: `郑大新闻网-${typeDict[type][0]}`,
         link: typeDict[type][1],

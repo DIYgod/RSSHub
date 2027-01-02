@@ -62,6 +62,7 @@ async function handler(ctx) {
             ...(await cache.tryGet(`sysu:ygafz:article:v2:${item.link}`, async () => {
                 const data = await ofetch(item.link!);
                 const $ = load(data);
+
                 return {
                     author: $('.article-submit')
                         .text()

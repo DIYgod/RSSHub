@@ -80,9 +80,7 @@ async function handler(ctx) {
     const items = programs.map((pg) => {
         const description = (pg.description || '').split('\n').map((p) => p);
         const duration = Math.trunc(pg.duration / 1000);
-        const durationText = `${Math.floor(duration / 60)
-            .toString()
-            .padStart(2, '0')}:${(duration % 60).toString().padStart(2, '0')}`;
+        const durationText = `${String(Math.floor(duration / 60)).padStart(2, '0')}:${String(duration % 60).padStart(2, '0')}`;
 
         const html = renderDescription(pg, description, durationText, info);
 

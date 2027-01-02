@@ -64,9 +64,12 @@ async function handler(ctx) {
                 }
                 const releaseDate = $el.find('.search_released').text().trim();
                 return {
-                    pubDate: /^\d{1,2} [A-Z]{3}, \d{4}$/i.test(releaseDate) ? parseDate(releaseDate, 'D MMM, YYYY', 0) : undefined,
+                    // Steam writes the day or the month first depending on the region of the request
+                    pubDate: /^(?:\d{1,2} [A-Z]{3}|[A-Z]{3} \d{1,2}), \d{4}$/i.test(releaseDate) ? parseDate(releaseDate, ['D MMM, YYYY', 'MMM D, YYYY'], 0) : undefined,
                     title: $el.find('span.title').text(),
                     link: $el.attr('href'),
+                    // The link carries the position in the list, which changes as newer results arrive.
+                    guid: $el.attr('data-ds-itemkey'),
                     description: desc.replaceAll('\n', '<br>'),
                     media: {
                         thumbnail: {

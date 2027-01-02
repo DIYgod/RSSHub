@@ -27,13 +27,17 @@ export async function handler(ctx) {
         data.filter((article) => getSubPath(ctx) === '/papers' || article.newthisweek),
         async (article) => {
             const link = `${baseUrl}${article.url}`;
-            const detail = await cache.tryGet(`nber:article:v2:${link}`, async () => {
+            const detail = await cache.tryGet(`nber:article:v3:${link}`, async () => {
                 const response = await ofetch(link);
                 const $ = load(response);
+                const authors = $('meta[name="citation_author"]')
+                    .toArray()
+                    .map((author) => ({ name: $(author).attr('content')?.trim() ?? '' }))
+                    .filter((author) => author.name);
                 const downloadLink = $('meta[name="citation_pdf_url"]').attr('content');
                 const fullAbstract = $('.page-header__intro-inner').html();
                 return {
-                    author: $('meta[name="dcterms.creator"]').attr('content'),
+                    author: authors.length ? authors : $('meta[name="dcterms.creator"]').attr('content'),
                     pubDate: parseDate($('meta[name="citation_publication_date"]').attr('content')!, 'YYYY/MM/DD', 0),
                     doi: $('meta[name="citation_doi"]').attr('content'),
                     description: renderToString(

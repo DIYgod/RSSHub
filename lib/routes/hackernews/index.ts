@@ -129,7 +129,7 @@ async function handler(ctx) {
                 guid: $thing.attr('id'),
                 title: $thing.find('.titleline').children('a').text() || onStory,
                 category: $thing.find('.sitestr').text(),
-                author: $thing.find('.hnuser').text() || $thing.next().find('.hnuser').text(),
+                author: $thing.find('a[href^="user?id="]').text() || $thing.next().find('a[href^="user?id="]').text(),
                 pubDate: parseDate(`${date}Z`),
 
                 link: '',
@@ -172,7 +172,7 @@ async function handler(ctx) {
 
                     content('.commtext').each((_, el) => {
                         const row = content(el).closest('.athing');
-                        const author = row.find('.hnuser');
+                        const author = row.find('a[href^="user?id="]');
                         const comment = content(el);
 
                         description +=

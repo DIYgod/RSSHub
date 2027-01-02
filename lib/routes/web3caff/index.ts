@@ -57,8 +57,11 @@ async function handler(ctx) {
                     method: 'get',
                     url: item.link,
                 });
+
                 const content = load(detailResponse.data);
+
                 content('.ss-inline-share-wrapper').remove();
+
                 const dateText = content('meta[property="article:published_time"]').attr('content');
                 return {
                     description: content('.post-content').html(),

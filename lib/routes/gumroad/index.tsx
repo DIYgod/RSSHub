@@ -51,6 +51,7 @@ async function handler(ctx): Promise<Data> {
     const { product } = JSON.parse(pageData).props;
     const title = product.name;
     const userFullName = product.seller.name;
+
     const item = [
         {
             title,

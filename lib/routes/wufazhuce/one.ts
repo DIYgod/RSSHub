@@ -1,5 +1,6 @@
-import type { CheerioAPI } from 'cheerio';
+import type { Cheerio, CheerioAPI } from 'cheerio';
 import { load } from 'cheerio';
+import type { Element } from 'domhandler';
 import pMap from 'p-map';
 
 import type { Data, DataItem, Route } from '@/types';
@@ -9,6 +10,7 @@ import { parseDateStrict } from '@/utils/time';
 
 const apiUrl = 'https://wufazhuce.com/';
 const NAME = '「ONE · 一个」';
+
 export const route: Route = {
     path: '/one',
     categories: ['new-media'],
@@ -31,6 +33,9 @@ export const route: Route = {
     maintainers: ['fengkx', 'sicheng1806'],
     handler,
 };
+// The home page links to itself with http or https, depending on who asks. The link is the ID of an item, so it has to stay the same.
+const getLink = (a: Cheerio<Element>) => a.attr('href')?.replace(/^http:/, 'https:');
+
 function extractMainContent($: CheerioAPI) {
     if ($('.one-imagen').length) {
         return $('.one-imagen').html();
@@ -67,7 +72,7 @@ async function handler(): Promise<Data> {
                 const a = $(item).find('.fp-one-cita a');
                 return {
                     title: a.text(),
-                    link: a.attr('href'),
+                    link: getLink(a),
                     description: '',
                     category: '摄影',
                 };
@@ -78,7 +83,7 @@ async function handler(): Promise<Data> {
                 const a = $(item);
                 return {
                     title: a.text(),
-                    link: a.attr('href'),
+                    link: getLink(a),
                     description: '',
                     category: '文章',
                 };
@@ -89,12 +94,13 @@ async function handler(): Promise<Data> {
                 const a = $(item);
                 return {
                     title: a.text(),
-                    link: a.attr('href'),
+                    link: getLink(a),
                     description: '',
                     category: '问题',
                 };
             }),
     ];
+
     // Fetch and cache the complete item content.
     items = await pMap(
         items,
@@ -118,6 +124,7 @@ async function handler(): Promise<Data> {
         }),
         { concurrency: 3 }
     );
+
     // Build the feed.
     return {
         title: NAME,

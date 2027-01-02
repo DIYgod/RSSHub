@@ -23,6 +23,7 @@ export const route: Route = {
 |    all   | development | design | operation | product | function | other | marketing | sales |`,
     handler,
 };
+
 const rootUrl = 'https://yuancheng.work/';
 async function handler(ctx: Context) {
     const { caty = 'all' } = ctx.req.param();
@@ -40,6 +41,7 @@ async function handler(ctx: Context) {
             return res[0];
         });
     }
+
     const posts = await ofetch(`${rootUrl}wp-json/wp/v2/posts`, {
         query: {
             per_page: limit === 10 ? undefined : Math.min(limit, 100),
@@ -47,6 +49,7 @@ async function handler(ctx: Context) {
             _embed: '',
         },
     });
+
     const items = posts.map((post) => ({
         title: post.title.rendered,
         link: post.link,
@@ -56,6 +59,7 @@ async function handler(ctx: Context) {
         author: post._embedded.author.map((author) => author.name).join(', '),
         category: post._embedded['wp:term'].flat().map((term) => term.name),
     }));
+
     return {
         title: category ? `Remote Work-${caty.charAt(0).toUpperCase() + caty.slice(1)}|远程工作-${category.name}` : 'Remote Work|远程工作',
         link: category ? category.link : rootUrl,

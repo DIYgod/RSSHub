@@ -66,6 +66,7 @@ async function fetchPage() {
                     description: $(content).html(),
                 };
             });
+
         return items;
     } finally {
         await destroy();

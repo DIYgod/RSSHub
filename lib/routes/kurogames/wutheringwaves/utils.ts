@@ -5,7 +5,7 @@ import type { Article } from './constants';
 import { Language, SUPPORTED_LANGUAGES } from './constants';
 
 /** Type-guard to ensure {@link language} is a valid value of {@link SUPPORTED_LANGUAGES}. */
-export const isValidLanguage = (language: string): language is Language => SUPPORTED_LANGUAGES.some((supported) => supported === language);
+export const isValidLanguage = (language: string): language is Language => SUPPORTED_LANGUAGES.includes(language);
 
 /** Fetch the articles for a given language in a given category. */
 export const fetchArticles = async (language: Language): Promise<Article[]> => {

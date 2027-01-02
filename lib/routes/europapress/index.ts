@@ -65,7 +65,7 @@ async function handler(ctx: Context) {
 
     const $ = load(response);
 
-    const list = $('.articulo-titulo, .c-item__title, .home-articulo-titulo')
+    const list = $('.articulo-titulo, .c-item__title, .home-articulo-titulo, .pp__lead-title, .pp__item-title, .fnews-card__title, .flex-news__title')
         .find('a')
         .toArray()
         .slice(0, candidateLimit)
@@ -74,7 +74,7 @@ async function handler(ctx: Context) {
 
             return {
                 title: $item.text(),
-                link: $item.attr('href')!,
+                link: new URL($item.attr('href')!, rootUrl).href,
             };
         });
 

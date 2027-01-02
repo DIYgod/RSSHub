@@ -40,7 +40,7 @@ async function handler(ctx) {
     });
 
     const items = response.data.map((item) => ({
-        title: item.indexTitle,
+        title: item.NewsTitle,
         link: `${rootUrl}${item.url}`,
         description: renderDescription({
             intro: item.LiveContent,

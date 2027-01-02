@@ -74,6 +74,7 @@ const customPreset: PresetFactory = presetHTML5.extend((tags) => ({
         },
         content: node.content,
     }),
+    img: (node, helpers, options) => (node.attrs?.src ? { tag: 'img', attrs: { src: node.attrs.src } } : tags.img(node, helpers, options)),
     video: (node, { render }) => ({
         tag: 'video',
         attrs: {
@@ -103,6 +104,7 @@ const handler = async (ctx) => {
     const rootUrl = 'https://www.counter-strike.net';
     const apiRootUrl = 'https://store.steampowered.com';
     const cdnRootUrl = 'https://media.st.dl.eccdnx.com';
+    const clanRootUrl = 'https://clan.fastly.steamstatic.com';
     const currentUrl = new URL(`news${category && category !== 'all' ? `/${category}` : ''}${language ? `?l=${language}` : ''}`, rootUrl).href;
     const apiUrl = new URL('events/ajaxgetpartnereventspageable/', apiRootUrl).href;
 
@@ -121,7 +123,10 @@ const handler = async (ctx) => {
         .slice(0, limit)
         .map((item) => {
             const title = item.event_name;
-            const description = bbobHTML(item.announcement_body.body, [customPreset(), swapLinebreak]);
+            const description = bbobHTML(
+                item.announcement_body.body.replaceAll(/\{STEAM_CLAN(?:_LOC)?_IMAGE\}/g, () => `${clanRootUrl}/images`),
+                [customPreset(), swapLinebreak]
+            );
             const guid = `counter-strike-news-${item.gid}`;
 
             return {

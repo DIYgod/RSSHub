@@ -22,19 +22,19 @@ export const route: Route = {
     },
     radar: [
         {
-            source: ['baobua.com/cat/:category'],
+            source: ['baobua.net/category/:category'],
             target: '/category/:category',
         },
     ],
     name: 'Category',
     maintainers: ['AiraNadih'],
     handler,
-    url: 'baobua.com/',
+    url: 'baobua.net/',
 };
 
 async function handler(ctx) {
     const category = ctx.req.param('category');
-    const url = `${SUB_URL}cat/${category}/`;
+    const url = `${SUB_URL}category/${category}`;
 
     const response = await got(url);
     const $ = load(response.body);

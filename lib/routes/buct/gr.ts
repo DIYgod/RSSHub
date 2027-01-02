@@ -4,6 +4,7 @@ import type { Context } from 'hono';
 import type { DataItem, Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
+import { replacePlayers } from '@/utils/sudy-cms';
 import { parseDate } from '@/utils/time';
 
 export const route: Route = {
@@ -80,6 +81,7 @@ async function handler(ctx: Context) {
             cache.tryGet(item.link!, async () => {
                 const detailResponse = await got.get(item.link);
                 const content = load(detailResponse.data);
+                replacePlayers(content);
                 item.description = content('.wp_articlecontent').html();
 
                 return item;

@@ -61,6 +61,7 @@ async function handler(ctx: Context): Promise<Data> {
     const category = ctx.req.param('category') ?? 'all';
     const order = ctx.req.param('order');
     const categoryId = categories.find((c) => c.slug === category)?.id;
+
     if (category !== 'all' && categoryId === undefined) {
         throw new InvalidParameterError(`Unknown Gamer520 category "${category}". Choose all or a current category: ${categories.map((item) => item.slug).join(', ')}`);
     }

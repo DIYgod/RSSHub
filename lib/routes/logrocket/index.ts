@@ -43,7 +43,7 @@ async function handler(ctx) {
     } else if (type === 'ux-design') {
         title = 'UX Design';
     }
-    const response = await ofetch(`${link}${type}`);
+    const response = await ofetch(`${link}${type}/`);
     const $ = load(response);
     const list = $('div.post-list .post-card')
         .toArray()

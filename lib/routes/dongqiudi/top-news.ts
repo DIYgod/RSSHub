@@ -29,9 +29,9 @@ export const route: Route = {
     name: '新闻',
     maintainers: ['HendricksZheng'],
     handler,
-    description: `| 头条 | 深度 | 闲情 | D 站 | 中超 | 国际 | 英超 | 西甲 | 意甲 | 德甲 |
-| ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- |
-| 1    | 55   | 37   | 219  | 56   | 120  | 3    | 5    | 4    | 6    |`,
+    description: `| 头条 | 深度 | 闲情 | 中超 | 国际 | 英超 | 西甲 | 意甲 | 德甲 |
+| ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- |
+| 1    | 55   | 37   | 56   | 120  | 3    | 5    | 4    | 6    |`,
 };
 
 async function handler(ctx) {
@@ -46,6 +46,7 @@ async function handler(ctx) {
         category: [item.category, ...(item.secondary_category ?? [])],
         pubDate: parseDate(item.show_time, 'X'),
     }));
+
     const out = await pMap(
         list,
         (item) =>

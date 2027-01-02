@@ -35,6 +35,7 @@ export const route: Route = {
 
 async function handler(ctx) {
     const category = ctx.req.param('category') ?? '精选';
+
     if (!Object.hasOwn(categories, category)) {
         throw new InvalidParameterError(`Unknown article category: ${category}`);
     }

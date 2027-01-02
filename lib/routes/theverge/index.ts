@@ -139,7 +139,11 @@ async function handler(ctx) {
                 const $ = load(response);
 
                 const nextData = JSON.parse($('script#__NEXT_DATA__').text());
-                const node = nextData.props.pageProps.hydration.responses.find((x) => x.operationName === 'PostLayoutQuery' || x.operationName === 'StreamLayoutQuery').data.node;
+                const node = nextData.props.pageProps.hydration.responses.find((x) => x.operationName === 'PostLayoutQuery' || x.operationName === 'StreamLayoutQuery')?.data.node;
+                if (!node) {
+                    // a custom story has a query and fields of its own, but its full text is in the feed
+                    return { description: item.content };
+                }
 
                 let description = renderHeader({
                     featuredImage: node.featuredImage,

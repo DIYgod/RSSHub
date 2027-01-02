@@ -9,6 +9,7 @@ const CACHE_KEY = 'twitter:gql-query-ids';
 export const fallbackIds = {
     UserTweets: 'eoJ5zbv51Z_KVl81v9PmLQ',
     UserByScreenName: 'Gb-d6r0vxPOADdG62OEBpQ',
+    UserOriginalsTimeline: 'keNl-IeO-93-eEGwf92lug',
     HomeTimeline: '3b9_7tltt0hJRef-xm_3sw',
     HomeLatestTimeline: 'm1G65W9TS1-g-AllrKKYDQ',
     UserTweetsAndReplies: 'wc5DRl4VaW5lSqJ8YbftZQ',
@@ -42,8 +43,8 @@ async function fetchAndExtractIds(): Promise<Record<string, string>> {
 let resolvePromise: Promise<Record<string, string>> | null = null;
 
 export async function resolveQueryIds(): Promise<Record<string, string>> {
-    // Check cache first
-    const cached = await cache.get(CACHE_KEY);
+    // Check cache first (do not renew TTL on read so stale IDs expire and refresh)
+    const cached = await cache.get(CACHE_KEY, false);
     if (cached) {
         try {
             const parsed: Record<string, string> = JSON.parse(cached);

@@ -56,7 +56,7 @@ const parseIssueArticles = (payload: PayloadValue[], issueUrl: string): DataItem
             throw new Error('A journal article is missing its title, identifier, abstract, or authors');
         }
         return {
-            title: article.title,
+            title: load(article.title).text(),
             link: new URL(`${issuePath}/${article.identifier}`, issueUrl).href,
             author: article.authors
                 .filter(isRecord)

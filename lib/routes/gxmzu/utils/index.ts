@@ -62,6 +62,7 @@ async function fetchArticle(item: NoticeItem, selectors: DetailSelectors): Promi
         if (!file) {
             return;
         }
+
         const fileUrl = new URL(file, item.link);
         const preview = /\.(?:png|jpe?g|gif|webp)$/i.test(fileUrl.pathname) ? html`<img src="${fileUrl.href}" />` : html`<iframe src="${fileUrl.href}"></iframe>`;
         const fileLink = html`<p><a href="${fileUrl.href}">原文件</a></p>`;

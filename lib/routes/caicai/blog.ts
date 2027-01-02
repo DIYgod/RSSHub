@@ -42,6 +42,7 @@ async function handler(ctx: Context) {
     const { lang = 'en' } = ctx.req.param();
     const prefix = lang === 'en' ? '' : `/${lang}`;
     const link = `${baseUrl}${prefix}/blogs`;
+
     const response = await ofetch<string>(`${baseUrl}${prefix}/rss.xml`);
     const feed = await parser.parseString(response);
     const posts = feed.items;

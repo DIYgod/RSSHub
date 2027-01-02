@@ -43,7 +43,7 @@ export const route: Route = {
             // 文章正文
             description: item.summary,
             // 文章发布日期
-            pubDate: parseDate(item.addtime),
+            pubDate: parseDate(item.addtime, 8),
             // 文章作者
             author: item.author || 'AI Base',
         }));

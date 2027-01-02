@@ -214,6 +214,7 @@ async function updateBittorrentUrl(cache, items, torrentState: TorrentState) {
                 if (!item.enclosure_url) {
                     return;
                 }
+
                 item.enclosure_url = item.enclosure_url.replace(/torrent\?p=.*$/, () => `torrent?p=${torrentState.token}`);
                 return cache.set(item.bittorrentPageUrl, item.enclosure_url);
             })

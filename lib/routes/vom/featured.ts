@@ -58,6 +58,7 @@ async function handler(ctx) {
                 .filter((link): link is string => Boolean(link))
         ),
     ];
+
     const items = await pMap(links, getArticle, { concurrency: 3, stopOnError: false });
 
     return {
@@ -76,7 +77,7 @@ async function fetchArticle(link: string): Promise<ArticleDetails> {
     const $ = load(response);
     const title = $('h2').text();
     const author = $('.uk-border-circle').next().text();
-    const pubDate = parseDate($('.vom-news-show-meta .right').prev().text());
+    const pubDate = parseDate($('.vom-news-show-meta .right').prev().text(), 8);
     const category = $('.vom-news-show-meta .uk-button-text').text();
     $('.uk-article-title, .uk-text-meta, article .uk-grid-small').remove();
     return { title, author, pubDate, category, description: $('article').html() };

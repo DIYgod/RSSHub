@@ -6,7 +6,7 @@ import got from '@/utils/got';
 import { getRouteLimit } from '@/utils/route-limit';
 import { parseDate } from '@/utils/time';
 
-import { getInitialState, ProcessItem, rootUrl } from './utils';
+import { getInitialState, getWafHeaders, ProcessItem, rootUrl } from './utils';
 
 const shortcuts = {
     '/information': '/information/web_news',
@@ -43,9 +43,9 @@ export const route: Route = {
     },
     name: '资讯, 快讯, 用户文章, 主题文章, 专题文章, 搜索文章, 搜索快讯',
     maintainers: ['nczitzk', 'fashioncj'],
-    description: `| 最新资讯频道 | 快讯        | 推荐资讯  | 生活 | 房产   | 职场      | 搜索文章                | 搜索快讯                   |
-| ------------ | ----------- | --------- | ---- | ------ | --------- | ----------------------- | -------------------------- |
-| news         | newsflashes | recommend | life | estate | workplace | search/articles/ 关键词 | search/newsflashes/ 关键词 |`,
+    description: `| 最新资讯频道 | 快讯        | 推荐资讯       | 生活      | 房产        | 职场           | 搜索文章                | 搜索快讯                   |
+| ------------ | ----------- | -------------- | --------- | ----------- | -------------- | ----------------------- | -------------------------- |
+| news         | newsflashes | news/recommend | news/life | news/estate | news/workplace | search/articles/ 关键词 | search/newsflashes/ 关键词 |`,
     handler,
 };
 
@@ -56,9 +56,13 @@ async function handler(ctx) {
 
     const currentUrl = `${rootUrl}${Object.hasOwn(shortcuts, path) ? shortcuts[path] : path}`;
 
+    const isFullTextList = /^\/(?:search|newsflashes)/.test(path);
+
     const response = await got({
         method: 'get',
-        url: currentUrl,
+        // Other pages redirect from www to the bare domain, and the token cookie is lost on the way
+        url: isFullTextList ? currentUrl : currentUrl.replace('//www.', '//'),
+        headers: await getWafHeaders(),
     });
 
     const $ = load(response.data);
@@ -82,7 +86,7 @@ async function handler(ctx) {
             };
         });
 
-    if (!/^\/(?:search|newsflashes)/.test(path)) {
+    if (!isFullTextList) {
         items = await Promise.all(items.map((item) => ProcessItem(item)));
     }
 

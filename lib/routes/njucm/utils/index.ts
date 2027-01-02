@@ -5,6 +5,7 @@ import type { DataItem } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
 import ofetch from '@/utils/ofetch';
+import { replacePlayers } from '@/utils/sudy-cms';
 import { parseDate } from '@/utils/time';
 
 async function getNoticeList(ctx, url, host, listSelector, titleSelector, contentSelector) {
@@ -29,6 +30,7 @@ async function getNoticeList(ctx, url, host, listSelector, titleSelector, conten
                 const response = await ofetch.raw(item.link);
                 item.link = response.url;
                 const $ = load(response._data);
+                replacePlayers($);
                 item.title = $(contentSelector.title).text();
                 item.description = $(contentSelector.content).html();
                 return item;

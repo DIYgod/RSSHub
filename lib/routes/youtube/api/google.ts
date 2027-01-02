@@ -6,7 +6,7 @@ import cache from '@/utils/cache';
 import ofetch from '@/utils/ofetch';
 import { parseDate } from '@/utils/time';
 
-import { formatDescription, getChannelWithId, getChannelWithUsername, getPlaylist, getPlaylistItems, getPlaylistWithShortsFilter, getThumbnail, getVideos, getVideoUrl, renderYoutube } from '../utils';
+import { formatDescription, getChannelWithUsername, getDurations, getPlaylist, getPlaylistItems, getPlaylistWithShortsFilter, getThumbnail, getUploadsPlaylistId, getVideoUrl, renderYoutube } from '../utils';
 import { getSrtAttachmentBatch } from './subtitles';
 
 export const getDataByUsername = async ({ username, embed, filterShorts, isJsonFeed }: { username: string; embed: boolean; filterShorts: boolean; isJsonFeed: boolean }): Promise<Data> => {
@@ -27,7 +27,7 @@ export const getDataByUsername = async ({ username, embed, filterShorts, isJsonF
             const channelName = metadataRenderer.title;
             const image = metadataRenderer.avatar?.thumbnails?.[0]?.url;
             const description = metadataRenderer.description;
-            const playlistId = (await getChannelWithId(channelId, 'contentDetails', cache)).data.items[0].contentDetails.relatedPlaylists.uploads;
+            const playlistId = getUploadsPlaylistId(channelId);
 
             return {
                 channelName,
@@ -46,7 +46,7 @@ export const getDataByUsername = async ({ username, embed, filterShorts, isJsonF
             return getPlaylistWithShortsFilter(origPlaylistId, filterShorts);
         }
         const channelData = await getChannelWithUsername(username, 'contentDetails', cache);
-        const items = channelData.data.items;
+        const items = channelData?.data.items;
 
         if (!items) {
             throw new NotFoundError(`The channel https://www.youtube.com/user/${username} does not exist.`);
@@ -62,7 +62,7 @@ export const getDataByUsername = async ({ username, embed, filterShorts, isJsonF
         throw new NotFoundError("This channel doesn't have any content.");
     }
     const videoIds = playlistItems.data.items.map((item) => item.snippet.resourceId.videoId);
-    const videoDetails = await getVideos(videoIds.join(','), 'contentDetails', cache);
+    const durations = await getDurations(playlistId, videoIds, cache);
     const subtitlesMap = isJsonFeed ? await getSrtAttachmentBatch(videoIds) : {};
 
     return {
@@ -76,7 +76,7 @@ export const getDataByUsername = async ({ username, embed, filterShorts, isJsonF
                 const snippet = item.snippet;
                 const videoId = snippet.resourceId.videoId;
                 const img = getThumbnail(snippet.thumbnails);
-                const detail = videoDetails?.data.items.find((d) => d.id === videoId);
+                const duration = durations[videoId];
                 const srtAttachments = subtitlesMap ? subtitlesMap[videoId] || [] : [];
 
                 return {
@@ -90,7 +90,7 @@ export const getDataByUsername = async ({ username, embed, filterShorts, isJsonF
                         {
                             url: getVideoUrl(videoId),
                             mime_type: 'text/html',
-                            duration_in_seconds: detail?.contentDetails.duration ? Temporal.Duration.from(detail.contentDetails.duration).total('seconds') : undefined,
+                            duration_in_seconds: duration ? Temporal.Duration.from(duration).total('seconds') : undefined,
                         },
                         ...srtAttachments,
                     ],
@@ -100,15 +100,11 @@ export const getDataByUsername = async ({ username, embed, filterShorts, isJsonF
 };
 
 export const getDataByChannelId = async ({ channelId, embed, filterShorts, isJsonFeed }: { channelId: string; embed: boolean; filterShorts: boolean; isJsonFeed: boolean }): Promise<Data> => {
-    // Get original uploads playlist ID if needed
-    const originalPlaylistId = filterShorts ? null : (await getChannelWithId(channelId, 'contentDetails', cache)).data.items[0].contentDetails.relatedPlaylists.uploads;
-
-    // Use the utility function to get the appropriate playlist ID based on filterShorts setting
-    const playlistId = filterShorts ? getPlaylistWithShortsFilter(channelId) : originalPlaylistId;
+    const playlistId = getPlaylistWithShortsFilter(getUploadsPlaylistId(channelId), filterShorts);
 
     const data = (await getPlaylistItems(playlistId, 'snippet', cache)).data.items;
     const videoIds = data.map((item) => item.snippet.resourceId.videoId);
-    const videoDetails = await getVideos(videoIds.join(','), 'contentDetails', cache);
+    const durations = await getDurations(playlistId, videoIds, cache);
     const subtitlesMap = isJsonFeed ? await getSrtAttachmentBatch(videoIds) : {};
 
     return {
@@ -121,7 +117,7 @@ export const getDataByChannelId = async ({ channelId, embed, filterShorts, isJso
                 const snippet = item.snippet;
                 const videoId = snippet.resourceId.videoId;
                 const img = getThumbnail(snippet.thumbnails);
-                const detail = videoDetails?.data.items.find((d) => d.id === videoId);
+                const duration = durations[videoId];
                 const srtAttachments = subtitlesMap ? subtitlesMap[videoId] || [] : [];
 
                 return {
@@ -135,7 +131,7 @@ export const getDataByChannelId = async ({ channelId, embed, filterShorts, isJso
                         {
                             url: getVideoUrl(videoId),
                             mime_type: 'text/html',
-                            duration_in_seconds: detail?.contentDetails.duration ? Temporal.Duration.from(detail.contentDetails.duration).total('seconds') : undefined,
+                            duration_in_seconds: duration ? Temporal.Duration.from(duration).total('seconds') : undefined,
                         },
                         ...srtAttachments,
                     ],
@@ -149,7 +145,7 @@ export const getDataByPlaylistId = async ({ playlistId, embed, isJsonFeed }: { p
 
     const data = (await getPlaylistItems(playlistId, 'snippet', cache)).data.items.filter((d) => d.snippet.title !== 'Private video' && d.snippet.title !== 'Deleted video');
     const videoIds = data.map((item) => item.snippet.resourceId.videoId);
-    const videoDetails = await getVideos(videoIds.join(','), 'contentDetails', cache);
+    const durations = await getDurations(playlistId, videoIds, cache);
     const subtitlesMap = isJsonFeed ? await getSrtAttachmentBatch(videoIds) : {};
 
     return {
@@ -160,7 +156,7 @@ export const getDataByPlaylistId = async ({ playlistId, embed, isJsonFeed }: { p
             const snippet = item.snippet;
             const videoId = snippet.resourceId.videoId;
             const img = getThumbnail(snippet.thumbnails);
-            const detail = videoDetails?.data.items.find((d) => d.id === videoId);
+            const duration = durations[videoId];
             const srtAttachments = subtitlesMap ? subtitlesMap[videoId] || [] : [];
 
             return {
@@ -174,7 +170,7 @@ export const getDataByPlaylistId = async ({ playlistId, embed, isJsonFeed }: { p
                     {
                         url: getVideoUrl(videoId),
                         mime_type: 'text/html',
-                        duration_in_seconds: detail?.contentDetails.duration ? Temporal.Duration.from(detail.contentDetails.duration).total('seconds') : undefined,
+                        duration_in_seconds: duration ? Temporal.Duration.from(duration).total('seconds') : undefined,
                     },
                     ...srtAttachments,
                 ],

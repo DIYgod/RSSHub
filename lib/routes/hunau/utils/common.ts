@@ -5,6 +5,7 @@ import type { DataItem } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
 import { parseDateStrict } from '@/utils/time';
+import { isOnSite } from '@/utils/valid-host';
 
 import { categoryTitle } from './category-title';
 import { indexPage } from './index-page';
@@ -84,7 +85,8 @@ export const getContent = async (
     const items = await pMap<DataItem, DataItem>(
         list,
         async (item) => {
-            if (item.enclosure_url) {
+            // keep the list entry of files and of links to other sites
+            if (item.enclosure_url || !isOnSite(item.link, 'hunau.edu.cn')) {
                 return item;
             }
             const details = await cache.tryGet(item.link!, () => newsContent(item.link, baseDeparment));

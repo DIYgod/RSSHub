@@ -26,24 +26,31 @@ export const route: Route = {
 | -------- | -------- | -------- | -------- | -------- |
 |          | zytz     | xmsb     | cgsb     | xxkx     |`,
 };
+
 async function handler(ctx) {
     const category = ctx.req.param('category') ?? '';
+
     const rootUrl = 'http://std.xjtu.edu.cn';
     const currentUrl = `${rootUrl}/tzgg${category ? `/${category}` : ''}.htm`;
+
     const response = await got({
         method: 'get',
         url: currentUrl,
     });
+
     const $ = load(response.data);
+
     let items = $('li[data-aos="fade-up"] a.flex[href]')
         .toArray()
         .map((item): DataItem => {
             const $item = $(item);
+
             return {
                 title: $item.find('h2').text(),
                 link: new URL($item.attr('href')!, currentUrl).href,
             };
         });
+
     items = await pMap(
         items,
         async (item) => {
@@ -52,6 +59,7 @@ async function handler(ctx) {
                     method: 'get',
                     url: item.link,
                 });
+
                 const content = load(detailResponse.data);
                 const body = content('[name="_newscontent_fromname"] .v_news_content');
                 content('[name="_newscontent_fromname"] a[href*="download.jsp"]')
@@ -74,6 +82,7 @@ async function handler(ctx) {
         },
         { concurrency: 3, stopOnError: false }
     );
+
     return {
         title: $('title').text(),
         link: currentUrl,

@@ -1,6 +1,8 @@
 import type http from 'node:http';
 import type https from 'node:https';
+import { isIP } from 'node:net';
 import type { ParsedUrlQuery } from 'node:querystring';
+import { promisify } from 'node:util';
 
 import type { HeaderGeneratorOptions } from 'header-generator';
 
@@ -8,6 +10,7 @@ import { config } from '@/config';
 import { generatedHeaders as HEADER_LIST, generateHeaders } from '@/utils/header-generator';
 import logger from '@/utils/logger';
 import proxy from '@/utils/proxy';
+import { connectToConfiguredService, isBlocked, isConfiguredService, publicLookup } from '@/utils/request-rewriter/public-only';
 
 type Get = typeof http.get | typeof https.get | typeof http.request | typeof https.request;
 
@@ -20,8 +23,35 @@ interface ExtendedRequestOptions extends http.RequestOptions {
     headers?: http.OutgoingHttpHeaders;
 }
 
+const lookupPublic = promisify(publicLookup);
+
+// A proxy resolves the host name itself, so the name is checked before the proxy is asked for a connection
+const getPublicProxyAgent = (agent: NonNullable<typeof proxy.agent>): typeof agent =>
+    Object.create(agent, {
+        connect: {
+            value: async (...[request, options]: Parameters<typeof agent.connect>) => {
+                await lookupPublic(options.host!, { all: true });
+                // may load the file at PAC_URI
+                return connectToConfiguredService(() => agent.connect(request, options));
+            },
+        },
+    });
+
+// The checked host name is part of the result, as node:http can find a different one in `host` and in the URL
+const limitToPublic = (options: http.RequestOptions, target = 'localhost'): http.RequestOptions => {
+    const hostname = target.replaceAll(/^\[|\]$/g, '');
+    if (isIP(hostname) && isBlocked(hostname)) {
+        // An IP literal is connected to without a lookup. With a name instead, the lookup refuses the address before there is a connection.
+        return { ...options, agent: false, hostname: 'non-public.invalid', lookup: (_, lookupOptions, callback) => publicLookup(hostname, lookupOptions, callback) };
+    }
+    // No agent instead of the global one, which may hold an open connection whose address was not checked
+    const agent = proxy.agent && options.agent === proxy.agent ? getPublicProxyAgent(proxy.agent) : options.agent || false;
+    return { ...options, hostname, agent, lookup: publicLookup };
+};
+
 const getWrappedGet = <T extends Get>(origin: T): T => {
     const wrapped = function (this: any, ...args: Parameters<T>) {
+        const publicOnly = config.feature.public_addresses_only && !isConfiguredService();
         let url: URL | null;
         let options: ExtendedRequestOptions = {};
         let callback: ((res: http.IncomingMessage) => void) | undefined;
@@ -46,7 +76,7 @@ const getWrappedGet = <T extends Get>(origin: T): T => {
             }
         }
         if (!url) {
-            return origin.apply(this, args);
+            return origin.apply(this, publicOnly ? ([limitToPublic(options, options.hostname || options.host || undefined), callback] as unknown as Parameters<T>) : args);
         }
 
         logger.debug(`Outgoing request: ${options.method || 'GET'} ${url}`);
@@ -97,7 +127,7 @@ const getWrappedGet = <T extends Get>(origin: T): T => {
         // oxlint-disable-next-line no-unused-vars
         const { headerGeneratorOptions, ...cleanOptions } = options;
 
-        return origin.call(this, url, cleanOptions, callback);
+        return origin.call(this, url, publicOnly ? limitToPublic(cleanOptions, cleanOptions.hostname || url.hostname) : cleanOptions, callback);
     };
 
     return wrapped as T;

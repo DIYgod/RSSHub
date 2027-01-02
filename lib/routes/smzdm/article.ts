@@ -6,7 +6,7 @@ import cache from '@/utils/cache';
 import ofetch from '@/utils/ofetch';
 import { parseDate } from '@/utils/time';
 
-import { getHeaders } from './utils';
+import { getArticleContent, getHeaders } from './utils';
 
 export const route: Route = {
     path: '/article/:uid',
@@ -69,7 +69,7 @@ async function handler(ctx) {
                     },
                 });
                 const $ = load(response);
-                const description = $('article.J_article').html();
+                const description = getArticleContent($);
                 const ldJson = JSON.parse($('script[type="application/ld+json"]:contains("datePublished")').text() || '{}');
                 const releaseDate = $('meta[property="og:release_date"]').attr('content');
                 const pubDate = releaseDate ? parseDate(releaseDate, 'YYYY-MM-DD HH:mm:ss', 8) : undefined;

@@ -48,7 +48,9 @@ async function handler(ctx) {
     try {
         const data = await cache.tryGet(url, async () => {
             const html = await getPageHtml(context, url, '.list');
+
             const $ = load(html);
+
             return {
                 title: $('head title').text(),
                 description: $('meta[name=ColumnDescription]').attr('content'),

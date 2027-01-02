@@ -12,7 +12,7 @@ export const newsContent = async (link, department = '') => {
     let element = '.newscontent';
 
     // Select the department-specific article layout.
-    if (['xky', 'jwc', 'gfxy'].includes(department)) {
+    if (['xky', 'jwc', 'gfxy'].includes(department) && new URL(link).hostname !== 'news.hunau.edu.cn') {
         reg = /\d{4}-\d{2}-\d{2}/;
         element = department === 'jwc' ? '.collection .edit' : '.content .edit';
     }

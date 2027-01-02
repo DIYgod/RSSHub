@@ -56,6 +56,7 @@ async function handler(ctx: Context) {
             );
             searchConfig = configurations.find((configuration) => configuration !== undefined);
         }
+
         if (!searchConfig) {
             throw new Error('Failed to extract the public Algolia search configuration from iapp.org');
         }

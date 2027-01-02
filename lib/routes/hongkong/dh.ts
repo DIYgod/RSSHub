@@ -69,7 +69,9 @@ async function handler(ctx) {
         (item: DataItem) =>
             cache.tryGet(item.link!, async () => {
                 const detailResponse = await got(item.link!);
+
                 const content = load(detailResponse.data);
+
                 return { ...item, description: content('#pressrelease').html() };
             }),
         { concurrency: 3 }

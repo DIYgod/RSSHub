@@ -33,18 +33,15 @@ async function getItem(item: DataItem) {
         const content = $('.PagesMagazineArticle-body, .PagesExhibitionsDetail-story');
         content.find('button, svg, img[src^="data:"]').remove();
         const image = $('meta[property="og:image"]').attr('content');
-        const metadata = $('.PagesMagazineArticleHeroInfo-published').text();
-        const date = metadata.match(/\d{4}年\d{1,2}月\d{1,2}日/);
         return {
-            description: `${image ? `<img src="${escapeAttribute(image)}">` : ''}${content.html() || ''}`,
-            pubDate: date ? parseDate(date[0], 'YYYY年M月D日') : undefined,
-            author: date ? metadata.match(/\/\s*(.+)/)?.[1] : undefined,
+            // articles made as an interactive page have no text in the HTML
+            description: `${image ? `<img src="${escapeAttribute(image)}">` : ''}${content.html() || item.description || ''}`,
             category: $('.PagesMagazineArticleHeroInfo-footerTags a')
                 .toArray()
                 .map((tag) => $(tag).text()),
         };
     });
-    return { ...item, ...details, pubDate: details.pubDate ?? item.pubDate };
+    return { ...item, ...details };
 }
 
 async function handler(ctx) {
@@ -60,13 +57,17 @@ async function handler(ctx) {
         .toArray()
         .map((element): DataItem => {
             const card = $(element);
-            const date = card.find('.CommonTitleColors-titleText').first().text();
+            const [date, author] = card.find('.CommonTitleColors-titleText, .CommonMagazineItem-body-author').first().text().split(' / ', 2);
             return {
                 title: card.find('h3, .PagesTodayHeroCarousel-itemTitle').text(),
                 link: new URL(card.attr('href')!, baseUrl).href,
+                description: card.find('.CommonMagazineItem-body p').text(),
                 pubDate: /\d{4}年/.test(date) ? parseDate(date, 'YYYY年M月D日') : undefined,
+                author,
             };
         })
+        // the carousel repeats its slides
+        .filter((item, index, items) => items.findIndex((candidate) => candidate.link === item.link) === index)
         .slice(0, getRouteLimit(ctx, 20));
     return { title: $('title').text(), link, language: 'zh-TW' as const, item: await pMap(items, getItem, { concurrency: 3 }) };
 }

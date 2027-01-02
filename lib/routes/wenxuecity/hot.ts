@@ -21,6 +21,7 @@ async function handler(ctx: Context) {
     const baseUrl = `https://bbs.wenxuecity.com/?cid=${cid}/`;
     const response = await ofetch(baseUrl);
     const $ = load(response);
+
     const list = $('div.item')
         .slice(0, 10)
         .toArray()
@@ -44,13 +45,14 @@ async function handler(ctx: Context) {
                 const content = load(result);
                 return {
                     description: content('#msgbodyContent').html(),
-                    pubDate: parseDate(content('span.date').text()),
+                    pubDate: parseDate(content('span.date').text(), undefined, 'America/Los_Angeles'),
                 };
             });
             return { ...item, description: detail.description, pubDate: detail.pubDate };
         },
         { concurrency: 3 }
     );
+
     return {
         title: $('title').text(),
         link: baseUrl,

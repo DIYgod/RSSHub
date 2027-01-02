@@ -48,6 +48,7 @@ async function handler(ctx) {
         } satisfies DataItem,
         detailUrl: new URL(item.dataUrl, baseUrl).href,
     }));
+
     const preserveSourceOrder = ctx.req.query('sorted') === 'false';
     if (!preserveSourceOrder) {
         candidates.sort((a, b) => compareDates(b.item.pubDate, a.item.pubDate));

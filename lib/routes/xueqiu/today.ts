@@ -70,7 +70,9 @@ async function handler(ctx) {
                         Cookie: token,
                     },
                 });
+
                 const content = load(detailResponse.data);
+
                 return content('.article__bd__detail').html();
             }),
         }))

@@ -4,7 +4,7 @@ import type { Context } from 'hono';
 import type { Route } from '@/types';
 import cache from '@/utils/cache';
 import { getPlaywrightPage } from '@/utils/playwright';
-import { fetchWithPage } from '@/utils/playwright-request';
+import { fetchWithPage } from '@/utils/playwright/request';
 import { getRouteLimit } from '@/utils/route-limit';
 import { compareDates, parseDate } from '@/utils/time';
 import { isOnSite } from '@/utils/valid-host';

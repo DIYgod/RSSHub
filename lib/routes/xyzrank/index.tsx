@@ -27,15 +27,20 @@ export const route: Route = {
     handler,
     url: 'xyzrank.com/',
 };
+
 export async function handler(ctx) {
     const category = getSubPath(ctx).slice(1);
+
     const rootUrl = 'https://xyzrank.com';
     const currentUrl = `${rootUrl}/#/${category}`;
+
     let response = await got({
         method: 'get',
         url: rootUrl,
     });
+
     const $ = load(response.data);
+
     const categories = {
         '': {
             url: `${rootUrl}/api/episodes`,
@@ -58,10 +63,12 @@ export async function handler(ctx) {
             type: 'podcasts',
         },
     };
+
     response = await got({
         method: 'get',
         url: categories[category].url,
     });
+
     const type = categories[category].type;
     const limit = Number(ctx.req.query('limit') ?? 250);
     const items = response.data.items.slice(0, limit).map((item, index) => ({
@@ -115,6 +122,7 @@ export async function handler(ctx) {
             </>
         ),
     }));
+
     return {
         title: `${$('title').text()} - ${categories[category].title}`,
         link: currentUrl,

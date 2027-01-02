@@ -45,6 +45,7 @@ async function handler(ctx) {
     const name = await getLinkName(link);
     const rootUrl = 'https://udn.com';
     const response = await got(`${rootUrl}/api/more?page=1&channelId=1&cate_id=${id}&type=breaknews`);
+
     const list: ArticleSummary[] = response.data.lists;
 
     const items = await pMap(

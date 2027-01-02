@@ -49,6 +49,7 @@ async function handler() {
             ...(await cache.tryGet(`niaogebiji:home:details:v2:${item.link}`, async () => {
                 const { data: response } = await got(item.link);
                 const $ = load(response);
+
                 return { description: $('.pc_content').html() };
             })),
         }),

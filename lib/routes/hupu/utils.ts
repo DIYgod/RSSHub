@@ -4,7 +4,7 @@ import { load } from 'cheerio';
 import type { DataItem } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/time';
+import { parseDate, parseRelativeDate } from '@/utils/time';
 
 export function extractForumThreadDates($: CheerioAPI): Map<string, Temporal.Instant> {
     const prefix = 'window.$$data=';
@@ -39,6 +39,11 @@ interface ThreadNextData {
             threadData: {
                 data: {
                     moduleConfigList: {
+                        user: {
+                            moduleContent: {
+                                time: string;
+                            };
+                        };
                         content: {
                             moduleContent: {
                                 content: string;
@@ -224,7 +229,8 @@ export function getEntryDetails(item: DataItem): Promise<DataItem> {
     if (!item.link) {
         return Promise.resolve(item);
     }
-    return cache.tryGet(item.link, async () => {
+    // Some routes give a thread a guid and others leave it at the link, so they must not share the cached item
+    return cache.tryGet(`hupu:${item.guid ? 'guid' : 'link'}:${item.link}`, async () => {
         try {
             const detailResponse = await got({
                 method: 'get',
@@ -234,11 +240,16 @@ export function getEntryDetails(item: DataItem): Promise<DataItem> {
             const html = detailResponse.data;
             const content = load(html);
 
-            // Extract matchId from __NEXT_DATA__
+            // Extract the post time and matchId from __NEXT_DATA__
+            let pubDate = item.pubDate;
             let matchId: string | null = null;
             try {
                 const nextData = extractNextData<ThreadNextData>(html, item.link);
-                const contentStr = nextData.props?.pageProps?.threadData?.data?.moduleConfigList?.content?.moduleContent?.content;
+                const modules = nextData.props?.pageProps?.threadData?.data?.moduleConfigList;
+                const time = modules?.user?.moduleContent?.time;
+                // Longest first: 'HH:mm' also matches the start of '12-24 21:08'.
+                pubDate ??= parseDate(time, ['YYYY-MM-DD HH:mm', 'MM-DD HH:mm', 'HH:mm'], 8) ?? (time ? parseRelativeDate(time, 8) : undefined);
+                const contentStr = modules?.content?.moduleContent?.content;
                 if (contentStr) {
                     const matchContent: MatchContent = JSON.parse(contentStr);
                     matchId = matchContent.matchId ?? null;
@@ -292,6 +303,7 @@ export function getEntryDetails(item: DataItem): Promise<DataItem> {
 
             return {
                 ...item,
+                pubDate,
                 author,
                 category: categories.length > 0 ? categories : item.category,
                 description,

@@ -75,6 +75,7 @@ const fetchApi = (path: string, query: ApiQuery) => {
 const render = (data: { image?: string; description?: string }) => {
     const html = renderToString(<BlockBeatsDescription image={data.image} description={data.description} />);
     const $ = load(html, null, false);
+
     let author: string | undefined;
 
     // Attribution headers precede the article; later quotations remain part of the body.

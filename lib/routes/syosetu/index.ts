@@ -64,6 +64,7 @@ async function handler(ctx: Context): Promise<Data> {
     // if (novel.noveltype === NovelType.Rensai)
     const totalChapters = novel.general_all_no ?? 1;
     const startChapter = Math.max(totalChapters - limit + 1, 1);
+
     const chapterDates = await fetchChapterPublicationDates(`${baseUrl}/${ncode}/`);
 
     const items = await pMap(

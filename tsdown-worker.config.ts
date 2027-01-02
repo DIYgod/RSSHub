@@ -82,6 +82,42 @@ function vendorModulesPlugin(): TsdownPlugin {
     };
 }
 
+// header-generator requires these packages while it runs and reads its data files next to itself.
+// In the Worker the packages are only there when bundled, and the files are in /bundle (see `copy`).
+const headerGeneratorReplacements: Record<string, Array<[from: string, to: string]>> = {
+    'header-generator.js': [
+        ["require(fileURLToPath(import.meta.resolve('zod')))", 'zodModule'],
+        ["require('@apify/validations')", 'validationsModule'],
+        ['import.meta.dirname', "'/bundle'"],
+    ],
+    'utils.js': [["require('browserslist')", 'browserslist']],
+};
+const headerGeneratorImports: Record<string, string> = {
+    'header-generator.js': "import * as zodModule from 'zod'; import * as validationsModule from '@apify/validations';",
+    'utils.js': "import browserslist from 'browserslist';",
+};
+
+function headerGeneratorPlugin(): TsdownPlugin {
+    return {
+        name: 'worker-header-generator',
+        transform(code, id) {
+            const file = id.match(/\/node_modules\/header-generator\/([\w-]+\.js)$/)?.[1];
+            const replacements = file && headerGeneratorReplacements[file];
+            if (!replacements) {
+                return null;
+            }
+            let result = code;
+            for (const [from, to] of replacements) {
+                if (!result.includes(from)) {
+                    throw new Error(`header-generator/${file} no longer contains ${from}, update tsdown-worker.config.ts`);
+                }
+                result = result.replaceAll(from, () => to);
+            }
+            return `${headerGeneratorImports[file]}\n${result}`;
+        },
+    };
+}
+
 export default defineConfig({
     entry: ['./lib/worker.ts'],
     outDir: 'dist-worker',
@@ -102,15 +138,13 @@ export default defineConfig({
         'process.env.NODE_ENV': JSON.stringify('production'),
         'process.env.VERCEL_ENV': JSON.stringify(''),
         'import.meta.dirname': JSON.stringify('/worker'),
-        'import.meta.url': JSON.stringify('file:///worker/index.mjs'),
         // CommonJS compatibility
         __dirname: JSON.stringify('/bundle'),
         __filename: JSON.stringify('/worker/index.mjs'),
     },
-    plugins: [vendorModulesPlugin(), workerAliasPlugin()],
+    plugins: [vendorModulesPlugin(), workerAliasPlugin(), headerGeneratorPlugin()],
     alias: {
         // External dependencies that need Worker-compatible replacements
-        'node:module': path.resolve('./lib/shims/node-module.ts'),
         'dotenv/config': path.resolve('./lib/shims/dotenv-config.ts'),
         '@sentry/node': path.resolve('./lib/shims/sentry-node.ts'),
         '@honeybadger-io/js': path.resolve('./lib/shims/honeybadger.ts'),
@@ -119,10 +153,6 @@ export default defineConfig({
         'pac-proxy-agent': path.resolve('./lib/shims/pac-proxy-agent.ts'),
         'simplecc-wasm': path.resolve('./lib/shims/simplecc-wasm.ts'),
         cifrante: path.join(path.dirname(cifrante), 'cifrante.mjs'),
-        // Routes file with Worker-specific build (match relative import from lib/)
-        '../assets/build/routes.js': path.resolve('./assets/build/routes-worker.js'),
-        // routes.json is only used in test environment, but rolldown still tries to resolve it
-        '../assets/build/routes.json': path.resolve('./assets/build/routes-worker.js'),
     },
     deps: {
         onlyBundle: false,

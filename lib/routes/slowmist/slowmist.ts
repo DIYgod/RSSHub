@@ -4,6 +4,7 @@ import pMap from 'p-map';
 import type { DataItem, Route } from '@/types';
 import got from '@/utils/got';
 import logger from '@/utils/logger';
+import { getRouteLimit } from '@/utils/route-limit';
 import { parseDate } from '@/utils/time';
 import { finishArticleItem, WeChatMpError } from '@/utils/wechat-mp';
 
@@ -65,7 +66,7 @@ async function handler(ctx) {
 
     const response = await got(url);
 
-    let items: DataItem[] = (response.data.data || []).map((item): DataItem => ({
+    let items: DataItem[] = (response.data.data || []).slice(0, getRouteLimit(ctx, 10)).map((item): DataItem => ({
         title: item.title,
         link: item.url,
         description: item.desc,

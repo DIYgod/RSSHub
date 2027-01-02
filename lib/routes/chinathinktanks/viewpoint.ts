@@ -61,6 +61,7 @@ async function handler(ctx) {
                 author: node.find('article .border-t span').first().text(),
             };
         });
+
     const items = await Promise.all(
         list.map((item) =>
             cache.tryGet(item.link!, async () => {
@@ -81,6 +82,7 @@ async function handler(ctx) {
             })
         )
     );
+
     return {
         title: `中国智库网 —— ${$('h1').text()}`,
         link,

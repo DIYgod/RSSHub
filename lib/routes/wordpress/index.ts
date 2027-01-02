@@ -22,32 +22,43 @@ const rewriteImageUrls = ($: CheerioAPI, link: string, cdn: string | undefined) 
         }
     });
 };
+
 async function handler(ctx) {
     const { url = 'https://wordpress.org/news', filter } = ctx.req.param();
     const limit = Math.min(getRouteLimit(ctx, 50), 100);
+
     if (!/^https?:\/\/[^\s#$./?].\S*$/i.test(url)) {
         throw new Error('Invalid URL');
     }
+
     if (!config.feature.allow_user_supply_unsafe_domain && !config.wordpress.allowedDomains.includes(new URL(url).hostname.toLowerCase())) {
         throw new ConfigNotFoundError('Set WORDPRESS_ALLOWED_DOMAINS to a comma-separated list of permitted hostnames, or set ALLOW_USER_SUPPLY_UNSAFE_DOMAIN=true.');
     }
+
     const cdn = config.wordpress.cdnUrl;
     const rootUrl = url.replace(/\/+$/, '');
+
     const filters = parseFilterStr(filter);
     const filtersWithPair = await bakeFiltersWithPair(filters, rootUrl);
     const apiSearchParams = bakeFilterSearchParams(filtersWithPair, 'id', true);
+
     apiSearchParams.append('_embed', 'true');
     apiSearchParams.append('per_page', String(limit));
+
     const apiUrl = bakeUrl(`${apiSlug}/posts`, rootUrl, apiSearchParams);
     const currentUrl = bakePageUrl(rootUrl, filtersWithPair);
+
     try {
         const { data: response } = await got(apiUrl);
+
         const items = (Array.isArray(response) ? response : JSON.parse(response.match(/(\[.*\])$/)[1])).slice(0, limit).map((item) => {
             const terminologies = item._embedded?.['wp:term'] ?? [];
             const guid = item.guid?.rendered ?? item.guid;
+
             const $$ = load(item.content?.rendered ?? item.content);
             rewriteImageUrls($$, item.link, cdn);
             const description = $$.html();
+
             return {
                 title: item.title?.rendered ?? item.title,
                 description,
@@ -64,7 +75,9 @@ async function handler(ctx) {
                 updated: parseDate(`${item.modified_gmt}Z`),
             };
         });
+
         const data = await fetchData(currentUrl, rootUrl);
+
         return {
             title: 'WordPress',
             link: currentUrl,
@@ -73,11 +86,16 @@ async function handler(ctx) {
         } as Data;
     } catch {
         const feed = await parser.parseURL(bakeFeedUrl(rootUrl, filtersWithPair));
+
         const items = feed.items.map((item) => {
             const guid = item.guid;
+
             const $$ = load(item['content:encoded']);
+
             rewriteImageUrls($$, item.link || rootUrl, cdn);
+
             const description = $$.html();
+
             return {
                 title: item.title!,
                 description,
@@ -93,6 +111,7 @@ async function handler(ctx) {
                 },
             };
         });
+
         return {
             title: feed.title!,
             description: feed.description,
@@ -103,6 +122,7 @@ async function handler(ctx) {
         } satisfies Data;
     }
 }
+
 export const route: Route = {
     path: '/:url?/:filter{.+}?',
     name: 'WordPress',
@@ -123,6 +143,7 @@ Categories and tags can be combined as well. \`/category/Releases/tag/tagging\` 
 You can also search for keywords. \`/search/Blog\` to search for the keyword "Blog". In this case, the route would be [\`/wordpress/https%3A%2F%2Fwordpress.org%2Fnews/search/Blog\`](https://rsshub.app/wordpress/https%3A%2F%2Fwordpress.org%2Fnews/search/Blog).
 :::`,
     categories: ['blog'],
+
     features: {
         requireConfig: [
             {

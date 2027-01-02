@@ -105,7 +105,9 @@ async function handler(ctx) {
         .map((item): DataItem => {
             const $item = $(item);
             const hasCategory = $item.find('th em a').length;
-            const dateString = $item.find('td.by').find('em span span').attr('title');
+            const postDate = $item.find('td.by em').first();
+            // only posts of the last week have the title, older ones show the date itself
+            const dateString = postDate.find('span span').attr('title') ?? postDate.text();
             return {
                 title: $item.find('a.xst').text(),
                 category: hasCategory ? [$item.find('th em a').text()] : undefined,
@@ -118,13 +120,17 @@ async function handler(ctx) {
     const out = await pMap(
         list,
         async (info) => {
-            const detail = await cache.tryGet(`${info.link}:details`, async () => {
+            const detail = await cache.tryGet<Partial<DataItem>>(`${info.link}:details`, async () => {
                 const response = await ofetch(info.link!, {
                     headers,
                 });
 
                 const $ = load(response);
                 const postMessage = $('div[id^="postmessage"], td[id^="postmessage"]').slice(0, 1);
+                // guests get this notice instead of the post, so only the listed details are left
+                if (/本帖要求阅读权限高于 \d+ 才能浏览/.test($('#messagetext').text())) {
+                    return {};
+                }
                 if (!postMessage.length) {
                     throw new Error(`No public post body was found at ${info.link}.`);
                 }
@@ -151,7 +157,8 @@ async function handler(ctx) {
                 postMessage.append($(pattl));
                 $('em[onclick]').remove();
 
-                const dateString = $('.authi em span').attr('title');
+                const postDate = $('.authi em').first();
+                const dateString = postDate.find('span').attr('title') ?? postDate.text().replace('发表于', '').trim();
                 const detail: Partial<DataItem> = {
                     description: postMessage.html()!.replaceAll('ignore_js_op', 'div'),
                     pubDate: dateString ? parseDate(dateString, 8) : undefined,

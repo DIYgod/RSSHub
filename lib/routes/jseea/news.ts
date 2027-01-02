@@ -1,20 +1,31 @@
 import { load } from 'cheerio';
+import { FetchError } from 'ofetch';
 import pMap from 'p-map';
 
 import type { DataItem, Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
 import { parseDate } from '@/utils/time';
+import { fixArticleContent } from '@/utils/wechat-mp';
 
 const baseUrl = 'https://www.jseea.cn';
 const siteTitle = ' - 江苏省教育考试院';
 
 async function loadContent(link) {
-    const { data: response } = await got(link);
+    let response;
+    try {
+        response = await got(link);
+    } catch (error) {
+        // the site keeps listing articles that are gone from other government sites
+        if (error instanceof FetchError && error.statusCode === 404) {
+            return;
+        }
+        throw error;
+    }
 
-    const $ = load(response);
+    const $ = load(response.data);
 
-    const description = $('#content').html();
+    const description = $('#content').html() ?? fixArticleContent($('#js_content'));
 
     return description;
 }
@@ -33,7 +44,7 @@ export const route: Route = {
     name: '新闻中心',
     maintainers: ['schen1024'],
     handler,
-    description: `| 招考要闻 | 教育动态 | 招考信息 | 政策文件 | 院校动态 |
+    description: `| 招考要闻 | 时政要闻 | 招考信息 | 政策文件 | 院校动态 |
 | :------: | :------: | :------: | :------: | :------: |
 |   zkyw   |   jydt   |   zkxx   |   zcwj   |   yxdt   |`,
 };

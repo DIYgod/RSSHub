@@ -32,6 +32,7 @@ async function handler(ctx: Context) {
     const $ = load(decoder.decode(response));
 
     const seenLinks = new Set<string>();
+
     const list = $('.jname a, .journal_list a')
         .slice(0, 15)
         .toArray()

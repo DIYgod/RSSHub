@@ -81,6 +81,7 @@ const handler = async (ctx) => {
                 const $$ = load(iconv.decode(detailBuffer, charset));
                 const hubeiChinanews = articleUrl.hostname === 'www.hb.chinanews.com.cn';
                 const title = $$('div.dtl-tit h4, div.con-tit h4').text() || (hubeiChinanews ? $$('.de_head .t1').text() : '');
+
                 if (!title) {
                     return {};
                 }

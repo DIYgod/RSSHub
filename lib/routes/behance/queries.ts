@@ -63,6 +63,7 @@ export const getProfileProjectsAndSelectionsQuery = /* GraphQL */ `
                     }
                     hasMatureContent
                     id
+                    oid
                     isBoosted
                     isFeatured
                     isHiddenFromWorkTab
@@ -210,6 +211,7 @@ export const getAppreciatedQuery = /* GraphQL */ `
                     }
                     slug
                     id
+                    oid
                     name
                     publishedOn
                     url
@@ -265,11 +267,11 @@ export const getAppreciatedQuery = /* GraphQL */ `
 `;
 
 export const getProjectPageQuery = /* GraphQL */ `
-    query ProjectPage($projectId: ProjectId!, $projectPassword: String) {
+    query ProjectPage($projectOid: ProjectOID!, $projectPassword: String) {
         viewer {
             ...Project_Viewer
         }
-        project(id: $projectId) {
+        project(oid: $projectOid) {
             id
             slug
             premium

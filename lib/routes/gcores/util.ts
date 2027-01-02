@@ -103,6 +103,7 @@ const processItems = async (limit: number, query: any, apiUrl: string, targetUrl
 
         let enclosureUrl: string | undefined;
         let enclosureType: string | undefined;
+
         let videoUrl: string | undefined;
         let videoType: string | undefined;
         let videoEmbed = false;

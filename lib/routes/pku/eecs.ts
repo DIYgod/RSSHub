@@ -51,11 +51,11 @@ async function handler(ctx) {
         items,
         async (item) => ({
             ...item,
-            ...(await cache.tryGet(`pku:eecs:detail:v2:${item.link}`, async () => {
+            ...(await cache.tryGet(`pku:eecs:detail:v3:${item.link}`, async () => {
                 const detail = await got(item.link);
                 const $ = load(detail.data);
 
-                const content = $('.Section1');
+                const content = $('.v_news_content');
                 content.find('[style]').removeAttr('style');
 
                 return { description: content.html() };

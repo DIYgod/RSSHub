@@ -89,7 +89,7 @@ async function handler(ctx) {
     } else if (category === 'sports') {
         apiUrl = `https://sportsapi.now.com/api/getNewsList?pageSize=${limit}&pageNo=1&searchTagsKey=allSportsSearchTags`;
     } else if (category) {
-        apiUrl = `https://d3sli7vh0lsda4.cloudfront.net/api/getNewsList?category=${mainCategories[category]}&pageNo=1&pageSize=${limit}`;
+        apiUrl = `https://newsapi1.now.com/pccw-news-api/api/getNewsList?category=${mainCategories[category]}&pageNo=1&pageSize=${limit}`;
     } else {
         apiUrl = pageUrl;
     }

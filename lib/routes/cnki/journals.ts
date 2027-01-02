@@ -1,15 +1,10 @@
-import { load } from 'cheerio';
+import xxhash from 'xxhash-wasm';
 
-import type { Route } from '@/types';
-import cache from '@/utils/cache';
-import got from '@/utils/got';
-import logger from '@/utils/logger';
+import InvalidParameterError from '@/errors/types/invalid-parameter';
+import type { Data, Route } from '@/types';
+import ofetch from '@/utils/ofetch';
 import parser from '@/utils/rss-parser';
 import { parseDate } from '@/utils/time';
-
-import { ProcessItem } from './utils';
-
-const rootUrl = 'https://navi.cnki.net';
 
 export const route: Route = {
     path: '/journals/:name',
@@ -34,68 +29,45 @@ export const route: Route = {
     handler,
 };
 
-async function handler(ctx) {
-    const name = ctx.req.param('name');
-    const rssUrl = `https://rss.cnki.net/kns/rss.aspx?Journal=${name}&Virtual=knavi`;
-
-    try {
-        const rssResponse = await got.get(rssUrl);
-        const feed = await parser.parseString(rssResponse.data);
-
-        if (feed.items && feed.items.length !== 0) {
-            const items = feed.items.map((item) => ({
-                title: item.title!,
-                description: item.content,
-                pubDate: parseDate(item.pubDate!),
-                link: item.link,
-                author: item.author,
-            }));
-
-            return {
-                title: feed.title!,
-                link: feed.link,
-                description: feed.description,
-                item: items,
-            };
-        }
-    } catch (error) {
-        logger.error(error);
+async function handler(ctx): Promise<Data> {
+    const name = ctx.req.param('name').toUpperCase();
+    if (!/^[A-Z0-9_-]+$/.test(name)) {
+        throw new InvalidParameterError('Use the journal code from the CNKI journal URL.');
     }
 
-    const journalUrl = `${rootUrl}/knavi/journals/${name}/detail`;
-    const titleRes = await got.get(journalUrl);
-    const title = load(titleRes.data)('head > title').text();
-
-    const yearListUrl = `${rootUrl}/knavi/journals/${name}/yearList?pIdx=0`;
-
-    const yearListRes = await got.get(yearListUrl);
-    const $yearList = load(yearListRes.data);
-    const code = $yearList('.yearissuepage').find('dl').first().find('dd').find('a').first().attr('value');
-    const date = parseDate($yearList('.yearissuepage').find('dl').first().find('dd').find('a').first().attr('id')!.replace('yq', ''), 'YYYYMM');
-
-    const yearIssueUrl = `${rootUrl}/knavi/journals/${name}/papers?yearIssue=${code}&pageIdx=0&pcode=CJFD,CCJD`;
-    const response = await got.post(yearIssueUrl);
-
-    const $ = load(response.data);
-    const publications = $('dd');
-
-    const list = publications.toArray().map((publication) => {
-        const title = $(publication).find('a').first().text();
-        const filename = $(publication).find('b').attr('id');
-        const link = `https://cnki.net/kcms/detail/detail.aspx?filename=${filename}&dbcode=CJFD`;
-
-        return {
-            title,
-            link,
-            pubDate: date,
-        };
-    });
-
-    const items = await Promise.all(list.map((item) => cache.tryGet(item.link, () => ProcessItem(item))));
+    const xxh = await xxhash();
+    let feed: Awaited<ReturnType<typeof parser.parseString>>;
+    try {
+        feed = await Promise.any(
+            [`https://rss.cnki.net/knavi/rss/${name}`, `https://oversea.cnki.net/knavi/rss/${name}?uniplatform=OVERSEA&language=CHS`].map(async (url) => {
+                const xml = await ofetch(url);
+                return parser.parseString(xml);
+            })
+        );
+    } catch (error) {
+        throw new Error(`No CNKI RSS feed is available for journal ${name}. Check the journal code in the CNKI journal URL.`, { cause: error });
+    }
 
     return {
-        title,
-        link: journalUrl,
-        item: items,
+        title: feed.title!,
+        link: feed.link,
+        description: feed.description,
+        language: feed.language,
+        item: feed.items.map((item) => {
+            const authors = item.creator
+                ?.split(';')
+                .map((author) => author.trim())
+                .filter(Boolean);
+            const pubDate = parseDate(item.pubDate!);
+
+            return {
+                title: item.title!,
+                description: item.content,
+                link: item.link,
+                author: authors?.map((author) => ({ name: author })),
+                pubDate,
+                guid: `cnki:${name}:${xxh.h64ToString(JSON.stringify([item.title, authors, pubDate]))}`,
+            };
+        }),
     };
 }

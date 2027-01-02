@@ -86,6 +86,7 @@ async function handler(ctx) {
         headers: apiHeaders,
         query: { limit },
     });
+
     const items = await Promise.all(
         response.data.map((article) =>
             id

@@ -53,6 +53,7 @@ const handler = async (ctx: Context): Promise<Data> => {
             const linkUrl: string | undefined = $aEl.attr('href');
             const authorEls: Element[] = $el.find('span.user').toArray();
             const authors: DataItem['author'] = authorEls.map((authorEl) => ({ name: $(authorEl).text().trim() })).filter((author) => author.name);
+
             const processedItem: DataItem = {
                 title,
                 description,
@@ -89,6 +90,7 @@ const handler = async (ctx: Context): Promise<Data> => {
                 const pubDateStr: string | undefined = $$('span.time').first().text();
                 const authorEls: Element[] = $$('span.user').toArray();
                 const authors: DataItem['author'] = authorEls.map((authorEl) => ({ name: $$(authorEl).text().trim() })).filter((author) => author.name);
+
                 const processedItem: DataItem = {
                     title,
                     description,

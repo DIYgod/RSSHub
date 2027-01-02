@@ -6,7 +6,7 @@ import type { Route } from '@/types';
 import cache from '@/utils/cache';
 import { parseDate } from '@/utils/time';
 
-import { formatDescription, getChannelWithId, getPlaylistItems, getSubscriptions, getThumbnail, renderYoutube } from './utils';
+import { formatDescription, getPlaylistItems, getSubscriptions, getThumbnail, getUploadsPlaylistId, renderYoutube } from './utils';
 
 export const route: Route = {
     path: '/subscriptions/:embed?',
@@ -53,9 +53,9 @@ async function handler(ctx) {
 
     const channelIds = (await getSubscriptions('snippet', cache)).data.items.map((item) => item.snippet.resourceId.channelId);
 
-    const playlistIds = await pMap(channelIds, async (channelId) => (await getChannelWithId(channelId, 'contentDetails', cache)).data.items?.[0].contentDetails.relatedPlaylists.uploads, { concurrency: 30 });
+    const playlistIds = channelIds.map((channelId) => getUploadsPlaylistId(channelId));
 
-    let items = await pMap(playlistIds.filter(Boolean), async (playlistId) => (await getPlaylistItems(playlistId, 'snippet', cache))?.data.items, { concurrency: 30 });
+    let items = await pMap(playlistIds, async (playlistId) => (await getPlaylistItems(playlistId, 'snippet', cache))?.data.items, { concurrency: 30 });
 
     items = items.flat();
 

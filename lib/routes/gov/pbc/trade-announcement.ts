@@ -38,6 +38,7 @@ async function handler() {
                 link: new URL(a.attr('href')!, 'http://www.pbc.gov.cn').href,
             };
         });
+
     const items = await pMap(
         list,
         (item) => {

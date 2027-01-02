@@ -64,7 +64,7 @@ const handler = async (ctx: Context): Promise<Data> => {
                 const month = Number(rawDate.slice(2, 4));
                 const day = Number(rawDate.slice(4, 6));
                 const fullYear = year < 70 ? 2000 + year : 1900 + year;
-                pubDateStr = `${fullYear}-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`;
+                pubDateStr = `${fullYear}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
             }
         }
 

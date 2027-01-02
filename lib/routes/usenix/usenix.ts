@@ -7,6 +7,7 @@ import ofetch from '@/utils/ofetch';
 import { parseDate } from '@/utils/time';
 
 const url = 'https://www.usenix.org';
+
 const seasons = ['spring', 'summer', 'fall', 'winter'];
 async function fetchAcceptedPapers(url: string) {
     try {
@@ -88,6 +89,7 @@ export const route: Route = {
     url: 'usenix.org/conferences/all',
     description: 'Return results from 2020',
 };
+
 async function handler() {
     const last = Temporal.Now.zonedDateTimeISO('UTC').year + 1;
     const conferenceUrls = Array.from({ length: last - 2020 }, (_, v) => `${url}/conference/usenixsecurity${v + 20}`);
@@ -112,6 +114,7 @@ async function handler() {
             concurrency: 3,
         }
     );
+
     return {
         title: 'USENIX',
         link: url,

@@ -1,70 +1,37 @@
 import { raw } from 'hono/html';
 import { renderToString } from 'hono/jsx/dom/server';
 
-export interface ResourceLink {
-    label: string;
-    href: string;
-}
-
-export const renderChartNotice = (articleUrl: string, headingText: string): string =>
+export const renderChartNotice = (href: string, heading: string): string =>
     renderToString(
         <p>
-            <a href={articleUrl}>{headingText ? `Interactive chart on Apple ML Research: ${headingText}` : 'View interactive chart on Apple Machine Learning Research'}</a>
+            <a href={href}>{heading ? `Interactive chart on Apple ML Research: ${heading}` : 'View interactive chart on Apple Machine Learning Research'}</a>
         </p>
     );
 
-export const renderHeroVideo = (videoUrl: string, videoType?: string, posterUrl?: string): string =>
+export const renderMlResearchDescription = (
+    heroImage: string | undefined,
+    heroImageAlt: string | undefined,
+    heroVideo: string | undefined,
+    bodyHtml: string | null,
+    links: Array<{ label: string; href: string | undefined }>
+): string =>
     renderToString(
-        <figure>
-            <video controls preload="metadata" poster={posterUrl}>
-                <source src={videoUrl} type={videoType || 'video/mp4'} />
-            </video>
-            <p>
-                <a href={videoUrl}>Watch the video</a>
-            </p>
-        </figure>
-    );
-
-export const renderMlResearchDescription = (bodyHtml: string, heroImageUrl: string | undefined, heroImageAlt: string | undefined, heroVideoHtml: string | undefined, resourceLinks: readonly ResourceLink[]): string => {
-    const includeHeroImage = Boolean(heroImageUrl && !bodyHtml.includes(heroImageUrl));
-    return renderToString(
         <>
-            {heroVideoHtml ? raw(heroVideoHtml) : null}
-            {!heroVideoHtml && includeHeroImage && heroImageUrl ? (
+            {heroImage ? (
                 <figure>
-                    <img src={heroImageUrl} alt={heroImageAlt ?? ''} />
+                    <img src={heroImage} alt={heroImageAlt} />
                 </figure>
             ) : null}
-            {bodyHtml ? raw(bodyHtml) : null}
-            {resourceLinks.length > 0 ? (
+            {heroVideo ? <video src={heroVideo} controls preload="metadata"></video> : null}
+            {raw(bodyHtml)}
+            {links.length > 0 ? (
                 <ul>
-                    {resourceLinks.map((link) => (
+                    {links.map((item) => (
                         <li>
-                            <a href={link.href}>{link.label}</a>
+                            <a href={item.href}>{item.label}</a>
                         </li>
                     ))}
                 </ul>
             ) : null}
         </>
     );
-};
-
-export const renderFallbackDescription = (summaryHtml: string | undefined, resourceLinks: readonly ResourceLink[]): string | undefined => {
-    if (!summaryHtml && resourceLinks.length === 0) {
-        return undefined;
-    }
-    return renderToString(
-        <>
-            {summaryHtml ? raw(summaryHtml) : null}
-            {resourceLinks.length > 0 ? (
-                <ul>
-                    {resourceLinks.map((link) => (
-                        <li>
-                            <a href={link.href}>{link.label}</a>
-                        </li>
-                    ))}
-                </ul>
-            ) : null}
-        </>
-    );
-};

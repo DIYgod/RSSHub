@@ -6,7 +6,7 @@ import { generateProductItem, generateRequestHeaders } from './utils';
 const request = ({ moreToken = '' }) =>
     got({
         method: 'post',
-        url: 'https://srv-mp.app.ikea.cn/content/search/products/advanced',
+        url: 'https://srv.app.ikea.cn/content/search/products/advanced',
         headers: generateRequestHeaders(),
         searchParams: {
             keyword: '新品',

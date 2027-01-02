@@ -22,18 +22,23 @@ async function fetchArticle(link: string) {
     const content = load(detailResponse);
     const metadata = JSON.parse(content('script[type="application/ld+json"]:contains("NewsArticle")').text());
     content('button').remove();
+
     const cover = content('div.story-cover');
     cover.find('img').removeAttr('style');
+
     const body = content('div.content-body');
     body.find('div.sda-placeholder-txt, div.bodyad-wrapper, div.content-videowrapper, .consent').remove();
+
     content('div.story-cover img, div.content-body img').each((_, img) => {
         const src = content(img).attr('src');
         if (!src?.startsWith('https://s.yimg.com/lo/mysterio/')) {
             return;
         }
+
         content(img).attr('src', decodeURIComponent(src.split('/').at(-1)!));
         content(img).siblings('source').remove();
     });
+
     return {
         title: content('meta[property="og:title"]').attr('content')!,
         author: metadata.author.name,
@@ -64,6 +69,7 @@ async function handler(ctx: Context) {
         },
         { concurrency: 3 }
     );
+
     return {
         title,
         link: url,

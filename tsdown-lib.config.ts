@@ -1,5 +1,7 @@
 import { defineConfig } from 'tsdown';
 
+import { bundledForBun } from './tsdown.config.ts';
+
 export default defineConfig({
     entry: {
         pkg: './lib/pkg.ts',
@@ -14,5 +16,7 @@ export default defineConfig({
     outDir: 'dist-lib',
     deps: {
         onlyBundle: false,
+        // magpie runs its plugins, and the server of this one, on Bun
+        alwaysBundle: bundledForBun,
     },
 });

@@ -7,6 +7,7 @@ import ofetch from '@/utils/ofetch';
 import { parseDate } from '@/utils/time';
 
 const host = 'http://www.design.zjut.edu.cn';
+
 export const route: Route = {
     path: '/design/:type',
     categories: ['university'],
@@ -64,11 +65,13 @@ export const route: Route = {
 | -------- | -------- |
 | 122      | 123      |`,
 };
+
 async function handler(ctx: Context) {
     return await getDesignFeed(ctx.req.param('type')!);
 }
 export async function getDesignFeed(type: string) {
     const { data } = await ofetch(`${host}/jsp/api/an/column`, { query: { id: type } });
+
     const list: Array<
         DataItem & {
             link: string;
@@ -80,6 +83,7 @@ export async function getDesignFeed(type: string) {
         description: item.content,
         id: item.id,
     }));
+
     const items = await pMap(
         list,
         async (item) => {
@@ -94,6 +98,7 @@ export async function getDesignFeed(type: string) {
         },
         { concurrency: 3 }
     );
+
     return {
         title: `浙江工业大学设计与建筑学院 - ${data.name}`,
         link: `${host}/#/category?id=${type}`,

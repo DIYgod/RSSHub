@@ -50,7 +50,8 @@ async function handler(ctx) {
 
     const $ = load(response);
 
-    let items = $('.news_title a')
+    // The weekly and monthly lists come as bare links after a rank number
+    let items = $('.news_title a, em + a')
         .toArray()
         .filter((item) => /\/\d+\.html?/.test($(item).prop('href')!))
         .slice(0, limit)

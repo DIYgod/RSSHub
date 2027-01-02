@@ -200,7 +200,8 @@ function getDescription($) {
     // handle lazyload image
     descriptionEl.find('img').each((_, img) => {
         const $img = $(img);
-        if (!($img.attr('src')?.endsWith('none.gif') && $img.attr('file'))) {
+        const src = $img.attr('src');
+        if (!$img.attr('file') || (src && !src.endsWith('none.gif'))) {
             return;
         }
 

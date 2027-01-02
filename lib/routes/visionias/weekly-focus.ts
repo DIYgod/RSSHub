@@ -27,6 +27,7 @@ export const route: Route = {
     maintainers: ['Rjnishant530'],
     handler,
 };
+
 async function handler(ctx): Promise<Data> {
     const limit = ctx.req.query('limit') ? Number(ctx.req.query('limit')) : 1;
     const response = await ofetch(`${baseUrl}/current-affairs/weekly-focus/archive`);

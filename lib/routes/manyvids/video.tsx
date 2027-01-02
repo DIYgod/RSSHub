@@ -22,7 +22,7 @@ export const route: Route = {
     },
 };
 
-const render = ({ poster, src }: { poster: string; src: string }) =>
+const render = ({ poster, src }: { poster: string; src?: string }) =>
     renderToString(
         <video controls preload="metadata" poster={poster}>
             <source src={src} type="video/mp4" />
@@ -41,7 +41,7 @@ async function handler(ctx) {
         title: v.title,
         link: `https://www.manyvids.com/Video/${v.id}/${v.slug}`,
         author: v.creator.stageName,
-        description: render({ poster: v.thumbnail.url, src: v.preview.url }),
+        description: render({ poster: v.thumbnail.url, src: v.preview?.url }),
     }));
 
     return {

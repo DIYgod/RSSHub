@@ -32,7 +32,7 @@ const parseItem = async (item: DataItem) => {
     let pubDate = item.pubDate;
     if (!pubDate && date) {
         const isRelativeDate = date.includes('前') || date.includes('天');
-        pubDate = isRelativeDate ? parseRelativeDate(date) : parseDate(date, ['YYYY年MM月DD日 HH时mm分', 'MM-DD HH:mm'], 8);
+        pubDate = isRelativeDate ? parseRelativeDate(date, 8) : parseDate(date, ['YYYY年MM月DD日 HH时mm分', 'MM-DD HH:mm'], 8);
     }
     return { ...item, ...detail, pubDate };
 };

@@ -9,6 +9,7 @@ import { parseDateStrict } from '@/utils/time';
 import { isOnSite } from '@/utils/valid-host';
 
 const baseUrl = 'https://sise.uestc.edu.cn/';
+
 const mapId = {
     1: 'notice-1', // Latest
     2: 'notice-2', // Faculty office
@@ -20,6 +21,7 @@ const mapId = {
     8: 'notice-8', // Practical education center
     9: 'notice-9', // Int'I
 };
+
 const mapTitle = {
     1: '最新',
     2: '院办',
@@ -31,6 +33,7 @@ const mapTitle = {
     8: '实践教育中心',
     9: "Int'I",
 };
+
 export const route: Route = {
     path: '/sise/:type?',
     categories: ['university'],
@@ -58,6 +61,7 @@ export const route: Route = {
 | ---- | ---- | ------ | ------ | ------ | ---- | ---- | ------------ | ----- |
 | 1    | 2    | 3      | 4      | 5      | 6    | 7    | 8            | 9     |`,
 };
+
 async function handler(ctx) {
     const type = ctx.req.param('type') || 1;
     if (!Object.hasOwn(mapId, type)) {
@@ -105,6 +109,7 @@ async function handler(ctx) {
             },
             { concurrency: 1 }
         );
+
         return {
             title: `信软学院通知-${mapTitle[type]}`,
             link: baseUrl,

@@ -70,10 +70,27 @@ const normalizeModel = (model: string): string =>
         .toLowerCase()
         .replaceAll(/[^a-z\d]/g, '');
 
+const getProductSlug = (url: string) => new URL(url).pathname.split('/').findLast((segment) => segment.length > 0);
+
 const matchesModel = (product, model: string): boolean => {
-    const productSlug = new URL(product.Url).pathname.split('/').findLast((segment) => segment.length > 0);
-    const names = [product.Title, ...product.Title.split(/[()/]/), productSlug].filter(Boolean);
+    const names = [product.Title, ...product.Title.split(/[()/]/), getProductSlug(product.Url)].filter(Boolean);
     return names.some((name) => normalizeModel(name) === normalizeModel(model));
+};
+
+const isRogURL = (url: string) => new URL(url).hostname.startsWith('rog.');
+
+/**
+ * On the main site the search returns the ID of the product page, which can be the support ID of an unrelated product.
+ * The support ID of each model on the page comes from the model mapping.
+ */
+const getSupportProductID = async (product, language: Language): Promise<string> => {
+    if (isRogURL(product.Url)) {
+        return product.DataId;
+    }
+    const { url, websiteCode } = endPoints[language];
+    const response = await ofetch(`${url}recent-data/apiv2/ModelMapping?SystemCode=asus&WebsiteCode=${websiteCode}&Model1WebPath=${getProductSlug(product.Url)}`);
+    const ids: string[] = response.Result?.List?.map((model) => String(model.Value)) ?? [];
+    return ids.includes(product.DataId) ? product.DataId : (ids[0] ?? product.DataId);
 };
 
 export const getProductInfo = (model: string, language: Language) => {
@@ -90,7 +107,7 @@ export const getProductInfo = (model: string, language: Language) => {
         }
 
         return {
-            productID: product.DataId,
+            productID: await getSupportProductID(product, language),
             hashId: product.HashId,
             url: product.Url,
             title: product.Title,
@@ -101,7 +118,7 @@ export const getProductInfo = (model: string, language: Language) => {
     });
 };
 
-const isRogProduct = (productInfo: ProductInfo) => new URL(productInfo.url).hostname.startsWith('rog.');
+const isRogProduct = (productInfo: ProductInfo) => isRogURL(productInfo.url);
 
 /**
  * Builds a support API URL for the site that hosts the product's page.

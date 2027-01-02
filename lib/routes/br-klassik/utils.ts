@@ -30,7 +30,8 @@ export const getList = async (path: string): Promise<DataItem[]> => {
                 description,
             };
         })
-        .filter((item) => item !== undefined);
+        .filter((item) => item !== undefined)
+        .filter((item, index, items) => items.findIndex((candidate) => candidate.link === item.link) === index);
 };
 
 export const getArticle = ({ link, title, description }: DataItem) =>

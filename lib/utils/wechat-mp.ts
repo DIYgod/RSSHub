@@ -401,8 +401,8 @@ const fixArticleContent = (html?: string | Cheerio<Element>, skipImg = false): s
         }
 
         const width_ = Math.min(Number.parseInt(width), 677);
-        $iframe.attr('width', width_.toString());
-        $iframe.attr('height', (width_ / Number(ratio)).toString());
+        $iframe.attr('width', String(width_));
+        $iframe.attr('height', String(width_ / Number(ratio)));
     });
     // fix section
     $('section').each((_, section) => {

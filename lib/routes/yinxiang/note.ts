@@ -69,15 +69,18 @@ export const route: Route = {
     maintainers: ['nczitzk'],
     handler,
 };
+
 async function handler() {
     const apiUrl = 'https://app.yinxiang.com/third/discovery/client/restful/public/v2/discovery/homepage?notePageSize=20';
     const response = await ofetch(apiUrl);
+
     const list: ListedItem[] = response.blogNote.slice(0, 5).map((item) => ({
         title: item.title,
         link: `https://www.yinxiang.com/everhub/note/${item.noteGuid}`,
         pubDate: parseDate(Number(item.publishTime)),
         author: item.userNickname,
     }));
+
     const items = await pMap(
         list,
         async (item) => {
@@ -91,6 +94,7 @@ async function handler() {
         },
         { concurrency: 3, stopOnError: false }
     );
+
     return {
         title: '印象剪藏 - 印象识堂',
         link: 'https://www.yinxiang.com/everhub/',

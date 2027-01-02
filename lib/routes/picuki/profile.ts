@@ -97,6 +97,7 @@ async function handler(ctx) {
                     },
                 });
                 try {
+                    await page.turnstile();
                     await page.waitForSelector('.content');
                     response = await page.content();
                 } finally {

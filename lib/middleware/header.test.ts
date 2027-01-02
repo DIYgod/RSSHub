@@ -5,6 +5,9 @@ import wait from '@/utils/wait';
 process.env.NODE_NAME = 'mock';
 process.env.ALLOW_ORIGIN = 'rsshub.mock';
 
+// The first load of the whole app takes seconds, keep it out of the time limit of a single test
+await import('@/app');
+
 let etag;
 
 afterEach(async () => {

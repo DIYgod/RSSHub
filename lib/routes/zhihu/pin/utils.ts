@@ -1,4 +1,34 @@
+import pMap from 'p-map';
+
+import cache from '@/utils/cache';
+import got from '@/utils/got';
+import logger from '@/utils/logger';
 import { parseDate } from '@/utils/time';
+
+import type { ZhihuClient } from '../utils';
+
+// The moments endpoint omits cards attached to a pin, so only pin feed routes enrich items from the detail endpoint.
+const enrichTargetContent = async (target, client?: ZhihuClient) => {
+    if (!target?.id) {
+        return target;
+    }
+
+    try {
+        const cacheKey = `zhihu:pin:detail-content:${client ? 'session' : 'guest'}:${target.id}`;
+        const content = await cache.tryGet(cacheKey, async () => {
+            const detail = client ? await client.get<{ content?: any[] }>(`/api/v4/pins/${target.id}`) : (await got(`https://api.zhihu.com/pins/${target.id}`)).data;
+            return detail?.content;
+        });
+
+        return {
+            ...target,
+            content: Array.isArray(content) && content.length > 0 ? content : target.content,
+        };
+    } catch (error) {
+        logger.debug(`Failed to fetch Zhihu pin detail ${target.id}: ${error instanceof Error ? error.message : String(error)}`);
+        return target;
+    }
+};
 
 const generateDescription = (target, description = '') => {
     for (const item of target.content) {
@@ -23,6 +53,12 @@ const generateDescription = (target, description = '') => {
             case 'link':
                 description += `<div><a href="${item.url}">${item.title}</a><br><img src="${item.image_url}" /></div>`;
                 break;
+
+            case 'link_card': {
+                const label = item.title || item.data_draft_title || (item.data_content_type === 'ANSWER' ? '查看引用回答' : '查看引用内容');
+                description += `<div><a href="${item.url}">${label}</a></div>`;
+                break;
+            }
 
             default:
                 description += '未知类型，请点击<a href="https://github.com/DIYgod/RSSHub/issues">链接</a>提交issue';
@@ -56,3 +92,17 @@ export const generateData = (data) =>
             link,
         };
     });
+
+export const generateDataWithDetails = async <T extends { target?: object }>(data: T[], client?: ZhihuClient) => {
+    const enrichedData = await pMap(
+        data,
+        async (item) => {
+            const target = item.target ?? item;
+            const enrichedTarget = await enrichTargetContent(target, client);
+            return item.target ? { ...item, target: enrichedTarget } : enrichedTarget;
+        },
+        { concurrency: 3 }
+    );
+
+    return generateData(enrichedData);
+};

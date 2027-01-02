@@ -34,6 +34,7 @@ async function handler(ctx) {
         const response = await getApi('/tag/info/v2', lang, { id: Number(tagId) });
         return response.base_info;
     });
+
     const response = await getApi('/feed/list/tag', lang, {
         count: poolSize,
         id: Number(tagId),

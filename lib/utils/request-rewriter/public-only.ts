@@ -1,8 +1,11 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { lookup } from 'node:dns';
 import type { LookupFunction } from 'node:net';
 import { BlockList, isIP, isIPv6 } from 'node:net';
 
 import type { Dispatcher } from 'undici';
+
+import { config } from '@/config';
 
 // loopback, private, link-local, CGNAT, multicast and reserved ranges, IPv4-mapped IPv6 addresses are matched against the IPv4 ones
 const blockList = new BlockList();
@@ -34,8 +37,22 @@ for (const [network, prefix] of [
 const fakeIpList = new BlockList();
 fakeIpList.addSubnet('198.18.0.0', 15, 'ipv4');
 
-const isBlocked = (address: string) => blockList.check(address, isIPv6(address) ? 'ipv6' : 'ipv4');
+export const isBlocked = (address: string) => blockList.check(address, isIPv6(address) ? 'ipv6' : 'ipv4');
 const isFakeIp = (address: string) => fakeIpList.check(address, isIPv6(address) ? 'ipv6' : 'ipv4');
+
+/**
+ * Whether a request is limited to public addresses, `requested` is what its caller asks for
+ */
+export const isPublicOnly = (requested?: boolean) => (config.feature.public_addresses_only ? requested !== false : !!requested && !config.feature.allow_user_supply_unsafe_domain);
+
+const configuredService = new AsyncLocalStorage<boolean>();
+
+/**
+ * Runs a library that connects to a service from the configuration with `node:http`, such as the remote browser.
+ * It is the caller that is trusted and not the host name, which a user could ask for as well.
+ */
+export const connectToConfiguredService = <T>(connect: () => T): T => configuredService.run(true, connect);
+export const isConfiguredService = () => configuredService.getStore() === true;
 
 /**
  * `dns.lookup` that fails when the host name resolves to a non-public address.

@@ -6,6 +6,7 @@ import InvalidParameterError from '@/errors/types/invalid-parameter';
 import type { Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
+import { replacePlayers } from '@/utils/sudy-cms';
 import { parseDate } from '@/utils/time';
 
 const baseUrl = 'https://jw.dhu.edu.cn';
@@ -68,10 +69,12 @@ async function handler(ctx: Context) {
                 try {
                     const { data: response } = await got(item.link);
                     const $ = load(response);
+                    replacePlayers($);
                     description = $('.wp_articlecontent').html() ?? '';
                 } catch {
                     description = '';
                 }
+
                 return { ...item, description };
             }),
         { concurrency: 3 }

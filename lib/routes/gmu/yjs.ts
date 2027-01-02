@@ -185,6 +185,7 @@ async function handler(ctx: Context) {
             const detail = await cache.tryGet(`gmu:yjs:${fullLink}:content`, async () => {
                 const contentResponse = await got(fullLink);
                 const content = load(contentResponse.data);
+
                 const article = content('.v_news_content');
                 const description = article.length ? article.html() : new URL(fullLink).hostname === 'www.jxeea.cn' ? content('#zoom').html() : undefined;
                 return { description };

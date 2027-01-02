@@ -105,6 +105,7 @@ const handler = async (ctx) => {
                     author: authors.join(', '),
                 };
             });
+
             return {
                 ...item,
                 ...detail,

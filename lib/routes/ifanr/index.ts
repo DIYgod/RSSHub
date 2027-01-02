@@ -56,6 +56,7 @@ async function handler() {
                 const banner = articleData.post_cover_image;
                 return `${banner ? `<img src="${banner}" alt="Article Cover Image" style="display: block; margin: 0 auto;"><br>` : ''}${articleData.post_content}`;
             });
+
             return {
                 title: item.post_title,
                 description,

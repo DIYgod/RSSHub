@@ -8,7 +8,8 @@ import { getRouteLimit } from '@/utils/route-limit';
 import { parseDate } from '@/utils/time';
 
 const searchApiUrl = 'https://www.jll.com/api/search/template';
-const subscriptionKey = '8f6a4de5b0144673acaa89b03aac035e';
+// jll.cn pages stay in the CDN cache for two weeks and may carry an expired key
+const searchPageUrl = 'https://www.jll.com/en-hk/insights';
 
 interface LocaleConfig {
     apiLang: string;
@@ -65,7 +66,13 @@ const handler = async (ctx: Context): Promise<Data> => {
     }
 
     // Reason: site rebuilt with search API; old HTML scraping no longer works.
-    // Using the public search API (Elasticsearch-backed) with subscription key from page JS.
+    // Using the public search API (Elasticsearch-backed) with the subscription key from the page, which changes over time.
+    const page = await ofetch(searchPageUrl);
+    const subscriptionKey = page.match(/subscriptionIdentifier: "(\w+)"/)?.[1];
+    if (!subscriptionKey) {
+        throw new Error('JLL insights page has no search subscription key');
+    }
+
     const response = await ofetch(searchApiUrl, {
         method: 'POST',
         headers: {

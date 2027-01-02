@@ -30,6 +30,7 @@ export const route: Route = {
     handler,
     url: 'gs.tongji.edu.cn/tzgg.htm',
 };
+
 async function getNoticeContent(link: string) {
     if (new URL(link).origin === 'https://mp.weixin.qq.com') {
         const { description } = await fetchArticle(link);
@@ -47,6 +48,7 @@ async function getNoticeContent(link: string) {
         .join('');
     return { description: (content.html() ?? '') + attachments };
 }
+
 async function handler() {
     const baseUrl = 'https://gs.tongji.edu.cn';
     const response = await got(`${baseUrl}/tzgg.htm`);

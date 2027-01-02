@@ -56,7 +56,7 @@ async function handler() {
         item: data.map((item) => {
             const description = item.text;
             return {
-                title: item.title ?? sanitizeHtml(description, { allowedTags: [], allowedAttributes: {} }),
+                title: item.title || sanitizeHtml(description, { allowedTags: [], allowedAttributes: {} }),
                 description,
                 pubDate: parseDate(item.created_at),
                 link: `https://xueqiu.com${item.target}`,

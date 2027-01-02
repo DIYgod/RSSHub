@@ -10,22 +10,8 @@ export async function fetchArticle(link: string) {
     const response = await ofetch(link);
     const $ = load(response);
     const article = $('.article-body, .full-news-article, .press-components .article-container, [role=main] .col-lg-8');
-    if (!article.length) {
-        throw new Error(`AMD article content not found: ${link}`);
-    }
+    const metadata = JSON.parse($('script[type="application/ld+json"]:contains("NewsArticle"), script[type="application/ld+json"]:contains("BlogPosting")').text() || '{}');
 
-    const jsonLd = $('script[type="application/ld+json"]:contains("NewsArticle"), script[type="application/ld+json"]:contains("BlogPosting")').text();
-    const metadata = jsonLd ? JSON.parse(jsonLd) : undefined;
-    const pubDate = metadata?.datePublished ?? $('article header time').attr('datetime');
-    const author =
-        (metadata?.author
-            ? [metadata.author]
-                  .flat()
-                  .map((person: { name: string }) => person.name)
-                  .join(', ')
-            : undefined) ||
-        $('.byline-card p').first().text() ||
-        undefined;
     const category = $('nav[aria-label="Article categories"] a span:last-child, .article-chip-strip a[href^="/tag/"]')
         .toArray()
         .map((element) => $(element).text().trim());
@@ -40,10 +26,14 @@ export async function fetchArticle(link: string) {
     article.find('[data-gated-youtube][data-video-id]').replaceWith((_, element) => renderYoutube(true, $(element).attr('data-video-id')));
 
     return {
-        title: metadata?.headline ?? $('meta[property="og:title"]').attr('content'),
+        title: metadata?.headline,
         description: article.html()!,
-        pubDate,
-        author,
+        pubDate: metadata?.datePublished,
+        author:
+            [metadata?.author ?? []]
+                .flat()
+                .map((person: { name: string }) => person.name)
+                .join(', ') || undefined,
         category,
         image: $('meta[property="og:image"]').attr('content'),
     };
@@ -60,5 +50,13 @@ export async function fetchChineseNews(limit: number | undefined, pressOnly = fa
             pubDate: parseDate($(element).closest('.card-body').find('.card-date').text()),
         }))
         .toSorted((a, b) => compareDates(b.pubDate, a.pubDate));
-    return pMap(items.slice(0, limit), async ({ link }) => ({ link, ...(await cache.tryGet(link, () => fetchArticle(link))) }), { concurrency: 3 });
+    return pMap(
+        items.slice(0, limit),
+        ({ link }) =>
+            cache.tryGet(link, async () => {
+                const article = await fetchArticle(link);
+                return { link, ...article, pubDate: parseDate(article.pubDate) };
+            }),
+        { concurrency: 3 }
+    );
 }

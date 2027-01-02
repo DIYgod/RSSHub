@@ -8,6 +8,7 @@ import { parseDate } from '@/utils/time';
 
 const host = 'https://yzxc.ustb.edu.cn';
 const url = `${host}/tzgg/index.htm`;
+
 export const route: Route = {
     path: '/yzxc/tzgg',
     categories: ['university'],
@@ -31,6 +32,7 @@ export const route: Route = {
     handler,
     url: 'yzxc.ustb.edu.cn/',
 };
+
 async function handler() {
     const response = await got(url);
     const $ = load(response.data);

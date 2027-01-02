@@ -57,7 +57,7 @@ const handler = async (ctx) => {
                 item.title = title;
                 item.description = description;
                 item.pubDate = parsePublicationDate($$('i.icon-clock-o').parent().contents().last().text());
-                item.author = $$('img.avatar-1').parent().contents().last().text().trim();
+                item.author = $$('i.icon-clock-o').parent().prev().text();
                 item.content = {
                     html: description,
                     text: $$('div.thread-content').text(),

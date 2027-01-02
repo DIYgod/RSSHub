@@ -13,6 +13,8 @@ import { renderDescription } from './templates/description';
 
 const leadTimeForecastRegex = /^(\d{4})(\d{2})(\d{2}) (\d{2}:\d{2}) \d+小时$/;
 const leadTimeRegex = /\d+小时$/;
+// Daily, weekly and monthly products leave out the hour
+const issueTimeRegex = /(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日(?:\s*(\d{1,2})\s*时)?/;
 
 const handler = async (ctx: Context): Promise<Data> => {
     const { id = 'observations/hourly-temperature/html' } = ctx.req.param();
@@ -45,23 +47,18 @@ const handler = async (ctx: Context): Promise<Data> => {
                   .map((el) => {
                       const $el: Cheerio<Element> = $(el);
 
-                      const timeStrArray = $el
-                          .find('div.author b')
-                          .toArray()
-                          .map((el) => $(el).text());
-                      const pubDateStr: string | undefined = `${timeStrArray.pop()}:00 ${timeStrArray.join('/')}`;
+                      const authorText = $el.find('div.author').text();
+                      const [, year, month, day, hour] = authorText.match(issueTimeRegex) ?? [];
+                      const pubDateStr = year ? `${hour ? `${hour}:00 ` : ''}${year}/${month}/${day}` : '';
 
-                      const title = `${pubDateStr} - ${$el.find('div.title').text()}`;
+                      const title = [pubDateStr, $el.find('div.title').text() || productName].filter(Boolean).join(' - ');
                       const description: string | undefined = renderDescription({
-                          description: $el.find('div.writing').html() ?? undefined,
+                          description: $el.find('div.writing').html() ?? $.html($el.find('#datatable')),
                       });
 
                       const linkUrl: string | undefined = targetUrl;
-                      const authors: DataItem['author'] = $el
-                          .find('div.author')
-                          .contents()
-                          .first()
-                          .text()
+                      const authors: DataItem['author'] = authorText
+                          .split(/\d{4}/, 1)[0]
                           .split(/\s/)
                           .filter(Boolean)
                           .map((name) => ({
@@ -70,12 +67,12 @@ const handler = async (ctx: Context): Promise<Data> => {
                               avatar: undefined,
                           }));
                       const guid = `${linkUrl}#${pubDateStr}`;
-                      const upDatedStr: string | undefined = pubDateStr;
+                      const pubDate = parseDate(pubDateStr, ['HH:mm YYYY/MM/DD', 'YYYY/MM/DD'], authorText.includes('UTC') ? 0 : 8);
 
                       const processedItem: DataItem = {
                           title,
                           description,
-                          pubDate: parseDate(pubDateStr, 'HH:mm YYYY/MM/DD', 8),
+                          pubDate,
                           link: linkUrl ? new URL(linkUrl, baseUrl).href : undefined,
                           author: authors,
                           guid,
@@ -83,7 +80,7 @@ const handler = async (ctx: Context): Promise<Data> => {
                           content: {
                               html: description,
                           },
-                          updated: parseDate(upDatedStr, 'HH:mm YYYY/MM/DD', 8),
+                          updated: pubDate,
                           language,
                       };
 

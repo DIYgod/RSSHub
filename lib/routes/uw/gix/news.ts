@@ -81,7 +81,9 @@ async function handler(ctx) {
         async (item) => {
             const details = await cache.tryGet<Pick<DataItem, 'title' | 'description'>>(item.link!, async () => {
                 const descriptionResponse = await got(item.link);
+
                 const content = load(descriptionResponse.data);
+
                 return {
                     title: content('header.entry-header').find('h1').text(),
                     description: content('div.entry-content').html() ?? undefined,

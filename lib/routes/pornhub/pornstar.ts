@@ -90,7 +90,7 @@ async function handler(ctx): Promise<Data> {
         link = `https://${language}.pornhub.com/pornstar/${username}/videos?o=${sort}`;
         const { data: response } = await got(link, { headers });
         $ = load(response);
-        items = $('#mostRecentVideosSection .videoBox')
+        items = $('#uploadedVideosSection .videoBox, #mostRecentVideosSection .videoBox')
             .toArray()
             .map((e) => parseItems($(e), showImages));
     } else {

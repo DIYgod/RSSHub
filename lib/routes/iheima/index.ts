@@ -30,7 +30,7 @@ async function handler(ctx) {
             const linkElement = $element.find('a.title');
             const image = $element.find('a.pic img').attr('src');
             const brief = $element.find('div.brief').text();
-            const pubDate = parseDate($element.find('.time').text());
+            const pubDate = parseDate($element.find('.time').text(), 8);
 
             return {
                 title: linkElement.text(),

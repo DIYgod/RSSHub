@@ -180,7 +180,7 @@ async function handler(ctx) {
                 const dateMatch = detailResponse.data.match(/"pubDate"\s*:\s*"([^"]+)"/);
                 const pubDate =
                     dateMatch === null
-                        ? parseRelativeDate(content('.time1').text()) // PubDates of posts in 'fengwen' are in an informal format.
+                        ? parseRelativeDate(content('.time1').text(), ['YYYY-MM-DD HH:mm', 'MM-DD HH:mm'], 8) // PubDates of posts in 'fengwen' are in an informal format.
                         : parseDate(dateMatch[1], 8);
 
                 const description = (await getFullText(content, link)) || content('.article-txt-content').html();

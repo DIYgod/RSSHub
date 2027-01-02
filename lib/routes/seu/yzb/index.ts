@@ -6,6 +6,7 @@ import pMap from 'p-map';
 import type { DataItem, Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
+import { replacePlayers } from '@/utils/sudy-cms';
 import { parseDate } from '@/utils/time';
 
 export const route: Route = {
@@ -133,6 +134,7 @@ async function handler(ctx) {
                 const detail = await cache.tryGet(item.link!, async () => {
                     const { data: response } = await got(item.link);
                     const $ = load(response);
+                    replacePlayers($);
                     return {
                         description: catalog ? await catalogDescription(item.link!, response) : $('.Article_Content').html(),
                     };

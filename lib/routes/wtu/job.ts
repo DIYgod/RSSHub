@@ -9,11 +9,13 @@ import got from '@/utils/got';
 import { parseDateStrict } from '@/utils/time';
 
 const baseUrl = 'https://wtu.91wllm.com/';
+
 const typeMap = new Map([
     ['xxtz', { title: '信息通知', url: `${baseUrl}news/index/tag/xxtz` }],
     ['tzgg', { title: '通知公告', url: `${baseUrl}news/index/tag/tzgg` }],
     ['xwkd', { title: '新闻快递', url: `${baseUrl}news/index/tag/xwkd` }],
 ]);
+
 /**
  * Decode the source compression and Base64 layers.
  * @param {String} str
@@ -46,6 +48,7 @@ function parseJobDate(value: string) {
     }
     return parseDateStrict(clock, 'YYYY-MM-DD', 8);
 }
+
 export const route: Route = {
     path: '/job/:type',
     categories: ['university'],
@@ -71,6 +74,7 @@ export const route: Route = {
 | -------- | -------- | -------- | -------- |
 | 参数     | xxtz     | tzgg     | xwkd     |`,
 };
+
 async function handler(ctx) {
     // Resolve the requested information type.
     const type = ctx.req.param('type');
@@ -122,6 +126,7 @@ async function handler(ctx) {
         }),
         { concurrency: 3 }
     );
+
     return {
         title: msgTitle,
         link,

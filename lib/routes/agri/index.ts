@@ -46,7 +46,7 @@ const handler = async (ctx) => {
             return {
                 title,
                 description,
-                pubDate: parseDate($item.find('span.con_date_span').text() || `${$item.find('div.com_time_p2').text().trim()}${$item.find('div.com_time_p1').text()}`, ['YYYY-MM-DD', 'YYYY.MM.DD']),
+                pubDate: parseDate($item.find('span.con_date_span').text() || `${$item.find('div.com_time_p2').text().trim()}.${$item.find('div.com_time_p1').text()}`, ['YYYY-MM-DD', 'YYYY.MM.DD']),
                 link: new URL(a.prop('href')!, currentUrl).href,
                 content: {
                     html: description,
@@ -72,7 +72,7 @@ const handler = async (ctx) => {
 
                 item.title = title;
                 item.description = description;
-                item.pubDate = parseDate($$('meta[name="publishdate"]').prop('content'), 8);
+                item.pubDate = parseDate($$('meta[name="publishdate"]').prop('content'), 8) ?? item.pubDate;
                 item.author = $$('meta[name="author"]').prop('content') || $$('meta[name="source"]').prop('content');
                 item.content = {
                     html: description,

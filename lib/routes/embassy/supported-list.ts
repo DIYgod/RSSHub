@@ -5,7 +5,7 @@ export default {
         link: 'https://ca.china-embassy.gov.cn/zytz/',
         list: 'ul.news-content > li.item > a',
         title: '#News_Body_Title',
-        description: '.view-content .view_default',
+        description: '.view-content .view_default, .view-content .TRS_UEDITOR',
         pubDate: 'div.date',
         consulates: {
             montreal: {
@@ -78,7 +78,7 @@ export default {
         link: 'https://jp.china-embassy.gov.cn/lsfw_0/lsbtz_138411/',
         list: 'a.news-link',
         title: 'h2.title',
-        description: '.view-content .view_default',
+        description: '.view-content .view_default, .view-content .TRS_UEDITOR',
         pubDate: 'div.view-date',
         consulates: {
             nagasaki: {
@@ -137,7 +137,7 @@ export default {
         link: 'https://kr.china-embassy.gov.cn/lstz/',
         list: 'div.news-wrapper > ul.news-list > li.news-item > a.news-link',
         title: '.view-title',
-        description: '.view-content .view_default',
+        description: '.view-content .view_default, .view-content .TRS_UEDITOR',
         pubDate: 'div.view-date',
         consulates: {
             busan: {
@@ -190,7 +190,7 @@ export default {
         link: 'https://gb.china-embassy.gov.cn/lsfw_137163/zytz_137164/',
         list: 'ul.news-card:not(.chnllist) a[href$=".htm"]',
         title: '#News_Body_Title',
-        description: '#News_Body_Txt_A',
+        description: '.activity-paragraph',
         pubDate: 'div.txt2',
         consulates: {
             belfast: {
@@ -198,7 +198,7 @@ export default {
                 link: 'https://belfast.china-consulate.gov.cn/lsfw/zytz/',
                 list: 'ul.news-list > li > a.news-link',
                 title: '.view-title',
-                description: '.view-content .view_default',
+                description: '.view-content .view_default, .view-content .TRS_UEDITOR',
                 pubDate: '.view-date',
             },
             edinburgh: {
@@ -233,7 +233,7 @@ export default {
                 link: 'https://chicago.china-consulate.gov.cn/zytz_0/',
                 list: 'ul > li.aside-newsitem > a.news-link',
                 title: '.view-title',
-                description: '.view-content .view_default',
+                description: '.view-content .view_default, .view-content .TRS_UEDITOR',
                 pubDate: '.view-date',
             },
             newyork: {

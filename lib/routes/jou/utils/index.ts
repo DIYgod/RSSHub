@@ -59,6 +59,7 @@ async function fetchArticle(item: NoticeItem, selectors: DetailSelectors): Promi
     if (pdfScript && !pdfSource) {
         return { ...item, description: FALLBACK_DESCRIPTION };
     }
+
     if (pdfSource) {
         const pdfUrl = new URL(pdfSource, item.link).href;
         $content.append($('<iframe>').attr('src', pdfUrl));

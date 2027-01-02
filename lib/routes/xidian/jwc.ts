@@ -7,6 +7,7 @@ import got from '@/utils/got';
 import { parseDate } from '@/utils/time';
 
 const baseUrl = 'https://jwc.xidian.edu.cn';
+
 export const route: Route = {
     path: '/jwc/:category?',
     categories: ['university'],
@@ -28,11 +29,13 @@ export const route: Route = {
 | :------: | :------: | :------: | :------: | :------: |
 |   jxxx   |   jxyj   |   sjjx   |   zljk   |   tzgg   |`,
 };
+
 async function handler(ctx) {
     const { category = 'tzgg' } = ctx.req.param();
     const url = `${baseUrl}/${category}.htm`;
     const response = await got(url);
     const $ = load(response.data);
+
     let items = $('.list ul li')
         .toArray()
         .map((item): DataItem => {
@@ -43,6 +46,7 @@ async function handler(ctx) {
                 pubDate: parseDate($item.find('.con span').text()),
             };
         });
+
     items = await pMap(
         items,
         async (item) => {
@@ -60,6 +64,7 @@ async function handler(ctx) {
         },
         { concurrency: 3, stopOnError: false }
     );
+
     return {
         title: $('title').text(),
         link: url,

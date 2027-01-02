@@ -66,6 +66,7 @@ function getVideoCaption($: CheerioAPI) {
 async function handler(ctx): Promise<Data> {
     const channelId = ctx.req.param('channelId');
     const embed = !ctx.req.param('embed');
+
     const response = await got({
         method: 'get',
         url: `https://i.youku.com/i/${channelId}/videos`,
@@ -74,9 +75,11 @@ async function handler(ctx): Promise<Data> {
             Referer: `https://i.youku.com/i/${channelId}`,
         },
     });
+
     const data = response.data;
     const $ = load(data);
     const list = $('div.videoitem_pack');
+
     const items = list.toArray().flatMap((item) => {
         const $item = $(item);
         const title = $item.find('a.videoitem_videolink').attr('title')!;
@@ -93,6 +96,7 @@ async function handler(ctx): Promise<Data> {
             : cover
               ? renderToString(<img src={cover} />)
               : undefined;
+
         return {
             title,
             description,

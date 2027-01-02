@@ -71,10 +71,12 @@ async function handler(ctx: Context) {
             const detail = await cache.tryGet<{ title?: string; pubDate: DataItem['pubDate']; description?: string }>(`mhlw:detail:${item.link}`, async () => {
                 const response = await fetchPage(item.link!);
                 const $ = load(response);
+
                 const dateText = $('.prt-topContents .al-right').text();
                 const title = $('h1#pageTitle').text();
                 const content = $('#contentsInner');
                 content.find('.prt-topContents, .prt-linkNavi, .prt-plugin').remove();
+
                 return {
                     title: /\S/.test(title) ? title : undefined,
                     pubDate: parseJapaneseDate(dateText),

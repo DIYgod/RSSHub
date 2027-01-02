@@ -1,5 +1,6 @@
 import Parser from 'rss-parser';
 
+import { config } from '@/config';
 import cache from '@/utils/cache';
 import ofetch from '@/utils/ofetch';
 import { formatDate, parseDate } from '@/utils/time';
@@ -19,7 +20,7 @@ export async function getData(username: string, title: string) {
         },
     });
     const feedUrl = `https://letterboxd.com/${username}/rss/`;
-    const feed = await cache.tryGet(feedUrl, async () => parser.parseString(await ofetch(feedUrl, { responseType: 'text' })));
+    const feed = await cache.tryGet(`letterboxd:feed:${username}`, async () => parser.parseString(await ofetch(feedUrl, { responseType: 'text' })), config.cache.routeExpire, false);
 
     const item = feed.items
         .filter((entry) => entry['letterboxd:watchedDate'])

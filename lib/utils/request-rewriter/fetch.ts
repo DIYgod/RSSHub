@@ -12,10 +12,10 @@ import { waitForHostRateLimit } from '@/utils/host-rate-limit';
 import logger from '@/utils/logger';
 import proxy from '@/utils/proxy';
 import limitResponseSize from '@/utils/request-rewriter/limit-response-size';
-import { publicLookup, publicOnly as publicOnlyInterceptor } from '@/utils/request-rewriter/public-only';
+import { connectToConfiguredService, isPublicOnly, publicLookup, publicOnly as publicOnlyInterceptor } from '@/utils/request-rewriter/public-only';
 
 const limiter = new RateLimiterMemory({
-    points: 10,
+    points: config.requestMaxPerSecond,
     duration: 1,
     execEvenly: true,
 });
@@ -64,6 +64,12 @@ const removeToken = async () => {
     }
 };
 
+// Bun replaces the bare name `undici` with a stand-in that silently ignores proxies and the check of private addresses.
+// The build bundles the real package (see tsdown.config.ts). Refuse to start without it.
+if (typeof undici.Agent.prototype.compose !== 'function') {
+    throw new TypeError('RSSHub got a stand-in for undici that ignores PROXY_URI and the check of private addresses. On Bun, run the build output: bun dist/index.mjs');
+}
+
 undici.setGlobalDispatcher(
     new undici.Agent({
         connect: { preferH2: true, autoSelectFamily: config.requestAutoSelectFamily },
@@ -100,19 +106,6 @@ const getAgent = (minVersion?: SecureVersion, publicOnly?: boolean, ecdhCurve?: 
     return agent;
 };
 
-export const registerCustomHeader = async (headers: Iterable<[string, string]>) => {
-    if (process.env.NODE_ENV !== 'dev') {
-        return;
-    }
-    const { useRegisterRequest: registerRequest } = await import('node-network-devtools');
-    registerRequest((req) => {
-        for (const [key, value] of headers) {
-            req.requestHeaders[key] = value;
-        }
-        return req;
-    });
-};
-
 const wrappedFetch: typeof undici.fetch = async (
     input: RequestInfo,
     init?: RequestInit & {
@@ -127,7 +120,7 @@ const wrappedFetch: typeof undici.fetch = async (
 ) => {
     const request = new Request(input, init);
     const options: RequestInit = {};
-    const publicOnly = !!init?.publicOnly && !config.feature.allow_user_supply_unsafe_domain;
+    const publicOnly = isPublicOnly(init?.publicOnly);
 
     logger.debug(`Outgoing request: ${request.method} ${request.url}`);
 
@@ -165,10 +158,6 @@ const wrappedFetch: typeof undici.fetch = async (
         request.headers.delete('x-prefer-proxy');
     }
 
-    if (config.enableRemoteDebugging) {
-        await registerCustomHeader(request.headers);
-    }
-
     // proxy
     if (!init?.dispatcher && (proxy.proxyObj.strategy !== 'on_retry' || isRetry)) {
         const proxyRegex = new RegExp(proxy.proxyObj.url_regex);
@@ -180,7 +169,8 @@ const wrappedFetch: typeof undici.fetch = async (
         }
 
         if (proxyRegex.test(request.url) && request.url.startsWith('http') && !(urlHandler && urlHandler.host === proxy.proxyUrlHandler?.host)) {
-            const dispatcher = await proxy.getDispatcher(request.url, init?.minVersion, init?.ecdhCurve);
+            // may load the file at PAC_URI
+            const dispatcher = await connectToConfiguredService(() => proxy.getDispatcher(request.url, init?.minVersion, init?.ecdhCurve));
             if (dispatcher) {
                 options.dispatcher = dispatcher;
                 logger.debug(`Proxying request: ${request.url}`);

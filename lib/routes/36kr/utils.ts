@@ -29,12 +29,13 @@ export const getInitialState = (html: string) => {
 
 export const ProcessItem = (item) =>
     cache.tryGet(item.link, async () => {
-        const detailResponse = await ofetch(item.link);
+        const detailResponse = await ofetch(item.link, { headers: await getWafHeaders() });
 
         const cipherTextList = detailResponse.match(/\{"state":"(.*)","isEncrypt":true\}/) ?? [];
 
         if (cipherTextList.length === 0) {
             const $ = load(detailResponse);
+            item.author = $('.article-title-icon .item-a').text();
             item.description = $('div.articleDetailContent').html();
         } else {
             const key = CryptoJS.enc.Utf8.parse('efabccee-b754-4c');
@@ -44,13 +45,14 @@ export const ProcessItem = (item) =>
                     padding: CryptoJS.pad.Pkcs7,
                 }).toString(CryptoJS.enc.Utf8)
             ).articleDetail.articleDetailData.data;
+            item.author = content.author;
             item.description = content.widgetContent;
         }
 
         return item;
     });
 
-export const getWafTokenId = () =>
+const getWafTokenId = () =>
     cache.tryGet(
         '36kr:_waftokenid',
         async () => {
@@ -89,3 +91,11 @@ export const getWafTokenId = () =>
         300, // server-provided value
         false
     );
+
+export const getWafHeaders = async () => {
+    const wafTokenId = await getWafTokenId();
+    return {
+        'User-Agent': config.ua,
+        ...(wafTokenId && { Cookie: `_waftokenid=${wafTokenId}` }),
+    };
+};

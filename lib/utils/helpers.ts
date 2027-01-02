@@ -1,6 +1,8 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import type { Context } from 'hono';
+import { matchedRoutes } from 'hono/route';
 import { stringifyQuery } from 'ufo';
 
 export const getRouteNameFromPath = (path: string) => {
@@ -10,6 +12,8 @@ export const getRouteNameFromPath = (path: string) => {
     }
     return null;
 };
+
+export const getMatchedRoutePath = (ctx: Context): string => matchedRoutes(ctx).find((route) => route.method !== 'ALL')?.path ?? '/*';
 
 export const getPath = (request: Request): string => {
     // Optimized: RegExp is faster than indexOf() + slice()

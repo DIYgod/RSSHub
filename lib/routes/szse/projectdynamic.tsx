@@ -21,13 +21,22 @@ export const route: Route = {
     },
     radar: [
         {
-            source: ['listing.szse.cn/projectdynamic/1/index.html', 'listing.szse.cn/projectdynamic/2/index.html', 'listing.szse.cn/projectdynamic/3/index.html', 'listing.szse.cn/'],
+            source: ['www.szse.cn/listing/projectdynamic/ipo/index.html'],
+            target: '/projectdynamic/1',
+        },
+        {
+            source: ['www.szse.cn/listing/projectdynamic/refinance/index.html'],
+            target: '/projectdynamic/2',
+        },
+        {
+            source: ['www.szse.cn/listing/projectdynamic/reproperty/index.html'],
+            target: '/projectdynamic/3',
         },
     ],
     name: '创业板项目动态',
     maintainers: ['nczitzk'],
     handler,
-    url: 'listing.szse.cn/projectdynamic/1/index.html',
+    url: 'www.szse.cn/listing/projectdynamic/ipo/index.html',
     description: `类型
 
 | IPO | 再融资 | 重大资产重组 |
@@ -70,6 +79,12 @@ async function handler(ctx) {
         3: '重大资产重组',
     };
 
+    const typePaths = {
+        1: 'ipo',
+        2: 'refinance',
+        3: 'reproperty',
+    };
+
     const stageMap = {
         10: '受理',
         20: '问询',
@@ -102,7 +117,8 @@ async function handler(ctx) {
     const stage = ctx.req.param('stage') ?? '0';
     const status = ctx.req.param('status') ?? '0';
 
-    const rootUrl = 'http://listing.szse.cn';
+    const rootUrl = 'https://www.szse.cn';
+    const typeUrl = `${rootUrl}/listing/projectdynamic/${typePaths[type]}`;
     const apiUrl = `${rootUrl}/api/ras/projectrends/query?bizType=${type}${stage === '0' ? '' : `&stage=${stage}`}${status === '0' ? '' : `&status=${status}`}&pageIndex=0&pageSize=20`;
 
     const response = await got({
@@ -127,10 +143,10 @@ async function handler(ctx) {
                 const data = detailResponse.data.data;
                 const current = JSON.parse(data.pjdot)['-1'];
 
-                item.link = `${rootUrl}/projectdynamic/ipo/detail/index.html?id=${item.title}`;
+                item.link = `${typeUrl}/detail/index.html?id=${item.title}`;
                 item.title = `[${data.prjst}] ${data.cmpnm} (${data.cmpsnm})- ${data.csrcind}`;
 
-                item.description = renderDescription(data, current);
+                item.description = renderDescription(data, current, typeUrl);
 
                 item.pubDate = parseDate(current.startTime, 'YYYY-MM-DD HH:mm:ss', 8);
 
@@ -141,12 +157,12 @@ async function handler(ctx) {
 
     return {
         title: `${typeMap[type]}项目动态${status === '0' ? (stage === '0' ? '' : ` (${stageMap[stage]}) `) : ` (${statusMap[status]}) `} - 创业板发行上市审核信息公开网站 - 深圳证券交易所`,
-        link: `${rootUrl}/projectdynamic/${type}/index.html`,
+        link: `${typeUrl}/index.html`,
         item: items,
     };
 }
 
-const renderDescription = (data, current): string =>
+const renderDescription = (data, current, typeUrl): string =>
     renderToString(
         <>
             <h1>{data.cmpnm}</h1>
@@ -176,7 +192,7 @@ const renderDescription = (data, current): string =>
                     <tr>
                         <td className="title">保荐机构</td>
                         <td className="info">
-                            <a target="_blank" href={`/projectdynamic/ipo/index.html?keywords=${data.sprinst}`}>
+                            <a target="_blank" href={`${typeUrl}/index.html?keywords=${data.sprinst}`}>
                                 {data.sprinst}
                             </a>
                         </td>
@@ -188,7 +204,7 @@ const renderDescription = (data, current): string =>
                     <tr>
                         <td className="title">会计师事务所</td>
                         <td className="info">
-                            <a target="_blank" href={`/projectdynamic/ipo/index.html?keywords=${data.acctfm}`}>
+                            <a target="_blank" href={`${typeUrl}/index.html?keywords=${data.acctfm}`}>
                                 {data.acctfm}
                             </a>
                         </td>
@@ -198,7 +214,7 @@ const renderDescription = (data, current): string =>
                     <tr>
                         <td className="title">律师事务所</td>
                         <td className="info">
-                            <a target="_blank" href={`/projectdynamic/ipo/index.html?keywords=${data.lawfm}`}>
+                            <a target="_blank" href={`${typeUrl}/index.html?keywords=${data.lawfm}`}>
                                 {data.lawfm}
                             </a>
                         </td>

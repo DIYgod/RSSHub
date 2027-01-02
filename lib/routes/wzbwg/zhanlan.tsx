@@ -66,6 +66,7 @@ export const route: Route = {
                 const detail = await cache.tryGet(item.link, async () => {
                     const detailResponse = await ofetch(item.link);
                     const $detail = load(detailResponse);
+
                     const { fullDuration, location } = extractExhibitionMeta($detail);
                     const { startDate, endDate } = parseDateRange(fullDuration ?? '');
                     const dateRaw =
@@ -76,12 +77,14 @@ export const route: Route = {
                     return { pubDate, location, startDate, endDate, description: $detail('.info .txt').html() };
                 });
                 const { pubDate, location, startDate, endDate } = detail;
+
                 const description = renderToString(
                     <div>
                         <img src={imgUrl} />
                         <div>{raw(detail.description || '')}</div>
                     </div>
                 );
+
                 return {
                     ...item,
                     pubDate,

@@ -32,6 +32,7 @@ Article types:
 **Note:** The index type includes all types of articles. Think twice before using it.`,
     handler,
 };
+
 const languageCodes = {
     cn: 'zh-cn',
     en: 'en',
@@ -43,6 +44,7 @@ async function handler(ctx: Context) {
     if (!Object.keys(languageCodes).includes(language)) {
         throw new Error('Invalid language');
     }
+
     const baseUrl = language === 'ja' ? 'https://touhougarakuta.com' : `https://${language}.touhougarakuta.com`;
     const response = await ofetch(`${baseUrl}/page-data/${type === 'interviews' ? 'tags/interviews' : type}/page-data.json`, { maxResponseSize: 64 * 1024 * 1024 }); // the news page lists every article with its full text, 23 MB now
     return {

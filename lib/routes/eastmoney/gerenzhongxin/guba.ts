@@ -51,7 +51,7 @@ export async function handler(ctx) {
         }
 
         return {
-            title: item.post_title || `${nickname} 发布了帖子: ${descriptionContent}`,
+            title: item.post_title || `${nickname} 发布了帖子: ${item.post_content}`,
             description: descriptionContent,
             pubDate: parseDate(item.post_publish_time, 8),
             link: `https://guba.eastmoney.com/news,${item.post_guba.stockbar_code},${item.post_id}.html`,

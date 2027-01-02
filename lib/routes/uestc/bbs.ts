@@ -15,6 +15,7 @@ interface TopListItem {
     dateline: string | number;
     description?: string | null;
 }
+
 export const route: Route = {
     path: '/bbs/:types?',
     name: '清水河畔',

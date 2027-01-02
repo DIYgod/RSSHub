@@ -66,6 +66,7 @@ async function handler(ctx) {
     if (!Object.hasOwn(config, category)) {
         throw new InvalidParameterError('Bad category. See <a href="https://docs.rsshub.app/routes/new-media#it-zhi-jia">https://docs.rsshub.app/routes/new-media#it-zhi-jia</a>');
     }
+
     const cfg = config[category];
 
     const currentUrl = getUrl(ctx.req.param('caty'));

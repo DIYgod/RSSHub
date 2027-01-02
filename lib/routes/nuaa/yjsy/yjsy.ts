@@ -4,6 +4,7 @@ import pMap from 'p-map';
 import type { Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
+import { replacePlayers } from '@/utils/sudy-cms';
 import { parseDate } from '@/utils/time';
 
 import getCookie from '../utils/pypasswaf';
@@ -79,6 +80,7 @@ async function handler(ctx) {
                     if (pageType === 'htm' || pageType === 'html') {
                         const response = await got(itemUrl, gotConfig);
                         const $ = load(response.data);
+                        replacePlayers($);
                         const content = $('.wp_articlecontent');
                         return content.html() ?? undefined;
                     }

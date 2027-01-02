@@ -5,6 +5,7 @@ import pMap from 'p-map';
 import type { Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
+import { replacePlayers } from '@/utils/sudy-cms';
 import { parseDate } from '@/utils/time';
 
 export const route: Route = {
@@ -62,6 +63,7 @@ async function handler() {
                 const article = await cache.tryGet(`seu:cyber:article-v4:${item.link}`, async () => {
                     const response = await got(item.link);
                     const $ = load(response.data);
+                    replacePlayers($);
                     return { description: $('.wp_articlecontent').html() || $('.article-content').html() || $('.main-text').html() || $('article').html() || '' };
                 });
                 return { ...item, ...article };

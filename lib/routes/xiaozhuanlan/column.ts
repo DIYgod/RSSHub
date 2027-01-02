@@ -62,6 +62,7 @@ async function handler(ctx) {
             const detail = await cache.tryGet(`xiaozhuanlan:article:v1:${item.link}`, async () => {
                 const detailResponse = await got(item.link);
                 const $ = load(detailResponse.data);
+
                 const markdown = $('.hidden_markdown_body').attr('data-summary');
                 if (markdown === undefined) {
                     throw new Error(`The article page at ${item.link} does not contain its Markdown body.`);

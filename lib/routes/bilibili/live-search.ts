@@ -61,7 +61,7 @@ async function handler(ctx) {
         item:
             data &&
             data.map((item) => ({
-                title: `${item.uname} ${item.title} (${item.cate_name}-${item.live_time})`,
+                title: `${item.uname} ${item.title} (${item.cate_name}-${item.live_time})`.replaceAll(/<[ /]?em[^>]*>/g, ''),
                 description: `${item.uname} ${item.title} (${item.cate_name}-${item.live_time})`,
                 pubDate: parseDate(item.live_time, 8),
                 guid: `https://live.bilibili.com/${item.roomid} ${item.live_time}`,

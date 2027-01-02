@@ -189,6 +189,23 @@ describe('config', () => {
         expect(config.misskey.apiHost).toBe('misskey.io');
     });
 
+    it.each([
+        [undefined, undefined, false, false],
+        ['false', 'false', false, false],
+        ['true', undefined, true, false],
+        [undefined, 'true', true, true],
+        ['false', 'true', true, true],
+        ['true', 'true', true, true],
+    ])('ALLOW_USER_SUPPLY_UNSAFE_DOMAIN=%s and ALLOW_USER_SUPPLY_PUBLIC_DOMAIN=%s', async (unsafeDomain, publicDomain, anyDomain, publicAddressesOnly) => {
+        vi.stubEnv('ALLOW_USER_SUPPLY_UNSAFE_DOMAIN', unsafeDomain);
+        vi.stubEnv('ALLOW_USER_SUPPLY_PUBLIC_DOMAIN', publicDomain);
+
+        const { config } = await import('./config');
+        expect(config.feature).toMatchObject({ allow_user_supply_unsafe_domain: anyDomain, public_addresses_only: publicAddressesOnly });
+
+        vi.unstubAllEnvs();
+    });
+
     it('remote config', async () => {
         process.env.REMOTE_CONFIG = 'http://rsshub.test/config';
 

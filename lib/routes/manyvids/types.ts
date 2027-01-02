@@ -30,7 +30,7 @@ interface Video {
     duration: string;
     creator: Creator;
     thumbnail: Thumbnail;
-    preview: Preview;
+    preview?: Preview;
     price: Price;
     likes: number;
     views: number;

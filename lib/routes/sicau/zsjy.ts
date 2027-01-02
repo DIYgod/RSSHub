@@ -37,7 +37,7 @@ async function handler(ctx) {
     const category = ctx.req.param('category') ?? 'bkszs';
 
     const rootUrl = 'https://dky.sicau.edu.cn';
-    const currentUrl = `${rootUrl}/${category === 'bkszs' ? 'zsxx' : 'zsjy'}/${category}.htm`;
+    const currentUrl = `${rootUrl}/zsxx/${category}.htm`;
     const response = await got({
         method: 'get',
         url: currentUrl,
@@ -71,6 +71,7 @@ async function handler(ctx) {
                 content('.v_news_content script[vurl]').each((_, element) => {
                     content(element).replaceWith(content('<video controls></video>').attr('src', element.attribs.vurl));
                 });
+
                 item.description = content('.v_news_content').html();
 
                 return { description: item.description };

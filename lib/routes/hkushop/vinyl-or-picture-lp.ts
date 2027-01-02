@@ -53,6 +53,7 @@ async function handler(ctx) {
         const navigation = await page.goto(url, {
             waitUntil: 'domcontentloaded',
         });
+
         if (navigation?.status() === 404) {
             throw new Error(`HKU Shop vinyl category is unavailable (HTTP 404) at ${url}. The source category or its mapping must be updated.`);
         }

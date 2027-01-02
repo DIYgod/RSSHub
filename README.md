@@ -16,27 +16,24 @@
 
 <table>
 <tr>
-<td align="center" valign="top" width="50%">
-<a href="https://proxy-seller.com/?utm_source=rsshub"><img src="https://docs.rsshub.app/img/sponsors/proxy-seller.png" alt="Proxy-Seller" width="419"></a>
-<br>
-<a href="https://proxy-seller.com/?utm_source=rsshub">Proxy-Seller</a> is a global proxy provider offering residential, ISP, datacenter IPv4/IPv6, and mobile proxies across 220+ locations. Use promo code <code>RSSHUB</code> for 15% off ISP, IPv4, and residential proxies.
-</td>
-<td align="center" valign="top" width="50%">
+<td align="center" valign="top" colspan="2">
 <a href="https://folo.is/"><img src="https://github.com/user-attachments/assets/68c66528-8c79-4a8a-8e43-ade7d936ab80" alt="Folo" width="419"></a>
 <br>
 RSSHub pairs especially well with <a href="https://folo.is/">Folo</a>, an AI RSS reader for feed discovery and modern reading workflows. The project is also open source on <a href="https://github.com/RSSNext/Folo">GitHub</a>.
 </td>
 </tr>
 <tr>
-<td align="center" valign="top" width="50%">
-<a href="https://www.swiftproxy.net/?ref=diygod"><img src="https://docs.rsshub.app/img/sponsors/swiftproxy.png" alt="Swiftproxy" width="419"></a>
+<td align="center" valign="top" colspan="2">
+<a href="https://www.thordata.com/?ls=RSSHub&lk=RSSHub"><img src="https://docs.rsshub.app/img/sponsors/thordata.png" alt="Thordata" width="419"></a>
 <br>
-<a href="https://www.swiftproxy.net/?ref=diygod">Swiftproxy</a> provides 80M+ residential IPs across 220+ locations, helping users access geo-restricted websites and collect web data worldwide. Supports rotating and static residential proxies with HTTP(S)/SOCKS5. Get a free test and 10% off with code <code>PROXY90</code>.
+<a href="https://www.thordata.com/?ls=RSSHub&lk=RSSHub">Thordata</a> offers residential proxies for self-hosted RSSHub instances and a Web Scraping API for custom data collection. <a href="https://www.thordata.com/?ls=RSSHub&lk=RSSHub">Get 10% off select residential proxy starter plans</a> with code <code>RSSHUB10</code>.
 </td>
-<td align="center" valign="top" width="50%">
-<a href="https://www.rapidproxy.io/?ref=rsshub"><img src="https://github.com/user-attachments/assets/23b68f68-959c-4176-aa6c-ff3b2e4ebfdf" alt="RapidProxy" width="419"></a>
+</tr>
+<tr>
+<td align="center" valign="top" colspan="2">
+<a href="https://everyinfra.com/app?ref=rsshub"><img src="https://docs.rsshub.app/img/sponsors/everyinfra.png" alt="EveryInfra" width="419"></a>
 <br>
-<a href="https://www.rapidproxy.io/?ref=rsshub">RapidProxy</a> offers reliable residential proxies for scraping and global data access, with 90M+ IPs across 200+ countries. Traffic never expires, starting at just $0.55/GB. <a href="https://www.rapidproxy.io/?ref=rsshub">try free now</a>
+<a href="https://everyinfra.com/app?ref=rsshub">EveryInfra</a> provides zero-maintenance structured data APIs and Hosted MCP across 138 platforms (1,142 live endpoints &amp; 17 AI search tools) — Xiaohongshu, X, YouTube, TikTok, Bilibili, Reddit, Telegram, and more, with zero cookies or local browsers to manage. Pay-as-you-go USD starts at $0.56/1K calls with a $0/mo floor — <a href="https://everyinfra.com/app?ref=rsshub">get an API key</a> or <a href="https://everyinfra.com/en/docs?ref=rsshub">browse docs</a>.
 </td>
 </tr>
 </table>
@@ -71,6 +68,8 @@ Deploy RSSHub with a single click on Hostinger – pre-configured and ready to r
 [![Deploy on Hostinger](https://assets.hostinger.com/vps/deploy.svg)](https://www.hostg.xyz/aff_c?offer_id=48&aff_id=244128&url_id=6824)
 
 Refer to [Deployment](https://docs.rsshub.app/deploy/)
+
+The Docker images run on Node.js. The tag `bun` (also `bun-<date>` and `bun-<commit>`) is an experimental image that runs on [Bun](https://bun.com) instead and takes less processor time. It has no bundled Chromium.
 
 ## Special Thanks
 

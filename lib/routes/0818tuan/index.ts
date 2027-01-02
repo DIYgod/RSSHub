@@ -21,9 +21,9 @@ export const route: Route = {
     name: '分类',
     maintainers: ['TonyRL'],
     handler,
-    description: `| 最新线报 | 实测活动 | 优惠券 |
-| -------- | -------- | ------ |
-| 1        | 2        | 3      |`,
+    description: `| 最新线报 | 优惠券 |
+| -------- | ------ |
+| 1        | 3      |`,
 };
 
 async function handler(ctx) {
@@ -55,7 +55,7 @@ async function handler(ctx) {
                 $('.pageLink, .alert, p[style="margin:15px;"]').remove();
 
                 item.description = $('.post-content').html();
-                item.pubDate = parseDate($('.panel-body > .text-center').text().replace('时间:', ''), 'YYYY-MM-DD HH:mm:ss', 8);
+                item.pubDate = parseDate($('.panel-body > .text-center').children().remove().end().text(), 8);
 
                 return item;
             })

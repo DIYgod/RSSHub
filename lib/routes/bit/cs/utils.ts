@@ -27,6 +27,7 @@ const processFeed = (list, caches) => {
 
             const $title = $('a');
             const itemUrl = new URL($title.attr('href')!, host).href;
+
             const date = `${$('.year').text()}-${$('.day').text().replace('.', '-')}`;
 
             const single = {

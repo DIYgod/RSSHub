@@ -65,27 +65,21 @@ async function handler(ctx) {
                         responseType: 'buffer',
                     });
                     const content = load(iconv.decode(detailResponse.data, 'gbk'));
+
                     const permissionMessage = content('#messagetext p').text();
                     if (permissionMessage.includes('抱歉，您所在的用户组(游客)无法进行此操作') || permissionMessage.includes('抱歉，您尚未登录，没有权限访问该版块')) {
                         throw new ArticlePermissionError(`The source topic requires permission unavailable to anonymous readers: ${item.link}`);
                     }
 
+                    content('img[zoomfile]').each((_, img) => {
+                        content(img).attr('src', content(img).attr('zoomfile'));
+                    });
+
                     const description = content('div.c_table')
                         .toArray()
                         .map((item) => {
-                            const contentHtml = content(item)
-                                .find('td.t_f')
-                                .find('div.a_pr')
-                                .remove()
-                                .end()
-                                .html()
-                                ?.replaceAll(/(<img.*?) src="[^"]*"(.*?>)/g, '$1$2')
-                                .replaceAll(/(<img.*?)zoomfile(.*?>)/g, '$1src$2');
-                            const pattlHtml = content(item)
-                                .find('div.pattl')
-                                .html()
-                                ?.replaceAll(/(<img.*?) src="[^"]*"(.*?>)/g, '$1$2')
-                                .replaceAll(/(<img.*?)zoomfile(.*?>)/g, '$1src$2');
+                            const contentHtml = content(item).find('td.t_f').find('div.a_pr').remove().end().html();
+                            const pattlHtml = content(item).find('div.pattl').html();
 
                             return renderToString(
                                 <>

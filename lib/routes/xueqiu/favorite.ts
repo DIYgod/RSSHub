@@ -1,4 +1,5 @@
 import queryString from 'query-string';
+import sanitizeHtml from 'sanitize-html';
 
 import { parseToken } from '@/routes/xueqiu/cookies';
 import type { Route } from '@/types';
@@ -64,7 +65,7 @@ async function handler(ctx) {
         link,
         description: `${screen_name} 的雪球收藏动态`,
         item: data.map((item) => ({
-            title: item.title,
+            title: item.title || sanitizeHtml(item.description, { allowedTags: [], allowedAttributes: {} }),
             description: item.description,
             pubDate: parseDate(item.created_at),
             link: `https://xueqiu.com${item.target}`,

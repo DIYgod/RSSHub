@@ -94,6 +94,7 @@ async function handler(ctx) {
             Authorization: `Token ${config.readwise.accessToken}`,
         },
     });
+
     const fullData = response.results;
 
     const items = fullData

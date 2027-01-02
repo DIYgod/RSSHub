@@ -38,7 +38,7 @@ async function handler(ctx) {
     const data = response.data;
 
     const $ = load(data);
-    const list = $('#ReportIDname > a').parent().parent().toArray();
+    const list = $('#Content1 #ReportIDname > a').parent().parent().toArray();
 
     const process = await pMap(
         list,

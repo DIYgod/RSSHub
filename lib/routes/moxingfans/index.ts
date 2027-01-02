@@ -50,6 +50,7 @@ async function handler() {
             const details = await cache.tryGet(link, async () => {
                 const detailResponse = await ofetch(link, { headers: { cookie } });
                 const $$ = load(detailResponse);
+
                 return {
                     title,
                     description: $$('article.article-content').html(),

@@ -71,25 +71,13 @@ async function handler(ctx) {
                 const author = byline?.slice('By '.length);
 
                 // The post body container inside <article id="blogpost">
-                let content = article.children('div[class*="border-border-primary"]');
-                if (!content.length) {
-                    content = article
-                        .children('div')
-                        .filter((_, el) => $(el).find('p').length > 0)
-                        .first();
-                }
-                if (!content.length) {
-                    content = article.children('div').first();
-                }
+                const content = article.children('div[class*="border-border-primary"]');
                 content.find('svg, mistral-atom-text-vibe').remove();
-                content.find('img').each((_, e) => {
-                    $(e).removeAttr('srcset sizes loading decoding width height class');
-                });
+                content.find('img').removeAttr('srcset sizes class');
 
-                const html = content.html();
                 return {
                     ...item,
-                    description: html || item.description,
+                    description: content.html()!,
                     category: category ? [category] : undefined,
                     author,
                 };

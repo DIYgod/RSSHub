@@ -11,7 +11,9 @@ const map = new Map([
     ['tzgg', { title: '中国科学技术大学电子工程与信息科学系 - 通知公告', id: '2702' }],
     ['xwxx', { title: '中国科学技术大学电子工程与信息科学系 - 新闻信息', id: '2706' }],
 ]);
+
 const host = 'https://eeis.ustc.edu.cn';
+
 export const route: Route = {
     path: '/eeis/:type?',
     categories: ['university'],
@@ -39,6 +41,7 @@ export const route: Route = {
 | -------- | -------- |
 | tzgg     | xwxx     |`,
 };
+
 async function handler(ctx) {
     const type = ctx.req.param('type') ?? 'tzgg';
     const info = map.get(type);
@@ -46,6 +49,7 @@ async function handler(ctx) {
         throw new InvalidParameterError('invalid type');
     }
     const id = info.id;
+
     const response = await got(`${host}/${id}/list.htm`);
     const $ = load(response.data);
     const list = $('div[portletmode=simpleList]')
@@ -64,6 +68,7 @@ async function handler(ctx) {
                 link,
             };
         });
+
     const items = await pMap(
         list,
         async (item) => {
@@ -82,6 +87,7 @@ async function handler(ctx) {
         },
         { concurrency: 3 }
     );
+
     return {
         title: info.title,
         link: `${host}/${id}/list.htm`,

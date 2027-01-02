@@ -53,14 +53,7 @@ function resolveLink(href: string | undefined, baseUrl: string) {
     if (!href) {
         return;
     }
-    try {
-        const link = new URL(href, baseUrl);
-        if (link.protocol === 'http:' || link.protocol === 'https:') {
-            return link.href;
-        }
-    } catch {
-        return;
-    }
+    return new URL(href, baseUrl).href;
 }
 
 async function handler(ctx) {
@@ -86,21 +79,22 @@ async function handler(ctx) {
                 };
             });
     } else {
-        $('.p-category-reading-recommend').remove();
-        list = $('.layout-contents__main .c-list-title')
+        const latest = $('.p-category-organization__contents > .list > .item, .p-category-time-series__contents > .list > .item');
+        // the education page has no list of its latest articles, only one block per topic
+        const articles = (latest.length ? latest : $('.p-category-groups .item'))
             .toArray()
             .map((item) => {
                 const $item = $(item);
                 const a = $item.find('h3 a');
-                const parent = $item.parent();
                 return {
                     title: a.text(),
                     link: resolveLink(a.attr('href'), url),
-                    pubDate: parseDate(parent.find('time').attr('datetime')!, 9),
-                    locked: parent.find('.c-list-member-only').length,
+                    pubDate: parseDate($item.find('time').attr('datetime')!, 9),
+                    locked: $item.find('[data-icon-type="key-locked"]').length,
                 };
             })
             .filter((item) => item.link);
+        list = new Map(articles.map((item) => [item.link, item])).values().toArray();
     }
 
     const items = await pMap(
@@ -115,6 +109,7 @@ async function handler(ctx) {
                 const response = await got(item.link);
                 const $ = load(response.data);
                 const mainContent = $('.p-main-contents');
+
                 const author = $('.article-author__item')
                     .toArray()
                     .map((author) => ({ name: $(author).text().trim() }))

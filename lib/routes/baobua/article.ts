@@ -9,7 +9,7 @@ export const loadArticle = async (link) => {
 
     const title = article('title')
         .text()
-        .replace('BaoBua.Com:', '')
+        .replace('BaoBua.Net:', '')
         .replace(/\| Page \d+\/\d+/, '')
         .trim();
     const totalPagesRegex = /Page \d+\/(\d+)/;
@@ -23,7 +23,7 @@ export const loadArticle = async (link) => {
         pubDate = parseDate(jsonData.datePublished);
     }
 
-    const contentDiv = article('.contentme2');
+    const contentDiv = article('.contentme');
     let description = contentDiv.html() ?? '';
 
     if (totalPages > 1) {
@@ -32,7 +32,7 @@ export const loadArticle = async (link) => {
                 try {
                     const response = await got(`${link}?page=${i + 2}`);
                     const pageDom = load(response.body);
-                    return pageDom('.contentme2').html() ?? '';
+                    return pageDom('.contentme').html() ?? '';
                 } catch {
                     return '';
                 }

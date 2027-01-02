@@ -11,6 +11,7 @@ async function handler(ctx: Context): Promise<Data> {
     const url = `https://www.cs.nycu.edu.tw/announcements/${catagory === 'all' ? '' : catagory}`;
 
     const $ = await ofetch<CheerioAPI>(url, {
+        headers: { 'accept-language': 'zh-TW' },
         parseResponse: load,
     });
 

@@ -53,12 +53,15 @@ async function handler() {
             const detail = await cache.tryGet(`techpowerup:detail-fields:v1:${item.link}`, async (): Promise<Partial<DataItem>> => {
                 const response = await ofetch(item.link);
                 const $ = load(response);
+
                 fixImages($);
+
                 if (item.link.includes('/review/')) {
                     const detail: Partial<DataItem> = {};
                     await parseReviews($, detail);
                     return detail;
                 }
+
                 return {
                     description: $('.newspost .text').html(),
                     category: $('.tags li a')

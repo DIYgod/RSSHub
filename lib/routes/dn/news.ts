@@ -46,6 +46,7 @@ async function handler(ctx) {
     if (!['en-us', 'zh-cn'].includes(language)) {
         throw new InvalidParameterError('Invalid language. Use en-us or zh-cn.');
     }
+
     if (category && !['category-1', 'category-2', 'category-3'].includes(category)) {
         throw new InvalidParameterError('Invalid category. Use category-1, category-2, or category-3, or omit it for the latest news.');
     }
@@ -105,14 +106,14 @@ async function handler(ctx) {
                         .toArray()
                         .map((c) => content(c).text()),
                 ];
-                item.pubDate = parseDate(content('.news-detail-meta-item.date span').text(), language === 'en-us' ? 'DD MMM YYYY hh:mm:ss A' : 'YYYY-MM-DD HH:mm:ss', 8);
+                item.pubDate = parseDate(content('.news-detail-meta-item.date time').attr('datetime')!);
 
                 return item;
             })
         )
     );
 
-    const title = $('a.logo').attr('title');
+    const title = $('.dual-logo img').attr('alt');
     const icon = new URL($('link[rel="icon"]').attr('href')!, rootUrl).href;
 
     return {

@@ -27,6 +27,7 @@ const parserAbb = ($: CheerioAPI) => ({
             };
         }),
 });
+
 const parserFull = ($: CheerioAPI) => ({
     title: $('title').text(),
     item: $('.pro-con.son .item')
@@ -43,6 +44,7 @@ const parserFull = ($: CheerioAPI) => ({
             };
         }),
 });
+
 const MAP = {
     news: { path: 'Col46', func: parserFull },
     media: { path: 'Col48', func: parserFull },
@@ -51,6 +53,7 @@ const MAP = {
     workday: { path: 'Col51', func: parserAbb },
     activity: { path: 'Col50', func: parserAbb },
 };
+
 export const route: Route = {
     path: '/:type?',
     categories: ['university'],
@@ -63,10 +66,13 @@ export const route: Route = {
 | -------- | -------- | -------- | -------- | ------- | -------- |
 | news     | media    | notice   | jobs     | workday | activity |`,
 };
+
 async function handler(ctx: Context) {
     const { type } = ctx.req.param();
     const { path, func } = MAP[type] ?? MAP.notice;
+
     const response = await ofetch(`${host}/Col/${path}/Index.aspx`);
+
     const feed = func(load(response));
     const items = await pMap<
         DataItem & {

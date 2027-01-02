@@ -22,9 +22,9 @@ export const route: Route = {
     name: '新闻网',
     maintainers: ['AlanDecode'],
     handler,
-    description: `| 综合新闻 | 信息公告 | 学术文化    | 校园风采 | 科教在线 | 媒体北航 | 专题新闻 | 北航人物 |
+    description: `| 综合新闻 | 通知公告 | 学术文化    | 校园风采 | 科教在线 | 媒体北航 | 专题新闻 | 北航人物 |
 | -------- | -------- | ----------- | -------- | -------- | -------- | -------- | -------- |
-| zhxw     | xxgg_new | xsjwhhd_new | xyfc_new | kjzx_new | mtbh_new | ztxw     | bhrw     |`,
+| zhxw     | tzgg     | xsjwhhd_new | xyfc_new | kjzx_new | mtbh_new | ztxw     | bhrw     |`,
 };
 
 async function handler(ctx: Context): Promise<Data> {
@@ -35,8 +35,8 @@ async function handler(ctx: Context): Promise<Data> {
     const { data: response } = await got(link);
 
     const $ = load(response);
-    const title = $('.position-box a').last().text();
-    const list: DataItem[] = $('.twlist > ul > li')
+    const title = $('.position h2').text().trim();
+    const list: DataItem[] = $('.twlist > ul > li, .tlist > ul > li')
         .toArray()
         .map((item_) => {
             const item = $(item_);
@@ -56,6 +56,7 @@ async function handler(ctx: Context): Promise<Data> {
                 const response = await got(item.link);
                 const $ = load(response.data);
 
+                item.title = $('.position h2').text() || item.title;
                 item.description = $('.v_news_content').html();
                 item.author = $('.vsbcontent_end').text().trim();
 

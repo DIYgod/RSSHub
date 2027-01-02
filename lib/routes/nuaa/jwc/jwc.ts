@@ -4,6 +4,7 @@ import pMap from 'p-map';
 import type { Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
+import { replacePlayers } from '@/utils/sudy-cms';
 import { parseDate } from '@/utils/time';
 
 const host = 'https://aao.nuaa.edu.cn/';
@@ -81,6 +82,7 @@ async function handler(ctx) {
                         if (pageType === 'htm' || pageType === 'html') {
                             const response = await got(itemUrl);
                             const $ = load(response.data);
+                            replacePlayers($);
                             const content = $('.wp_articlecontent');
                             if (!content.length) {
                                 if ($('.wp_error_msg').text().includes('该信息仅允许校内地址访问')) {

@@ -12,8 +12,10 @@ import { parseDate } from '@/utils/time';
 
 const handler = async (ctx: Context): Promise<Data> => {
     const limit = getRouteLimit(ctx, 30);
+
     const baseUrl = 'https://mathpix.com';
     const targetUrl = new URL('blog', baseUrl).href;
+
     const response = await ofetch(targetUrl);
     const $ = load(response);
     const language = ($('html').attr('lang') ?? 'en') as Language;

@@ -48,6 +48,7 @@ async function handler(ctx) {
         .toArray()
         .flatMap((item): Array<DataItem & { link: string }> => {
             const $item = $(item).find('td a').first();
+
             const href = $item.attr('href');
             if (!href) {
                 return [];

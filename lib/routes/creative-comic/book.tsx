@@ -54,6 +54,7 @@ async function handler(ctx) {
                         const {
                             data: { data },
                         } = await getChapter(c.id, uuid);
+
                         return data.chapter;
                     });
 
@@ -64,6 +65,7 @@ async function handler(ctx) {
                                     const { data: imgKey } = await getImgKey(p.id, uuid);
                                     const realKey = getRealKey(imgKey.data.key);
                                     const encrypted = await getImgEncrypted(p.id, quality);
+
                                     return decrypt(encrypted, realKey);
                                 })
                             )

@@ -23,6 +23,7 @@ export const route: Route = {
     maintainers: ['yuikisaito'],
     handler,
 };
+
 const commonHeaders = {
     Accept: '*/*',
     'Accept-Language': 'ja,en-US;q=0.7,en;q=0.3',
@@ -55,6 +56,7 @@ interface SeriesEpisodes {
 }
 async function handler(ctx: Context): Promise<Data> {
     const { id } = ctx.req.param();
+
     const browserRequest = {
         method: 'POST',
         body: 'device_type=pc',
@@ -66,8 +68,11 @@ async function handler(ctx: Context): Promise<Data> {
         credentials: 'omit',
         mode: 'cors',
     } as const;
+
     const { result: browser } = await ofetch('https://platform-api.tver.jp/v2/api/platform_users/browser/create', browserRequest);
+
     const { platform_uid: platformUid, platform_token: platformToken } = browser;
+
     const seriesRequest = {
         method: 'GET',
         headers: commonHeaders,
@@ -75,7 +80,9 @@ async function handler(ctx: Context): Promise<Data> {
         credentials: 'omit',
         mode: 'cors',
     } as const;
+
     const { title, description, broadcastProvider } = await ofetch(`https://statics.tver.jp/content/series/${id}.json`, seriesRequest);
+
     const episodesRequest = {
         method: 'GET',
         headers: {
@@ -86,11 +93,13 @@ async function handler(ctx: Context): Promise<Data> {
         credentials: 'omit',
         mode: 'cors',
     } as const;
+
     const { result } = await ofetch<SeriesEpisodes>(`https://platform-api.tver.jp/service/api/v1/callSeriesEpisodes/${id}?platform_uid=${platformUid}&platform_token=${platformToken}`, episodesRequest);
     const items: DataItem[] = await pMap(
         (result.contents?.[0]?.contents ?? []).filter((i) => i.type === 'episode'),
         async (i) => {
             const episode = await cache.tryGet<EpisodeDetails>(`tver:episode:${i.content.id}:${i.content.version ?? ''}`, () => ofetch(`https://statics.tver.jp/content/episode/${i.content.id}.json`, seriesRequest));
+
             return {
                 title: i.content.title,
                 link: `https://tver.jp/episodes/${i.content.id}`,
@@ -101,6 +110,7 @@ async function handler(ctx: Context): Promise<Data> {
         },
         { concurrency: 3 }
     );
+
     return {
         title: 'TVer - ' + title,
         description,

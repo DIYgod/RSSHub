@@ -71,16 +71,20 @@ export const route: Route = {
     maintainers: ['nczitzk'],
     handler,
 };
+
 async function handler(ctx: Context) {
     const { id } = ctx.req.param();
+
     const apiUrl = `https://app.yinxiang.com/third/discovery/client/restful/public/blog-user/homepage?encryptedUserId=${id}&lastNoteGuid=&notePageSize=20`;
     const response = await ofetch(apiUrl);
+
     const list: ListedItem[] = response.blogNote.map((item) => ({
         title: item.title,
         link: item.noteGuid,
         author: item.userNickname,
         pubDate: parseDate(Number(item.publishTime)),
     }));
+
     const items = await pMap(
         list,
         async (item) => {
@@ -95,6 +99,7 @@ async function handler(ctx: Context) {
         },
         { concurrency: 3, stopOnError: false }
     );
+
     return {
         title: `${response.blogUser.nickname} - 印象识堂`,
         link: `https://www.yinxiang.com/everhub/category/${id}`,

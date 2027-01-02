@@ -145,11 +145,14 @@ async function handler(ctx) {
             if (/dwl\.php/.test(item.link!)) {
                 return { ...item, enclosure_url: item.link, enclosure_type: 'application/pdf' };
             }
+
             const detail = await cache.tryGet(`kantarworldpanel:detail:${item.link}`, async () => {
                 const detailResponse = await ofetch.raw<string, 'text'>(item.link!, { responseType: 'text' });
+
                 if (!detailResponse.url.startsWith(rootUrl)) {
                     return;
                 }
+
                 const content = load(detailResponse._data!);
                 return {
                     title: content('h1.newshead').text(),

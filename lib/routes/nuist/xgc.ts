@@ -57,6 +57,7 @@ async function handler() {
                 try {
                     const response = await got(item.link);
                     const $ = load(response.data);
+
                     return { author: $('.arti_metas .arti_publisher').text().replace('作者：', ''), description: $('.entry').html() };
                 } catch {
                     // Intranet articles retain the public list metadata.

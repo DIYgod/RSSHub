@@ -114,13 +114,21 @@ jobs:
               uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
             - name: Use Node.js Active LTS
-              uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
               with:
                   node-version: lts/*
                   cache: 'pnpm'
 
             - name: Install dependencies (pnpm)
-              run: pnpm i && pnpm rb && pnpm exec patchright install chromium
+              run: pnpm i && pnpm rb
+
+            - name: Install Brave Origin
+              run: |
+                  set -eux
+                  sudo curl -fsSLo /usr/share/keyrings/brave-browser-archive-keyring.gpg https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg
+                  sudo curl -fsSLo /etc/apt/sources.list.d/brave-browser.sources https://brave-browser-apt-release.s3.brave.com/brave-browser.sources
+                  sudo apt-get update
+                  sudo apt-get install -yq --no-install-recommends brave-origin xvfb
 
             - name: Fetch affected routes
               id: fetch-route
@@ -143,14 +151,16 @@ jobs:
             - name: Start RSSHub
               id: rsshub
               if: env.TEST_CONTINUE
-              run: pnpm start
+              run: xvfb-run pnpm start
               background: true
               env:
                   ALLOW_USER_HOTLINK_TEMPLATE: true
                   ALLOW_USER_SUPPLY_UNSAFE_DOMAIN: true
+                  CHROMIUM_EXECUTABLE_PATH: /usr/bin/brave-origin
                   NODE_ENV: dev
                   NODE_OPTIONS: '--max-http-header-size=32768'
                   LOGGER_LEVEL: debug
+                  PLAYWRIGHT_HEADLESS: false
 
             - name: Wait for RSSHub startup
               if: env.TEST_CONTINUE

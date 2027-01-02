@@ -52,26 +52,33 @@ export const route: Route = {
         nsfw: true,
     },
 };
+
 async function handler(ctx) {
     const { period = '1d' } = ctx.req.param();
+
     const response = await got({
         url: 'https://yande.re/post/popular_recent.json',
         searchParams: queryString.stringify({
             period,
         }),
     });
+
     const posts = response.data;
+
     const titles = {
         '1d': 'Last 24 hours',
         '1w': 'Last week',
         '1m': 'Last month',
         '1y': 'Last year',
     };
+
     const mime = {
         jpg: 'jpeg',
         png: 'png',
     };
+
     const title = titles[period];
+
     return {
         title: `${title} - yande.re`,
         link: `https://yande.re/post/popular_recent?period=${period}`,

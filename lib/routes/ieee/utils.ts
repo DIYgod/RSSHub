@@ -5,6 +5,7 @@ import cache from '@/utils/cache';
 import { getPlaywrightPage } from '@/utils/playwright';
 
 type ArticleMetadata = { abstract?: string; insertDate?: string };
+
 type ArticleBrowser = Awaited<ReturnType<typeof getPlaywrightPage>> & { initialUrl: string; initialMetadata: ArticleMetadata; unavailable?: boolean };
 type GetArticleBrowser = (url: string) => Promise<ArticleBrowser>;
 

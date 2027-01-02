@@ -42,6 +42,7 @@ interface ArticleSchema {
 
 async function handler() {
     const url = `${baseUrl}/writing`;
+
     const response = await got(url);
     const $ = load(response.data);
     const list = $('#all-writing .item-link')
@@ -72,5 +73,6 @@ async function handler() {
         },
         { concurrency: 3 }
     );
+
     return { title: 'Paradigm - Writing', link: url, item: items };
 }

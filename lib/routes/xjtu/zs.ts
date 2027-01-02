@@ -14,17 +14,21 @@ import { parseDate } from '@/utils/time';
 const handler = async (ctx: Context): Promise<Data> => {
     const { category = 'zsxx1/zskx' } = ctx.req.param();
     const limit = getRouteLimit(ctx, 30);
+
     const baseUrl = 'https://zs.xjtu.edu.cn';
     const targetUrl = `${baseUrl}/${category}.htm`;
+
     const response = await ofetch(targetUrl);
     const $: CheerioAPI = load(response);
     const language = ($('html').attr('lang') ?? 'zh') as Language;
+
     let items: DataItem[] = $('section.TextList ul li')
         .slice(0, limit)
         .toArray()
         .map((el) => {
             const $el: Cheerio<Element> = $(el);
             const $aEl: Cheerio<Element> = $el.find('a.flex');
+
             const title: string = $aEl.text();
             const pubDateStr: string | undefined = $el.find('b').text();
             const linkUrl: string | undefined = $aEl.attr('href');
@@ -37,8 +41,10 @@ const handler = async (ctx: Context): Promise<Data> => {
                 category: categories,
                 language,
             };
+
             return processedItem;
         });
+
     items = (
         await pMap(
             items,
@@ -49,6 +55,7 @@ const handler = async (ctx: Context): Promise<Data> => {
                 const detail = await cache.tryGet(`xjtu:zs:content:v5:${item.link}`, async (): Promise<DataItem> => {
                     const detailResponse = await ofetch(item.link!);
                     const $$: CheerioAPI = load(detailResponse);
+
                     const title: string = $$('div.show01 h5').text();
                     const body = $$('div.v_news_content');
                     const attachmentLinks = new Set(
@@ -87,6 +94,7 @@ const handler = async (ctx: Context): Promise<Data> => {
                             text: body.text(),
                         },
                     };
+
                     return processedItem;
                 });
                 return { ...item, ...detail, pubDate: detail.pubDate ?? item.pubDate, language };
@@ -94,6 +102,7 @@ const handler = async (ctx: Context): Promise<Data> => {
             { concurrency: 3, stopOnError: false }
         )
     ).filter((_): _ is DataItem => true);
+
     const title: string = $('title').text();
     const image = $('div.logoimg img').attr('src');
     return {
@@ -107,6 +116,7 @@ const handler = async (ctx: Context): Promise<Data> => {
         id: targetUrl,
     };
 };
+
 export const route: Route = {
     path: '/zs/:category{.+}?',
     name: '本科招生网',
@@ -163,6 +173,7 @@ export const route: Route = {
             source: ['zs.xjtu.edu.cn/:category'],
             target: (params) => {
                 const category: string = params.category;
+
                 return `/xjtu/zs${category ? `/${category}` : ''}`;
             },
         },

@@ -12,11 +12,14 @@ const bakeTimestamp = (seconds) => {
     const hours = Math.floor(seconds / 3600);
     const minutes = Math.floor((seconds % 3600) / 60);
     const remainingSeconds = Math.floor(seconds % 60);
+
     const formattedHours = String(hours).padStart(2, '0');
     const formattedMinutes = String(minutes).padStart(2, '0');
     const formattedSeconds = String(remainingSeconds).padStart(2, '0');
+
     return `${formattedHours}:${formattedMinutes}:${formattedSeconds}`;
 };
+
 export const route: Route = {
     path: '/:channel?',
     categories: ['multimedia'],
@@ -104,20 +107,26 @@ async function handler(ctx) {
     const channel = ctx.req.param('channel');
     const limit = ctx.req.query('limit') ? Number(ctx.req.query('limit')) : 10;
     const rootUrl = 'https://www.transcriptforest.com';
+
     const { data: firstResponse } = await got(rootUrl);
+
     const data = JSON.parse(firstResponse.match(/(\{"props".*"scriptLoader":\[\]\})<\/script>/)?.[1]);
+
     const buildId = data.buildId;
     const defaultLocale = data.defaultLocale;
     const channels = data.props.pageProps.listChannel;
     const selected = channel ? channels.find((c) => c.channel_id === channel || c.channel_name === channel) : undefined;
+
     const apiUrl = new URL(`_next/data/${buildId}/en${selected ? `/channel/${selected.channel_id}` : ''}.json`, rootUrl).href;
     const currentUrl = new URL(selected ? `${defaultLocale}/channel/${selected.channel_id}` : '', rootUrl).href;
+
     const { data: response } = await got(apiUrl, {
         searchParams: {
             channelName: selected ? selected.channel_id : '',
             offset: 0,
         },
     });
+
     let items: Array<
         DataItem & {
             detailUrl?: string;
@@ -140,12 +149,14 @@ async function handler(ctx) {
         enclosure_url: item.source_media,
         enclosure_type: 'audio/mpeg',
     }));
+
     items = await pMap(
         items,
         async (item) => {
             const detail = await cache.tryGet(`transcriptforest:detail:${item.link}`, async () => {
                 const { data: detailResponse } = await got(item.detailUrl!);
                 const { data: textResponse } = await got(detailResponse.pageProps.currentEpisode.ps4_url);
+
                 return {
                     audio: renderDescription({
                         audios: [{ src: detailResponse.pageProps.currentEpisode.media, type: 'audio/mpeg' }],
@@ -159,18 +170,24 @@ async function handler(ctx) {
                     }),
                 };
             });
+
             const metadata = omitInternalField(item, 'detailUrl');
             return { ...metadata, description: detail.audio + (item.description ?? '') + detail.transcript };
         },
         { concurrency: 3 }
     );
+
     const { data: currentResponse } = await got(currentUrl);
+
     const $ = load(currentResponse);
+
     const title = $('title').text();
     const image = $('meta[property="og:image"]').prop('content');
     const icon = new URL($('link[rel="apple-touch-icon"]').prop('href')!, rootUrl).href;
     const author = title.split(/\|/, 1)[0].trim();
+
     const language = $('html').prop('lang') as Language;
+
     return {
         item: items,
         title,

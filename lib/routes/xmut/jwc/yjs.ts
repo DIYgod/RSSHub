@@ -8,20 +8,21 @@ import got from '@/utils/got';
 import { parseDate } from '@/utils/time';
 
 const xmut = 'https://yjs.xmut.edu.cn';
+
 export const route: Route = {
     path: '/jwc/yjjw/:category?',
     categories: ['university'],
     example: '/xmut/jwc/yjjw/tzgg',
-    parameters: { category: '分类如下表' },
+    parameters: { category: '分类如下表，默认为 `tzgg`' },
     name: '研究生处',
     maintainers: ['icecliffs'],
     handler,
     description: `| 通知公告 | 新闻动态 | 学术研究 | 工作简讯 |
 | :------: | :------: | :------: | :------: |
-|   tzgg   |   xwdt   |   xstj   |   yjsjw  |`,
+|   tzgg   |   xwdt   |   xstj   |   gzjx   |`,
 };
 function parseArticleContent($: CheerioAPI, link: string) {
-    const body = $('body .mainWrap .main_content .v_news_content');
+    const body = $('.v_news_content');
     const description = body.html();
     if (!description) {
         return description;
@@ -43,7 +44,7 @@ async function fetchArticleContent(link: string): Promise<Pick<DataItem, 'descri
     return { description: parseArticleContent($, link) };
 }
 async function handler(ctx) {
-    const { category = 'yjsc' } = ctx.req.param();
+    const { category = 'tzgg' } = ctx.req.param();
     const url = `${xmut}/index/${category}.htm`;
     const res = await got(url, {
         headers: {
@@ -57,7 +58,7 @@ async function handler(ctx) {
             const $item = $(item);
             return {
                 title: $item.find('em').text(),
-                link: `${xmut}/` + $item.find('a').attr('href'),
+                link: new URL($item.find('a').attr('href')!, url).href,
                 pubDate: parseDate($item.find('span').text(), 8),
             };
         });

@@ -45,6 +45,7 @@ async function handler(ctx: Context) {
     }
 
     const $ = load(response);
+
     const links = $('.nwes_list a[target=_blank]')
         .toArray()
         .map((item) => ({

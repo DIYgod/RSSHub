@@ -1,114 +1,93 @@
+import { load } from 'cheerio';
 import pMap from 'p-map';
 
-import { config } from '@/config';
-import type { Data, DataItem, Route } from '@/types';
+import type { Data, Route } from '@/types';
 import { ViewType } from '@/types';
 import cache from '@/utils/cache';
+import ofetch from '@/utils/ofetch';
 import { getRouteLimit } from '@/utils/route-limit';
 import { parseDate } from '@/utils/time';
 
 import { renderArticleDescription } from './templates/description';
-import type { RestOfWorldArticleContent, RestOfWorldCandidate } from './utils';
-import { DETAIL_CONCURRENCY, extractFeedCandidates, fetchText, LATEST_FEED_URL, LATEST_URL, parseArticleDetail } from './utils';
 
-const DEFAULT_LIMIT = 12;
-const MAX_LIMIT = 100;
+interface JsonLdPerson {
+    name?: string;
+}
 
-const collectCandidates = async (limit: number): Promise<RestOfWorldCandidate[]> => {
-    const feedXml = await fetchText(LATEST_FEED_URL);
-    const collected = new Map<string, RestOfWorldCandidate>();
+interface JsonLdArticle {
+    '@type'?: string | string[];
+    dateModified?: string;
+    author: JsonLdPerson[];
+    articleSection?: string | string[];
+    keywords?: string | string[];
+}
 
-    for (const candidate of extractFeedCandidates(feedXml)) {
-        if (!collected.has(candidate.link)) {
-            collected.set(candidate.link, candidate);
-        }
-    }
-
-    return collected.values().toArray().slice(0, limit);
-};
-
-const toFallbackItem = (candidate: RestOfWorldCandidate): DataItem | undefined => {
-    if (!candidate.title) {
-        return undefined;
-    }
-    const item: DataItem = {
-        title: candidate.title,
-        link: candidate.link,
-        guid: candidate.link,
-        description: candidate.description ?? '',
-    };
-    if (candidate.rawPubDate) {
-        item.pubDate = parseDate(candidate.rawPubDate);
-    }
-    if (candidate.author) {
-        item.author = candidate.author;
-    }
-    if (candidate.image) {
-        item.image = candidate.image;
-    }
-    return item;
-};
-
-const toArticleDataItem = (detail: RestOfWorldArticleContent, link: string): DataItem | undefined => {
-    if (!detail.title) {
-        return undefined;
-    }
-    const item: DataItem = {
-        title: detail.title,
-        link,
-        guid: link,
-        description: renderArticleDescription(detail),
-    };
-    if (detail.rawPubDate) {
-        item.pubDate = parseDate(detail.rawPubDate);
-    }
-    if (detail.rawUpdatedAt) {
-        item.updated = parseDate(detail.rawUpdatedAt);
-    }
-    if (detail.author) {
-        item.author = detail.author;
-    }
-    if (detail.categories.length) {
-        item.category = detail.categories;
-    }
-    if (detail.heroImageUrl) {
-        item.image = detail.heroImageUrl;
-    }
-    return item;
-};
-
-const fetchArticleItem = async (candidate: RestOfWorldCandidate): Promise<DataItem | undefined> => {
-    try {
-        const detail = await cache.tryGet<RestOfWorldArticleContent>(
-            `restofworld:article:${candidate.link}`,
-            async () => {
-                const html = await fetchText(candidate.link);
-                const parsed = parseArticleDetail(html, candidate);
-                if (!parsed.bodyHtml.trim()) {
-                    throw new Error('Missing article body');
-                }
-                return parsed;
-            },
-            config.cache.contentExpire,
-            false
-        );
-        return detail ? toArticleDataItem(detail, candidate.link) : toFallbackItem(candidate);
-    } catch {
-        return toFallbackItem(candidate);
-    }
-};
+interface JsonLdGraph {
+    '@graph'?: JsonLdArticle[];
+}
 
 async function handler(ctx): Promise<Data> {
-    const limit = Math.min(getRouteLimit(ctx, DEFAULT_LIMIT), MAX_LIMIT);
-    const candidates = await collectCandidates(limit);
-    const items = await pMap(candidates, fetchArticleItem, { concurrency: DETAIL_CONCURRENCY });
+    const feedXml = await ofetch('https://restofworld.org/feed/latest/');
+    const $feed = load(feedXml, { xmlMode: true });
+
+    const items = await pMap(
+        $feed('item').toArray().slice(0, getRouteLimit(ctx, 12)),
+        (el) => {
+            const $item = $feed(el);
+            const link = $item.find('guid').text();
+            return cache.tryGet(link, async () => {
+                const html = await ofetch(link);
+                const $ = load(html);
+                const graph: JsonLdGraph = JSON.parse($('script[type="application/ld+json"]:contains("NewsArticle")').text());
+                const jsonLd = graph['@graph']?.find((node) => node['@type'] === 'NewsArticle');
+
+                const content = $('.post-content');
+                content.find('.series-footer, .datawrapper__explore, .native-share-btn').remove();
+                content.find('.explainer-tag').each((_, tag) => {
+                    $(tag).find('.description, .info-icon').remove();
+                    const termLink = $(tag).find('mark.term a');
+                    $(tag).replaceWith($('<a>').attr('href', termLink.attr('href')).text(termLink.text()));
+                });
+                content.find('iframe').each((_, frame) => {
+                    const src = frame.attribs.src || frame.attribs['data-src'];
+                    $(frame).attr('src', src).removeAttr('data-src');
+                });
+                content.find('.embed--datawrapper').each((_, wrap) => {
+                    const iframe = $(wrap).find('iframe');
+                    const chartTitle = iframe.attr('title') ?? '';
+                    const chartLink = $('<a>').attr('href', iframe.attr('src')).text(chartTitle);
+                    $(wrap).append($('<figcaption>').append(chartLink));
+                });
+                content.find('img').removeAttr('srcset sizes style');
+
+                const heroImage = $('.post-header__image img');
+                return {
+                    title: $item.find('title').text(),
+                    link,
+                    description: renderArticleDescription({
+                        heroImageUrl: heroImage.attr('src'),
+                        heroAlt: heroImage.attr('alt'),
+                        heroCaption: $('.post-header__image figcaption').text().trim(),
+                        dek: $('.post-header__text__dek').text().trim(),
+                        bodyHtml: content.html() ?? '',
+                    }),
+                    pubDate: parseDate($item.find('pubDate').text()),
+                    updated: jsonLd?.dateModified ? parseDate(jsonLd.dateModified) : undefined,
+                    author: jsonLd?.author.map((person) => person.name).join(', '),
+                    category: [...new Set([$('.post-header__text__section').text(), ...[jsonLd?.articleSection ?? [], jsonLd?.keywords ?? []].flat().flatMap((value) => value.split(','))])],
+                    image: heroImage.attr('src'),
+                };
+            });
+        },
+        { concurrency: 2 }
+    );
 
     return {
         title: 'Rest of World - Latest',
         description: 'Latest full-text stories from Rest of World covering global technology outside the West.',
-        link: LATEST_URL,
+        link: 'https://restofworld.org/latest/',
         language: 'en',
-        item: items.filter((item): item is DataItem => Boolean(item)),
+        item: items,
     };
 }
 

@@ -60,6 +60,7 @@ async function handler() {
             ...(await cache.tryGet(`nielsberglund:details:v3:${item.link}`, async () => {
                 const detailResponse = await got(item.link);
                 const $detail = load(detailResponse.data);
+
                 return { description: $detail('.post-container').html() };
             })),
         }),

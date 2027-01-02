@@ -3,7 +3,7 @@
 import { config } from '@/config';
 import { waitForHostRateLimit } from '@/utils/host-rate-limit';
 import logger from '@/utils/logger';
-import fetchWithPlaywrightRetry from '@/utils/playwright-fetch';
+import fetchWithPlaywrightRetry from '@/utils/playwright/fetch';
 import limitResponseSize from '@/utils/request-rewriter/limit-response-size';
 
 // Static browser headers (Chrome-like fingerprint)
@@ -16,7 +16,7 @@ const STATIC_BROWSER_HEADERS = {
     'sec-ch-ua-platform': '"macOS"',
     'sec-fetch-dest': 'document',
     'sec-fetch-mode': 'navigate',
-    'sec-fetch-site': 'none',
+    'sec-fetch-site': 'same-site',
     'sec-fetch-user': '?1',
     'upgrade-insecure-requests': '1',
 };

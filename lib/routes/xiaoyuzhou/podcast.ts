@@ -31,16 +31,19 @@ export const route: Route = {
     handler,
     url: 'xiaoyuzhoufm.com/',
 };
+
 async function handler(ctx) {
     const id = ctx.req.param('id');
     let link;
     let response;
     let $;
     let pageData;
+
     // First try podcast URL, if that fails try episode URL
     try {
         link = `https://www.xiaoyuzhoufm.com/podcast/${id}`;
         response = await ofetch(link);
+
         $ = load(response);
         pageData = JSON.parse($('#__NEXT_DATA__').text());
     } catch (error) {
@@ -50,23 +53,29 @@ async function handler(ctx) {
             throw error;
         }
     }
+
     if (!pageData?.props?.pageProps?.podcast?.episodes) {
         // Try as episode instead
         link = `https://www.xiaoyuzhoufm.com/episode/${id}`;
         response = await ofetch(link);
+
         $ = load(response);
         const podcastLink = $('a[href^="/podcast/"].name').attr('href');
+
         if (podcastLink) {
             const podcastId = podcastLink.split('/').pop();
             link = `https://www.xiaoyuzhoufm.com/podcast/${podcastId}`;
             response = await ofetch(link);
+
             $ = load(response);
             pageData = JSON.parse($('#__NEXT_DATA__').text());
         }
     }
+
     if (!pageData?.props?.pageProps?.podcast?.episodes) {
         throw new Error('Xiaoyuzhou did not return podcast data for this podcast or episode ID.');
     }
+
     const episodes: Array<
         DataItem & {
             link: string;
@@ -95,6 +104,7 @@ async function handler(ctx) {
         },
         { concurrency: 3, stopOnError: false }
     );
+
     return {
         title: pageData.props.pageProps.podcast.title,
         link: `https://www.xiaoyuzhoufm.com/podcast/${pageData.props.pageProps.podcast.pid}`,

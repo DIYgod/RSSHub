@@ -5,7 +5,7 @@ import cache from '@/utils/cache';
 import got from '@/utils/got';
 import { parseDate } from '@/utils/time';
 
-const baseUrl = 'http://jw.scut.edu.cn';
+const baseUrl = 'https://jw.scut.edu.cn';
 const refererUrl = baseUrl + '/dist/';
 
 const listPageUrl = baseUrl + '/zhinan/cms/toPosts.do';

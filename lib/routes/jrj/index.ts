@@ -92,7 +92,7 @@ async function handler(ctx) {
         const link = item.pcInfoUrl;
         const title = item.title;
         const author = item.paperMediaSource;
-        const pubDate = parseDate(item.makeDate);
+        const pubDate = parseDate(item.makeDate, 8);
 
         return {
             title,
@@ -108,7 +108,9 @@ async function handler(ctx) {
             ...item,
             description: await cache.tryGet(`jrj:article:${item.link}`, async () => {
                 const response = await ofetch(item.link);
+
                 const $ = load(response);
+
                 return $('.article_content').html();
             }),
         }),

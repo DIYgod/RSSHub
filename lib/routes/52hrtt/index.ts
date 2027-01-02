@@ -66,6 +66,14 @@ async function handler(ctx) {
 
                 item.description = content('.info-content').html();
 
+                // The list returns a time that changes between requests; the page shows the real one next to the view count.
+                const dateMatch = content('.horn-txt p')
+                    .text()
+                    .match(/\d{4}-\d{2}-\d{2} \d{2}:\d{2}/);
+                if (dateMatch) {
+                    item.pubDate = parseDate(dateMatch[0], 'YYYY-MM-DD HH:mm', 8);
+                }
+
                 return item;
             })
         )

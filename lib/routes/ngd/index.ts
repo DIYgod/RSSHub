@@ -48,6 +48,7 @@ async function handler(ctx: Context) {
                 const detailResponse = await ofetch(item.link!);
                 const content = load(detailResponse);
                 const info = content('.articleAuthor').text().split('|');
+
                 return {
                     author: info[0].replace('来源：', ''),
                     description: content('.gp-article').html(),

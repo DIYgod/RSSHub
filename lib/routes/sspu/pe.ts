@@ -6,6 +6,7 @@ import type { DataItem, Language, Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
 import { getRouteLimit } from '@/utils/route-limit';
+import { replacePlayers } from '@/utils/sudy-cms';
 import { parseDate } from '@/utils/time';
 import { isValidHost } from '@/utils/valid-host';
 
@@ -105,6 +106,7 @@ async function handler(ctx) {
                     const { data: detailResponse } = await got(item.link);
 
                     const content = load(detailResponse);
+                    replacePlayers(content);
 
                     const info = content('div.time').text();
 

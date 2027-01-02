@@ -56,13 +56,11 @@ async function handler(ctx) {
     const items = list.data.map((item) => {
         const description = renderToString(
             <>
-                {item._embedded['wp:featuredmedia']?.length
-                    ? item._embedded['wp:featuredmedia'].map((media) => (
-                          <figure>
-                              <img src={media.source_url} />
-                          </figure>
-                      ))
-                    : null}
+                {item.jetpack_featured_media_url ? (
+                    <figure>
+                        <img src={item.jetpack_featured_media_url} />
+                    </figure>
+                ) : null}
                 {item.content.rendered ? raw(item.content.rendered) : null}
             </>
         );

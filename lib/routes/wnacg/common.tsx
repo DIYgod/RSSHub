@@ -31,6 +31,7 @@ export const categories = {
     37: 'AI圖集',
     38: '合集',
 };
+
 const baseUrl = 'https://www.wnacg.com';
 const parseImageList = (
     script: string
@@ -61,9 +62,11 @@ export async function handler(ctx) {
     if (cid && !Object.keys(categories).includes(cid)) {
         throw new InvalidParameterError('此分类不存在');
     }
+
     const url = `${baseUrl}/albums${cid ? `-index-cate-${cid}` : ''}${tag ? `-index-tag-${tag}` : ''}.html`;
     const { data } = await got(url);
     const $ = load(data);
+
     const list = $('.gallary_item')
         .toArray()
         .map(
@@ -104,6 +107,7 @@ export async function handler(ctx) {
                     .map((item) => $(item).text());
                 $('.addtags').remove();
                 const description = $('.uwconn').html();
+
                 const { data } = await got(`${baseUrl}/photos-gallery-aid-${item.aid}.html`, {
                     headers: {
                         referer: `${baseUrl}/photos-slide-aid-${item.aid}.html`,
@@ -118,12 +122,14 @@ export async function handler(ctx) {
                         {imgList ? imgList.map((img) => <img src={img.url} alt={img.caption} />) : null}
                     </>
                 );
+
                 return { author, category, description: descriptionHtml };
             });
             return { ...item, author: detail.author, category: detail.category, description: detail.description };
         },
         { concurrency: 3 }
     );
+
     return {
         title: $('head title').text(),
         link: url,

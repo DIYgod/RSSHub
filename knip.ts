@@ -31,7 +31,9 @@ const config: KnipConfig = {
         'scripts/workflow/test-issue/{call-maintainer,check-issue}.mjs',
         'scripts/workflow/test-route/{identify,test}.mjs',
         // Copied into the image and run by the Dockerfile
-        'scripts/docker/minify-docker.js',
+        'scripts/docker/{minify-docker.js,drop-bun-exports.mjs}',
+        // Run in the image by .github/workflows/docker-test.yml
+        'scripts/docker/check-runtime.mjs',
     ],
     project: ['lib/**/*.{ts,tsx}!', 'scripts/**/*.{ts,js,mjs}'],
     // Also report unused exports of entry files; scripts/knip-preprocessor.ts drops the ones the route registry reads
@@ -51,7 +53,7 @@ const config: KnipConfig = {
         'scripts/workflow/test-{issue,route}/*.mjs': ['exports'],
         'lib/routes/twitter/api/{mobile-api/api,mobile-api/login,web-api/login}.ts': ['exports'],
     },
-    ignoreUnresolved: ['@/utils/jsx', ...(fs.existsSync('assets/build/route-paths.ts') ? [] : ['@/../assets/build/route-paths'])],
+    ignoreUnresolved: fs.existsSync('assets/build/route-paths.ts') ? [] : ['@/../assets/build/route-paths'],
     // `cycles` is opt-in, and listing it here replaces the default issue types, so those are repeated
     include: ['files', 'dependencies', 'unlisted', 'binaries', 'unresolved', 'exports', 'types', 'enumMembers', 'namespaceMembers', 'duplicates', 'catalog', 'catalogReferences', 'cycles'],
     rules: {

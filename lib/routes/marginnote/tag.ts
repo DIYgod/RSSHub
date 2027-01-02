@@ -38,6 +38,7 @@ async function handler(ctx: Context) {
             const detail = await cache.tryGet(`marginnote:article:${item.link}`, async () => {
                 const detailResponse = await ofetch(`${rootUrl}/t/${item.id}.json`);
                 const post = detailResponse.post_stream.posts[0];
+
                 return { author: post.display_username || post.username, description: post.cooked };
             });
             return { ...item, ...detail };

@@ -1,34 +1,9 @@
-import type { CheerioAPI } from 'cheerio';
 import { load } from 'cheerio';
 import type { Context } from 'hono';
 
-import type { Data, DataItem, Route } from '@/types';
+import type { Data, Route } from '@/types';
 import ofetch from '@/utils/ofetch';
 import { parseDate } from '@/utils/time';
-
-const extractChangelogItems = ($: CheerioAPI, updatesUrl: string): DataItem[] =>
-    $('.theme-doc-markdown > div > div > h2')
-        .toArray()
-        .map((heading) => {
-            const $heading = $(heading);
-            const date = $heading.text().match(/\d{4}-\d{2}-\d{2}/)?.[0];
-            const $content = $heading.nextUntil('hr, h2');
-            $content.find('.hash-link').remove();
-            const $title = $content.filter('h3').first();
-            const anchor = $title.attr('id') ?? $heading.attr('id');
-
-            return {
-                title: $title.text(),
-                link: anchor ? `${updatesUrl}#${anchor}` : updatesUrl,
-                ...(date && { pubDate: parseDate(`${date}T00:00:00Z`) }),
-                description: $content
-                    .not($title)
-                    .toArray()
-                    .map((element) => $.html(element))
-                    .join(''),
-            };
-        })
-        .filter((item) => item.title);
 
 const handler = async (ctx: Context): Promise<Data> => {
     const language = ctx.req.param('language');
@@ -36,10 +11,31 @@ const handler = async (ctx: Context): Promise<Data> => {
     const response = await ofetch(updatesUrl);
     const $ = load(response);
 
+    const items = $('.theme-doc-markdown > div > div > h2')
+        .toArray()
+        .map((heading) => {
+            const $heading = $(heading);
+            const date = /\d{4}-\d{2}-\d{2}/.exec($heading.text())?.[0];
+            const $content = $heading.nextUntil('hr, h2');
+            $content.find('.hash-link').remove();
+            const $title = $content.filter('h3').first();
+
+            return {
+                title: $title.text(),
+                link: `${updatesUrl}#${$title.attr('id')}`,
+                pubDate: date ? parseDate(`${date}T00:00:00Z`) : undefined,
+                description: $content
+                    .not($title)
+                    .toArray()
+                    .map((element) => $.html(element))
+                    .join(''),
+            };
+        });
+
     return {
         title: language === 'en' ? 'DeepSeek Change Log' : 'DeepSeek 更新日志',
         link: updatesUrl,
-        item: extractChangelogItems($, updatesUrl),
+        item: items,
         language: language === 'en' ? 'en' : 'zh-CN',
     };
 };

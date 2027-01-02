@@ -81,6 +81,7 @@ async function handler(ctx) {
     if (!Object.hasOwn(collections, state)) {
         throw new Error(`Unsupported exhibition status: ${state}. Use current, upcoming, past, or online.`);
     }
+
     const link = 'https://www.newmuseum.org/exhibitions/';
 
     const response = await ofetch<string>(link);

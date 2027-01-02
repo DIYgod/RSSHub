@@ -3,6 +3,6 @@ import { renderToString } from 'hono/jsx/dom/server';
 export const renderInteractiveLink = (url: string, title?: string) =>
     renderToString(
         <p>
-            <a href={url}>{title ? `View interactive chart: ${title}` : 'View interactive chart on Liquid AI'}</a>
+            <a href={url}>View interactive chart: {title}</a>
         </p>
     );

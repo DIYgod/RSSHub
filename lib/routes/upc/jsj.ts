@@ -20,6 +20,7 @@ const HEAD = {
     states: '学工动态',
     notice: '通知公告',
 };
+
 export const route: Route = {
     path: '/jsj/:type',
     categories: ['university'],
@@ -134,6 +135,7 @@ async function handler(ctx) {
         },
         { concurrency: 3 }
     );
+
     return {
         title: HEAD[type] + '-计算机科学与技术学院',
         link,

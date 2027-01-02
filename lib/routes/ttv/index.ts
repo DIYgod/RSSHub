@@ -108,7 +108,7 @@ async function handler(ctx) {
 
     const $ = load(response.data);
 
-    let items = $('div.news-list li')
+    let items = $('.news-list li')
         .slice(0, getRouteLimit(ctx, 30))
         .toArray()
         .map((item): DataItem => {

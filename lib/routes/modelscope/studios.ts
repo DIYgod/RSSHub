@@ -70,6 +70,7 @@ async function handler(ctx) {
                 const content = data.Data.ReadMeContent;
                 return { content: md.render(content) };
             });
+
             return { ...item, description: renderDescription({ coverImage, description: item.description ?? undefined, md: body.content }) };
         },
         { concurrency: 3 }

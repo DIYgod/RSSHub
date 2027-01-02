@@ -11,7 +11,7 @@ import { parseDate } from '@/utils/time';
 const createSearchParams = (queryString: string, limit: number = 30): URLSearchParams => {
     const params = new URLSearchParams(queryString);
     params.set('offset', '0');
-    params.set('limit', limit.toString());
+    params.set('limit', String(limit));
     return params;
 };
 

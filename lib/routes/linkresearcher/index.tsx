@@ -29,6 +29,15 @@ const renderBilingual = (zh: string[] = [], en: string[]) =>
 const baseURL = 'https://www.linkresearcher.com';
 const apiURL = `${baseURL}/api`;
 
+// the key the site's commonsChunk.js derives to sign its API requests
+const signKey = 'saKwweO00iS44mW8';
+const sign = () => {
+    const nonce = crypto.randomUUID();
+    const timestamp = Temporal.Now.instant().epochMilliseconds;
+    const cipher = crypto.createCipheriv('aes-128-ecb', signKey, null);
+    return { signData: cipher.update(`${nonce}&${timestamp}`, 'utf8', 'hex') + cipher.final('hex'), nonce, timestamp };
+};
+
 const categoryMap = { theses: '论文', information: '新闻', careers: '职业' } as const;
 const isCategory = (value: string): value is keyof typeof categoryMap => Object.hasOwn(categoryMap, value);
 
@@ -96,6 +105,7 @@ async function handler(ctx: Context): Promise<Data> {
             cookie: `XSRF-TOKEN=${token}`,
         },
         params: {
+            ...sign(),
             from: 0,
             size: 20,
             type: category === 'careers' ? 'CAREER' : 'SEARCH',
@@ -113,6 +123,7 @@ async function handler(ctx: Context): Promise<Data> {
             return cache.tryGet(link, async () => {
                 const response = await ofetch<DetailResponse>(`${apiURL}/${category === 'theses' ? 'theses' : 'information'}/${item.id}`, {
                     responseType: 'json',
+                    params: sign(),
                 });
 
                 const dataItem: DataItem = {
@@ -121,7 +132,7 @@ async function handler(ctx: Context): Promise<Data> {
                     link,
                     image: response.cover,
                     category: response.tags,
-                    description: 'zhTextList' in response && 'enTextList' in response ? renderBilingual(response.zhTextList, response.enTextList) : response.content,
+                    description: 'zhTextList' in response && 'enTextList' in response && response.enTextList.length > 0 ? renderBilingual(response.zhTextList, response.enTextList) : response.content,
                 };
 
                 if ('paperList' in response) {

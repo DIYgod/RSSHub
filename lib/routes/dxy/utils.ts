@@ -53,6 +53,11 @@ const getPost = async (item) => {
             throw new Error(post.message);
         }
 
+        // posts limited to verified doctors come without a body, date and tags
+        if (!post.data.showStatus) {
+            return { description: post.data.postPerm.errMsg, category: [] };
+        }
+
         const $ = load(post.data.body, null, false);
 
         $('img').each((_, img) => {

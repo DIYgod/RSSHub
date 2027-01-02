@@ -22,7 +22,7 @@ async function handler() {
         title: 'Grand-Challenge-challenges',
         link,
         language: 'en' as const,
-        item: $('.equal-height .card')
+        item: $('.gc-card')
             .toArray()
             .map((item) => {
                 const $item = $(item);

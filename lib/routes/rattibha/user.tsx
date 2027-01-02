@@ -71,7 +71,9 @@ async function handler(ctx) {
         },
         { concurrency: 3, stopOnError: false }
     );
+
     const language = items[0]?.language;
+
     return {
         title: `سلاسل تغريدات ${user}`,
         link: `${baseUrl}/${encodeURIComponent(user)}`,

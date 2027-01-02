@@ -1,6 +1,5 @@
 import { raw } from 'hono/html';
 import { renderToString } from 'hono/jsx/dom/server';
-import { JSDOM } from 'jsdom';
 import { describe, expect, it } from 'vitest';
 
 import Atom from '@/views/atom';
@@ -43,6 +42,7 @@ describe('Atom view', () => {
                             title: 'Item Two',
                             link: 'https://example.com/two',
                             description: 'Entry Two',
+                            author: [{ name: 'Smith, Sam (S.)' }, { name: 'R&D Group' }],
                             category: ['Tech', 'AI'],
                             guid: 'guid-2',
                         },
@@ -53,9 +53,11 @@ describe('Atom view', () => {
 
         expect(html).toContain('<icon>https://example.com/icon.png</icon>');
         expect(html).toContain('<logo>https://example.com/logo.png</logo>');
-        const { document } = new JSDOM(html, { contentType: 'application/xml' }).window;
-        expect(document.getElementsByTagNameNS('http://search.yahoo.com/mrss/', 'content')[0]?.getAttribute('url')).toBe('https://example.com/video.mp4');
-        expect(document.getElementsByTagNameNS('http://search.yahoo.com/mrss/', 'thumbnail')[0]?.getAttribute('url')).toBe('https://example.com/thumbnail.jpg');
+        expect(html).toContain('xmlns:media="http://search.yahoo.com/mrss/"');
+        expect(html).toContain('<media:content url="https://example.com/video.mp4">');
+        expect(html).toContain('<media:thumbnail url="https://example.com/thumbnail.jpg">');
+        expect(html).toContain('<author><name>Author One</name></author>');
+        expect(html).toContain('<author><name>Smith, Sam (S.)</name></author><author><name>R&amp;D Group</name></author>');
         expect(html).toContain('term="News"');
         expect(html).toContain('term="Tech"');
         expect(html).toContain('rsshub:upvotes');
@@ -86,6 +88,29 @@ describe('Atom view', () => {
         expect(html.match(/rel="enclosure"/g)).toHaveLength(2);
         expect(html).toContain('href="https://example.com/audio.mp3" type="audio/mpeg" length="123" title="Audio &amp; notes"');
         expect(html).toContain('href="https://example.com/cover.png" type="image/png"');
+    });
+
+    it('skips HTML attachments in enclosure links', () => {
+        const html = renderToString(
+            <Atom
+                data={{
+                    title: 'Attachments',
+                    item: [
+                        {
+                            title: 'Episode',
+                            link: 'https://example.com/episode',
+                            attachments: [
+                                { url: 'https://example.com/player.html', mime_type: 'text/html' },
+                                { url: 'https://example.com/audio.mp3', mime_type: 'audio/mpeg' },
+                            ],
+                        },
+                    ],
+                }}
+            />
+        );
+        expect(html.match(/rel="enclosure"/g)).toHaveLength(1);
+        expect(html).toContain('href="https://example.com/audio.mp3" type="audio/mpeg"');
+        expect(html).not.toContain('player.html');
     });
 
     it('renders item links and ignores items without them', () => {

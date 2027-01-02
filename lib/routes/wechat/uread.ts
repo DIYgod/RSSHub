@@ -39,6 +39,7 @@ async function handler(ctx) {
                     method: 'get',
                     url: item.url,
                 });
+
                 const $ = load(response.data);
                 return $('.rich_media_content').html();
             }),

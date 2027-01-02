@@ -36,7 +36,7 @@ const checksum = (data) =>
 
 export const calculate = (url, timestamp = 0, nonce = '') => {
     timestamp ||= Math.trunc(Temporal.Now.instant().epochMilliseconds / 1000);
-    nonce ||= md5(Math.random().toString()).toUpperCase();
+    nonce ||= md5(String(Math.random())).toUpperCase();
 
     const { pathname } = new URL(url);
     const ts = timestamp + 1;
@@ -55,9 +55,8 @@ export const calculate = (url, timestamp = 0, nonce = '') => {
         key += dict[u];
     }
 
-    const suffix = checksum(Array.from(key.slice(-4), (c) => c.codePointAt(0)))
-        .toString()
-        .padStart(2, '0');
+    const codePoints = Array.from(key.slice(-4), (c) => c.codePointAt(0));
+    const suffix = String(checksum(codePoints)).padStart(2, '0');
 
     const query = `hkey=${key}${suffix}&_time=${timestamp}&nonce=${nonce}`;
     const urlObj = new URL(url);

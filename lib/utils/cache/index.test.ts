@@ -1,7 +1,5 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import wait from '@/utils/wait';
-
 beforeAll(() => {
     process.env.CACHE_EXPIRE = '1';
     process.env.CACHE_CONTENT_EXPIRE = '3';
@@ -69,10 +67,7 @@ describe('cache', () => {
     it('redis', async () => {
         process.env.CACHE_TYPE = 'redis';
         const cache = (await import('@/utils/cache')).default;
-        await wait(500);
-        if (!cache.clients.redisClient || !cache.status.available) {
-            throw new Error('Redis client error');
-        }
+        await vi.waitFor(() => expect(cache.status.available).toBe(true), { timeout: 5000 });
         expect(cache.globalCache.supportsAtomicClaims).toBe(true);
         await cache.set('mock1', undefined);
         expect(await cache.get('mock1')).toBe('');

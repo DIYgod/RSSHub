@@ -73,6 +73,7 @@ async function handler() {
             const detail = await cache.tryGet(`tctmd:detail-fields:v1:${item.link}`, async (): Promise<Partial<DataItem>> => {
                 const detailResponse = await got({ method: 'get', url: item.link });
                 const content = load(detailResponse.data);
+
                 const articleBody = content('.field--name-field-body-content').html() || '';
                 const introText = content('.field--name-field-intro-text').text().trim();
                 return {

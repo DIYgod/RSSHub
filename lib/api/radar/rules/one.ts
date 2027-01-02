@@ -31,7 +31,8 @@ const route = createRoute({
 const handler: RouteHandler<typeof route> = async (ctx) => {
     const { domain } = ctx.req.valid('param');
     const rules = await getRadarRules();
-    return ctx.json(rules[domain]);
+    const rule = rules[domain];
+    return rule ? ctx.json(rule) : ctx.body(null);
 };
 
 export { handler, route };

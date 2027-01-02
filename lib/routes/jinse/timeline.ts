@@ -76,8 +76,9 @@ async function handler(ctx) {
         item = item.object_1 ?? item.object_2;
 
         // Reason: API returns mixed domains (jinse.com, m.jinse.com.cn, jinse.com.cn),
-        // normalize all to www.jinse.com.cn since old domains are dead
-        const link = item.jump_url.replace(/\/\/(www\.|m\.)?jinse\.com(\.cn)?/, '//www.jinse.com.cn');
+        // normalize all to www.jinse.com.cn since old domains are dead,
+        // and drop the stray "/.cn" and empty segments it puts before the path
+        const link = item.jump_url.replace(/\/\/(?:www\.|m\.)?jinse\.(?:com(?:\.cn)?|cn)(?:\/\.cn)*\/+/, '//www.jinse.com.cn/');
 
         return {
             title: item.title,

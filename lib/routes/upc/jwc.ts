@@ -10,6 +10,7 @@ interface AppArticle {
     content: string;
     author: string;
 }
+
 const handler = async (ctx) => {
     const { type = 'tzgg' } = ctx.req.param();
     const baseUrl = 'https://jwc.upc.edu.cn';
@@ -49,6 +50,7 @@ const handler = async (ctx) => {
                 try {
                     const { data: response } = await got(item.link);
                     const $ = load(response);
+
                     if (item.link.includes('news.upc.edu.cn')) {
                         details.description = $('.v_news_content').html();
                         const byline = $('.nr-zz h2').text();
@@ -91,6 +93,7 @@ const handler = async (ctx) => {
         },
         { concurrency: 3 }
     );
+
     return {
         title: `${$('title').text()}-教务处通知-中国石油大学（华东）`,
 
@@ -99,6 +102,7 @@ const handler = async (ctx) => {
         item: items,
     };
 };
+
 export const route: Route = {
     path: '/jwc/:type?',
     categories: ['university'],

@@ -5,14 +5,13 @@ import cache from '@/utils/cache';
 import got from '@/utils/got';
 import { parseDate } from '@/utils/time';
 
-const domain = 'gks.mof.gov.cn';
-const theme = 'guozaiguanli';
+const domain = 'zwgls.mof.gov.cn';
 
 export const route: Route = {
     path: '/bond/:category?',
     categories: ['government'],
     example: '/gov/mof/bond',
-    parameters: { category: '专题，见下表，默认为国债管理工作动态' },
+    parameters: { category: '栏目，见下表，默认为工作动态' },
     features: {
         requireConfig: false,
         requirePuppeteer: false,
@@ -21,19 +20,17 @@ export const route: Route = {
         supportPodcast: false,
         supportScihub: false,
     },
-    name: '专题',
+    name: '债务管理司',
     maintainers: ['la3rence'],
     handler,
-    description: `#### 政府债券管理
-
-| 国债管理工作动态 | 记账式国债 (含特别国债) 发行 | 储蓄国债发行 | 地方政府债券管理      |
-| ---------------- | ---------------------------- | ------------ | --------------------- |
-| gzfxgzdt         | gzfxzjs                      | gzfxdzs      | difangzhengfuzhaiquan |`,
+    description: `| 工作动态 | 政策规章 | 业务公告 | 统计数据 |
+| -------- | -------- | -------- | -------- |
+| gzdt     | zcgz     | ywgg     | tjsj     |`,
 };
 
 async function handler(ctx) {
-    const { category = 'gzfxgzdt' } = ctx.req.param();
-    const currentUrl = `https://${domain}/ztztz/${theme}/${category}/`;
+    const { category = 'gzdt' } = ctx.req.param();
+    const currentUrl = `https://${domain}/${category}/`;
     const { data: response } = await got(currentUrl);
     const $ = load(response);
     const title = $('title').text();
@@ -59,7 +56,7 @@ async function handler(ctx) {
             cache.tryGet(item.link!, async () => {
                 const { data: detailResponse } = await got(item.link);
                 const content = load(detailResponse);
-                item.description = content('div.my_doccontent').html();
+                item.description = content('div.my_conboxzw').html();
                 item.author = author;
                 return item;
             })

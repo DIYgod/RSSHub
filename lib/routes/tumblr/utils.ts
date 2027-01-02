@@ -22,6 +22,7 @@ const getAccessToken: () => Promise<string | null> = async () => {
     }
     return accessToken;
 };
+
 const generateAuthHeaders: () => Promise<{
     Authorization?: string;
 }> = async () => {
@@ -33,6 +34,7 @@ const generateAuthHeaders: () => Promise<{
         Authorization: `Bearer ${accessToken}`,
     };
 };
+
 const generateAuthParams: () => string = () => config.tumblr.clientId!;
 type PhotoSize = {
     width?: number;
@@ -45,6 +47,7 @@ type LegacyPhoto = {
 };
 const processPost: (post: any) => DataItem = (post) => {
     let description = '';
+
     switch (post.type) {
         case 'text':
             description = post.body;
@@ -94,6 +97,7 @@ const processPost: (post: any) => DataItem = (post) => {
         default:
             break;
     }
+
     return {
         author: post.blog_name,
         id: post.id_string,
@@ -104,10 +108,12 @@ const processPost: (post: any) => DataItem = (post) => {
         description,
     };
 };
+
 let tokenRefresher: () => Promise<string | null> = () => Promise.resolve(null);
 if (config.tumblr && config.tumblr.clientId && config.tumblr.clientSecret && config.tumblr.refreshToken) {
     tokenRefresher = async (): Promise<string | null> => {
         let refreshToken = config.tumblr.refreshToken;
+
         // Restore already refreshed tokens
         const previousRefreshTokenSerialized = await cache.get('tumblr:refreshToken', false);
         if (previousRefreshTokenSerialized) {
@@ -130,6 +136,7 @@ if (config.tumblr && config.tumblr.clientId && config.tumblr.clientSecret && con
         const accessToken = response.data.access_token;
         const newRefreshToken = response.data.refresh_token;
         const expiresIn = response.data.expires_in;
+
         // Access tokens expire after 42 minutes, remove 30 seconds to renew the token before it expires (to avoid making a request right when it ends).
         await cache.set('tumblr:accessToken', accessToken, (expiresIn ?? 2520) - 30);
         // Store the new refresh token associated with the one that was provided first.
@@ -137,7 +144,9 @@ if (config.tumblr && config.tumblr.clientId && config.tumblr.clientSecret && con
         // Keep it for a year (not clear how long the refresh token lasts).
         const cacheEntry = { startToken: config.tumblr.refreshToken, currentToken: newRefreshToken };
         await cache.set('tumblr:refreshToken', JSON.stringify(cacheEntry), 31_536_000);
+
         return accessToken;
     };
 }
+
 export default { processPost, generateAuthParams, generateAuthHeaders };

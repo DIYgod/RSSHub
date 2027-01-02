@@ -10,13 +10,22 @@ import { findOrphanFiles } from './check-orphan-files';
 
 const __dirname = getCurrentPath(import.meta.url);
 
+// Write via a per-process temp file and rename so concurrent builds (e.g. build + worker-build) never read partial files.
+const writeFileAtomic = (filePath: string, content: string) => {
+    const tmpPath = `${filePath}.${process.pid}.tmp`;
+    try {
+        fs.writeFileSync(tmpPath, content);
+        fs.renameSync(tmpPath, filePath);
+    } catch (error) {
+        fs.rmSync(tmpPath, { force: true });
+        throw error;
+    }
+};
+
 const orphanFiles = await findOrphanFiles();
 if (orphanFiles.length) {
     throw new Error(`Orphan files found it:\n${orphanFiles.join('\n')}`);
 }
-
-// Check if building for Worker environment
-const isWorkerBuild = process.env.WORKER_BUILD === 'true';
 
 // Ignore Redis and remote config in route generation to avoid side effects.
 process.env.REDIS_URL = '';
@@ -98,15 +107,10 @@ ${uniquePaths.map((path) => `  | \`${path}\``).join('\n')};
 const buildDir = path.join(__dirname, '../../assets/build');
 fs.mkdirSync(buildDir, { recursive: true });
 
-// For Worker build, output the complete registry to routes-worker.js.
-// For regular build, output all files
-if (isWorkerBuild) {
-    fs.writeFileSync(path.join(__dirname, '../../assets/build/routes-worker.js'), `export default ${JSON.stringify(namespaces, null, 2)}`.replaceAll(/"module": "(.*)"\n/g, '"module": $1\n'));
-} else {
-    fs.writeFileSync(path.join(__dirname, '../../assets/build/radar-rules.json'), JSON.stringify(radar, null, 2));
-    fs.writeFileSync(path.join(__dirname, '../../assets/build/radar-rules.js'), `(${toSource(radar)})`);
-    fs.writeFileSync(path.join(__dirname, '../../assets/build/maintainers.json'), JSON.stringify(maintainers, null, 2));
-    fs.writeFileSync(path.join(__dirname, '../../assets/build/routes.json'), JSON.stringify(namespaces, null, 2));
-    fs.writeFileSync(path.join(__dirname, '../../assets/build/routes.js'), `export default ${JSON.stringify(namespaces, null, 2)}`.replaceAll(/"module": "(.*)"\n/g, '"module": $1\n'));
-    fs.writeFileSync(path.join(__dirname, '../../assets/build/route-paths.ts'), routePathsType);
-}
+const serializedNamespaces = JSON.stringify(namespaces, null, 2);
+writeFileAtomic(path.join(buildDir, 'radar-rules.json'), JSON.stringify(radar, null, 2));
+writeFileAtomic(path.join(buildDir, 'radar-rules.js'), `(${toSource(radar)})`);
+writeFileAtomic(path.join(buildDir, 'maintainers.json'), JSON.stringify(maintainers, null, 2));
+writeFileAtomic(path.join(buildDir, 'routes.json'), serializedNamespaces);
+writeFileAtomic(path.join(buildDir, 'routes.js'), `export default ${serializedNamespaces}`.replaceAll(/"module": "(.*)"\n/g, '"module": $1\n'));
+writeFileAtomic(path.join(buildDir, 'route-paths.ts'), routePathsType);

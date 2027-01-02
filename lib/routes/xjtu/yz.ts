@@ -38,6 +38,7 @@ export const route: Route = {
 async function handler(ctx) {
     const { category = 'zsdt' } = ctx.req.param();
     const baseUrl = 'https://yz.xjtu.edu.cn';
+
     const targetUrl = `${baseUrl}/index/${category}.htm`;
 
     const response = await ofetch(targetUrl);

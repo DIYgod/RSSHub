@@ -3,7 +3,7 @@ import ofetch from '@/utils/ofetch';
 import { getRouteLimit } from '@/utils/route-limit';
 
 import type { LiteratureResponse } from './types';
-import { baseUrl, parseLiterature } from './utils';
+import { baseUrl, literatureFields, parseLiterature } from './utils';
 
 export const route: Route = {
     path: '/literature/:q',
@@ -24,6 +24,7 @@ async function handler(ctx) {
             size: limit,
             page: 1,
             q,
+            fields: literatureFields,
         },
     });
 

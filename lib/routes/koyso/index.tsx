@@ -3,6 +3,7 @@ import { load } from 'cheerio';
 import type { Element } from 'domhandler';
 import type { Context } from 'hono';
 import { renderToString } from 'hono/jsx/dom/server';
+import { FetchError } from 'ofetch';
 import pMap from 'p-map';
 
 import InvalidParameterError from '@/errors/types/invalid-parameter';
@@ -110,7 +111,16 @@ const handler = async (ctx: Context): Promise<Data> => {
             }
 
             return cache.tryGet(item.link, async (): Promise<DataItem> => {
-                const detailResponse = await ofetch(item.link!);
+                let detailResponse;
+                try {
+                    detailResponse = await ofetch(item.link!);
+                } catch (error) {
+                    // a removed game can stay in the list, keep the list item then
+                    if (error instanceof FetchError && error.status === 404) {
+                        return item;
+                    }
+                    throw error;
+                }
                 const $$: CheerioAPI = load(detailResponse);
 
                 $$('div.ind').remove();
@@ -120,16 +130,15 @@ const handler = async (ctx: Context): Promise<Data> => {
 
                 $$('h1.content_title').remove();
 
-                const published = $$('meta[property="article:published_time"]').attr('content');
-                const modified = $$('meta[property="article:modified_time"]').attr('content');
+                const updated = $$('time').first().attr('datetime');
                 const content = $$('div.content_body');
                 const description = item.description + (content.html() || '');
 
                 const processedItem: DataItem = {
                     title,
                     description,
-                    pubDate: published ? parseDate(published) : undefined,
-                    updated: modified ? parseDate(modified) : undefined,
+                    pubDate: updated ? parseDate(updated) : undefined,
+                    updated: updated ? parseDate(updated) : undefined,
                     content: {
                         html: description,
                         text: content.text(),

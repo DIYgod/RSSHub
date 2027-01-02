@@ -8,7 +8,7 @@ import { parseDate, parseRelativeDate } from '@/utils/time';
 
 const baseUrl = 'https://www.dcfever.com';
 
-const parseTradeDate = (value: string) => (/^\d{4}-\d{2}-\d{2}/.test(value) ? parseDate(value, 8) : parseRelativeDate(value.replaceAll('小時', '小时')));
+const parseTradeDate = (value: string) => (/^\d{4}-\d{2}-\d{2}/.test(value) ? parseDate(value, 8) : parseRelativeDate(value));
 
 const renderTradeDescription = (info, description, photo, details) =>
     renderToString(

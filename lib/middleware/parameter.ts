@@ -69,6 +69,7 @@ const getAiCompletion = async (prompt: string, text: string) => {
         headers: {
             Authorization: `Bearer ${config.openai.apiKey}`,
         },
+        publicOnly: false,
     });
 
     return response.choices[0].message.content;

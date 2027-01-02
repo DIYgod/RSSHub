@@ -47,6 +47,10 @@ async function handler() {
             cache.tryGet(itemUrl!, async () => {
                 const res = await got.get(itemUrl);
                 const $ = load(res.data);
+                // Deleted flashes redirect to an error page without the article
+                if ($('.article-main').length === 0) {
+                    return null;
+                }
 
                 const contentPart = $('.article-main .content').html()!.trim();
                 const forewordPart = $('.article-main .foreword').html()!.trim();
@@ -67,6 +71,6 @@ async function handler() {
     return {
         title: '7x24小时快讯',
         link,
-        item: out,
+        item: out.filter((item) => item !== null),
     };
 }

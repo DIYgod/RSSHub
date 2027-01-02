@@ -82,14 +82,14 @@ async function handler(ctx) {
             } else if (type === 'topic') {
                 link = item.target.url || item.target.sharing_url;
                 author = item.target.author.name;
-                title = item.target.title;
+                title = item.target.title || author + '的帖子';
                 date = item.target.create_time;
                 description = item.target.abstract;
                 const images = item.target.photos;
                 if (images) {
                     let i;
                     for (i in images) {
-                        description += `<br><img src="${images[i].src}" />`;
+                        description += `<br><img src="${images[i].image.normal.url}" />`;
                     }
                 }
             } else {

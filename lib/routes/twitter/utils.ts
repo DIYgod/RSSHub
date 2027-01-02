@@ -4,6 +4,8 @@ import { createElement } from '@/utils/jsx';
 import { fallback, queryToBoolean, queryToInteger } from '@/utils/readable-social';
 import { parseDate, parseDateStrict } from '@/utils/time';
 
+import { formatArticleTitle, getArticleImageUrls, hasArticleMedia, isSelfArticleUrl, renderArticle } from './article';
+
 const getPublicationDate = (value: string | number) => parseDate(value) ?? parseDateStrict(value, 'ddd MMM DD HH:mm:ss ZZ YYYY');
 const getQueryParams = (url) => Object.fromEntries(new URL(url).searchParams.entries());
 const getOriginalImg = (url) => {
@@ -29,12 +31,12 @@ const replaceBreak = (text) => text.replaceAll(/<br><br>|<br>/g, ' ');
 const quoteSeparator = "<hr style='border:0;border-top:1px solid #80808030;margin:12px 0;'>";
 
 const formatText = (item) => {
-    let text = item.full_text;
+    let text = item.full_text || item.text || '';
     const id_str = item.id_str || item.conversation_id_str;
-    const urls = item.entities.urls || [];
+    const urls = item.entities?.urls || [];
     for (const url of urls) {
         // trim link pointing to the tweet itself (usually appears when the tweet is truncated)
-        text = text.replaceAll(url.url, () => (url.expanded_url?.endsWith(id_str) ? '' : url.expanded_url));
+        text = text.replaceAll(url.url, () => (url.expanded_url?.endsWith(id_str) || isSelfArticleUrl(url.expanded_url, item.article) ? '' : url.expanded_url));
     }
     const media = item.extended_entities?.media || [];
     for (const m of media) {
@@ -260,6 +262,9 @@ const ProcessFeed = (ctx, { data = [] }: { data?: any[] }, params: ProcessFeedPa
                 picsPrefix += content;
             }
         }
+        for (const imgUrl of getArticleImageUrls(item.article, getOriginalImg)) {
+            picsPrefix += renderToString(createElement('img', { width: 0, height: 0, hidden: true, src: imgUrl }));
+        }
         return picsPrefix;
     };
 
@@ -318,15 +323,17 @@ const ProcessFeed = (ctx, { data = [] }: { data?: any[] }, params: ProcessFeedPa
                 }
 
                 quote += ':&ensp;';
-                quote += formatText(quoteData);
+                const quoteText = formatText(quoteData);
+                quote += quoteText;
 
                 if (!readable) {
                     quote += '<br>';
                 }
+                quote += renderArticle(quoteData.article, getOriginalImg, true);
                 quote += formatMedia(quoteData);
                 picsPrefix += generatePicsPrefix(quoteData);
                 quoteInTitle += showEmojiForRetweetAndReply ? ' 💬 ' : showSymbolForRetweetAndReply ? ' RT ' : '';
-                quoteInTitle += `${author.name}: ${formatText(quoteData)}`;
+                quoteInTitle += `${author.name}: ${formatArticleTitle(replaceBreak(quoteText), quoteData.article)}`;
 
                 if (author.screen_name && quoteData.id_str) {
                     quote += `<br><small>Link: <a href='https://x.com/${author.screen_name}/status/${quoteData.id_str}' target='_blank' rel='noopener noreferrer'>https://x.com/${
@@ -359,7 +366,7 @@ const ProcessFeed = (ctx, { data = [] }: { data?: any[] }, params: ProcessFeedPa
             if (item.in_reply_to_screen_name) {
                 title += showEmojiForRetweetAndReply ? '↩️ ' : showSymbolForRetweetAndReply ? 'Re ' : '';
             }
-            title += replaceBreak(originalItem.full_text);
+            title += formatArticleTitle(replaceBreak(originalItem.full_text), originalItem.article);
         }
         if (isRetweet) {
             title += showEmojiForRetweetAndReply ? '🔁 ' : showSymbolForRetweetAndReply ? 'RT ' : '';
@@ -367,7 +374,7 @@ const ProcessFeed = (ctx, { data = [] }: { data?: any[] }, params: ProcessFeedPa
             if (item.in_reply_to_screen_name) {
                 title += showEmojiForRetweetAndReply ? ' ↩️ ' : showSymbolForRetweetAndReply ? ' Re ' : '';
             }
-            title += replaceBreak(item.full_text);
+            title += formatArticleTitle(replaceBreak(item.full_text), item.article);
         }
 
         if (showQuotedInTitle) {
@@ -448,12 +455,13 @@ const ProcessFeed = (ctx, { data = [] }: { data?: any[] }, params: ProcessFeedPa
         }
 
         description += item.full_text;
-        // 从 description 提取 话题作为 category，放在此处是为了避免 匹配到 quote 中的 # 80808030 颜色字符
-        const category = description
+        // Extract hashtags strictly from item.full_text to avoid matching colors or article body text
+        const category = item.full_text
             .match(/(\s)?(#[^\s;<]+)/g)
             ?.map((e) => e?.match(/#([^\s<]+)/)?.[1])
             .filter((e) => e !== undefined);
         description += img;
+        description += renderArticle(item.article, getOriginalImg, false);
         description += quote;
         if (readable) {
             description += `<br clear='both' /><div style='clear: both'></div>`;
@@ -562,7 +570,10 @@ const excludeRetweet = function (tweets) {
 };
 
 const keepOnlyMedia = function (tweets) {
-    const excluded = tweets.filter((t) => t.extended_entities && t.extended_entities.media);
+    const excluded = tweets.filter((t) => {
+        const target = t.retweeted_status || t;
+        return (target.extended_entities && target.extended_entities.media) || hasArticleMedia(target.article);
+    });
     return excluded;
 };
 

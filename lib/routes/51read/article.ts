@@ -39,6 +39,7 @@ async function handler(ctx) {
     const link = `https://m.51read.org/xiaoshuo/${id}`;
     const bookHtml = await ofetch(link);
     const $book = load(bookHtml);
+
     const item = await Promise.all(
         $book('.wr-chapter-grid a')
             .toArray()

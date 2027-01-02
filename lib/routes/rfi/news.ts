@@ -51,7 +51,9 @@ async function handler(ctx) {
                 title: $item.text(),
                 link: new URL($item.attr('href')!, currentUrl).href,
             };
-        });
+        })
+        // Topic pages and partner sites share the card markup, only article addresses carry a date
+        .filter((item) => /\/\d{8}-/.test(item.link!));
 
     items = await pMap(
         items,
@@ -63,7 +65,7 @@ async function handler(ctx) {
 
                 content('.m-interstitial, .m-em-quote svg, .o-self-promo').remove();
 
-                const ldJson = JSON.parse(content('script[type="application/ld+json"]:contains("NewsArticle")').text());
+                const ldJson = JSON.parse(content('script[type="application/ld+json"]').filter(':contains("NewsArticle"), :contains("LiveBlogPosting")').first().text() || '{}');
 
                 article.description = [content('.t-content__chapo').prop('outerHTML'), content('.t-content__main-media').prop('outerHTML'), content('.t-content__body').html()].filter(Boolean).join('');
                 article.pubDate = ldJson.datePublished ? parseDate(ldJson.datePublished) : undefined;

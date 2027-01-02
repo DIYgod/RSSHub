@@ -9,7 +9,7 @@ import { getRouteLimit } from '@/utils/route-limit';
 import { compareDates, parseDate } from '@/utils/time';
 
 export const route: Route = {
-    path: '/:language?',
+    path: ['/:language?', '/today/:language?'],
     name: '每日环球视野',
     example: '/idaily',
     maintainers: ['zphw', 'nczitzk'],

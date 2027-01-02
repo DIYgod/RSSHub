@@ -1,10 +1,7 @@
-import { load } from 'cheerio';
-import pMap from 'p-map';
+import type { Route } from '@/types';
+import { getRouteLimit } from '@/utils/route-limit';
 
-import type { DataItem, Route } from '@/types';
-import cache from '@/utils/cache';
-import ofetch from '@/utils/ofetch';
-import { parseDate } from '@/utils/time';
+import { getResearchItems } from './utils';
 
 export const route: Route = {
     path: '/red',
@@ -12,65 +9,23 @@ export const route: Route = {
     example: '/anthropic/red',
     radar: [
         {
-            source: ['red.anthropic.com'],
+            source: ['www.anthropic.com/research/team/frontier-red-team', 'red.anthropic.com'],
         },
     ],
     name: 'Frontier Red Team',
     maintainers: ['shoeper'],
     handler,
-    url: 'red.anthropic.com',
+    url: 'www.anthropic.com/research/team/frontier-red-team',
 };
 
-async function handler() {
-    const baseUrl = 'https://red.anthropic.com';
-    const link = `${baseUrl}/red`;
-    const response = await ofetch(link);
-    const $ = load(response);
-
-    const list = $('a[class^="note"]')
-        .toArray()
-        .map((element): DataItem => {
-            const $e = $(element);
-            return {
-                title: $e.find('h2, h3').text().trim(),
-                link: `${baseUrl}/${$e.attr('href')}`,
-            };
-        });
-
-    const items = await pMap(
-        list,
-        (item) =>
-            cache.tryGet(item.link!, async () => {
-                const response = await ofetch(item.link!);
-                const $ = load(response);
-
-                const publishedTime = $('meta[property="article:published_time"]').attr('content');
-                item.pubDate = publishedTime ? parseDate(publishedTime) : undefined;
-                $('h3:contains("Subscribe")').remove();
-                const content = $('d-article').length ? $('d-article') : $('#main-content > div > article');
-                content.find('[class$="_Header"], [class$="_ConstellationPanelSlot"]').remove();
-                content.find('img').each((_, e) => {
-                    const $e = $(e);
-                    $e.removeAttr('style srcset');
-                    const src = $e.attr('src');
-                    const params = new URLSearchParams(src);
-                    const newSrc = params.get('/_next/image?url');
-                    if (newSrc) {
-                        $e.attr('src', newSrc);
-                    }
-                });
-
-                item.description = content.html();
-
-                return item;
-            }),
-        { concurrency: 5 }
-    );
+async function handler(ctx) {
+    const link = 'https://www.anthropic.com/research/team/frontier-red-team';
+    const items = await getResearchItems(link, getRouteLimit(ctx, 20));
 
     return {
         title: 'Anthropic Frontier Red Team',
         link,
-        image: `${baseUrl}/anthropic-serve/favicon.ico`,
+        image: 'https://www.anthropic.com/favicon.ico',
         item: items,
     };
 }

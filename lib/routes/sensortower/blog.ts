@@ -52,7 +52,8 @@ async function handler(ctx) {
     const language = ctx.req.param('language') ?? '';
 
     const rootUrl = 'https://sensortower.com';
-    const currentUrl = `${rootUrl}${language ? `/${language}` : ''}/blog`;
+    const languageUrl = `${rootUrl}${language ? `/${language}` : ''}`;
+    const currentUrl = `${languageUrl}/blog`;
 
     const response = await got({
         method: 'get',
@@ -60,7 +61,7 @@ async function handler(ctx) {
     });
 
     const data = JSON.parse(response.data.match(/<script id="__NEXT_DATA__" type="application\/json">(.*?)<\/script>/)[1]).props.pageProps.pageData.page;
-    const list: Array<{ link: string }> = data.contents.flatMap((content) => content.collection.itemsConnection.items.map((item) => ({ link: new URL(item.link.href, currentUrl).href })));
+    const list: Array<{ link: string }> = data.contents.flatMap((content) => content.collection.itemsConnection.items.map((item) => ({ link: `${languageUrl}${item.link.href}` })));
 
     const items = await pMap(
         list,

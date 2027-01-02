@@ -22,6 +22,7 @@ export const route: Route = {
 
 async function handler() {
     const link = 'https://stxy.jsu.edu.cn/tzgg/index.htm';
+
     return {
         title: '吉首大学数学与统计学院 - 通知公告',
         link,

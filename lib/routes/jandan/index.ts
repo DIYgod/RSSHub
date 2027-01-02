@@ -48,7 +48,6 @@ async function handler(): Promise<{
                     // The content is stored with blank lines between paragraphs, as WordPress does
                     description: data.content
                         .split(/(?:\r?\n){2,}/)
-                        .map((block) => block.trim())
                         .filter(Boolean)
                         .map((block) => (block.startsWith('<blockquote') ? block : `<p>${block.replaceAll(/\r?\n/g, '<br>')}</p>`))
                         .join(''),

@@ -31,6 +31,7 @@ export const route: Route = {
     handler,
     url: 'www.yoasobi-music.jp/',
 };
+
 async function handler() {
     const artist = 'YOASOBI',
         sonyUrl = 'https://www.sonymusic.co.jp',
@@ -39,10 +40,12 @@ async function handler() {
     const api = `${baseUrl}/${artist}/live/${postfix}`;
     const officialUrl = 'https://www.yoasobi-music.jp/live';
     const title = 'LATEST LIVE';
+
     const response = await got({
         method: 'get',
         url: api,
     });
+
     const data = parseJSONP(response.data).items.map((item) => ({
         title: item.tourName,
         imageLink: item.tourImage === '' ? undefined : `${sonyUrl}${item.tourImage}`,
@@ -51,6 +54,7 @@ async function handler() {
         // @param {Array} liveItem - An array contains all the sessions
         sessions: item.liveItem,
     }));
+
     return {
         // the source title
         title,
@@ -70,6 +74,7 @@ async function handler() {
         })),
     };
 }
+
 const renderDescription = (image: string | undefined, description: string, sessions): string => {
     const $ = load(description);
     const mainText = normalizeContactText($.text());

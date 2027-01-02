@@ -34,7 +34,7 @@ async function handler(ctx) {
         title: item.subject,
         author: item.author_info.nick,
         link: item.shareInfo.link,
-        pubDate: parseDate(item.postTime, 'YYYY-MM-DD HH:mm:ss'),
+        pubDate: parseDate(item.postTime, 'YYYY-MM-DD HH:mm:ss', 8),
         itunes_item_image: item.brandImgPath,
         enclosure_url: item.audioAttach[0].liveUrl,
         itunes_duration: item.audioAttach[0].audioTime,

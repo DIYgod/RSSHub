@@ -146,7 +146,8 @@ async function handler(ctx) {
     const link = `${rootUrl}/u/${id}`;
     const cookie = await parseToken();
 
-    const response = await ofetch(`${apiUrl}/v4/statuses/user_timeline.json`, {
+    // The WAF blocks the timeline on api.xueqiu.com and show.json on www.xueqiu.com
+    const response = await ofetch('https://www.xueqiu.com/v4/statuses/user_timeline.json', {
         query: {
             user_id: id,
             type,

@@ -17,14 +17,18 @@ const createCtx = (query: Record<string, string | undefined>, data: any, extra: 
         ctx.set(key, value);
     }
 
-    return Object.assign(ctx, {
+    const mocks = {
         json: vi.fn((payload) => payload),
         html: vi.fn((payload) => payload),
         render: vi.fn((payload) => payload),
         body: vi.fn((payload) => payload),
         redirect: vi.fn((redirectUrl: string, status: number) => ({ url: redirectUrl, status })),
         header: vi.fn(),
-    });
+    };
+    for (const [key, value] of Object.entries(mocks)) {
+        Object.defineProperty(ctx, key, { value });
+    }
+    return ctx as typeof ctx & typeof mocks;
 };
 
 describe('template middleware', () => {
@@ -111,7 +115,7 @@ describe('template middleware', () => {
         await template(ctx, async () => {});
 
         expect(data.item[0].title).toBe('ABC...');
-        expect(data.item[0].author).toBe('Alice, Bob');
+        expect(data.item[0].author).toEqual([{ name: 'Alice' }, { name: 'Bob' }]);
         expect(data.item[0].itunes_duration).toBe(65);
 
         config.titleLengthLimit = originalLimit;

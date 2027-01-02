@@ -1,6 +1,7 @@
 import { load } from 'cheerio';
 import pMap from 'p-map';
 
+import { config } from '@/config';
 import type { Route } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
@@ -35,6 +36,8 @@ async function handler() {
             extensions: '{"persistedQuery":{"version":1,"sha256Hash":"287aed8784a3f55ad444bb6b550ebdafb40b0da60c7800081e7343d889975fe8"}}',
         },
         headers: {
+            // the API answers 406 to browser user agents
+            'user-agent': config.trueUA,
             'content-type': 'application/json',
         },
     });

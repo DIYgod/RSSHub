@@ -37,6 +37,7 @@ async function handler(ctx) {
     const list: DataItem[] = Object.values<any>(initialData.data)
         .filter((d) => d.name === 'hierarchical-promo-collection' && d.props.title !== 'Elsewhere on the BBC')
         .flatMap((d) => d.data.promos)
+        .filter((item) => item.url.startsWith('/'))
         .map((item) => ({
             title: item.headline,
             description: item.description,

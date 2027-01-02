@@ -8,6 +8,7 @@ import { parseDate } from '@/utils/time';
 
 const noticeUrl = 'https://www.teach.ustc.edu.cn/category/notice';
 const noticeType = { teaching: '教学', info: '信息', exam: '考试', exchange: '交流' };
+
 export const route: Route = {
     path: '/jwc/:type?',
     categories: ['university'],
@@ -35,15 +36,18 @@ export const route: Route = {
 | ---- | -------- | ---- | -------- |
 | info | teaching | exam | exchange |`,
 };
+
 async function handler(ctx) {
     const type = ctx.req.param('type') ?? '';
     const response = await got({
         method: 'get',
+
         /* headers: {
             'user-agent': UA,
         }, */
         url: `${noticeUrl}${type === '' ? '' : '-' + type}`,
     });
+
     const $ = load(response.data);
     let items = $(type === '' ? 'ul[class="article-list with-tag"] > li' : 'ul[class=article-list] > li')
         .toArray()
@@ -58,6 +62,7 @@ async function handler(ctx) {
             };
             return info;
         });
+
     items = await pMap(
         items.filter((item) => item.link),
         async (item) => {
@@ -88,7 +93,9 @@ async function handler(ctx) {
         },
         { concurrency: 3 }
     );
+
     const desc = type === '' ? '中国科学技术大学教务处 - 通知新闻' : `中国科学技术大学教务处 - ${noticeType[type]}类通知`;
+
     return {
         title: desc,
         description: desc,

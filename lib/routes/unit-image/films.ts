@@ -57,6 +57,7 @@ async function handler(ctx: Context) {
             return categories[0];
         });
     }
+
     const posts = await ofetch<Project[]>(`${apiUrl}/project`, {
         query: {
             per_page: limit === 10 ? undefined : limit,
@@ -64,6 +65,7 @@ async function handler(ctx: Context) {
             categories: category?.id,
         },
     });
+
     const items = await pMap(
         posts,
         async (post) => {
@@ -93,6 +95,7 @@ async function handler(ctx: Context) {
         },
         { concurrency: 3 }
     );
+
     return {
         title: `Unit Image Films${type ? ` - ${type}` : ''}`,
         link: category ? category.link : `${baseUrl}/films/`,

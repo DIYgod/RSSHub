@@ -76,6 +76,7 @@ async function handler(ctx) {
             description: await cache.tryGet(`yyets:article:description:${item.link}`, async () => {
                 const detailResponse = await got(item.link);
                 const content = load(detailResponse.data);
+
                 return content('.information-desc').html();
             }),
         }))

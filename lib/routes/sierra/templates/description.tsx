@@ -1,49 +1,37 @@
 import { raw } from 'hono/html';
 import { renderToString } from 'hono/jsx/dom/server';
 
-const getVideoMimeType = (src: string) => (src.endsWith('.webm') ? 'video/webm' : 'video/mp4');
-
-export const renderVideo = (desktopSrc?: string, mobileSrc?: string, captionHtml?: string) => {
-    const primarySrc = desktopSrc ?? mobileSrc;
-    if (!primarySrc) {
-        return '';
-    }
-
-    const secondarySrc = mobileSrc && mobileSrc !== desktopSrc ? mobileSrc : undefined;
-
-    return renderToString(
+export const renderVideo = (video: { desktop: string; mobile?: string }, caption?: string) =>
+    renderToString(
         <>
-            {secondarySrc ? (
+            {video.mobile ? (
                 <video controls preload="metadata">
-                    {desktopSrc && <source src={desktopSrc} type={getVideoMimeType(desktopSrc)} />}
-                    <source src={secondarySrc} type={getVideoMimeType(secondarySrc)} />
+                    <source src={video.desktop} type={video.desktop.endsWith('.webm') ? 'video/webm' : 'video/mp4'} />
+                    <source src={video.mobile} type={video.mobile.endsWith('.webm') ? 'video/webm' : 'video/mp4'} />
                 </video>
             ) : (
-                <video src={primarySrc} controls preload="metadata" />
+                <video src={video.desktop} controls preload="metadata" />
             )}
             <p>
-                <a href={primarySrc}>Watch the video</a>
+                <a href={video.desktop}>Watch the video</a>
             </p>
-            {captionHtml && <figcaption>{raw(captionHtml)}</figcaption>}
-        </>
-    );
-};
-
-export const renderEmbed = (src: string, watchUrl: string, title?: string) =>
-    renderToString(
-        <>
-            <iframe src={src} title={title || 'Embedded video'} width={640} height={360} allow="autoplay; fullscreen" allowFullscreen />
-            <p>
-                <a href={watchUrl}>Watch the video</a>
-            </p>
+            {caption && <figcaption>{raw(caption)}</figcaption>}
         </>
     );
 
-export const renderInteractiveNotice = (articleUrl: string, title?: string) =>
+export const renderInteractiveNotice = (link: string, title: string) =>
     renderToString(
         <p>
-            <a href={articleUrl}>{title ? `Interactive diagram on Sierra: ${title}` : 'View interactive diagram on Sierra'}</a>
+            <a href={link}>{`Interactive diagram on Sierra: ${title}`}</a>
         </p>
     );
 
-export const renderFallbackDescription = (excerpt: string) => (excerpt ? renderToString(<p>{excerpt}</p>) : '');
+export const renderEmbed = (src: string, title: string) =>
+    renderToString(
+        <>
+            <iframe src={src} title={title} width={640} height={360} allow="autoplay; fullscreen" allowFullscreen />
+            <p>
+                <a href={src.split('?', 1)[0]}>Watch the video</a>
+            </p>
+        </>
+    );

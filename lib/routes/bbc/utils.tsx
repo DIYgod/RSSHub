@@ -370,7 +370,7 @@ export const extractInitialData = ($: CheerioAPI): any => {
     const initialDataText = JSON.parse(
         $('script:contains("window.__INITIAL_DATA__")')
             .text()
-            .match(/window\.__INITIAL_DATA__\s*=\s*(\S.*)?;/)?.[1] ?? '"{}"'
+            .match(/window\.__INITIAL_DATA__\s*=\s*(\S.*)?;/s)?.[1] ?? '"{}"'
     );
 
     return JSON.parse(initialDataText);
@@ -413,7 +413,8 @@ export const fetchBbcContent = async (link: string, item) => {
         case hostname === 'www.bbc.co.uk':
         case pathname.startsWith('/sport'):
             return extractArticleWithInitialData($, item);
-        case pathname.startsWith('/sounds/play') || pathname.startsWith('/news/live'):
+        // Interactive pages (/zhongwen/resources/) carry no page data
+        case pathname.startsWith('/sounds/play') || pathname.startsWith('/news/live') || pathname.startsWith('/zhongwen/resources/'):
             return {
                 description: item.content ?? item.description ?? '',
             };

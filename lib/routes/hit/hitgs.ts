@@ -48,7 +48,8 @@ const handler = async (ctx: Context): Promise<Data> => {
     const $: CheerioAPI = load(response);
     const language = ($('html').attr('lang') ?? 'zh') as Language;
 
-    let items: DataItem[] = $('li.news, div.tbt17')
+    let items: DataItem[] = $('div.col_news_list')
+        .find('li.news, div.tbt17')
         .slice(0, limit)
         .toArray()
         .map((el) => {

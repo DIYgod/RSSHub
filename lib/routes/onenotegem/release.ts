@@ -43,6 +43,7 @@ async function handler() {
                 const content = load(detailResponse);
 
                 const title = content('h1.wsite-content-title');
+
                 const publishedAt = title
                     .next()
                     .text()

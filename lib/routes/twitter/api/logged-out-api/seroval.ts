@@ -2,7 +2,7 @@
  * A strict reader for the JavaScript that seroval writes into the pages x.com renders for logged-out visitors.
  *
  * x.com streams the data of a page to the browser as calls such as
- * `($R=>$R[21].next($R[26]={kind:1,requestId:2,key:"…",result:$R[27]={kind:"Result.Ok",value:…}}))($R["tsr"])`.
+ * `($R=>$R[21].next($R[26]={kind:1,requestId:2,key:"…",result:$R[27]={kind:0,value:…}}))($R["tsr"])`.
  * This reader decodes the argument of `.next(…)`: object and array literals with bare or quoted keys, strings with
  * JavaScript escapes, numbers, `!0`/`!1`, `true`/`false`/`null`, `void 0`/`undefined`, `$R[n]=` labels and `$R[n]`
  * references to labelled values. Anything else, such as a function or a `new` expression, makes it throw, so nothing

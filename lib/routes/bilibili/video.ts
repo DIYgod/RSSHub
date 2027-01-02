@@ -1,16 +1,20 @@
 import type { Context } from 'hono';
+import { FetchError } from 'ofetch';
 
 import { config } from '@/config';
 import InvalidParameterError from '@/errors/types/invalid-parameter';
 import type { Route } from '@/types';
 import { ViewType } from '@/types';
 import got from '@/utils/got';
+import { isWorker } from '@/utils/is-worker';
 import logger from '@/utils/logger';
 import type { Page } from '@/utils/playwright';
 import { getPlaywrightPage } from '@/utils/playwright';
 import { parseDate, parseDuration } from '@/utils/time';
 
+import type { BilibiliWebDynamicResponse, Item2 } from './api-interface';
 import cache from './cache';
+import { askUnlessRefused, assertAnswered, isRefusal, retryRefusals } from './refusal';
 import utils, { getVideoUrl } from './utils';
 
 export const route: Route = {
@@ -72,11 +76,20 @@ interface ArchiveItem {
     title: string;
 }
 
+interface ArchiveSearchResponse {
+    code?: number;
+    data?: {
+        archives?: ArchiveItem[];
+    };
+    message?: string;
+}
+
 type BrowserResponse = Awaited<ReturnType<Page['waitForResponse']>>;
 
 const videoListApiPath = '/x/space/wbi/arc/search';
 const riskControlCode = -352;
 const videoListApiAttempts = 3;
+const pinnedPostTag = '置顶';
 const allowedBrowserRequestTypes = new Set(['document', 'script', 'xhr', 'fetch', 'image', 'font', 'stylesheet', 'other']);
 // A Worker's remote browser session runs out of memory after about 30 seconds on a page stuck in
 // Bilibili's risk control, so give up before that and return an error RSSHub can report.
@@ -84,6 +97,18 @@ const browserResponseTimeout = 20000;
 const browserCloseTimeout = 90000;
 
 const getErrorMessage = (cause: unknown) => (cause instanceof Error ? cause.message : String(cause));
+
+// A FetchError quotes the full request URL, signed query and all, so only its origin goes into the
+// message that clients see
+const getPublicErrorMessage = (cause: unknown) => {
+    const message = getErrorMessage(cause);
+    if (!(cause instanceof FetchError) || !cause.request) {
+        return message;
+    }
+
+    const url = typeof cause.request === 'string' ? cause.request : cause.request.url;
+    return URL.canParse(url) ? message.replaceAll(url, () => new URL(url).origin) : message;
+};
 
 const isVideoListApiResponse = (response: BrowserResponse) => {
     const request = response.request();
@@ -200,7 +225,7 @@ async function fetchVideoListFromApi(uid: string): Promise<VideoListData> {
     const data = await requestVideoListWithRetry(uid, cookie, wbiVerifyString);
     if (data.code) {
         logger.error(JSON.stringify(data.data));
-        throw new Error(`Got error code ${data.code} while fetching: ${data.message}`);
+        assertAnswered(data, 'fetching');
     }
 
     if (!data.data) {
@@ -210,23 +235,69 @@ async function fetchVideoListFromApi(uid: string): Promise<VideoListData> {
     return data.data;
 }
 
+// Skips the pinned post: it can be years old, and the feed would gain and lose it each time the route
+// switches between the dynamic feed and the video list API.
+const toVideoItem = (post: Item2): VideoItem | undefined => {
+    const author = post.modules.module_author;
+    const archive = post.modules.module_dynamic?.major?.archive;
+    if (post.type !== 'DYNAMIC_TYPE_AV' || !archive || !author?.pub_ts || post.modules.module_tag?.text === pinnedPostTag) {
+        return;
+    }
+
+    return {
+        aid: Number(archive.aid),
+        author: author.name,
+        bvid: archive.bvid,
+        comment: post.modules.module_stat?.comment?.count,
+        created: author.pub_ts,
+        description: archive.desc ?? '',
+        length: archive.duration_text ?? '',
+        pic: archive.cover,
+        title: archive.title,
+    };
+};
+
+// The uploads among the newest posts of the space's dynamic feed, where each upload is a post. Only
+// the first page is read, so it lists fewer uploads than the video list API, but the feed API needs
+// no WBI signature and its risk control lets Cloudflare Workers through at any hour, while the video
+// list API turns away almost every request from them from about 1 a.m. to 9 a.m. China time.
+async function fetchVideoListFromDynamicFeed(uid: string): Promise<VideoListData> {
+    const cookie = cache.getConfiguredCookie() ?? (await cache.getVisitorCookie());
+    const params = utils.addDmVerifyInfo(`offset=&host_mid=${uid}&platform=web&features=itemOpusStyle,listOnlyfans,opusBigCover,onlyfansVote`, utils.getDmImgList());
+    const response = await got(`https://api.bilibili.com/x/polymer/web-dynamic/v1/feed/space?${params}`, {
+        headers: {
+            Referer: `https://space.bilibili.com/${uid}/`,
+            Cookie: cookie,
+        },
+    });
+    const data: BilibiliWebDynamicResponse = response.data;
+    assertAnswered(data, 'fetching the dynamic feed');
+
+    const vlist = (data.data?.items ?? []).map((post) => toVideoItem(post)).filter((item) => item !== undefined);
+    if (vlist.length === 0) {
+        throw new Error('The first page of the dynamic feed has no uploads');
+    }
+
+    return { list: { vlist } };
+}
+
 // The uploads as the space page's search lists them, newest first. It needs no WBI signature, and
 // its risk control often lets through requests that the video list API turns away.
 async function fetchVideoListFromArchiveSearch(uid: string): Promise<VideoListData> {
     const cookie = cache.getConfiguredCookie() ?? (await cache.getVisitorCookie());
-    const response = await got(`https://api.bilibili.com/x/series/recArchivesByKeywords?mid=${uid}&keywords=&ps=30&pn=1&orderby=senddate`, {
-        headers: {
-            Referer: `https://space.bilibili.com/${uid}`,
-            origin: 'https://space.bilibili.com',
-            Cookie: cookie,
-        },
+    const data = await retryRefusals(async (): Promise<ArchiveSearchResponse> => {
+        const response = await got(`https://api.bilibili.com/x/series/recArchivesByKeywords?mid=${uid}&keywords=&ps=30&pn=1&orderby=senddate`, {
+            headers: {
+                Referer: `https://space.bilibili.com/${uid}`,
+                origin: 'https://space.bilibili.com',
+                Cookie: cookie,
+            },
+        });
+        assertAnswered(response.data, 'searching the uploads');
+        return response.data;
     });
-    const data = response.data;
-    if (data.code) {
-        throw new Error(`Got error code ${data.code} while searching the uploads: ${data.message}`);
-    }
 
-    const archives: ArchiveItem[] = data.data?.archives ?? [];
+    const archives = data.data?.archives ?? [];
     return {
         list: {
             vlist: archives.map((archive) => ({
@@ -283,20 +354,30 @@ async function fetchVideoListFromBrowser(uid: string): Promise<VideoListData> {
     }
 }
 
-async function getVideoList(uid: string): Promise<VideoListData> {
-    try {
-        return await fetchVideoListFromApi(uid);
-    } catch (error) {
-        logger.warn(`[bilibili/video] video list API failed, trying the upload search: ${error}`);
-    }
+const videoListApi = { name: 'video list API', fetchVideoList: (uid: string) => askUnlessRefused('video-list', () => fetchVideoListFromApi(uid)) };
+const dynamicFeed = { name: 'dynamic feed', fetchVideoList: (uid: string) => askUnlessRefused('web-feed', () => fetchVideoListFromDynamicFeed(uid)) };
+const archiveSearch = { name: 'upload search', fetchVideoList: fetchVideoListFromArchiveSearch };
+const browserMode = { name: 'browser mode', fetchVideoList: fetchVideoListFromBrowser };
+// Workers get the dynamic feed at any hour, by their browser if need be. Other servers are more likely to get the upload search.
+const sources = isWorker ? [videoListApi, dynamicFeed, archiveSearch, browserMode] : [videoListApi, archiveSearch, dynamicFeed, browserMode];
 
+// When every source fails, the error names each one's reason: the browser mode error alone (often a
+// missing browser) hides that the APIs were turned away, for example with a 412.
+async function getVideoList(uid: string, remaining = sources, failures: string[] = []): Promise<VideoListData> {
+    const [{ name, fetchVideoList }, ...rest] = remaining;
     try {
-        return await fetchVideoListFromArchiveSearch(uid);
+        return await fetchVideoList(uid);
     } catch (error) {
-        logger.warn(`[bilibili/video] upload search failed, falling back to browser mode: ${error}`);
+        const allFailures = [...failures, `${name}: ${getPublicErrorMessage(error)}`];
+        // The browser waits for an answer of the video list API, too, and its page sends dozens of requests on the way
+        const isBrowserUseless = !isWorker && name === videoListApi.name && isRefusal(error);
+        const next = isBrowserUseless ? rest.filter((source) => source !== browserMode) : rest;
+        if (next.length === 0) {
+            throw new Error(`Failed to fetch the video list of user ${uid}; ${allFailures.join('; ')}`, { cause: error });
+        }
+        logger.warn(`[bilibili/video] ${name} failed, trying the ${next[0].name}: ${error}`);
+        return getVideoList(uid, next, allFailures);
     }
-
-    return fetchVideoListFromBrowser(uid);
 }
 
 async function handler(ctx: Context) {

@@ -3,9 +3,8 @@ import type { Route } from '@/types';
 import { ViewType } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
-import { parseDate } from '@/utils/time';
 
-import { renderDescription } from './templates/description';
+import { hasFlashContent, parseFlashItem } from './utils';
 
 export const route: Route = {
     path: '/:important?',
@@ -48,37 +47,18 @@ async function handler(ctx) {
                     vip: '1',
                 },
             });
-            return response.data.filter((item) => item.type !== 1);
+            return response.data;
         },
         config.cache.routeExpire,
         false
     );
 
-    const item = data
-        .filter((item) => !important || item.important)
-        .map((item) => {
-            const titleMatch = item.data.content.match(/^【(.*?)】/);
-            let title;
-            let content = item.data.content;
-            if (titleMatch) {
-                title = titleMatch[1];
-                content = content.replace(titleMatch[0], '');
-            } else {
-                title = item.data.vip_title || item.data.content;
-            }
-
-            return {
-                title,
-                description: renderDescription(content, item.data.pic),
-                pubDate: parseDate(item.time, 8),
-                link: item.data.link,
-                guid: `jin10:index:${item.id}`,
-            };
-        });
+    const item = data.filter((item) => hasFlashContent(item) && (!important || item.important)).map((item) => parseFlashItem(item, 'jin10:index'));
 
     return {
         title: '金十数据',
         link: 'https://www.jin10.com/',
         item,
+        allowEmpty: Boolean(important),
     };
 }

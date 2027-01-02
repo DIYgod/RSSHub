@@ -13,6 +13,7 @@ const categories = {
     dianjing: '电竞',
     other: '综合',
 };
+
 export const route: Route = {
     path: '/more/:category?',
     categories: ['bbs'],
@@ -39,10 +40,12 @@ export const route: Route = {
     maintainers: ['nczitzk'],
     handler,
 };
+
 async function handler(ctx) {
     const category = ctx.req.param('category') ?? 'nba';
     const limit = getRouteLimit(ctx, 100);
     const rootUrl = 'https://news.zhibo8.cc';
+
     let list: Array<
         DataItem & {
             link: string;
@@ -52,14 +55,18 @@ async function handler(ctx) {
     let response;
     if (category === 'nba' || category === 'zuqiu') {
         currentUrl = `${rootUrl}/${category}/more.htm`;
+
         response = await got(currentUrl);
+
         const $ = load(response.data);
+
         list = $('ul.articleList li')
             .slice(0, limit)
             .toArray()
             .map((item) => {
                 const $item = $(item);
                 const a = $item.find('a');
+
                 return {
                     title: a.text(),
                     link: `https:${a.attr('href')}`,
@@ -70,13 +77,16 @@ async function handler(ctx) {
     } else {
         currentUrl = `${rootUrl}/${category}`;
         const apiUrl = `https://api.qiumibao.com/application/app/index.php?_url=/news/${category}List`;
+
         response = await got(apiUrl);
+
         list = response.data.data.list.map((item) => ({
             title: item.title,
             link: `https:${item.url}`,
             pubDate: parseDate(item.createtime, 8),
         }));
     }
+
     const items = await pMap(
         list,
         async (item) => {
@@ -89,6 +99,7 @@ async function handler(ctx) {
         },
         { concurrency: 3 }
     );
+
     return {
         title: `${categories[category]} - 直播吧`,
         link: currentUrl,

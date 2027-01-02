@@ -6,13 +6,16 @@ import cache from '@/utils/cache';
 import got from '@/utils/got';
 import { parseDate } from '@/utils/time';
 // import InvalidParameterError from '@/errors/types/invalid-parameter';
+
 const map = new Map([
     ['kydt', { title: '科研动态', id: '2404' }],
     ['tzgg', { title: '通知公告', id: '2402' }],
     ['xshd', { title: '学术活动', id: 'xshd' }],
     ['ynxw', { title: '院内新闻', id: '2405' }],
 ]);
+
 const host = 'https://scms.ustc.edu.cn';
+
 export const route: Route = {
     path: '/scms/:type?',
     categories: ['university'],
@@ -40,6 +43,7 @@ export const route: Route = {
 | -------- | -------- | -------- | -------- | --------- |
 | ynxw     | tzgg     | kydt     | xshd     | 自定义 id |`,
 };
+
 async function handler(ctx) {
     const type = ctx.req.param('type') ?? 'tzgg';
     const info = map.get(type);
@@ -48,8 +52,10 @@ async function handler(ctx) {
     //     throw new InvalidParameterError('invalid type');
     // }
     const id = info?.id ?? type;
+
     const response = await got(`${host}/${id}/list.htm`);
     const $ = load(response.data);
+
     const pageTitle = info?.title ?? $('head > title').text();
     let items = $('.col_news_list .news_list > li')
         .toArray()
@@ -65,6 +71,7 @@ async function handler(ctx) {
                 link,
             };
         });
+
     items = await pMap(
         items,
         async (item) => {
@@ -86,6 +93,7 @@ async function handler(ctx) {
         },
         { concurrency: 3 }
     );
+
     return {
         title: `中国科学技术大学化学与材料科学学院 - ${pageTitle}`,
         link: `${host}/${id}/list.htm`,

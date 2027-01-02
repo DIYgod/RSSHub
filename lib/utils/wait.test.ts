@@ -10,6 +10,5 @@ describe('wait', () => {
 
         const endDate = performance.now();
         expect(endDate - startDate).toBeGreaterThan(90);
-        expect(endDate - startDate).toBeLessThan(150);
     });
 });

@@ -1,9 +1,11 @@
 import { load } from 'cheerio';
+import { routePath } from 'hono/route';
 import pMap from 'p-map';
 
 import type { DataItem, Language, Route } from '@/types';
 import { ViewType } from '@/types';
 import { getRouteLimit } from '@/utils/route-limit';
+import { parseDate } from '@/utils/time';
 
 import { fetchArticle, fetchPage, removeDuplicateByKey } from './utils';
 
@@ -41,7 +43,7 @@ export const route: Route = {
 
 async function handler(ctx) {
     const { topic = 'trending-news', nav = '' } = ctx.req.param();
-    const useNav = ctx.req.routePath === '/apnews/nav/:nav{.+}?';
+    const useNav = routePath(ctx) === '/apnews/nav/:nav{.+}?';
     const url = useNav ? `${HOME_PAGE}/${nav}` : `${HOME_PAGE}/hub/${topic}`;
     const response = await fetchPage(url);
     const $ = load(response);
@@ -52,6 +54,7 @@ async function handler(ctx) {
         .map((e) => ({
             title: $(e).find('span.PagePromoContentIcons-text').text(),
             link: $(e).find('a').attr('href'),
+            pubDate: parseDate(Number($(e).closest('.PagePromo').attr('data-posted-date-timestamp'))),
         }))
         .filter((e) => e.link !== undefined);
 

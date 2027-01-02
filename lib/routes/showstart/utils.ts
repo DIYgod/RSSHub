@@ -64,7 +64,7 @@ const post = async (requestPath: string, accessToken = md5(Temporal.Now.instant(
 };
 
 function sortBy(items: any[], key: string) {
-    return items.toSorted((a, b) => a[key].localeCompare(b[key]));
+    return items.toSorted((a, b) => a[key] - b[key]);
 }
 
 function uniqBy(items: any[], key: string) {

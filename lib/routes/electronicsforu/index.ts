@@ -5,7 +5,6 @@ import InvalidParameterError from '@/errors/types/invalid-parameter';
 import type { Data, DataItem, Route } from '@/types';
 import { ViewType } from '@/types';
 import cache from '@/utils/cache';
-import logger from '@/utils/logger';
 import ofetch from '@/utils/ofetch';
 import { getRouteLimit } from '@/utils/route-limit';
 import { parseDate } from '@/utils/time';
@@ -38,7 +37,6 @@ interface WpPost {
     format: string;
     title: { rendered: string };
     content: { rendered: string };
-    excerpt: { rendered: string };
     _embedded?: {
         author?: Array<{ name?: string }>;
         'wp:term'?: WpTerm[][];
@@ -47,111 +45,6 @@ interface WpPost {
 }
 
 const decodeHtml = (html: string) => load(html, null, false).text().trim();
-
-const getCategory = (slug: string) =>
-    cache.tryGet<WpCategory>(`electronicsforu:category:${slug}`, async () => {
-        const categories = await ofetch<WpCategory[]>(`${apiUrl}/categories`, {
-            query: { slug, _fields: 'id,name,link,description' },
-        });
-        if (!categories.length) {
-            throw new InvalidParameterError(`Unknown category "${slug}". Use the last part of a category URL, e.g. "new-products" for https://www.electronicsforu.com/category/news/new-products.`);
-        }
-        return categories[0];
-    });
-
-const cleanBody = (html: string, link: string) => {
-    const $ = load(html, null, false);
-
-    // EFY++ premium posts embed a MemberPress paywall notice and login form in place of the rest of the article
-    const isPremium = $('.mepr_error, .mp_wrapper').length > 0;
-    $('.mp_wrapper').each((_, el) => {
-        const parent = $(el).parent('div');
-        if (parent.length && parent.children().length === 1 && !parent.parent().length) {
-            parent.remove();
-        } else {
-            $(el).remove();
-        }
-    });
-    $('.mepr_error, script, style, noscript, form').remove();
-    $('p').each((_, el) => {
-        const p = $(el);
-        if (!p.text().trim() && !p.find('img, iframe, video').length) {
-            p.remove();
-        }
-    });
-
-    $('a[href]').each((_, el) => {
-        const a = $(el);
-        a.attr('href', new URL(a.attr('href')!, link).href);
-    });
-    $('img').each((_, el) => {
-        const img = $(el);
-        const src = img.attr('data-lazy-src') || img.attr('data-src') || img.attr('src');
-        if (src) {
-            img.attr('src', new URL(src, link).href);
-        }
-        img.removeAttr('data-lazy-src').removeAttr('data-src').removeAttr('loading').removeAttr('decoding');
-    });
-
-    return { body: $.html().trim(), isPremium };
-};
-
-// Video posts keep their player in a theme field that the REST API does not expose, so read it from the article page
-const getVideoEmbed = async (link: string) => {
-    try {
-        return await cache.tryGet(`electronicsforu:video:${link}`, async () => {
-            const html = await ofetch(link);
-            const $ = load(html);
-            return $('.tdb_single_featured_image .wpb_video_wrapper iframe').attr('src') ?? '';
-        });
-    } catch (error) {
-        // Keep the item with its featured image when the article page is unavailable
-        logger.warn(`electronicsforu: failed to fetch video embed from ${link}: ${error}`);
-        return '';
-    }
-};
-
-const toItem = async (post: WpPost): Promise<DataItem> => {
-    const embedded = post._embedded ?? {};
-    const featured = embedded['wp:featuredmedia']?.[0];
-    const image = featured?.source_url;
-    const author = embedded.author
-        ?.map((a) => a.name)
-        .filter(Boolean)
-        .join(', ');
-    const category = [
-        ...new Set(
-            embedded['wp:term']
-                ?.flat()
-                .filter((term) => term.taxonomy === 'category' || term.taxonomy === 'post_tag')
-                .map((term) => decodeHtml(term.name))
-        ),
-    ];
-
-    const { body, isPremium } = cleanBody(post.content.rendered || post.excerpt.rendered, post.link);
-    // Prepend the featured image only when the body does not already show it
-    const imageBase = image?.replace(/\.[a-z]+$/i, '').replace(/-scaled$/, '');
-    const showImage = image && !(imageBase && body.includes(imageBase));
-    const video = post.format === 'video' && !body.includes('<iframe') ? await getVideoEmbed(post.link) : '';
-
-    return {
-        title: decodeHtml(post.title.rendered),
-        link: post.link,
-        guid: post.link,
-        description: renderDescription({
-            image: showImage && !video ? image : undefined,
-            video: video ? new URL(video, post.link).href : undefined,
-            imageAlt: featured?.alt_text,
-            body,
-            premiumLink: isPremium ? post.link : undefined,
-        }),
-        pubDate: parseDate(`${post.date_gmt}Z`),
-        updated: parseDate(`${post.modified_gmt}Z`),
-        author: author || undefined,
-        category: category.length ? category : undefined,
-        image,
-    };
-};
 
 export const route: Route = {
     path: '/:category?',
@@ -200,21 +93,77 @@ Video posts include the embedded YouTube or Vimeo player. EFY++ premium articles
 
 async function handler(ctx): Promise<Data> {
     const slug = ctx.req.param('category');
-    // The WordPress API serves at most 100 posts per page
-    const limit = Math.min(getRouteLimit(ctx, 20), 100);
-    const category = slug ? await getCategory(slug) : undefined;
+    const category = slug
+        ? await cache.tryGet<WpCategory>(`electronicsforu:category:${slug}`, async () => {
+              const categories = await ofetch<WpCategory[]>(`${apiUrl}/categories`, {
+                  query: { slug, _fields: 'id,name,link,description' },
+              });
+              if (!categories.length) {
+                  throw new InvalidParameterError(`Unknown category "${slug}". Use the last part of a category URL, e.g. "new-products" for https://www.electronicsforu.com/category/news/new-products.`);
+              }
+              return categories[0];
+          })
+        : undefined;
 
     const posts = await ofetch<WpPost[]>(`${apiUrl}/posts`, {
         query: {
-            per_page: limit,
+            // The WordPress API serves at most 100 posts per page
+            per_page: Math.min(getRouteLimit(ctx, 20), 100),
             categories: category?.id,
             _embed: 'author,wp:term,wp:featuredmedia',
         },
     });
 
-    const seen = new Set<string>();
-    const uniquePosts = posts.filter((post) => !seen.has(post.link) && seen.add(post.link));
-    const items = await pMap(uniquePosts, (post) => toItem(post), { concurrency: 5 });
+    const items = await pMap(
+        posts,
+        async (post): Promise<DataItem> => {
+            const embedded = post._embedded ?? {};
+            const featured = embedded['wp:featuredmedia']?.[0];
+            const image = featured?.source_url;
+
+            const $ = load(post.content.rendered, null, false);
+            // EFY++ premium posts embed a MemberPress paywall notice and login form in place of the rest of the article
+            const isPremium = $('.mepr_error').length > 0;
+            $('.mp_wrapper').parent().remove();
+            $('.mepr_error, style').remove();
+            $('p').each((_, el) => {
+                const p = $(el);
+                if (!p.text().trim() && !p.find('img, iframe, video').length) {
+                    p.remove();
+                }
+            });
+            const body = $.html().trim();
+
+            // Prepend the featured image only when the body does not already show it
+            const imageBase = image?.replace(/\.[a-z]+$/i, '').replace(/-scaled$/, '');
+            // Video posts keep their player in a theme field that the REST API does not expose, so read it from the article page
+            const video =
+                post.format === 'video' && !body.includes('<iframe')
+                    ? await cache.tryGet(`electronicsforu:video:${post.link}`, async () => {
+                          const html = await ofetch(post.link);
+                          return load(html)('.tdb_single_featured_image .wpb_video_wrapper iframe').attr('src');
+                      })
+                    : '';
+
+            return {
+                title: decodeHtml(post.title.rendered),
+                link: post.link,
+                description: renderDescription({
+                    image: imageBase && !body.includes(imageBase) && !video ? image : undefined,
+                    video,
+                    imageAlt: featured?.alt_text,
+                    body,
+                    premiumLink: isPremium ? post.link : undefined,
+                }),
+                pubDate: parseDate(`${post.date_gmt}Z`),
+                updated: parseDate(`${post.modified_gmt}Z`),
+                author: embedded.author?.map((a) => a.name).join(', '),
+                category: [...new Set(embedded['wp:term']?.flat().map((term) => decodeHtml(term.name)))],
+                image,
+            };
+        },
+        { concurrency: 5 }
+    );
 
     return {
         title: category ? `${decodeHtml(category.name)} - Electronics For You` : 'Electronics For You',

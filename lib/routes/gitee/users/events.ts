@@ -39,7 +39,7 @@ async function handler(ctx) {
     const apiUrl = `https://gitee.com/api/v5/users/${encodeURIComponent(username)}/events/public`;
     const limit = getRouteLimit(ctx, 100);
     const response = await cache.tryGet(
-        `${apiUrl}:${limit}`,
+        `gitee:user-events:${apiUrl}:${limit}`,
         async () =>
             (
                 await got(apiUrl, {
@@ -48,7 +48,9 @@ async function handler(ctx) {
                         limit,
                     },
                 })
-            ).data
+            ).data,
+        config.cache.routeExpire,
+        false
     );
 
     let items = response.map((item) => ({
@@ -56,7 +58,7 @@ async function handler(ctx) {
         author: item.actor.login,
         pubDate: parseDate(item.created_at),
         guid: item.id,
-        link: `https://gitee.com/${item.repo.full_name}`,
+        link: item.repo ? `https://gitee.com/${item.repo.full_name}` : `https://gitee.com/${username}`,
         type: item.type,
         repo: item.repo,
         payload: item.payload,
@@ -71,6 +73,10 @@ async function handler(ctx) {
                 break;
             case 'CreateEvent':
                 item.title = `${item.payload.ref_type} ${item.payload.ref} created in ${item.repo.full_name}`;
+                break;
+            case 'FollowEvent':
+                item.title = `followed ${item.payload.target.name}`;
+                item.link = item.payload.target.html_url;
                 break;
             case 'IssueCommentEvent':
                 item.title = item.payload.issue.title;

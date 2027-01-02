@@ -16,7 +16,7 @@ type ConfigEnvKeys =
     | 'PUPPETEER_WS_ENDPOINT'
     | 'PLAYWRIGHT_CDP_ENDPOINT'
     | 'CHROMIUM_EXECUTABLE_PATH'
-    | 'CI_EN_COOKIE'
+    | 'PLAYWRIGHT_HEADLESS'
     // Network
     | 'PORT'
     | 'SOCKET'
@@ -26,6 +26,7 @@ type ConfigEnvKeys =
     | 'REQUEST_TIMEOUT'
     | 'REQUEST_MAX_RESPONSE_SIZE'
     | 'REQUEST_AUTO_SELECT_FAMILY'
+    | 'REQUEST_MAX_PER_SECOND'
     | 'REQUEST_RATE_LIMITS'
     | 'WORDPRESS_ALLOWED_DOMAINS'
     | 'UA'
@@ -63,13 +64,13 @@ type ConfigEnvKeys =
     | 'ERROR_TRACKING_ROUTE_TIMEOUT'
     | 'SENTRY'
     | 'SENTRY_ROUTE_TIMEOUT'
-    | 'ENABLE_REMOTE_DEBUGGING'
     // Feed config
     | 'HOTLINK_TEMPLATE'
     | 'HOTLINK_INCLUDE_PATHS'
     | 'HOTLINK_EXCLUDE_PATHS'
     | 'ALLOW_USER_HOTLINK_TEMPLATE'
     | 'FILTER_REGEX_ENGINE'
+    | 'ALLOW_USER_SUPPLY_PUBLIC_DOMAIN'
     | 'ALLOW_USER_SUPPLY_UNSAFE_DOMAIN'
     | 'DISABLE_NSFW'
     | 'SUFFIX'
@@ -104,6 +105,7 @@ type ConfigEnvKeys =
     | 'BUKENAVI_PASSWORD'
     | 'CAIXIN_COOKIE'
     | 'CARA_COOKIE'
+    | 'CI_EN_COOKIE'
     | 'CIVITAI_COOKIE'
     | 'COOMER_ASSETS_URL'
     | 'COOMER_ROOT_URL'
@@ -288,6 +290,7 @@ export type Config = {
     playwrightWSEndpoint?: string;
     playwrightCDPEndpoint?: string;
     chromiumExecutablePath?: string;
+    playwrightHeadless: boolean;
     // network
     connect: {
         port: number;
@@ -299,6 +302,7 @@ export type Config = {
     requestTimeout: number;
     requestMaxResponseSize: number;
     requestAutoSelectFamily?: boolean;
+    requestMaxPerSecond: number;
     requestRateLimits: HostRateLimits;
     ua: string;
     isDefaultUA: boolean;
@@ -351,7 +355,6 @@ export type Config = {
         dsn?: string;
     };
     errorTrackingRouteTimeout: number;
-    enableRemoteDebugging?: boolean;
     // feed config
     hotlink: {
         template?: string;
@@ -362,6 +365,7 @@ export type Config = {
         allow_user_hotlink_template: boolean;
         filter_regex_engine: string;
         allow_user_supply_unsafe_domain: boolean;
+        public_addresses_only: boolean;
         disable_nsfw: boolean;
     };
     suffix?: string;
@@ -844,6 +848,7 @@ const calculateValue = () => {
         playwrightWSEndpoint: envs.PLAYWRIGHT_WS_ENDPOINT ?? envs.PUPPETEER_WS_ENDPOINT,
         playwrightCDPEndpoint: envs.PLAYWRIGHT_CDP_ENDPOINT,
         chromiumExecutablePath: envs.CHROMIUM_EXECUTABLE_PATH,
+        playwrightHeadless: toBoolean(envs.PLAYWRIGHT_HEADLESS, true),
         // network
         connect: {
             port: toInt(envs.PORT, 1200), // 监听端口
@@ -855,6 +860,7 @@ const calculateValue = () => {
         requestTimeout: toInt(envs.REQUEST_TIMEOUT, 30000), // Milliseconds to wait for the server to end the response before aborting the request
         requestMaxResponseSize: toInt(envs.REQUEST_MAX_RESPONSE_SIZE, 16 * 1024 * 1024), // Bytes a response body may have after its Content-Encoding is decoded
         requestAutoSelectFamily: envs.REQUEST_AUTO_SELECT_FAMILY === undefined ? undefined : toBoolean(envs.REQUEST_AUTO_SELECT_FAMILY, false),
+        requestMaxPerSecond: toInt(envs.REQUEST_MAX_PER_SECOND, 10), // Requests that one process sends in a second, to all hosts together
         requestRateLimits: parseHostRateLimits(envs.REQUEST_RATE_LIMITS),
         ua: envs.UA || (toBoolean(envs.NO_RANDOM_UA, false) ? TRUE_UA : 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36'),
         isDefaultUA: !envs.UA && !toBoolean(envs.NO_RANDOM_UA, false),
@@ -909,7 +915,6 @@ const calculateValue = () => {
             dsn: envs.SENTRY,
         },
         errorTrackingRouteTimeout: toInt(envs.ERROR_TRACKING_ROUTE_TIMEOUT || envs.SENTRY_ROUTE_TIMEOUT, 30000),
-        enableRemoteDebugging: toBoolean(envs.ENABLE_REMOTE_DEBUGGING, false),
         // feed config
         hotlink: {
             template: envs.HOTLINK_TEMPLATE,
@@ -919,7 +924,9 @@ const calculateValue = () => {
         feature: {
             allow_user_hotlink_template: toBoolean(envs.ALLOW_USER_HOTLINK_TEMPLATE, false),
             filter_regex_engine: envs.FILTER_REGEX_ENGINE || 're2',
-            allow_user_supply_unsafe_domain: toBoolean(envs.ALLOW_USER_SUPPLY_UNSAFE_DOMAIN, false),
+            allow_user_supply_unsafe_domain: toBoolean(envs.ALLOW_USER_SUPPLY_UNSAFE_DOMAIN, false) || toBoolean(envs.ALLOW_USER_SUPPLY_PUBLIC_DOMAIN, false),
+            // ALLOW_USER_SUPPLY_PUBLIC_DOMAIN allows any domain as well, but refuses private addresses for every request, also when both are set
+            public_addresses_only: toBoolean(envs.ALLOW_USER_SUPPLY_PUBLIC_DOMAIN, false),
             disable_nsfw: toBoolean(envs.DISABLE_NSFW, false),
         },
         suffix: envs.SUFFIX,
@@ -1359,6 +1366,7 @@ void (async () => {
             headers: {
                 Authorization: `Basic ${envs.REMOTE_CONFIG_AUTH}`,
             },
+            publicOnly: false,
         });
         if (data) {
             envs = Object.assign(envs, data);

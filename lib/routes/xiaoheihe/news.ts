@@ -23,6 +23,7 @@ export const route: Route = {
     maintainers: ['tssujt'],
     handler,
 };
+
 async function handler() {
     const feedUrl = calculate('https://api.xiaoheihe.cn/bbs/app/feeds/news?os_type=web&app=heybox&client_type=mobile&version=999.0.3&x_client_type=web&x_os_type=Mac&x_app=heybox&heybox_id=-1&appid=900018355&offset=0&limit=20');
     const response = await got({
@@ -42,6 +43,7 @@ async function handler() {
         pubDate: parseDate(item.modify_at * 1000),
         description: item.description,
     }));
+
     items = await pMap(
         items,
         async ({ linkId, ...item }) => {
@@ -60,6 +62,7 @@ async function handler() {
         },
         { concurrency: 3, stopOnError: false }
     );
+
     return {
         title: '小黑盒游戏新闻',
         link: 'https://xiaoheihe.cn',

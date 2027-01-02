@@ -60,6 +60,7 @@ const FetchGoItems = async (ctx, rewriteId?) => {
                 const pubDate = parseDate(content('.timeago').attr('title')!, 8);
 
                 let description: string | undefined;
+
                 try {
                     description = md.render(content('.content').text());
                 } catch {

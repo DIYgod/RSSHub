@@ -3,7 +3,7 @@ import { load } from 'cheerio';
 import type { Route } from '@/types';
 import cache from '@/utils/cache';
 import { getPlaywrightPage } from '@/utils/playwright';
-import { fetchWithPage } from '@/utils/playwright-request';
+import { fetchWithPage } from '@/utils/playwright/request';
 import { parseDate } from '@/utils/time';
 import { isOnSite } from '@/utils/valid-host';
 

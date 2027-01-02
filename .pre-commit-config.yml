@@ -6,20 +6,24 @@ repos:
             entry: pnpm exec tsx scripts/workflow/format-description.ts
             language: system
             files: \.(ts|tsx|js|cjs|mjs)$
+            stage_fixed: true
           - id: oxlint
             name: oxlint
             entry: pnpm exec oxlint --type-aware --fix --no-error-on-unmatched-pattern
             language: system
             files: \.(ts|tsx|js|cjs|mjs)$
+            stage_fixed: true
           - id: eslint
             name: eslint
             entry: pnpm exec eslint --cache --fix --concurrency auto
             language: system
             files: \.ya?ml$
+            stage_fixed: true
           - id: oxfmt
             name: oxfmt
             entry: pnpm exec oxfmt --no-error-on-unmatched-pattern
             language: system
+            stage_fixed: true
           - id: typecheck
             name: typecheck
             entry: pnpm typecheck

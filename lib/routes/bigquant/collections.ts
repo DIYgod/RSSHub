@@ -35,7 +35,7 @@ export const route: Route = {
 
 async function handler() {
     const rootUrl = 'https://bigquant.com';
-    const currentUrl = `${rootUrl}/wiki/api/documents.list`;
+    const currentUrl = `${rootUrl}/wiki2/api/documents.list`;
 
     const response = await got({
         method: 'post',

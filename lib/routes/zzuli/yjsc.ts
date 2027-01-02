@@ -47,7 +47,7 @@ async function handler(ctx: Context) {
             return {
                 title: $item.find('td a').attr('title') ?? '',
                 link: $item.find('td a').attr('href'),
-                pubDate: parseDate($item.find('td div').text()),
+                pubDate: parseDate($item.find('td div').first().text()),
             };
         });
 

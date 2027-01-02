@@ -61,7 +61,11 @@ export async function getDetail(id: number): Promise<Pick<DataItem, 'description
         throw new Error(`GameKee article ${id} is unavailable: ${response.msg ?? response.code}. Check ${url}`);
     }
     const detail = response.data;
-    const content = detail.content_cdn ? (await ofetch<{ content: string | ContentNode[] }>(detail.content_cdn)).content : detail.editor_type === 0 ? detail.content : detail.content_json;
+    const content = detail.content_cdn
+        ? (await ofetch<{ content: string | ContentNode[] }>(mediaUrl(detail.content_cdn), { headers: { Referer: 'https://www.gamekee.com/' } })).content
+        : detail.editor_type === 0
+          ? detail.content
+          : detail.content_json;
     const description = detail.editor_type === 0 ? String(content ?? '') : renderNodes(typeof content === 'string' ? JSON.parse(content) : (content ?? []));
     return {
         description,

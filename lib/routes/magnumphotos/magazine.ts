@@ -62,6 +62,7 @@ async function handler() {
                 description.find('ul.share, .socials, h1, .story__header__type, .story__header__photographer, .story__footer, .teasers').remove();
                 return { description: description.html(), author };
             });
+
             return {
                 title,
                 pubDate: item.pubDate,

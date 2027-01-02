@@ -53,7 +53,10 @@ describe('worker fetch wrapper', () => {
         const wrappedFetch = await loadWrappedFetch();
         await wrappedFetch('https://example.com/deep/page?q=1');
 
-        expect(lastRequest().headers.get('referer')).toBe('https://example.com');
+        const { headers } = lastRequest();
+        expect(headers.get('referer')).toBe('https://example.com');
+        // `none` claims there is no referring page, some WAFs reject the pair
+        expect(headers.get('sec-fetch-site')).toBe('same-site');
     });
 
     it('keeps a caller-provided referer', async () => {

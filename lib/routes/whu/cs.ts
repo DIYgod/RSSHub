@@ -30,27 +30,39 @@ export const route: Route = {
 | -------- | -------- | -------- | -------- | -------- |
 | 参数     | 0        | 1        | 2        | 3        |`,
 };
+
 async function handler(ctx) {
     const type = Number.parseInt(ctx.req.param('type'));
+
     let link;
     switch (type) {
         case 0:
             link = `${baseUrl}/xwdt/xyxw.htm`; // School news
+
             break;
+
         case 1:
             link = `${baseUrl}/kxyj/xsjl.htm`; // Academic exchanges
+
             break;
+
         case 2:
             link = `${baseUrl}/xwdt/tzgg.htm`; // Notices
+
             break;
+
         case 3:
             link = `${baseUrl}/kxyj/kyjz.htm`; // Research progress
+
             break;
+
         default:
             throw new Error(`Unknown type: ${type}`);
     }
+
     const response = await got(link);
     const $ = load(response.data);
+
     const list = $('div.study ul li')
         .toArray()
         .map(
@@ -114,12 +126,14 @@ async function handler(ctx) {
                 if (error instanceof ArticleAccessError || (error instanceof Error && error.name === 'FetchError')) {
                     return item;
                 }
+
                 throw error;
             }
         },
         { concurrency: 3 }
     );
     const items = results;
+
     return {
         title: $('title').text(),
         link,

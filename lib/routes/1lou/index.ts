@@ -14,7 +14,7 @@ const handler = async (ctx: Context) => {
     const { params } = ctx.req.param();
     const limit = getRouteLimit(ctx, 50);
 
-    const queryString = Object.entries(ctx.req.query())
+    const queryString = Object.entries(ctx.req.query() as Record<string, string>)
         // access-control credentials must not reach the upstream site or the cached feed
         .filter(([key]) => key !== 'key' && key !== 'code')
         .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)

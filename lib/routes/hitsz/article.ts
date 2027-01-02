@@ -60,6 +60,7 @@ async function handler(ctx: Context): Promise<Data> {
         throw new InvalidParameterError('Unknown news category. Use one of the supported category IDs documented for this route.');
     }
     const link = new URL(`/news/${categories[category]}/list.htm`, host).href;
+
     const response = await got(link);
     const $ = load(response.data);
     const categoryName = $('title').text();

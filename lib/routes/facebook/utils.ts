@@ -65,6 +65,15 @@ const findPageInfo = (value: any): { has_next_page: boolean; end_cursor: string 
     }
 };
 
+const parseGraphqlResponse = (text: string) => {
+    const lines = text.split('\n').map((line) => JSON.parse(line));
+    const pageInfo = lines.map((data) => findPageInfo(data)).find(Boolean);
+    if (!pageInfo) {
+        throw new Error(`Facebook GraphQL failed: ${lines[0].errors?.[0]?.message ?? text}`);
+    }
+    return { lines, pageInfo };
+};
+
 const renderImage = (media: any) => {
     const image = media?.photo_image?.uri ?? media?.image?.uri ?? media?.large_share_image?.uri;
     return image ? `<img src="${image}" alt="${media.accessibility_caption ?? ''}">` : '';
@@ -176,8 +185,8 @@ export const fetchGraphql = async (friendlyName: string, docId: string, variable
         // oxlint-disable-next-line no-await-in-loop - depends on previous response for cursor
         const text = await cache.tryGet<string>(
             `facebook:${friendlyName}:${variables.id ?? JSON.stringify(variables.args)}:${cursor ?? ''}`,
-            () =>
-                ofetch(`${baseUrl}/api/graphql/`, {
+            async () => {
+                const text: string = await ofetch(`${baseUrl}/api/graphql/`, {
                     method: 'POST',
                     headers: { 'x-fb-lsd': lsd, 'accept-language': 'en-US', ...(cookie && { cookie }) },
                     body: new URLSearchParams({
@@ -188,16 +197,16 @@ export const fetchGraphql = async (friendlyName: string, docId: string, variable
                         variables: JSON.stringify({ ...variables, cursor }),
                         doc_id: docId,
                     }),
-                }),
+                });
+                // throw before the response is cached, so an error response is not served again
+                parseGraphqlResponse(text);
+                return text;
+            },
             cursor ? config.cache.contentExpire : config.cache.routeExpire,
             !!cursor
         );
 
-        const lines = text.split('\n').map((line) => JSON.parse(line));
-        const next = lines.map((data) => findPageInfo(data)).find(Boolean);
-        if (!next) {
-            throw new Error(`Facebook GraphQL failed: ${lines[0].errors?.[0]?.message ?? text}`);
-        }
+        const { lines, pageInfo: next } = parseGraphqlResponse(text);
         items.push(...collect(lines));
         pageInfo = next;
     }

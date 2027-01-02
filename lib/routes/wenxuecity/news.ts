@@ -19,6 +19,7 @@ async function handler() {
     const currentUrl = `${rootUrl}/news/`;
     const response = await ofetch(currentUrl);
     const $ = load(response);
+
     const list = $('div.mainwrap div.block div.wrapper ul li a')
         .slice(0, 15)
         .toArray()
@@ -42,13 +43,14 @@ async function handler() {
                 return {
                     description: content('#articleContent').html(),
                     author: content('[itemprop=author]').text(),
-                    pubDate: parseDate(content('time[itemprop="datePublished"]').text(), 8),
+                    pubDate: parseDate(content('time[itemprop="datePublished"]').text(), undefined, 'America/Los_Angeles'),
                 };
             });
             return { ...item, description: detail.description, author: detail.author, pubDate: detail.pubDate };
         },
         { concurrency: 3 }
     );
+
     return {
         title: '焦点新闻 - 文学城',
         link: currentUrl,

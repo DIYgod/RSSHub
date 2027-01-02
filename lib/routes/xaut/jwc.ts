@@ -26,9 +26,9 @@ export const route: Route = {
 有些内容需使用校园网或 VPN 访问知行网获取
 :::
 
-| 通知公告 | 新闻动态 | 规章制度 | 竞赛结果公示 | 竞赛获奖通知 | 竞赛信息 | 公开公示 |
-| :------: | :------: | :------: | :----------: | :----------: | :------: | :------: |
-|   tzgg   |   xwdt   |   gzzd   |     jggs     |     jsjg     |   jsxx   |   gkgs   |`,
+| 通知公告 | 工作动态 | 竞赛结果公示 | 竞赛获奖通知 | 竞赛信息 | 公开公示 |
+| :------: | :------: | :----------: | :----------: | :------: | :------: |
+|   tzgg   |   gzdt   |     jggs     |     jsjg     |   jsxx   |   gkgs   |`,
 };
 async function fetchDetail(link: string): Promise<Pick<DataItem, 'description' | 'author'>> {
     if (!link.includes('zhixing.xaut.edu.cn') && !link.includes('xinwen.xaut.edu.cn')) {
@@ -47,17 +47,19 @@ async function fetchDetail(link: string): Promise<Pick<DataItem, 'description' |
 async function handler(ctx) {
     let category = ctx.req.param('category');
     const rootUrl = 'http://jwc.xaut.edu.cn/';
-    const categoryPaths = { tzgg: 'tzgg.htm', xwdt: 'xwdt.htm', gzzd: 'gzzd.htm', jggs: 'xkjs/jggs.htm', jsjg: 'xkjs/jsjg.htm', jsxx: 'xkjs/jsxx.htm', gkgs: 'gkgs.htm' };
-    const categoryTitles = { tzgg: '通知公告', xwdt: '新闻动态', gzzd: '规章制度', jggs: '竞赛结果公示', jsjg: '竞赛获奖通知', jsxx: '竞赛信息', gkgs: '公开公示' };
+    const categoryPaths = { tzgg: 'tzgg.htm', gzdt: 'gzdt.htm', jggs: 'xkjs/jggs.htm', jsjg: 'xkjs/jsjg.htm', jsxx: 'xkjs/jsxx.htm', gkgs: 'gkgs.htm' };
+    const categoryTitles = { tzgg: '通知公告', gzdt: '工作动态', jggs: '竞赛结果公示', jsjg: '竞赛获奖通知', jsxx: '竞赛信息', gkgs: '公开公示' };
     if (categoryTitles[category] === undefined) {
         category = 'tzgg';
     }
+
     const response = await got({
         method: 'get',
         url: rootUrl + categoryPaths[category],
     });
     const data = response.body;
     const $ = load(data);
+
     const list = $('.main_conRCb a')
         .slice(0, 20)
         .toArray()
@@ -70,6 +72,7 @@ async function handler(ctx) {
                 pubDate: parseDateStrict($item.find('span').text(), 'YYYY-MM-DD', 8),
             };
         });
+
     return {
         title: '西安理工大学教务处-' + categoryTitles[category],
         link: rootUrl,

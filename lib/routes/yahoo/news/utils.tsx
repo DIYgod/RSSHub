@@ -37,6 +37,10 @@ const regionConfig = {
         },
     },
 };
+
+// Yahoo redirects page navigations, which accept text/html, to its consent page in some regions
+const headers = { Accept: '*/*' };
+
 const getArchive = async (region, limit, tags?: string[], providerId?) => {
     const { spaceId, lang } = regionConfig[region];
     const params = new URLSearchParams({
@@ -59,11 +63,13 @@ const getArchive = async (region, limit, tags?: string[], providerId?) => {
             params.append('tag', tag);
         }
     }
-    const { data: response } = await got(`https://tw-gw-news.media.yahoo.com/api/v1/gql/saved_query?${params.toString()}`);
+
+    const { data: response } = await got(`https://tw-gw-news.media.yahoo.com/api/v1/gql/saved_query?${params.toString()}`, { headers });
     return response.data.stream.contents;
 };
+
 const getList = async (region, listId) => {
-    const { data: response } = await got(`https://${region}.news.yahoo.com/_td-news/api/resource/StreamService;category=LISTID%3A${listId};useNCP=true`);
+    const { data: response } = await got(`https://${region}.news.yahoo.com/_td-news/api/resource/StreamService;category=LISTID%3A${listId};useNCP=true`, { headers });
     return response;
 };
 const getProviderList = async (region) => {
@@ -74,6 +80,7 @@ const getProviderList = async (region) => {
         link: new URL(`${provider.key}--所有類別/archive`, `https://${region}.news.yahoo.com`).href,
     }));
 };
+
 const findStoresObject = (node) => {
     if (!(node instanceof Object)) {
         return null;
@@ -90,19 +97,26 @@ const findStoresObject = (node) => {
     }
     return null;
 };
+
 const getStores = (region) =>
     cache.tryGet(`yahoo:${region}:stores`, async () => {
-        const { data: response } = await got(`https://${region}.news.yahoo.com/archive`);
+        const { data: response } = await got(`https://${region}.news.yahoo.com/archive`, { headers });
         const $ = load(response);
+
         const script = $('script:contains("pageBenjiConfig")').text();
-        const rscText = script.match(/self\.__next_f\.push\(\[1,"\d:(.*)"\]\)/)?.[1];
-        const rscData = JSON.parse(JSON.parse(`"${rscText}"`));
+        const rscText = script.match(/self\.__next_f\.push\(\[1,(".*")\]\)/)?.[1] ?? '""';
+        const row = JSON.parse(rscText)
+            .split('\n')
+            .find((line) => line.includes('"breakingNews"'));
+        const rscData = row && JSON.parse(row.slice(row.indexOf(':') + 1));
         const stores = findStoresObject(rscData);
         if (!stores) {
             throw new Error(`Unable to locate stores data for region ${region}`);
         }
+
         return stores;
     });
+
 const parseList = (region, response) =>
     response.map((item) => ({
         title: item.title,
@@ -131,25 +145,30 @@ function getYoutubeVideoId(value: string | undefined) {
 async function fetchItem(link: string) {
     const { data: response } = await got(link, {
         headers: {
+            ...headers,
             'User-Agent': config.trueUA,
         },
     });
     const $ = load(response);
     const ldJson = JSON.parse($('script[type="application/ld+json"]:contains(\'"@type":"NewsArticle"\')').text() || '{}');
     const author = ldJson.author?.name;
-    const body = $('.atoms').length ? $('.atoms') : $('.article-detail').length ? $('.article-detail') : $('.bodyItems-wrapper');
-    body.find('noscript, .recommendation-contents, .text-gandalf, [id^="sda-inbody-"], [data-testid="inarticle-ad"]').remove();
+    const body = $('.atoms').length ? $('.atoms') : $('.article-detail').length ? $('.article-detail') : $('[data-article-body]').length ? $('[data-article-body]') : $('.bodyItems-wrapper');
+
+    body.find('noscript, .recommendation-contents, .text-gandalf, [id^="sda-inbody-"], [data-testid="inarticle-ad"], div:has(> div > .ad-container), button, dialog, script, style').remove();
     // remove padding
     body.find('.caas-figure-with-pb, .caas-img-container').each((_, ele) => {
         const $ele = $(ele);
         $ele.removeAttr('style');
     });
+
     body.find('img').each((_, ele) => {
         const $ele = $(ele);
         let dataSrc = $ele.attr('data-src');
+
         if (!dataSrc) {
             return;
         }
+
         const match = dataSrc.match(/.*--\/.*--\/(.*)/);
         if (match?.[1]) {
             dataSrc = match?.[1];
@@ -163,12 +182,14 @@ async function fetchItem(link: string) {
         if ($ele.data('type') !== 'youtube') {
             return;
         }
+
         const videoId = getYoutubeVideoId($ele.find('blockquote').attr('data-src'));
         if (!videoId) {
             return;
         }
         $ele.replaceWith(renderYoutube(true, videoId));
     });
+
     return {
         description: body
             .toArray()
@@ -182,7 +203,7 @@ async function fetchItem(link: string) {
     };
 }
 const parseItem = async (item) => {
-    const details = await cache.tryGet(`yahoo:news:article:v5:${item.link}`, () => fetchItem(item.link));
+    const details = await cache.tryGet(`yahoo:news:article:v6:${item.link}`, () => fetchItem(item.link));
     return {
         ...item,
         description: details.description,

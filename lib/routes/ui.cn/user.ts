@@ -14,18 +14,22 @@ export const route: Route = {
     maintainers: ['WenryXu'],
     handler,
 };
+
 async function handler(ctx: Context) {
     const { id } = ctx.req.param();
     const link = `https://i.ui.cn/ucenter/${id}.html`;
+
     const response = await ofetch(link);
     const $ = load(response);
     const name = $('.person_name').text();
     const intro = $('.person_intro').text();
+
     const data = await ofetch(`https://i.ui.cn/index.php/Uweb/Api/projectlst?uid=${id}&type=&size=12&page=0`, {
         headers: {
             Referer: link,
         },
     });
+
     return {
         title: `${name} 的设计作品 - UI 中国`,
         link,

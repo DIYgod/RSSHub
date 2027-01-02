@@ -58,6 +58,9 @@ async function handler(ctx): Promise<Data> {
                 const $ = load(response);
 
                 $('.position-relative, .articleblock-container, .article-ad, .comments-shares, .also-read').remove();
+                $('img[data-original]').each((_, img) => {
+                    $(img).attr('src', $(img).siblings('source').attr('srcset') ?? $(img).attr('data-original')!);
+                });
                 const published = $('meta[property="article:published_time"]').attr('content');
                 return {
                     description: ($('h2.sub-title').prop('outerHTML') ?? '') + ($('div.article-picture').html() ?? '') + ($('div.schemaDiv').html() ?? ''),

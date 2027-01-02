@@ -58,9 +58,12 @@ async function handler(ctx) {
         .toArray()
         .map((item): DataItem & { poster?: string } => {
             const $item = $(item);
+            const link = new URL($item.find('a').attr('href')!, siteUrl);
             return {
                 title: $item.find('.video-title').text(),
-                link: new URL($item.find('a').attr('href')!, siteUrl).href,
+                link: link.href,
+                // the link carries a token that changes on every request
+                guid: `91porn:${link.searchParams.get('viewkey')}`,
                 poster: $item.find('.img-responsive').attr('src'),
             };
         })

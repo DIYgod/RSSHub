@@ -1,10 +1,10 @@
 import Honeybadger from '@honeybadger-io/js';
 import type { ErrorHandler, NotFoundHandler } from 'hono';
-import { routePath } from 'hono/route';
 import { FetchError } from 'ofetch';
 
 import { config } from '@/config';
-import { getDebugInfo, setDebugInfo } from '@/utils/debug-info';
+import { countPath, getDebugInfo, setDebugInfo } from '@/utils/debug-info';
+import { getMatchedRoutePath } from '@/utils/helpers';
 import logger from '@/utils/logger';
 import { requestMetric } from '@/utils/otel';
 import Error from '@/views/error';
@@ -26,7 +26,7 @@ const hideRequestUrl = (error: Error, text: string) => {
 
 export const errorHandler: ErrorHandler = (error, ctx) => {
     const requestPath = ctx.req.path;
-    const matchedRoute = routePath(ctx);
+    const matchedRoute = getMatchedRoutePath(ctx);
     const hasMatchedRoute = matchedRoute !== '/*';
 
     const debug = getDebugInfo();
@@ -39,11 +39,9 @@ export const errorHandler: ErrorHandler = (error, ctx) => {
     }
     debug.error++;
 
-    const errorPathCount = debug.errorPaths[requestPath];
-    if (!errorPathCount) {
-        debug.errorPaths[requestPath] = 0;
+    if (ctx.get('isAccessAllowed')) {
+        countPath(debug.errorPaths, requestPath);
     }
-    debug.errorPaths[requestPath]++;
 
     const errorRouteCount = debug.errorRoutes[matchedRoute];
     if (!errorRouteCount && hasMatchedRoute) {

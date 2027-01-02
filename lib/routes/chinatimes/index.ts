@@ -49,10 +49,12 @@ async function handler(ctx) {
         .map((item): DataItem & { category: string[] } => {
             const $item = $(item);
             const a = $item.find('.title a');
+            // Headlines carry a tracking query that changes with their position
+            const link = new URL(a.attr('href')!.split('?', 1)[0], baseUrl).href;
             return {
                 title: a.text(),
-                link: `${new URL(a.attr('href')!, baseUrl).href}?chdtv`,
-                guid: `${baseUrl}${a.attr('href')}`,
+                link: `${link}?chdtv`,
+                guid: link,
                 pubDate: parseDate($item.find('time').attr('datetime')!, 8),
                 category: $item
                     .find('.category a')
@@ -79,6 +81,8 @@ async function handler(ctx) {
                             .map((i) => $(i).text()),
                     ]),
                 ];
+
+                item.pubDate ??= parseDate($('.meta-info time').attr('datetime')!, 8);
 
                 $('.ad, #donate-form-container, .promote-word, .google-news-promote, .article-hash-tag').remove();
 

@@ -101,7 +101,7 @@ const processItems = (items: any[]): any[] =>
             },
             image,
             banner: image,
-            updated: parseDate(item.UpdTime),
+            updated: parseDate(item.UpdTime, 8),
             enclosure_url: item.logo,
             enclosure_type: item.logo ? `image/${item.logo.split(/\./).pop()}` : undefined,
             enclosure_title: title,

@@ -35,8 +35,10 @@ export const route: Route = {
     maintainers: ['nuomi1'],
     handler,
 };
+
 async function handler(ctx) {
     const platform = ctx.req.param('platform');
+
     let title: string;
     let link: string;
     if (platform === 'iOS') {
@@ -48,8 +50,11 @@ async function handler(ctx) {
     } else {
         throw new InvalidParameterError('not support platform');
     }
+
     const response = await got.get(link);
+
     const $ = load(response.data);
+
     restoreReleaseSiblings($);
     const publishedDates = new Map<string, string>();
     $('.doc-content table tr').each((_, element) => {
@@ -83,6 +88,7 @@ async function handler(ctx) {
                 .join(''),
         };
     });
+
     return {
         title,
         link,

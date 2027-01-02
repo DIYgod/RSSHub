@@ -15,7 +15,7 @@ const map = {
     xsbg: { file: 'xsbg.htm', title: '学术报告' },
     dzsw: { file: 'dzsw.htm', title: '党政事务' },
     jxks: { file: 'jxks.htm', title: '教学考试' },
-    hytz: { file: 'hytz.htm', title: '会议通知' },
+    hytz: { file: 'hytz2.htm', title: '会议通知' },
     zzrs: { file: 'zzrs.htm', title: '组织人事' },
     kyxx: { file: 'kyxx.htm', title: '科研信息' },
     zsjy: { file: 'zsjy.htm', title: '招生就业' },

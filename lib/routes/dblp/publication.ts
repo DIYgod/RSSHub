@@ -35,6 +35,7 @@ const cookieOf = (headers: Headers) =>
 
 async function handler(ctx) {
     const field = ctx.req.param('field');
+
     const link = new URL('https://dblp.org/search');
     link.searchParams.set('q', field);
 

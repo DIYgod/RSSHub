@@ -19,7 +19,7 @@ export const fetchFeed = async (ctx, currentUrl) => {
     const $ = load(response.data);
 
     const limit = getRouteLimit(ctx, 15);
-    const list = $('.item-title a');
+    const list = $('.item-title a, a.item-title');
     let items = (list.length ? list : $('.post-loop-list > .item > a'))
         .slice(0, limit)
         .toArray()
@@ -27,7 +27,7 @@ export const fetchFeed = async (ctx, currentUrl) => {
             const $item = $(item);
 
             return {
-                title: $item.text(),
+                title: $item.text().trim(),
                 link: $item.attr('href'),
             };
         });

@@ -54,6 +54,7 @@ type NewsItem = {
 
 async function handler(ctx) {
     const id = ctx.req.param('id');
+
     if (!Object.hasOwn(idMap, id)) {
         throw new InvalidParameterError('Invalid id: expected tzgg or rdxw.');
     }
@@ -61,6 +62,7 @@ async function handler(ctx) {
     const { data } = await got.post(`${rootUrl}/f/newsCenter/ajax_thisNewsAndSiblingCategoryList`, {
         form: { categoryId: new URL(link).searchParams.get('id'), pageNo: 1, pageSize: 10 },
     });
+
     if (data.state !== 1) {
         throw new Error(`The employment website returned an error: ${data.msg}`);
     }
@@ -91,6 +93,7 @@ async function handler(ctx) {
             }),
         { concurrency: 3 }
     );
+
     return {
         title: '就业服务平台-' + idMap[id].name,
         link,

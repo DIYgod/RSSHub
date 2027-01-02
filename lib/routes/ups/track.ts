@@ -38,6 +38,7 @@ async function handler(ctx) {
         gotoConfig: { waitUntil: 'domcontentloaded' },
         onBeforeLoad: configurePage,
     });
+
     try {
         const viewDetailsButton = '#st_App_View_Details';
         await page.waitForSelector(viewDetailsButton);

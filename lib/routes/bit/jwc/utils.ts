@@ -1,10 +1,20 @@
 import { load } from 'cheerio';
+import { FetchError } from 'ofetch';
 
 import got from '@/utils/got';
 import { parseDate } from '@/utils/time';
 
 async function loadContent(item) {
-    const response = await got(item.link);
+    let response;
+    try {
+        response = await got(item.link);
+    } catch (error) {
+        // a removed notice can stay in the list, keep the list item then
+        if (error instanceof FetchError && error.statusCode === 404) {
+            return item;
+        }
+        throw error;
+    }
     const $ = load(response.data);
 
     item.description = $('.gp-content').html();

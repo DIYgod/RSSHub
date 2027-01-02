@@ -50,22 +50,26 @@ export const route: Route = {
 | ------- | ------- | ---- | -------- | ------- | ------- | --------- |
 | en      | ar      | zh   | fr       | ru      | es      | pt        |`,
 };
+
 async function handler(ctx) {
     const language = ctx.req.param('language') || 'en';
+
     const rootUrl = 'https://www.who.int';
-    const currentUrl = `${rootUrl}/${language === 'en' ? 'news-room/speeches' : `${language}/director-general/speeches`}`;
+    const currentUrl = `${rootUrl}/${language === 'en' ? '' : `${language}/`}news-room/speeches`;
     const apiUrl = `${rootUrl}/api/hubs/speeches?sf_culture=${language}&$orderby=PublicationDateAndTime%20desc&$select=Title,PublicationDateAndTime,ItemDefaultUrl`;
+
     const response = await got({
         method: 'get',
         url: apiUrl,
     });
+
     const list: Array<
         DataItem & {
             link: string;
         }
     > = response.data.value.map((item) => ({
         title: item.Title,
-        link: `${currentUrl}/${language === 'en' ? 'item' : 'detail'}/${item.ItemDefaultUrl.replace(/^\/+/, '')}`,
+        link: `${currentUrl}/item/${item.ItemDefaultUrl.replace(/^\/+/, '')}`,
         pubDate: parseDate(item.PublicationDateAndTime),
     }));
     const items = await pMap(
@@ -77,6 +81,7 @@ async function handler(ctx) {
             }),
         { concurrency: 3 }
     );
+
     return {
         title: 'Speeches - WHO',
         link: currentUrl,

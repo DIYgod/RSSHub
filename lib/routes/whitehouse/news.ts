@@ -34,17 +34,21 @@ export const route: Route = {
 };
 async function handler(ctx) {
     const category = ctx.req.param('category') ?? 'news';
+
     const rootUrl = 'https://www.whitehouse.gov';
     const currentUrl = `${rootUrl}/${category}/`;
     const response = await got({
         method: 'get',
         url: currentUrl,
     });
+
     const $ = load(response.data);
+
     const list = $('.post')
         .toArray()
         .map((item): DataItem => {
             const $item = $(item);
+
             const a = $item.find('a').first();
             return {
                 title: a.text(),
@@ -62,6 +66,7 @@ async function handler(ctx) {
                     url: item.link,
                 });
                 const $ = load(response.data);
+
                 $('.wp-block-whitehouse-topper').remove();
                 return { description: $('.entry-content').html() };
             });
@@ -69,6 +74,7 @@ async function handler(ctx) {
         },
         { concurrency: 3 }
     );
+
     return {
         title: $('title').text(),
         link: currentUrl,

@@ -6,11 +6,15 @@ import type { Route } from '@/types';
 import { ViewType } from '@/types';
 import cache from '@/utils/cache';
 import got from '@/utils/got';
+import { isWorker } from '@/utils/is-worker';
+import logger from '@/utils/logger';
 import { fallback, queryToBoolean } from '@/utils/readable-social';
 import { parseDate, parseDuration } from '@/utils/time';
 
 import type { BilibiliWebDynamicResponse, Item2, Modules } from './api-interface';
 import cacheIn from './cache';
+import { getDesktopFeed } from './desktop-feed';
+import { askUnlessRefused, assertAnswered } from './refusal';
 import utils, { getLiveUrl, getVideoUrl } from './utils';
 
 export const route: Route = {
@@ -284,21 +288,41 @@ async function handler(ctx) {
         return body;
     };
 
-    let body: BilibiliWebDynamicResponse;
+    const getWebFeed = async () => {
+        let body: BilibiliWebDynamicResponse;
 
-    const cookie = await cacheIn.getCookie();
-    body = await getDynamic(cookie);
-
-    if (body?.code === -352) {
-        const cookie = await cacheIn.getCookie(true);
+        const cookie = await cacheIn.getCookie();
         body = await getDynamic(cookie);
 
         if (body?.code === -352) {
-            cache.set('bili-cookie', '');
-            throw new CaptchaError('遇到源站风控校验，请稍后再试');
+            const cookie = await cacheIn.getCookie(true);
+            body = await getDynamic(cookie);
+
+            if (body?.code === -352) {
+                cache.set('bili-cookie', '');
+                throw new CaptchaError('遇到源站风控校验，请稍后再试');
+            }
         }
+        if (!isWorker) {
+            assertAnswered(body, 'fetching the web feed');
+            if (!body.data?.items) {
+                throw new Error('The answer of the web feed has no list of posts');
+            }
+        }
+        return body?.data?.items;
+    };
+
+    let items: Item2[];
+    try {
+        items = await askUnlessRefused('web-feed', getWebFeed);
+    } catch (error) {
+        // Workers send a refused request again by their browser (see playwright-fetch.ts), and its answer is final
+        if (isWorker) {
+            throw error;
+        }
+        logger.warn(`[bilibili/dynamic] web feed failed, trying the desktop feed: ${error}`);
+        items = await getDesktopFeed(uid, offset);
     }
-    const items = body?.data?.items;
 
     let author = items[0]?.modules?.module_author?.name;
     let face = items[0]?.modules?.module_author?.face;

@@ -11,13 +11,16 @@ const handler: Route['handler'] = async () => {
             'Accept-Language': 'en-US',
         },
     });
+
     const $ = load(data);
+
     const item = $('article')
         .filter((_, element) => $(element).find('a[href^="/releases/"] h2').length > 0)
         .slice(0, 6)
         .toArray()
         .map((element) => {
             const release = $(element);
+
             return {
                 title: release.find('h2').text(),
                 pubDate: parseDate(release.find('time').text(), 'MMMM D, YYYY'),

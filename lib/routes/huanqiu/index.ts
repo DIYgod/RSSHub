@@ -50,7 +50,7 @@ export const route: Route = {
     url: 'huanqiu.com/',
     description: `| 国内新闻 | 国际新闻 | 军事 | 台海   | 评论    |
 | -------- | -------- | ---- | ------ | ------- |
-| china    | world    | mil  | taiwai | opinion |`,
+| china    | world    | mil  | taiwan | opinion |`,
 };
 
 async function handler(ctx) {
@@ -101,7 +101,7 @@ async function handler(ctx) {
                         content('textarea.article-author')
                             .text()
                             .replace(/^作者[：:]\s*/, '')
-                            .trim() || content('span', '.source').text(),
+                            .trim() || load(content('textarea.article-source-name').text()).text(),
                     pubDate: parseDate(Number(content('textarea.article-time').text())),
                     category: content('meta[name="keywords"]').attr('content')?.split(','),
                 };

@@ -73,6 +73,7 @@ const xrc4 = (key: number[], data: Uint8Array) => {
     const S = Uint8Array.from({ length: 256 }, (_, i) => i);
     for (let i = 0, j = 0; i < 256; i++) {
         j = (j + S[i] + key[i % key.length]) & 255;
+        // oxlint-disable-next-line unicorn/no-unreadable-array-destructuring
         [S[i], S[j]] = [S[j], S[i]];
         S[i] ^= i;
     }
@@ -80,6 +81,7 @@ const xrc4 = (key: number[], data: Uint8Array) => {
     for (let n = 0, i = 0, j = 0; n < data.length; n++) {
         i = (i + 1) & 255;
         j = (j + S[i]) & 255;
+        // oxlint-disable-next-line unicorn/no-unreadable-array-destructuring
         [S[i], S[j]] = [S[j], S[i]];
         out[n] = data[n] ^ S[(S[i] + S[j] + 1) & 255];
     }

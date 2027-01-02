@@ -8,11 +8,12 @@ import got from '@/utils/got';
 import { parseDate, parseDateStrict } from '@/utils/time';
 
 const xmut = 'https://jwc.xmut.edu.cn';
+
 export const route: Route = {
     path: '/jwc/bkjw/:category?',
     categories: ['university'],
     example: '/xmut/jwc/bkjw/jxyx',
-    parameters: { category: '分类如下表' },
+    parameters: { category: '分类如下表，默认为 `jxyx`' },
     name: '本科生教务处',
     maintainers: ['icecliffs'],
     handler,
@@ -49,7 +50,7 @@ async function fetchArticleContent(link: string): Promise<Pick<DataItem, 'descri
     return { description: parseArticleContent($, link) ?? undefined, pubDate };
 }
 async function handler(ctx) {
-    const { category = 'jwxt' } = ctx.req.param();
+    const { category = 'jxyx' } = ctx.req.param();
     const url = `${xmut}/index/tzgg/${category}.htm`;
     const res = await got(url);
     const $ = load(res.data);

@@ -45,6 +45,7 @@ async function handler(ctx) {
                 const response = await ofetch<{ data: ActivityDetail }>(`https://web-api.odaily.news/activity/detail/${item.id}`);
                 return { description: response.data.content, category: response.data.tags.map((tag) => tag.name) };
             });
+
             return { title: item.title, link, ...detail };
         },
         { concurrency: 3 }

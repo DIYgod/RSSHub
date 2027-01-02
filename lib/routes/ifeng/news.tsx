@@ -63,7 +63,7 @@ async function handler(ctx) {
             const detail = await cache.tryGet(`ifeng:news:${item.link}`, async () => {
                 const { data: response } = await got(item.link);
                 const author = response.match(/"editorName":"(.*?)",/)[1];
-                const category = response.match(/\},"keywords":"(.*?)",/)[1].split(',');
+                const category = response.match(/\},"keywords":"(.*?)",/)?.[1].split(',');
                 const image = item.description;
                 const contentList: Array<{ data: string | ContentAttachment }> = JSON.parse(response.match(/"contentList":(\[.*?\]),/)[1]);
                 const description = contentList.map((content) => content.data);

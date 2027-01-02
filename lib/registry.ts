@@ -1,4 +1,4 @@
-import { readdir } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { serveStatic } from '@hono/node-server/serve-static';
@@ -49,12 +49,7 @@ if (config.isPackage) {
             namespaces = (await import('../assets/build/routes.js')).default;
             break;
         case 'test':
-            // @ts-expect-error TS2322 the JSON module's inferred literal type is narrower than NamespacesType
-            namespaces = await import('../assets/build/routes.json');
-            if (namespaces.default) {
-                // @ts-expect-error TS2322 the JSON module's default export does not satisfy NamespacesType
-                namespaces = namespaces.default;
-            }
+            namespaces = JSON.parse(await readFile(path.join(__dirname, '../assets/build/routes.json'), 'utf8'));
             break;
         default: {
             // lazy load dev namespaces

@@ -17,11 +17,13 @@ export const route: Route = {
     features: { antiCrawler: true },
     handler,
 };
+
 async function handler() {
     const baseUrl = 'https://www.umass.edu';
     const link = `${baseUrl}/global-affairs/events?field_event_types_target_id%5B13%5D=13`;
     const response = await ofetch(link, { minVersion: 'TLSv1.3' });
     const $ = load(response);
+
     const items = await pMap(
         $('.teaser-item.event').toArray(),
         async (item) => {
@@ -55,6 +57,7 @@ async function handler() {
         },
         { concurrency: 1 }
     );
+
     return {
         title: $('head title').text(),
         link,

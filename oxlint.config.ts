@@ -6,6 +6,7 @@ export default defineConfig({
     options: {
         ...cloudflare.options,
         reportUnusedDisableDirectives: 'off',
+        typeCheck: false,
     },
     ignorePatterns: ['**/coverage', '**/.vscode', '**/docker-compose.yml', '!.github', 'assets/build', 'eslint-plugins/anti-slop/**', 'dist', 'dist-lib', 'dist-worker'],
     env: {
@@ -189,6 +190,7 @@ export default defineConfig({
         'unicorn/no-abusive-eslint-disable': 'error',
         'unicorn/no-accessor-recursion': 'error',
         // "unicorn-js/no-accidental-bitwise-operator": "error", off, handled by oxc/bad-bitwise-operator
+        'unicorn-js/no-adjacent-block-comments': 'error',
         'unicorn/no-anonymous-default-export': 'error',
         // "unicorn/no-array-callback-reference": "error",
         'unicorn-js/no-array-concat-in-loop': 'error',
@@ -256,6 +258,7 @@ export default defineConfig({
         'unicorn/no-lonely-if': 'error',
         'unicorn-js/no-loop-iterable-mutation': 'error',
         'unicorn/no-magic-array-flat-depth': 'error',
+        // "unicorn-js/no-magic-escape-sequences": "error", // unopinionated
         'unicorn-js/no-mismatched-map-key': 'error',
         // "unicorn-js/no-misrefactored-assignment": "error", off, handled by oxc/misrefactored-assign-op
         'unicorn-js/no-multiple-promise-resolver-calls': 'error',
@@ -409,6 +412,7 @@ export default defineConfig({
         'unicorn-js/prefer-location-assign': 'error',
         'unicorn/prefer-logical-operator-over-ternary': 'error',
         'unicorn-js/prefer-map-from-entries': 'error',
+        'unicorn-js/prefer-map-get': 'error',
         'unicorn-js/prefer-math-abs': 'error',
         // "unicorn-js/prefer-math-constants": "error", off, handled by oxc/approx-constant
         'unicorn/prefer-math-min-max': 'error',
@@ -417,6 +421,7 @@ export default defineConfig({
         'unicorn/prefer-modern-dom-apis': 'error',
         'unicorn/prefer-modern-math-apis': 'error',
         // "unicorn/prefer-module": "error",
+        'unicorn-js/prefer-named-character-references': 'error',
         'unicorn/prefer-native-coercion-functions': 'error',
         'unicorn/prefer-negative-index': 'error',
         'unicorn/prefer-node-protocol': 'error',
@@ -457,6 +462,7 @@ export default defineConfig({
         // "unicorn-js/prefer-smaller-scope": "error",
         'unicorn-js/prefer-split-limit': 'error',
         // "unicorn/prefer-spread": "error",
+        'unicorn-js/prefer-string-coercion': 'error',
         'unicorn-js/prefer-string-match-all': 'error',
         'unicorn-js/prefer-string-pad-start-end': 'error',
         'unicorn/prefer-string-raw': 'error',
@@ -493,7 +499,7 @@ export default defineConfig({
         'unicorn-js/require-text-decoder-streaming': 'error',
         // "unicorn-js/single-line-block-comment-style": "error",
         // "unicorn/switch-case-braces": "error",
-        'unicorn-js/switch-case-break-position': 'error',
+        'unicorn/switch-case-break-position': 'error',
         'unicorn-js/template-indent': 'error',
         // "unicorn/text-encoding-identifier-case": "error",
         'unicorn/throw-new-error': 'error',
@@ -800,7 +806,7 @@ export default defineConfig({
 
         'unicorn/prefer-code-point': 'warn',
         'unicorn/prefer-global-this': 'off',
-        'unicorn-js/prefer-import-meta-properties': 'warn',
+        'unicorn/prefer-import-meta-properties': 'warn',
         'unicorn/prefer-module': 'off',
 
         'unicorn/prefer-number-properties': ['error', { checkInfinity: false, checkNaN: false }],

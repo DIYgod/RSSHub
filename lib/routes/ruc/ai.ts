@@ -47,6 +47,7 @@ export const route: Route = {
                 const day = $element.find('.time b').text();
                 return [{ title, link: new URL(href, indexUrl).href, pubDate: parseDate(`${month}-${day}`, 8) }];
             });
+
         const items = await pMap(
             list,
             async (item) => {
@@ -64,6 +65,7 @@ export const route: Route = {
             },
             { concurrency: 3 }
         );
+
         return { title: $('title').text(), link: indexUrl, icon: 'https://www.ruc.edu.cn/favicon.ico', item: items };
     },
     url: 'ai.ruc.edu.cn/',

@@ -16,21 +16,23 @@ export const route: Route = {
 };
 
 async function handler() {
-    const url = 'https://www.simonsfoundation.org/news/articles/';
+    const url = 'https://www.simonsfoundation.org/all-news/';
 
     const response = await ofetch(url);
     const $ = load(response);
 
-    const list = $('.news-links-wrapper')
+    const list = $('.search__hits-grid .news-tease')
         .toArray()
         .map((item): DataItem => {
             const $item = $(item);
-            const a = $item.find('a.news-title');
-            const date = $item.find('.news-date').text();
+            const a = $item.find('a.news-tease__link');
+            const date = $item.find('.news-tease__date').text();
+            const label = $item.find('.news-tease__label').text();
             return {
-                title: a.text(),
+                title: a.text().trim(),
                 link: a.attr('href'),
-                pubDate: date ? parseDate(`${date} +0000`, 'MMMM DD, YYYY ZZ') : undefined,
+                pubDate: date ? parseDate(`${date} +0000`, 'MMMM D, YYYY ZZ') : undefined,
+                category: label ? [label.trim()] : undefined,
             };
         });
 
@@ -40,31 +42,40 @@ async function handler() {
         item: await pMap(
             list,
             async (item) => {
-                const details = await cache.tryGet(`simonsfoundation:article:v4:${item.link}`, async () => {
+                const details = await cache.tryGet(`simonsfoundation:article:v5:${item.link}`, async () => {
                     const response = await ofetch(item.link!);
                     const capture = load(response);
                     const published = capture('meta[property="article:published_time"]').attr('content');
 
-                    const banner = capture('div.o-page-header__hero').html();
-                    const author =
-                        capture('.m-meta')
-                            .first()
-                            .children('span')
-                            .first()
-                            .text()
-                            .replace(/^By\s+/, '') || undefined;
+                    const author = capture('.news-topper-title__authors')
+                        .first()
+                        .text()
+                        .trim()
+                        .replace(/^Written by\s+/, '');
+                    const tags = capture('.news-topper-meta__tags')
+                        .first()
+                        .find('li')
+                        .toArray()
+                        .map((tag) => capture(tag).text().trim());
 
-                    capture('.m-block-info__animation').remove();
-                    capture('.o-blocks__left').remove();
-                    capture('.m-tags').remove();
+                    capture('.block-layout--news .blocks button').remove();
+                    const intro = capture('.news-topper-meta__introduction').first().prop('outerHTML') ?? '';
+                    const banner = capture('.news-topper .figure').first().prop('outerHTML') ?? '';
+                    const blocks = capture('.block-layout--news .blocks').html() ?? '';
 
                     return {
                         pubDate: published ? parseDate(published) : undefined,
-                        author,
-                        description: banner === null ? capture('.o-blocks').html() : banner + capture('.o-blocks').html(),
+                        author: author || undefined,
+                        category: tags,
+                        description: intro + banner + blocks || undefined,
                     };
                 });
-                return { ...item, ...details, pubDate: details.pubDate ?? item.pubDate };
+                return {
+                    ...item,
+                    ...details,
+                    pubDate: details.pubDate ?? item.pubDate,
+                    category: [item.category ?? [], details.category].flat(),
+                };
             },
             { concurrency: 3 }
         ),

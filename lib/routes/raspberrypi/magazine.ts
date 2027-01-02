@@ -15,9 +15,11 @@ const handler = async (ctx: Context): Promise<Data> => {
     const limit = getRouteLimit(ctx, 12);
     const baseUrl = 'https://magazine.raspberrypi.com';
     const targetUrl = new URL('issues', baseUrl).href;
+
     const response = await ofetch(targetUrl);
     const $ = load(response);
     const language = ($('html').attr('lang') ?? 'en') as Language;
+
     const author = $('meta[property="og:site_name"]').attr('content');
 
     const items = $('main a[href]')
