@@ -120749,7 +120749,7 @@
         },
         "features": {
           "requireConfig": false,
-          "requirePuppeteer": false,
+          "requirePuppeteer": true,
           "antiCrawler": true,
           "supportBT": false,
           "supportPodcast": false,
@@ -120764,7 +120764,6 @@
           }
         ],
         "name": "Oxford Academic - Journal",
-        "description": "QJE, RFS and ReStud use the publisher’s current issue feed if the issue or article pages are unavailable. Authors for these feeds are matched using Crossref.",
         "maintainers": [
           "Fatpandac"
         ],
@@ -160541,7 +160540,6 @@
         "maintainers": [
           "TonyRL"
         ],
-        "description": "If the issue page is unavailable, the publisher’s table of contents feed is used. It may include ahead-of-print articles. Author names are matched using Crossref.",
         "location": "current.ts",
         "module": "() => import('@/routes/uchicago/current.ts')"
       }
