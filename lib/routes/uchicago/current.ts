@@ -1,6 +1,7 @@
 import { load } from 'cheerio';
 import pMap from 'p-map';
 
+import InvalidParameterError from '@/errors/types/invalid-parameter';
 import type { DataItem, Language, Route } from '@/types';
 import cache from '@/utils/cache';
 import logger from '@/utils/logger';
@@ -9,6 +10,10 @@ import { getPlaywrightPage } from '@/utils/playwright';
 import { getCookies, setCookies } from '@/utils/playwright-utils';
 import { parseDate } from '@/utils/time';
 import { isOnSite } from '@/utils/valid-host';
+
+import { publisherIssue } from './feed';
+
+const baseUrl = 'https://www.journals.uchicago.edu';
 
 const configurePage = async (page: Page) => {
     await page.route('**/*', async (route) => {
@@ -37,14 +42,30 @@ export const route: Route = {
     ],
     name: 'Current Issue',
     maintainers: ['TonyRL'],
+    description: 'If the issue page is unavailable, the publisher’s table of contents feed is used. It may include ahead-of-print articles. Author names are matched using Crossref.',
     handler,
 };
 
 async function handler(ctx) {
     const journal = ctx.req.param('journal');
-    const baseUrl = 'https://www.journals.uchicago.edu';
+    if (!/^[\w-]+$/.test(journal)) {
+        throw new InvalidParameterError('Use a Chicago journal abbreviation such as jpe.');
+    }
+
     const link = `${baseUrl}/toc/${journal}/current`;
 
+    try {
+        const issue = await browserIssue(link);
+        if (issue.item.length && issue.item.every((item) => item.title)) {
+            return issue;
+        }
+    } catch {
+        logger.warn('Chicago issue page unavailable, using the publisher feed');
+    }
+    return publisherIssue(journal, link);
+}
+
+async function browserIssue(link: string) {
     logger.http(`Requesting ${link}`);
     const { context, page, destroy } = await getPlaywrightPage(link, {
         closeTimeout: 0,
@@ -72,7 +93,7 @@ async function handler(ctx) {
                 if (!isOnSite(item.link, 'journals.uchicago.edu')) {
                     return item;
                 }
-                return cache.tryGet(item.link, async () => {
+                return cache.tryGet(`uchicago:article:v2:${item.link}`, async () => {
                     const page = await context.newPage();
                     try {
                         await setCookies(page, cookies, 'journals.uchicago.edu');
@@ -90,8 +111,8 @@ async function handler(ctx) {
                         item.doi = $('head meta[scheme="doi"]').attr('content');
                         item.author = $('.author-name span')
                             .toArray()
-                            .map((author) => $(author).text())
-                            .join(', ');
+                            .map((author) => ({ name: $(author).text().trim() }))
+                            .filter((author) => author.name);
 
                         $('.figure__image').each((_, elem) => {
                             if (!elem.attribs['data-lg-src']) {
